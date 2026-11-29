@@ -41,6 +41,9 @@ import { howToSingPop } from "./how-to-sing-pop";
 import { howToSingRock } from "./how-to-sing-rock";
 import { howToSingRAndB } from "./how-to-sing-r-and-b";
 import { howToSingKaraoke } from "./how-to-sing-karaoke";
+import { fiveMinuteVocalWarmUp } from "./5-minute-vocal-warm-up";
+import { howToSingBetter } from "./how-to-sing-better";
+import { songwritingTipsForSingers } from "./songwriting-tips-for-singers";
 
 /**
  * Every published post. Add the import and the entry here; the routes,
@@ -89,4 +92,7 @@ export const POSTS: readonly BlogPost[] = [
   howToSingRock,
   howToSingRAndB,
   howToSingKaraoke,
+  fiveMinuteVocalWarmUp,
+  howToSingBetter,
+  songwritingTipsForSingers,
 ];

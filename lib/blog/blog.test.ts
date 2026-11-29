@@ -28,7 +28,8 @@ function bodyLinks(body: string): string[] {
   return [...body.matchAll(/\]\((\/[^)\s]*)\)/g)].map((m) => m[1]);
 }
 
-const SIBLING_HOSTS = /^https:\/\/([a-z0-9-]+\.)?suedeai\.(ai|org)(\/|$)/;
+/** The Suede estate: suedeai.ai subdomains, GuitarHub by Suede AI and Suede Social. */
+const SIBLING_HOSTS = /^https:\/\/(([a-z0-9-]+\.)?suedeai\.(ai|org)|guitarhub\.org|suede\.social)(\/|$)/;
 
 describe("blog posts", () => {
   it("has at least eight posts with unique slugs, titles and primary keywords", () => {
@@ -105,5 +106,40 @@ describe("blog posts", () => {
     }
     expect(post.related.length).toBeGreaterThanOrEqual(4);
     expect(post.faq.length).toBeGreaterThanOrEqual(4);
+
+    // A HowTo restates a routine the body teaches, with the duration the body names.
+    if (post.howTo) {
+      expect(post.howTo.totalTime).toMatch(/^PT\d+M$/);
+      const minutes = Number(post.howTo.totalTime.slice(2, -1));
+      expect(post.body, "body names the HowTo's duration").toMatch(new RegExp(`\\b${minutes}-minute\\b`));
+      expect(post.howTo.steps.length, "howTo steps").toBeGreaterThanOrEqual(3);
+      for (const s of post.howTo.steps) {
+        expect(s.name.length, s.name).toBeGreaterThan(0);
+        expect(s.text.length, s.name).toBeGreaterThanOrEqual(40);
+      }
+    }
+  });
+
+  it("marks up a routine post's HowTo inside the article's graph", async () => {
+    const withHowTo = POSTS.filter((p) => p.howTo);
+    expect(withHowTo.length).toBeGreaterThanOrEqual(1);
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { default: Page } = await import("@/app/guides/[slug]/page");
+    for (const post of withHowTo) {
+      const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: post.slug }) }));
+      const json = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1];
+      const graph = JSON.parse(json)["@graph"] as Array<Record<string, unknown>>;
+      const url = `${SITE_URL}/guides/${post.slug}`;
+      const howTo = graph.find((n) => n["@type"] === "HowTo")!;
+      expect(howTo["@id"]).toBe(`${url}#howto`);
+      expect(howTo.totalTime).toBe(post.howTo!.totalTime);
+      expect((howTo.step as unknown[]).length).toBe(post.howTo!.steps.length);
+      const article = graph.find((n) => n["@type"] === "Article")!;
+      expect(article.hasPart).toEqual({ "@id": `${url}#howto` });
+    }
+    // Posts without a routine carry no HowTo.
+    const plain = POSTS.find((p) => !p.howTo)!;
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: plain.slug }) }));
+    expect(html).not.toContain('"@type":"HowTo"');
   });
 });

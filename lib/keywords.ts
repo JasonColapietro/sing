@@ -187,7 +187,7 @@ export const ROUTE_KEYWORDS = {
   "/learn": [
     "learn to sing",
     "free singing lessons online",
-    "how to sing better",
+    "singing lessons for beginners",
     "vocal training plan",
     "singing practice plan for beginners",
     "suede sing",
