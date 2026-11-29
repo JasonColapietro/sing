@@ -57,6 +57,26 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
   const url = `${SITE_URL}${postPath(post)}`;
   const more = relatedPosts(post);
 
+  // A routine post's HowTo is part of the article, not a second claim about
+  // the URL, so the Article names it in hasPart and the HowTo points back.
+  const howTo = post.howTo
+    ? {
+        "@type": "HowTo",
+        "@id": `${url}#howto`,
+        inLanguage: "en",
+        name: post.howTo.name,
+        description: post.answer,
+        totalTime: post.howTo.totalTime,
+        isPartOf: { "@id": `${url}#article` },
+        step: post.howTo.steps.map((s, i) => ({
+          "@type": "HowToStep",
+          position: i + 1,
+          name: s.name,
+          text: s.text,
+        })),
+      }
+    : null;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -78,7 +98,9 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
         author: { "@id": AUTHOR_NODE["@id"] },
         publisher: { "@id": ORG_ID },
         isPartOf: { "@type": "CollectionPage", "@id": `${SITE_URL}${BLOG_PATH}#webpage`, name: BLOG_NAME },
+        ...(howTo ? { hasPart: { "@id": howTo["@id"] } } : {}),
       },
+      ...(howTo ? [howTo] : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [

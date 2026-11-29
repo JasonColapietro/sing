@@ -84,6 +84,18 @@ export interface BlogFaq {
   a: string;
 }
 
+/**
+ * A timed procedure the article teaches step by step, marked up as a HowTo.
+ * Only for posts whose body is a routine a reader follows in order; the steps
+ * restate the body's own steps, and `totalTime` is the duration the body names.
+ */
+export interface BlogHowTo {
+  name: string;
+  /** ISO 8601 duration stated in the body ("PT5M" for a 5-minute routine). */
+  totalTime: string;
+  steps: ReadonlyArray<{ name: string; text: string }>;
+}
+
 export interface BlogPost {
   slug: string;
   /** The H1. Carries the primary keyword. */
@@ -116,6 +128,8 @@ export interface BlogPost {
   infographics: Readonly<Record<string, Infographic>>;
   videos: Readonly<Record<string, BlogVideo>>;
   faq: readonly BlogFaq[];
+  /** Optional HowTo markup for a routine post. */
+  howTo?: BlogHowTo;
   /** The practice rooms and sibling pages this article sends a reader to. */
   related: readonly BlogLink[];
   /** The one room that does what the article teaches; the closing CTA. */
