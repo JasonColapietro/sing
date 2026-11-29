@@ -24,6 +24,11 @@ describe("response headers", () => {
         // Nothing embeds the site (the extension runs its own analysis in a
         // side panel; Stripe Checkout is hosted), so frames stay same-origin.
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        {
+          key: "Content-Security-Policy",
+          value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
+        },
       ]),
     );
     // The studio, range test and recorder open the mic: the policy may name
@@ -31,8 +36,10 @@ describe("response headers", () => {
     const permissions = site?.headers.find((h) => h.key === "Permissions-Policy")?.value ?? "";
     expect(permissions).toMatch(/\bmicrophone=\(self\)/);
     expect(permissions).not.toMatch(/\bmicrophone=\(\)/);
-    // A CSP is its own project (inline JSON-LD, pre-paint and Stripe scripts).
-    expect(site?.headers.map((h) => h.key)).not.toContain("Content-Security-Policy");
+    // The CSP stays non-restrictive: a script-src/default-src/style-src would
+    // break the inline JSON-LD, pre-paint and Stripe scripts.
+    const csp = site?.headers.find((h) => h.key === "Content-Security-Policy")?.value ?? "";
+    expect(csp).not.toMatch(/\b(script-src|default-src|style-src)\b/);
     const pattern = compileSource(site!.source);
     for (const p of ["/", "/pro", "/singers/adele", "/api/checkout", "/robots.txt"]) {
       expect(pattern.test(p), p).toBe(true);

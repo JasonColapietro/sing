@@ -44,10 +44,11 @@ export function HeroSplit() {
         <Image
           src="/founder-portrait.jpg"
           alt=""
-          fill
+          width={1067}
+          height={1475}
           preload
           sizes="(max-width: 640px) 100vw, 38vw"
-          className="object-cover object-[center_24%]"
+          className="absolute inset-0 h-full w-full object-cover object-[center_24%]"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-bg/15 to-ink/30" />
       </div>

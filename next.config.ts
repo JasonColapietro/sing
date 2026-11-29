@@ -34,14 +34,19 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // Every response, pages and /api alike. Production carried only
-        // strict-transport-security (Vercel's). No Content-Security-Policy
-        // yet: the inline JSON-LD, pre-paint and Stripe scripts make that a
-        // project of its own.
+        // Every response, pages and /api alike. The Content-Security-Policy
+        // is deliberately non-restrictive (no script-src, default-src or
+        // style-src): the inline JSON-LD, pre-paint and Stripe scripts make
+        // a full policy a project of its own.
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
+          },
           {
             // The studio, range test and recorder open the microphone, so
             // it stays allowed on this origin. Nothing uses a camera or
