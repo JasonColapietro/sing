@@ -53,6 +53,8 @@ import { howToSingWhistleNotes } from "./how-to-sing-whistle-notes";
 import { vocalWarmUpsForChoir } from "./vocal-warm-ups-for-choir";
 import { vocalWarmUpsForActors } from "./vocal-warm-ups-for-actors";
 import { vocalWarmUpsByVoiceType } from "./vocal-warm-ups-by-voice-type";
+import { bestVocalWarmUps } from "./best-vocal-warm-ups";
+import { howToSingLikeMichaelJackson } from "./how-to-sing-like-michael-jackson";
 
 /**
  * Every published post. Add the import and the entry here; the routes,
@@ -113,4 +115,6 @@ export const POSTS: readonly BlogPost[] = [
   vocalWarmUpsForChoir,
   vocalWarmUpsForActors,
   vocalWarmUpsByVoiceType,
+  bestVocalWarmUps,
+  howToSingLikeMichaelJackson,
 ];
