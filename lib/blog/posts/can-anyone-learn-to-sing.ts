@@ -35,7 +35,7 @@ Almost everything listeners actually notice in a good amateur singer is trained:
 
 Plenty of widely loved singers built careers on voices that are distinctive rather than conventionally polished. Look at the profiles for [Bob Dylan](/singers/bob-dylan) or [Leonard Cohen](/singers/leonard-cohen) and notice that neither built a career on a conventionally polished tone. Your goal does not have to be an operatic instrument. It can be singing a song you love, in tune, in a key that suits you.
 
-## The five-minute self-test: where are you starting?
+## How to know if you can sing: the five-minute self-test
 
 Before you practice, find your baseline. This test needs a quiet room, a phone or laptop microphone, and five minutes. You are not grading yourself; you are finding out which half of the skill needs more attention.
 
@@ -174,11 +174,12 @@ export const canAnyoneLearnToSing: BlogPost = {
     "can adults learn to sing",
     "is it too late to learn singing",
     "can a bad singer become good",
-    "singing talent vs training",
+    "can you learn how to sing",
+    "how to know if you can sing",
     "how to tell if you can sing",
   ],
   published: "2026-11-16",
-  updated: "2026-11-16",
+  updated: "2026-11-29",
   readMinutes: 11,
   category: "Practice",
   answer,

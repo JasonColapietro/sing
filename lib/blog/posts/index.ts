@@ -44,6 +44,15 @@ import { howToSingKaraoke } from "./how-to-sing-karaoke";
 import { fiveMinuteVocalWarmUp } from "./5-minute-vocal-warm-up";
 import { howToSingBetter } from "./how-to-sing-better";
 import { songwritingTipsForSingers } from "./songwriting-tips-for-singers";
+import { singingLessons } from "./singing-lessons";
+import { howToTeachYourselfToSing } from "./how-to-teach-yourself-to-sing";
+import { howToIncreaseYourVocalRange } from "./how-to-increase-your-vocal-range";
+import { howToThroatSing } from "./how-to-throat-sing";
+import { howToScreamSing } from "./how-to-scream-sing";
+import { howToSingWhistleNotes } from "./how-to-sing-whistle-notes";
+import { vocalWarmUpsForChoir } from "./vocal-warm-ups-for-choir";
+import { vocalWarmUpsForActors } from "./vocal-warm-ups-for-actors";
+import { vocalWarmUpsByVoiceType } from "./vocal-warm-ups-by-voice-type";
 
 /**
  * Every published post. Add the import and the entry here; the routes,
@@ -95,4 +104,13 @@ export const POSTS: readonly BlogPost[] = [
   fiveMinuteVocalWarmUp,
   howToSingBetter,
   songwritingTipsForSingers,
+  singingLessons,
+  howToTeachYourselfToSing,
+  howToIncreaseYourVocalRange,
+  howToThroatSing,
+  howToScreamSing,
+  howToSingWhistleNotes,
+  vocalWarmUpsForChoir,
+  vocalWarmUpsForActors,
+  vocalWarmUpsByVoiceType,
 ];

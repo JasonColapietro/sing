@@ -77,6 +77,18 @@ Hold a belted "hey" or "yeah" on a comfortable mid-range note for 3 to 4 seconds
 
 ::infographic session
 
+## Belting warm-ups before you sing
+
+The six steps are a practice session. Before a rehearsal or a show where you will belt, use a shorter warm-up that ends in the same calling coordination:
+
+- **Lip trills or straw slides (2 minutes)** through your whole range, to balance the airflow.
+- **Sirens on "ng" (1 minute)** from low to high and back, light at the top.
+- **"Nyah" on 1-3-5-3-1 (2 minutes)**, rising by semitones, to bring in twang.
+- **Spoken then sung "hey!" calls (1 minute)** at speaking pitch, matching the sung effort to the spoken call.
+- **Two or three short belted phrases (1 minute)** from the song you are about to sing, below full volume.
+
+Belt last, not first. A cold voice that opens with full-volume belting is the most common route to the strain this guide is built to avoid.
+
 ## Belt vs mix: which one should you use?
 
 Belt and mix are tools for different jobs, and most songs use both. Belt gives you a direct, speech-like, high-energy sound in the middle and upper middle of your range. Mix carries a lighter fold setup through your passaggio, so you can go higher with a fuller tone than head voice alone. The lesson [mix, not shout](/learn/voice/through-the-break/mix-not-shout) and its companion [the difference you can hear](/learn/voice/through-the-break/mix-not-shout/the-difference-you-can-hear) cover this from the mix side.
@@ -171,11 +183,12 @@ export const howToBeltWithoutStraining: BlogPost = {
     "how to belt high notes",
     "belting vs mixing",
     "belting exercises",
-    "how to belt without hurting your voice",
+    "how to belt sing",
+    "belting warm ups",
   ],
   published: "2026-11-15",
-  updated: "2026-11-15",
-  readMinutes: 10,
+  updated: "2026-11-29",
+  readMinutes: 11,
   category: "Technique",
   answer:
     "To belt without straining, build the sound from your speaking voice: call a bright \"hey!\" at speaking pitch, add twang with a bratty \"nyah\", and keep the vowels open, modifying them slightly as you climb. Use a moderate breath, stay below the note where your neck starts to grip, and keep belt sessions to 10 to 20 minutes with a rest day between them.",

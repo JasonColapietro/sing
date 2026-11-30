@@ -178,7 +178,7 @@ export const howToSingHighNotes: BlogPost = {
     "how to sing high notes",
     "how to hit high notes without straining",
     "how to sing higher",
-    "how to increase vocal range",
+    "high notes singing exercises",
     "how to sing high notes in head voice",
     "vowel modification for high notes",
     "how to sing high notes for men",
