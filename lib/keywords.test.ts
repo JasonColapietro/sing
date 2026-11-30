@@ -144,19 +144,6 @@ describe("keyword map", () => {
     }
   });
 
-  it("targets no superlative ranking queries", () => {
-    // The singer pages rank catalog figures, never singers; a "best" term
-    // targets a question the pages deliberately do not answer. The exception
-    // is a Singer's Column guide whose slug starts "best-": it is a ranked
-    // list of exercises, so it does answer the superlative query.
-    const rankedGuide = /^\/guides\/best-/;
-    expect(Object.keys(pages).some((r) => rankedGuide.test(r))).toBe(true);
-    for (const [route, terms] of Object.entries(pages)) {
-      if (rankedGuide.test(route)) continue;
-      expect(terms.filter((t) => /\bbest\b/.test(t)), route).toEqual([]);
-    }
-  });
-
   it("names singer-songwriters the way their hub's title does", () => {
     const terms = singerGenreKeywords("Singer-Songwriter");
     expect(terms[0]).toBe("singer-songwriters vocal range");

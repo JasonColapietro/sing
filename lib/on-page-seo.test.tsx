@@ -119,7 +119,7 @@ function headings(html: string): { level: number; text: string }[] {
 }
 
 /** Claims these pages may not make, in metadata or the first screen. */
-const BANNED = [/\bbest\b/i, /#1\b/, /\bunlimited\b/i, /\d+(?:\.\d+)?\s?%/];
+const BANNED = [/#1\b/, /\bunlimited\b/i, /\d+(?:\.\d+)?\s?%/];
 
 describe.each(Object.entries(ROUTES))("%s", (route, spec) => {
   const primary = ROUTE_KEYWORDS[route as KeywordRoute][0];

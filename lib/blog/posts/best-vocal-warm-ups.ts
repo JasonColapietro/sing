@@ -117,7 +117,7 @@ The [vocal warm-up room](/warmups) runs these exercises with live pitch feedback
 
 export const bestVocalWarmUps: BlogPost = {
   slug: "best-vocal-warm-ups",
-  title: "Vocal Warm-Ups Ranked: 7 Good Exercises, Best First",
+  title: "Best Vocal Warm-Ups: 7 Good Exercises, Ranked Best First",
   seoTitle: "Best Vocal Warm-Ups: 7 Exercises, Ranked",
   description:
     "Vocal warm-ups ranked best first: lip trills, straw phonation, humming, sirens, five-tone scales, vowel slides and messa di voce, plus a 10-minute order.",

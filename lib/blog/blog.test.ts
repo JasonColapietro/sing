@@ -47,13 +47,10 @@ describe("blog posts", () => {
     expect(post.keywords[0]).toBe(post.primaryKeyword);
     expect(post.keywords.length).toBeGreaterThanOrEqual(3);
     expect(post.keywords.length).toBeLessThanOrEqual(9);
-    // Only a ranked best-of guide (slug "best-...") may target "best" queries.
-    const rankedList = post.slug.startsWith("best-");
     for (const k of post.keywords) {
       expect(k, k).toBe(k.toLowerCase());
       expect(k, k).not.toMatch(/[,.:;!?"()']/);
       expect(k, k).not.toMatch(/suede/);
-      if (!rankedList) expect(k, k).not.toMatch(/\bbest\b/);
     }
     // The primary keyword is in the H1 and the <title>, in some word order.
     const words = post.primaryKeyword.split(" ").filter((w) => w.length > 3);

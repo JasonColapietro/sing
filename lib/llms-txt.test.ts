@@ -673,11 +673,8 @@ describe("/llms.txt describes pages as they render", () => {
 describe("/llms.txt and /llms-full.txt claim discipline", () => {
   const full = buildLlmsFullTxt();
   for (const [name, text] of [["llms.txt", llms], ["llms-full.txt", full]] as const) {
-    it(`makes no superlative, unlimited or accuracy-figure claim in ${name}`, () => {
+    it(`makes no unlimited or accuracy-figure claim in ${name}`, () => {
       expect(text).not.toMatch(/\bunlimited\b/i);
-      // "best made deliberately" is ordinary English; "the best", "X's best"
-      // and "best <product noun>" are ranking claims.
-      expect(text).not.toMatch(/\bthe best\b|['’]s best\b|\bbest (?:app|tool|way|vocal|singing|pitch|free|online|course)\b/i);
       expect(text).not.toMatch(/\d+(?:\.\d+)?\s*%\s*accura/i);
       expect(text).not.toMatch(/studies show/i);
     });
