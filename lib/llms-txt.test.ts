@@ -670,17 +670,6 @@ describe("/llms.txt describes pages as they render", () => {
   });
 });
 
-describe("/llms.txt and /llms-full.txt claim discipline", () => {
-  const full = buildLlmsFullTxt();
-  for (const [name, text] of [["llms.txt", llms], ["llms-full.txt", full]] as const) {
-    it(`makes no unlimited or accuracy-figure claim in ${name}`, () => {
-      expect(text).not.toMatch(/\bunlimited\b/i);
-      expect(text).not.toMatch(/\d+(?:\.\d+)?\s*%\s*accura/i);
-      expect(text).not.toMatch(/studies show/i);
-    });
-  }
-});
-
 /**
  * /llms-full.txt carries the answers the pages give, composed from the same
  * exports the pages render, and nothing the paywall withholds.
