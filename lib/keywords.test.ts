@@ -221,3 +221,34 @@ describe("keyword map", () => {
     expect(lessonKeywords({ name: "Breath Support" })).toContain("breath support");
   });
 });
+
+describe("beginner voice guides", () => {
+  const OWNERS: Record<string, string> = {
+    "singing lessons": "/guides/singing-lessons",
+    "how to teach yourself to sing": "/guides/how-to-teach-yourself-to-sing",
+    "how to sing": "/guides/how-to-teach-yourself-to-sing",
+    "how to increase your vocal range": "/guides/how-to-increase-your-vocal-range",
+    "how to throat sing": "/guides/how-to-throat-sing",
+    "how to scream sing": "/guides/how-to-scream-sing",
+    "how to sing whistle notes": "/guides/how-to-sing-whistle-notes",
+    "vocal warm ups for choir": "/guides/vocal-warm-ups-for-choir",
+    "vocal warm ups for actors": "/guides/vocal-warm-ups-for-actors",
+    "vocal warm ups by voice type": "/guides/vocal-warm-ups-by-voice-type",
+  };
+
+  it("registers each guide as the one owner of its head term", () => {
+    for (const [term, route] of Object.entries(OWNERS)) {
+      expect(BLOG_POSTS.some((p) => `/guides/${p.slug}` === route), route).toBe(true);
+      expect(HEAD_TERM_OWNERS[term], term).toBe(route);
+    }
+  });
+
+  it("keeps the merged cluster terms on the existing guides that own them", () => {
+    const terms = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug)!.keywords;
+    expect(terms("how-to-belt-without-straining")).toContain("how to belt sing");
+    expect(terms("how-to-belt-without-straining")).toContain("belting warm ups");
+    expect(terms("how-to-sing-opera")).toContain("opera warm ups");
+    expect(terms("can-anyone-learn-to-sing")).toContain("how to know if you can sing");
+    expect(terms("how-to-sing-high-notes")).not.toContain("how to increase vocal range");
+  });
+});

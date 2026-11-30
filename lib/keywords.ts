@@ -56,6 +56,7 @@ export const HEAD_TERM_OWNERS: Readonly<Record<string, string>> = {
   "singing app": "/voice",
   "singing tips": "/guides",
   "singing guides": "/guides",
+  "how to sing": "/guides/how-to-teach-yourself-to-sing",
   // The Singer's Column: each post owns its primary keyword (lib/blog/posts).
   ...BLOG_HEAD_TERMS,
 };
@@ -142,7 +143,6 @@ export const ROUTE_KEYWORDS = {
     "singing tips",
     "singing advice",
     "vocal technique guides",
-    "how to sing",
     "suede sing",
   ],
   "/changelog": [

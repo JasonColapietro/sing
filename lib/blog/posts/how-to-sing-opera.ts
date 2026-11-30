@@ -57,9 +57,11 @@ Opera phrases are long and the sound is sustained, so breath management carries 
 
 Our guide on [how to sing from your diaphragm](/guides/how-to-sing-from-your-diaphragm) goes deeper, and the [breath room](/breath) trains an even, timed exhale away from pitch.
 
-## Five classical exercises for beginners
+## Opera warm-ups: five classical exercises for beginners
 
 Warm up first with five minutes of gentle humming, lip trills or straw phonation. The [Morning reset](/warmups?routine=morning) routine in the [warmups](/warmups) room is enough. Then work through these in order, at a medium-soft volume, in the middle of your range. Volume comes later and comes from resonance.
+
+These five exercises double as an opera warm-up before a lesson, rehearsal or performance. Classical singers usually warm up for longer than pop singers, often 15 to 20 minutes, because they sing unamplified across a wide range: run the hums and trills, then the scales, vowel chains and slurs, and finish with a messa di voce before you sing your first aria phrase.
 
 ::infographic method
 
@@ -178,10 +180,10 @@ export const howToSingOpera: BlogPost = {
     "opera singing exercises",
     "opera vs pop singing",
     "italian art songs for beginners",
-    "messa di voce exercise",
+    "opera warm ups",
   ],
   published: "2026-11-16",
-  updated: "2026-11-16",
+  updated: "2026-11-29",
   readMinutes: 12,
   category: "Technique",
   answer,
