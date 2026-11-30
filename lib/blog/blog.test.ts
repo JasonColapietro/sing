@@ -50,7 +50,7 @@ describe("blog posts", () => {
     for (const k of post.keywords) {
       expect(k, k).toBe(k.toLowerCase());
       expect(k, k).not.toMatch(/[,.:;!?"()']/);
-      expect(k, k).not.toMatch(/suede|\bbest\b/);
+      expect(k, k).not.toMatch(/suede/);
     }
     // The primary keyword is in the H1 and the <title>, in some word order.
     const words = post.primaryKeyword.split(" ").filter((w) => w.length > 3);

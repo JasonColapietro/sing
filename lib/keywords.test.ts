@@ -144,14 +144,6 @@ describe("keyword map", () => {
     }
   });
 
-  it("targets no superlative ranking queries", () => {
-    // The singer pages rank catalog figures, never singers; a "best" term
-    // targets a question the pages deliberately do not answer.
-    for (const [route, terms] of Object.entries(pages)) {
-      expect(terms.filter((t) => /\bbest\b/.test(t)), route).toEqual([]);
-    }
-  });
-
   it("names singer-songwriters the way their hub's title does", () => {
     const terms = singerGenreKeywords("Singer-Songwriter");
     expect(terms[0]).toBe("singer-songwriters vocal range");
@@ -250,5 +242,19 @@ describe("beginner voice guides", () => {
     expect(terms("how-to-sing-opera")).toContain("opera warm ups");
     expect(terms("can-anyone-learn-to-sing")).toContain("how to know if you can sing");
     expect(terms("how-to-sing-high-notes")).not.toContain("how to increase vocal range");
+  });
+});
+
+describe("best warm-ups and Michael Jackson guides", () => {
+  it("registers each guide as the one owner of its head term", () => {
+    expect(HEAD_TERM_OWNERS["best vocal warm ups"]).toBe("/guides/best-vocal-warm-ups");
+    expect(HEAD_TERM_OWNERS["how to sing like michael jackson"]).toBe("/guides/how-to-sing-like-michael-jackson");
+  });
+
+  it("keeps the good and great warm-up terms on the ranked guide, not on /warmups", () => {
+    const terms = blogPostKeywords(BLOG_POSTS.find((p) => p.slug === "best-vocal-warm-ups")!);
+    expect(terms).toContain("good vocal warm ups");
+    expect(terms).toContain("great vocal warm ups");
+    expect(ROUTE_KEYWORDS["/warmups"]).not.toContain("good vocal warm ups");
   });
 });

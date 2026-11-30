@@ -94,7 +94,7 @@ If you are new to singing, use the 5-minute routine with three changes:
 2. **Drop the vowel scales to two vowels.** "Oo" and "ah" are enough to start.
 3. **Repeat instead of extending.** If you have extra time, do the lip trills and hums twice rather than adding harder exercises.
 
-The [singing exercises for beginners](/guides/singing-exercises-for-beginners) guide explains each drill in more detail, and the free course lesson on [straw and lip trill](/learn/voice/steady-tone/straw-and-lip-trill) shows why these sounds are so easy on the voice.
+The [singing exercises for beginners](/guides/singing-exercises-for-beginners) guide explains each drill in more detail, the [best vocal warm-ups](/guides/best-vocal-warm-ups) guide ranks the seven exercises that do the most work, and the free course lesson on [straw and lip trill](/learn/voice/steady-tone/straw-and-lip-trill) shows why these sounds are so easy on the voice.
 
 ## Warm-ups for different situations
 

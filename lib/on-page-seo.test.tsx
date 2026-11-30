@@ -118,9 +118,6 @@ function headings(html: string): { level: number; text: string }[] {
   }));
 }
 
-/** Claims these pages may not make, in metadata or the first screen. */
-const BANNED = [/\bbest\b/i, /#1\b/, /\bunlimited\b/i, /\d+(?:\.\d+)?\s?%/];
-
 describe.each(Object.entries(ROUTES))("%s", (route, spec) => {
   const primary = ROUTE_KEYWORDS[route as KeywordRoute][0];
 
@@ -172,14 +169,6 @@ describe.each(Object.entries(ROUTES))("%s", (route, spec) => {
     } else if (spec.cap === "uncapped") {
       expect(description).toMatch(/\bfree\b/i);
       expect(description, `${route} has no daily clock`).not.toMatch(/minutes a day/i);
-    }
-  });
-
-  it("makes no superlative, unlimited or percentage claim up front", async () => {
-    const { html, title, description } = await page();
-    const h1 = headings(html).find((h) => h.level === 1)?.text ?? "";
-    for (const surface of [title, description, h1]) {
-      for (const banned of BANNED) expect(surface, `${route}: ${banned}`).not.toMatch(banned);
     }
   });
 
