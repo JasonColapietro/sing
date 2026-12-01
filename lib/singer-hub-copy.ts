@@ -51,8 +51,13 @@ export interface HubCopy {
 }
 
 /** Keyed by genre slug, as genreSlug() spells it. */
-export const GENRE_HUB_COPY: Record<string, HubCopy> = {
+export const GENRE_HUB_COPY: Record<string, HubCopy & { practice: { slug: string; label: string; drill: string } }> = {
   afrobeats: {
+    practice: {
+      slug: "how-to-sing-on-pitch",
+      label: "Keep the pitch steady over a syncopated groove",
+      drill: "Clap the pulse while speaking one line. Sing it on one note with the same accents, then put the original pitches back.",
+    },
     intro:
       "Afrobeats is the West African pop that rose from Nigeria and Ghana in the 2010s, and this hub also lists the West African stars who came before it: Fela Kuti, whose Afrobeat is a different style, along with Salif Keita, Youssou N'Dour and Angélique Kidjo. Afrobeats vocals are melodic and relaxed, riding the rhythm in a comfortable middle range and moving freely between English, Nigerian Pidgin and Yoruba.",
     neighbour: "reggae",
@@ -63,6 +68,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Relaxed, melodic lines that ride the groove in a comfortable middle range.",
   },
   alternative: {
+    practice: {
+      slug: "how-to-sing-with-emotion",
+      label: "Change the delivery of one line",
+      drill: "Record a verse twice in the same key. Keep the first take conversational and delay one important word in the second. Listen for which reading carries the lyric.",
+    },
     intro:
       "Alternative covers the independent and college-radio rock that broke into the mainstream from the 1980s on, so its voices are deliberately varied: whispered, falsetto-led, shouted or conversational. There is no single typical tessitura here. What links these singers is a habit of using tone and character in place of conventional polish.",
     neighbour: "indie",
@@ -73,6 +83,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Whispered, falsetto-led or shouted: voices chosen for character, with no single typical tessitura.",
   },
   blues: {
+    practice: {
+      slug: "how-to-sing-riffs-and-runs",
+      label: "Place the notes inside a blues turn",
+      drill: "Slow one turn down until you can sing its starting note, its turn and its landing separately. Add the bend back on the last pass.",
+    },
     intro:
       "Blues singing grew from African American work songs and spirituals, and it lives in chest voice and the speaking register, bending pitches into blue notes between the major and minor third. A blues line is judged on phrasing and timbre far more than on how high it climbs.",
     neighbour: "jazz",
@@ -83,6 +98,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Chest voice, bent blue notes and speech-close phrasing count for more here than the top note.",
   },
   classical: {
+    practice: {
+      slug: "how-to-sing-opera",
+      label: "Carry a vowel through a change of pitch",
+      drill: "Choose a short phrase from a score. Sing it on the first vowel, then restore the text while keeping the phrase connected.",
+    },
     intro:
       "Classical singing is trained to carry over an orchestra without amplification, through resonance rather than force, and it is where the soprano-to-bass voice categories come from. The profiles here include art song, oratorio and crossover singers as well as opera stars.",
     neighbour: "opera",
@@ -93,6 +113,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Voices trained to carry over an orchestra unamplified, across art song, oratorio and crossover.",
   },
   country: {
+    practice: {
+      slug: "how-to-sing-country-music",
+      label: "Practice a country phrase in your speaking voice",
+      drill: "Speak one lyric line in time. Keep its strongest word in the same place when you sing it, then try one slide into that word.",
+    },
     intro:
       "Country singing sits close to speech, with a conversational delivery, regional vowels and ornaments such as the vocal break or cry inherited from older folk and yodeling traditions. Many male country singers are baritones whose low notes carry the storytelling.",
     neighbour: "folk",
@@ -103,6 +128,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Conversational delivery, regional vowels and the vocal cry, carried by low male voices.",
   },
   electronic: {
+    practice: {
+      slug: "how-to-sing-into-a-microphone",
+      label: "Make a vocal line sit against a steady beat",
+      drill: "Record two passes at the same microphone distance. Listen for the first consonant against the beat before changing the sound of the whole line.",
+    },
     intro:
       "Electronic music often treats the voice as one layer in a produced track: a topline over a dance beat, a chopped sample, or a processed, airy head-voice line. Light, clear tone that sits above the bass and kick drum suits the style better than heavy belting.",
     neighbour: "synth-pop",
@@ -113,6 +143,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "The voice as one layer of a produced track: light, clear toplines and airy head voice.",
   },
   folk: {
+    practice: {
+      slug: "how-to-sing-and-play-guitar-at-the-same-time",
+      label: "Keep a folk melody steady over the guitar",
+      drill: "Use one chord under the verse. Add the chord changes only after the words land on the same beats as they did without the guitar.",
+    },
     intro:
       "Folk songs were passed on by ear and sung by ordinary voices, so their melodies usually fit a comfortable middle range and put the words first. Plain, unforced tone and clear diction matter more here than power or reach.",
     neighbour: "singer-songwriter",
@@ -123,6 +158,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Melodies made for ordinary voices: a comfortable middle range, plain tone and clear words.",
   },
   funk: {
+    practice: {
+      slug: "how-to-sing-on-pitch",
+      label: "Separate a funk phrase’s rhythm from its notes",
+      drill: "Speak the clipped syllables over a metronome, then sing them on one pitch. Add the melody last and check whether the rests stayed the same length.",
+    },
     intro:
       "Funk puts rhythm first, so the voice is used percussively: short shouted phrases, grunts, falsetto hooks and tight call-and-response with the horns. Falsetto lines and shouted low notes often sit in the same song, which stretches the reported spans.",
     neighbour: "randb",
@@ -133,6 +173,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "The voice as a rhythm instrument: shouted phrases, grunts and falsetto hooks in one song.",
   },
   gospel: {
+    practice: {
+      slug: "how-to-sing-gospel",
+      label: "Build a gospel response around a landing note",
+      drill: "Sing the response without ornament first. Add a three-note turn before the landing and check whether the group could still enter with you.",
+    },
     intro:
       "Gospel is church singing first: call-and-response with a choir, long melismatic runs and belts that build over the whole length of a song. Many of the defining soul and R&B voices learned to sing here, so this is the source of much of what those genres borrowed.",
     neighbour: "soul",
@@ -143,6 +188,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Call-and-response, long melismatic runs and belts that build across a song.",
   },
   grunge: {
+    practice: {
+      slug: "how-to-sing-rock",
+      label: "Find the melody beneath a grunge vocal",
+      drill: "Choose two lines from a verse and sing them cleanly over one chord. Check the pitch of the sustained vowels before working on the dynamics.",
+    },
     intro:
       "Grunge is the late-1980s and early-1990s Seattle sound, and its singers favored heavy baritone weight and raw, unpolished tone over clean high notes. Verses often sit low and quiet in the middle of the voice before breaking into a strained, full-throated chorus.",
     neighbour: "alternative",
@@ -153,6 +203,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Low, heavy verses and strained, full-throated choruses from the Seattle sound.",
   },
   "hard-rock": {
+    practice: {
+      slug: "how-to-sing-rock",
+      label: "Choose a workable key for a rock chorus",
+      drill: "Check the phrase that returns in every chorus. A key that fits one isolated high note still has to fit that whole repeated line.",
+    },
     intro:
       "Hard rock takes rock's belted top and pushes it further: the signature sound is a sustained high chest or mixed note, often with deliberate distortion, sitting well above where most rock singing spends a song. It is one of the most demanding styles for the top of a male voice.",
     neighbour: "rock",
@@ -163,6 +218,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Sustained high chest and mixed belts, often with deliberate distortion, well above most rock.",
   },
   "hip-hop": {
+    practice: {
+      slug: "how-to-sing-into-a-microphone",
+      label: "Track the entry into a melodic hook",
+      drill: "Speak the final bar of the verse and sing the first bar of the hook in one take. Listen for where the first pitched vowel arrives against the beat.",
+    },
     intro:
       "Hip-hop is led by rap, which is rhythmic speech rather than sung pitch, so the profiles here are the artists who also sing hooks or blend singing with rapping. A rapped verse usually stays inside the speaking register, so it is the sung parts that stretch a range.",
     neighbour: "randb",
@@ -173,6 +233,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Artists who sing the hooks or blend singing with rap, where the sung parts set the range.",
   },
   indie: {
+    practice: {
+      slug: "how-to-sing-into-a-microphone",
+      label: "Record an intimate vocal without losing the words",
+      drill: "Record a quiet line and listen back at low playback volume. Pick out the word that disappears and redo just its consonant and vowel.",
+    },
     intro:
       "Indie singers often favor a close, conversational delivery recorded near the microphone, with falsetto and light head voice used for color rather than power. The songs are written for character rather than display, so modest ranges are common.",
     neighbour: "alternative",
@@ -183,6 +248,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Close-mic, conversational singing with falsetto and head voice used for color.",
   },
   "j-pop": {
+    practice: {
+      slug: "how-to-sing-pop",
+      label: "Keep the words clear through a quick pop line",
+      drill: "Slow the line down and mark the syllable on each downbeat. Bring back the smaller notes between those anchors.",
+    },
     intro:
       "J-pop is Japanese popular music, including the anime theme songs that carry much of it abroad. Its melodies are often fast, wide-leaping and dense with syllables, so agility and clean register shifts matter as much as the top note.",
     neighbour: "k-pop",
@@ -193,6 +263,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Fast, syllable-dense melodies with wide leaps, carried mostly by solo singers.",
   },
   jazz: {
+    practice: {
+      slug: "how-to-sing-jazz",
+      label: "Move the phrase while keeping its landing",
+      drill: "Sing a standard straight through once. On the second pass, delay the opening word while meeting the same chord change on the final word.",
+    },
     intro:
       "Jazz singers phrase like instrumentalists: they bend time, reshape the melody, and in scat singing use the voice as a horn. Many work in a low, warm middle register, so contraltos and baritones carry more of this hub than they do in pop.",
     neighbour: "blues",
@@ -203,6 +278,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Singers who phrase like horn players, often in a low, warm middle register.",
   },
   "k-pop": {
+    practice: {
+      slug: "how-to-sing-harmony",
+      label: "Separate the lead from a layered pop chorus",
+      drill: "Sing the lead against a reference note, then record one harmony part separately. Play both back and check their entrances before adding another layer.",
+    },
     intro:
       "K-pop is South Korean idol pop, and its groups usually split a song by vocal role: main vocalists take the high belts and ad-libs, while lead and sub vocalists and rappers cover the middle. The main-vocal parts carry the highest sustained notes, and tenors and sopranos make up most of this hub.",
     neighbour: "j-pop",
@@ -213,6 +293,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Idol-group songs split by vocal role, with main vocalists carrying the high belts and ad-libs.",
   },
   latin: {
+    practice: {
+      slug: "how-to-sing-with-emotion",
+      label: "Place a lyric over a syncopated accompaniment",
+      drill: "Speak the line against the backing rhythm and mark its stressed syllable. Preserve that stress when the melody crosses the beat.",
+    },
     intro:
       "Latin is a broad umbrella, from bolero and ranchera to salsa, bachata and reggaeton, sung mainly in Spanish and Portuguese. Ranchera and bolero prize sustained, open-throated chest voice with strong vibrato, while the urban styles sit much closer to speech.",
     neighbour: "pop",
@@ -223,6 +308,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "From open-throated ranchera and bolero to speech-close reggaeton, in Spanish and Portuguese.",
   },
   metal: {
+    practice: {
+      slug: "how-to-sing-rock",
+      label: "Map a metal melody before adding texture",
+      drill: "Pick a clean refrain and find its starting note and highest sustained vowel on a keyboard. Try the entire refrain in the key you expect to use.",
+    },
     intro:
       "Metal vocals range from operatic clean singing with high sustained notes to harsh styles such as growls and screams, which use distortion rather than pitch to carry intensity. Harsh vocals are hard to pin to a note, so it is the pitched singing that a range figure can describe.",
     neighbour: "hard-rock",
@@ -233,6 +323,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Operatic clean highs alongside growls and screams, with range measured on the pitched singing.",
   },
   "musical-theater": {
+    practice: {
+      slug: "how-to-sing-musical-theater",
+      label: "Carry a character’s intention through a phrase",
+      drill: "Speak the line as the character and choose the word that changes its meaning. Sing it twice, moving the emphasis, and listen for which reading tells the story.",
+    },
     intro:
       "Musical theater singing serves character and text: performers move between speech, classical legit tone and contemporary belt, often within one song. Eight shows a week reward a sustainable technique over a one-off high note.",
     neighbour: "opera",
@@ -243,6 +338,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Speech, legit tone and belt in one role, built to last eight shows a week.",
   },
   "new-wave": {
+    practice: {
+      slug: "how-to-sing-on-pitch",
+      label: "Keep a spare vocal clear against the pulse",
+      drill: "Tap the pulse while singing a repeated-note line. Check the vowel on its final note with a keyboard before changing the phrasing.",
+    },
     intro:
       "New wave came out of late-1970s punk with more melody, synthesizers and art-school styling. Its singers often used a cool, mannered or theatrical delivery in place of a big rock belt, and many of them are baritones.",
     neighbour: "synth-pop",
@@ -253,6 +353,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Mannered, theatrical delivery from the post-punk years, often from baritone voices.",
   },
   opera: {
+    practice: {
+      slug: "how-to-sing-opera",
+      label: "Read an operatic line in context",
+      drill: "Find the highest note in the score, then mark the pitches in the two bars before it. Practice the approach in rhythm so the peak belongs to the phrase.",
+    },
     intro:
       "Opera singers perform staged roles over a full orchestra, unamplified, and each role is written for a particular voice category, so the written range of a part is fixed and the singer has to own it night after night. That is why operatic profiles fit the voice-type categories most naturally.",
     neighbour: "classical",
@@ -263,6 +368,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Staged roles written for one voice category and sung unamplified over an orchestra.",
   },
   pop: {
+    practice: {
+      slug: "how-to-sing-pop",
+      label: "Build a repeatable pop chorus",
+      drill: "Record the first and last chorus in the same key. Compare the longest vowel and the timing of the hook before adjusting either take.",
+    },
     intro:
       "Pop melodies are written to be sung back by a crowd, so most of a pop song sits in a comfortable band around the singer's speaking-to-belt middle. What separates pop singers is what they add on top: belted climaxes, riffs, and the occasional head-voice or whistle flourish.",
     neighbour: "synth-pop",
@@ -273,6 +383,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Singable hooks in the speaking-to-belt middle, with belts, riffs and flourishes on top.",
   },
   punk: {
+    practice: {
+      slug: "how-to-sing-rock",
+      label: "Keep a fast punk chorus intelligible",
+      drill: "Tap the beat and speak the chorus at half speed. Keep the stressed word in place as you speed up and introduce the melody.",
+    },
     intro:
       "Punk vocals are about attitude and speed rather than range: short, shouted phrases that sit in the speaking register and rarely ask for sustained high notes. Many punk singers deliberately avoid trained tone.",
     neighbour: "new-wave",
@@ -283,6 +398,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Short, shouted phrases in the speaking register, with attitude ahead of range.",
   },
   randb: {
+    practice: {
+      slug: "how-to-sing-r-and-b",
+      label: "Give an R&B run a clear destination",
+      drill: "Sing the first and last pitch of a run as a pair. Add the inner notes one at a time, keeping the final vowel on its original beat.",
+    },
     intro:
       "Contemporary R&B is built on agility: runs, riffs and ad-libs move quickly through the voice, and light head voice, falsetto and occasional whistle notes sit alongside chest belting. One ornamental top note can stretch a reported span a long way past where the song lives.",
     neighbour: "soul",
@@ -293,6 +413,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Fast runs, riffs and ad-libs, with head voice, falsetto and whistle notes over the belt.",
   },
   reggae: {
+    practice: {
+      slug: "how-to-sing-and-play-guitar-at-the-same-time",
+      label: "Place a vocal against an offbeat guitar",
+      drill: "Mute the strings and play the offbeats while speaking one line. Sing the line over the same pattern and check where the last word lands.",
+    },
     intro:
       "Reggae is Jamaican, and its vocal style is relaxed and behind the beat, sitting in a comfortable middle range over the offbeat guitar skank. Deejay toasting, a chanted half-sung style, sits even closer to speech.",
     neighbour: "afrobeats",
@@ -303,6 +428,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "A relaxed, behind-the-beat middle range over the offbeat skank, plus chanted toasting.",
   },
   rock: {
+    practice: {
+      slug: "how-to-sing-rock",
+      label: "Rehearse the verse-to-chorus jump",
+      drill: "Find the last note of the verse and the first sustained note of the chorus. Sing the two together before adding the words between them.",
+    },
     intro:
       "Rock vocals are built to cut through amplified guitars and drums, which pushes most rock singing into upper chest and mixed voice, where a tenor or baritone can be loud without straining. Grit, rasp and belted choruses are part of the style rather than flaws.",
     neighbour: "hard-rock",
@@ -313,6 +443,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Upper chest and mixed voice built to cut through a band, with grit and rasp as part of the sound.",
   },
   "singer-songwriter": {
+    practice: {
+      slug: "songwriting-tips-for-singers",
+      label: "Write a hook that suits your own range",
+      drill: "Sing a draft chorus in two keys. Choose the one where the important lyric is clear on every repeat and use that key when you set the verse.",
+    },
     intro:
       "Singer-songwriters write for their own voices, so the melodies sit where the writer is most comfortable, often in a narrow, speech-like range that serves the lyric. Idiosyncratic tone is normal here, and a modest span is usually a choice rather than a limit.",
     neighbour: "folk",
@@ -323,6 +458,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Songs written for the writer's own voice, usually in a narrow, speech-like range.",
   },
   soul: {
+    practice: {
+      slug: "how-to-sing-riffs-and-runs",
+      label: "Add an ornament without losing the lyric",
+      drill: "Sing the line straight, choose one vowel to extend, then fit a short run inside that vowel. Compare where the final consonant lands in both takes.",
+    },
     intro:
       "Soul grew out of gospel and rhythm and blues in the late 1950s and 1960s, and its signature is raw emotional intensity: gospel-style melisma, grit and climactic belting in chest voice. The style rewards power through the middle and upper middle of the voice more than extreme top notes.",
     neighbour: "randb",
@@ -333,6 +473,11 @@ export const GENRE_HUB_COPY: Record<string, HubCopy> = {
       "Gospel-rooted grit and chest-voice belting, with power in the middle of the voice.",
   },
   "synth-pop": {
+    practice: {
+      slug: "how-to-sing-harmony",
+      label: "Hear the intervals in a layered synth-pop hook",
+      drill: "Play the hook on a keyboard and record one vocal against it. Add the second part separately so you can hear exactly where the voices diverge.",
+    },
     intro:
       "Synth-pop grew out of late-1970s and 1980s synthesizer music, and its vocals are often cooler and more even in tone than mainstream pop, set against programmed keyboards instead of a band. The drama tends to come from the arrangement rather than from the belt.",
     neighbour: "pop",

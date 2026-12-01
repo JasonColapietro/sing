@@ -12,6 +12,7 @@ import {
 } from "@/components/songs/data";
 import {
   LyricSheet,
+  PhrasePractice,
   PublicDomainNote,
   SongLinkList,
   SongSectionMap,
@@ -385,6 +386,7 @@ export default async function SongPage({
 
         <SongStats song={song} />
         <LyricSheet song={song} />
+        {!pro && <PhrasePractice song={song} />}
         <PublicDomainNote song={song} />
         <SongSectionMap song={song} />
 

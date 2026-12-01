@@ -14,6 +14,7 @@ import {
   spanOctaves,
   voiceTypeSlug,
 } from "@/lib/singers";
+import { postPath } from "@/lib/blog";
 import { statsFor } from "@/lib/singers-analysis";
 import { GENRE_HUB_COPY, HUB_FIGURES_NOTE, splitContrast } from "@/lib/singer-hub-copy";
 import { withCanonicalOpenGraph } from "@/lib/og";
@@ -180,6 +181,12 @@ export default async function GenrePage({
             </Link>
             {contrastAfter}
           </p>
+          <h3 className="mt-6 text-base">
+            <Link href={postPath(copy.practice)} prefetch={false} className="text-violet-ink underline underline-offset-4">
+              {copy.practice.label}
+            </Link>
+          </h3>
+          <p className="mt-2 max-w-3xl text-sm text-mut">{copy.practice.drill}</p>
         </Card>
 
         <Card>

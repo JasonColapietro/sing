@@ -251,7 +251,7 @@ describe("singer-page evidence and provenance", () => {
     // the reviewed evidence copy and only has to be visible and register-free.
     const voiceType = faq.mainEntity.filter((q) => q.name.startsWith("What voice type is"));
     const answers = faq.mainEntity
-      .filter((q) => !q.name.startsWith("What voice type is"))
+      .filter((q) => !q.name.startsWith("What voice type is") && !q.name.startsWith("What is the vocal range of"))
       .map((question) => question.acceptedAnswer.text);
 
     expect(voiceType).toHaveLength(1);

@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import SingerPage, { generateMetadata } from "@/app/singers/[slug]/page";
+import { midiToLabel } from "@/lib/audio/notes";
 import sitemap from "@/app/sitemap";
 import { INDEXABLE_ROBOTS } from "@/lib/robots-meta";
 import { getSingerPageLastModified } from "@/lib/singer-evidence";
@@ -389,6 +390,12 @@ describe("every singer page is a thick, indexable answer page", () => {
         const faq = graph.find((n) => n["@type"] === "FAQPage") as {
           mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
         };
+        const rangeQuestion = `What is the vocal range of ${s.name}?`;
+        expect(decode(/<h2 id="vocal-range"[^>]*>(.*?)<\/h2>/.exec(html)![1])).toBe(rangeQuestion);
+        const rangeAnswer = faq.mainEntity.find((q) => q.name === rangeQuestion)?.acceptedAnswer.text;
+        expect(rangeAnswer, s.slug).toContain(s.name);
+        expect(rangeAnswer, s.slug).toContain(midiToLabel(s.lowMidi));
+        expect(rangeAnswer, s.slug).toContain(midiToLabel(s.highMidi));
         const questions = faq.mainEntity.map((q) => q.name);
         expect(questions, s.slug).toContain(`What is ${s.name}’s highest note?`);
         expect(questions, s.slug).toContain(`How many octaves can ${s.name} sing?`);

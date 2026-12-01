@@ -88,6 +88,23 @@ export default function SingerMethodologyPage() {
           </p>
         </Card>
         <Card>
+          <h2 className="text-xl">A worked example from Freddie Mercury’s recordings</h2>
+          <p className="mt-3 max-w-3xl text-mut">
+            How many octaves did Freddie Mercury sing on record? Christian Herbst and
+            colleagues found F#2 to G5 on the isolated vocal tracks they examined.
+            That is 37 semitones, or three octaves plus one semitone. The{" "}
+            <Link href="/singers/freddie-mercury#evidence" prefetch={false} className="text-violet-ink underline underline-offset-4">
+              Freddie Mercury profile
+            </Link>{" "}
+            lists a wider reported span of F2 to F6. When citing the 37-semitone figure,
+            identify the sample of recordings so readers can tell which question it answers.{" "}
+            <a href="https://pubmed.ncbi.nlm.nih.gov/27079680/" className="text-violet-ink underline underline-offset-4">
+              Read the original study.
+            </a>
+          </p>
+        </Card>
+
+        <Card>
           <h2 className="text-xl">Scope of this index</h2>
           <p className="mt-3 max-w-3xl text-mut">{SINGER_RANGE_DISCLAIMER}</p>
         </Card>
@@ -127,7 +144,7 @@ export default function SingerMethodologyPage() {
             was reviewed and does not support a settled catalog claim. Records marked Review
             confirmed carry an owner confirmation of an earlier catalog review: they name the
             editor and confirmation date and do not verify either endpoint against a recording
-            or score. A few also list earlier sources, each shown with the limited claim it
+            or score. A few also list individual sources, each shown with the limited claim it
             supports and a confidence level; those sources do not verify the endpoints either. A
             profile marked Individual review pending has had no individual review yet.
           </p>

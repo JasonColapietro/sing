@@ -1,3 +1,4 @@
+import { postBySlug, postPath } from "@/lib/blog";
 /**
  * Binds `lib/singer-hub-copy.ts` to the genre and voice-type hubs.
  *
@@ -157,6 +158,9 @@ describe("rendered hubs", () => {
       for (const [slug, copy] of Object.entries(GENRE_HUB_COPY)) {
         const page = pages.get(`/singers/genre/${slug}`)!;
         expect(text(page.html), slug).toContain(copy.intro);
+        expect(postBySlug(copy.practice.slug), slug).toBeDefined();
+        expect(page.html, slug).toContain(`href="${postPath(copy.practice)}"`);
+        expect(text(page.html), slug).toContain(copy.practice.drill);
         expect(page.html, slug).toContain(`href="/singers/genre/${copy.neighbour}"`);
         expect(page.title, slug).toContain(copy.titleTag);
         expect(page.description, slug).toContain(copy.summary);

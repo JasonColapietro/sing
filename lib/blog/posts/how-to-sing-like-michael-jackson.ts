@@ -4,11 +4,11 @@ const body = `## How to sing like Michael Jackson, in short
 
 To sing like Michael Jackson, treat your voice as part of the rhythm section. His sound comes from six habits you can practice: percussive vocal sounds and beatboxing, the vocal hiccup and falsetto yelps, breathy onsets, a light, clean high tenor that flips into falsetto, staccato attacks with clipped consonants, and small touches of vocal fry and glottal accent. Underneath all of it sat disciplined daily vocal training with his longtime voice teacher, Seth Riggs.
 
-This guide breaks down each technique, gives you one exercise per technique, and adds the safety notes that keep the imitation healthy. It describes his sounds rather than quoting lyrics. For his range and voice type, see the [Michael Jackson vocal range profile](/singers/michael-jackson).
+This guide breaks down each technique, gives you one exercise per technique, and adds the safety notes that keep the imitation healthy. It describes his sounds rather than quoting lyrics. For his range and voice type, see the [vocal range of Michael Jackson](/singers/michael-jackson).
 
 ## What makes his voice recognizable
 
-The site's [singer profile](/singers/michael-jackson) classifies Michael Jackson as a tenor with a cited range of Eb2 to F6, a belt ceiling of Eb5 and a light, reedy falsetto above it. His signature song there is "Billie Jean." The tone is bright and forward, with a narrow, fast vibrato that arrives late on held notes.
+Suede Sing lists Michael Jackson as a tenor and reports a span of Eb2 to F6. Eb2 is the same pitch as D#2 on the catalog chart. Those figures describe the reported extremes across performances. They give a singer little guidance on where to change registers in a particular phrase. His signature song there is "Billie Jean." The tone is bright and forward, with a narrow, fast vibrato that arrives late on held notes.
 
 ::infographic range
 
@@ -42,7 +42,7 @@ Many of his phrases start with a little air before the tone, which gives the ver
 
 ## 4. A clean high tenor and falsetto flips
 
-His high lines stay light. He belts up to around Eb5 with a bright, forward, thin-edged mix rather than heavy chest voice, then flips into falsetto above that, often in the middle of a phrase. The flip is deliberate: he lets the voice break where many singers try to hide the break.
+His high lines stay light. Listen for the contrast between the bright attack of a high phrase and a lighter falsetto answer. Try that contrast on a single comfortable pitch before moving the phrase higher. The flip is deliberate: he lets the voice break where many singers try to hide the break.
 
 **Exercise: yodel flips.** Sing "oh" on a note just below your break, then flip up a fourth into falsetto on "ee," then come back down. Do it slowly five times, then faster, as a rhythmic flick. Next, practice the opposite skill on [sirens](/warmups?exercise=ng-siren-fifth): a smooth slide through the same area with no flip. Being able to do both is what gives you the choice. The [falsetto guide](/guides/how-to-sing-falsetto) and [how to sing high notes](/guides/how-to-sing-high-notes) cover each side in depth, and [how to belt without straining](/guides/how-to-belt-without-straining) covers the bright belt underneath.
 
@@ -127,13 +127,11 @@ export const howToSingLikeMichaelJackson: BlogPost = {
   infographics: {
     range: {
       kind: "range",
-      title: "Michael Jackson's voice by register",
+      title: "Michael Jackson’s reported vocal range",
       spans: [
-        { label: "Cited range", low: "Eb2", high: "F6" },
-        { label: "Chest and mix up to the belt ceiling", low: "Eb2", high: "Eb5" },
-        { label: "Falsetto above the belt", low: "Eb5", high: "F6" },
+        { label: "Reported catalog span", low: "Eb2", high: "F6" },
       ],
-      source: "Suede Sing's Michael Jackson singer profile: cited range Eb2 to F6, belt note Eb5.",
+      source: "Suede Sing singer catalog. Register transitions were not measured for this chart.",
     },
     techniques: {
       kind: "compare",
@@ -179,7 +177,7 @@ export const howToSingLikeMichaelJackson: BlogPost = {
   faq: [
     {
       q: "What voice type was Michael Jackson?",
-      a: "He was a tenor. Suede Sing's singer profile cites a range of Eb2 to F6, with a belt ceiling of Eb5 and a light falsetto above it.",
+      a: "Suede Sing lists Michael Jackson as a tenor. Its reported Eb2 to F6 span describes the catalog entry. A recording and a timestamp are needed to attribute a particular note to a particular performance.",
     },
     {
       q: "How do you do the Michael Jackson hiccup?",
@@ -203,7 +201,7 @@ export const howToSingLikeMichaelJackson: BlogPost = {
     },
   ],
   related: [
-    { href: "/singers/michael-jackson", label: "Michael Jackson vocal range", blurb: "His cited range, voice type and technique notes in the singer catalog." },
+    { href: "/singers/michael-jackson", label: "Michael Jackson vocal range", blurb: "His reported range, voice type and technique notes in the singer catalog." },
     { href: "/guides/how-to-sing-falsetto", label: "How to sing falsetto", blurb: "Build the light upper register his yelps and flips depend on." },
     { href: "/guides/how-to-sing-high-notes", label: "How to sing high notes", blurb: "Reach high tenor lines without pushing chest voice." },
     { href: "/guides/how-to-sing-with-vibrato", label: "How to sing with vibrato", blurb: "Add the late, narrow vibrato he uses on held notes." },

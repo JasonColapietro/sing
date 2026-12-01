@@ -410,5 +410,20 @@
         "octaveConvention": "Scientific pitch labels as published by Musicnotes."
       }
     ]
+  },
+  "freddie-mercury": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Acoustic analysis of Freddie Mercury’s voice",
+        "publisher": "Logopedics Phoniatrics Vocology",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27079680/",
+        "accessedAt": "2026-11-30",
+        "supportedClaim": "Christian Herbst and colleagues identified F#2 to G5 across the isolated vocal tracks they analyzed, a span of 37 semitones.",
+        "scope": "These endpoints apply to the recordings in the study. They do not establish a career maximum or verify the catalog’s wider F2 to F6 span.",
+        "confidence": "high",
+        "kind": "artist-study"
+      }
+    ]
   }
 }
