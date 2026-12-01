@@ -5,7 +5,7 @@ vi.mock("server-only", () => ({}));
 import sitemap from "@/app/sitemap";
 import { MEDIA_LINE } from "@/components/blog/article-body";
 import { labelToMidi } from "@/lib/audio/notes";
-import { POSTS } from "@/lib/blog";
+import { POSTS, relatedPosts } from "@/lib/blog";
 import { MAX_DESCRIPTION, MAX_TITLE_BODY } from "@/lib/meta-fit";
 import { SITE_URL } from "@/lib/site";
 
@@ -32,6 +32,16 @@ function bodyLinks(body: string): string[] {
 const SIBLING_HOSTS = /^https:\/\/(([a-z0-9-]+\.)?suedeai\.(ai|org)|guitarhub\.org|suede\.social)(\/|$)/;
 
 describe("blog posts", () => {
+  it("links every guide from a peer when its category has multiple guides", () => {
+    const incoming = new Set(POSTS.flatMap((p) => relatedPosts(p).map((link) => link.slug)));
+    for (const post of POSTS) {
+      expect(relatedPosts(post)).not.toContain(post);
+      if (POSTS.some((p) => p.slug !== post.slug && p.category === post.category)) {
+        expect(incoming.has(post.slug), post.slug).toBe(true);
+      }
+    }
+  });
+
   it("has at least eight posts with unique slugs, titles and primary keywords", () => {
     expect(POSTS.length).toBeGreaterThanOrEqual(8);
     for (const key of ["slug", "title", "seoTitle", "description", "primaryKeyword"] as const) {

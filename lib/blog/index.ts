@@ -25,7 +25,9 @@ export function postPath(post: Pick<BlogPost, "slug">): string {
 
 /** Up to `n` other posts, same category first. */
 export function relatedPosts(post: BlogPost, n = 3): BlogPost[] {
-  const others = POSTS.filter((p) => p.slug !== post.slug);
+  // Start after this guide so older guides also receive links from their peers.
+  const index = POSTS.findIndex((p) => p.slug === post.slug);
+  const others = index < 0 ? POSTS : [...POSTS.slice(index + 1), ...POSTS.slice(0, index)];
   return [
     ...others.filter((p) => p.category === post.category),
     ...others.filter((p) => p.category !== post.category),

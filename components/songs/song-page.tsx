@@ -101,6 +101,29 @@ export function relatedSongs(song: Song, pool: Song[], max = 6): Song[] {
   return related;
 }
 
+/** A rehearsal cue from the actual notes in the untransposed arrangement. */
+export function PhrasePractice({ song }: { song: Song }) {
+  const opening = song.notes.slice(0, 4);
+  if (!opening.length) return null;
+  const longest = song.notes.reduce((best, note) => note.durBeats > best.durBeats ? note : best);
+  const pitch = midiToLabel(longest.midi);
+  return (
+    <Card>
+      <h2 className="text-xl">How to practice the melody of {song.title}</h2>
+      <p className="mt-3 max-w-3xl text-mut">
+        In this arrangement, start by playing {opening.map((note) => midiToLabel(note.midi)).join(", ")} on
+        the keyboard. Sing those pitches back, then add the opening syllables,
+        “{opening.map((note) => note.lyric).join(" · ")}”, in rhythm.
+      </p>
+      <p className="mt-3 max-w-3xl text-mut">
+        Listen for “{longest.lyric}” on {pitch}. Hold it for {longest.durBeats}{" "}
+        {longest.durBeats === 1 ? "beat" : "beats"}, one of the longest holds in this transcription.
+        If you move the melody to another key, keep the same syllables and beat lengths.
+      </p>
+    </Card>
+  );
+}
+
 /** The measured facts, as a readout. */
 export function SongStats({ song }: { song: Song }) {
   const f = songFacts(song);

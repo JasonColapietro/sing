@@ -40,6 +40,7 @@ async function pageFingerprint(slug: string): Promise<string> {
  * re-pin the fingerprint and date together.
  */
 const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
+  // 2026-11-30: each profile answers the named range question in its visible FAQ.
   // 2026-11-03: the closing card's heading asks how much of the singer's reported range the reader's
   // range covers, instead of repeating the button ("Test my range against ...") below it.
   // 2026-11-03: the nearest-reported-floors row skips voices already shown as similar-voice cards
@@ -52,12 +53,12 @@ const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
   // round 18: similar voices picked by nearest endpoints, the span histogram captioned;
   // round 20: similar voices ranked by range distance first, the label only breaking ties;
   // round 21: the similar-range FAQ states that rule, the songs card names the range pages and counts what it lists, and the closing line names what the comparison chart draws.
-  "olivia-rodrigo": { fingerprint: "7518f4067ab153c3", lastModified: "2026-11-03" },
-  "reba-mcentire": { fingerprint: "daec40beaa404784", lastModified: "2026-11-03" },
-  "alex-warren": { fingerprint: "43759fe2f45c1a65", lastModified: "2026-11-03" },
-  "sam-smith": { fingerprint: "07e1e71b64071977", lastModified: "2026-11-03" },
-  "arijit-singh": { fingerprint: "672066f91548524a", lastModified: "2026-11-03" },
-  adele: { fingerprint: "5bd0a97cd0167aba", lastModified: "2026-11-03" },
+  "olivia-rodrigo": { fingerprint: "9902cd5a8cc736ab", lastModified: "2026-11-30" },
+  "reba-mcentire": { fingerprint: "3ab23059214ef556", lastModified: "2026-11-30" },
+  "alex-warren": { fingerprint: "30b9225e201d0114", lastModified: "2026-11-30" },
+  "sam-smith": { fingerprint: "426b4fe7053527be", lastModified: "2026-11-30" },
+  "arijit-singh": { fingerprint: "3050424fc5f66d76", lastModified: "2026-11-30" },
+  adele: { fingerprint: "28b87544b80a698c", lastModified: "2026-11-30" },
 };
 
 describe("reviewed singer page freshness", () => {

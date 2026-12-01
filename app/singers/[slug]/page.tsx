@@ -223,7 +223,7 @@ function singerFaq(s: SingerRecord): SingerFaq {
   const high = midiToLabel(s.highMidi);
   if (isPending(s)) {
     return {
-      lede: `Our catalog reports ${s.name} from ${low} to ${high}; individual endpoint review is pending.`,
+      lede: `Suede Sing lists ${s.name} from ${low} to ${high} (${semis} semitones). Individual endpoint review is pending.`,
       items: [
         { q: `How high can ${s.name} sing?`, a: `Up to ${high} in this catalog; that upper endpoint is not a verified individual maximum.` },
         { q: `What is ${s.name}’s highest note?`, a: `${high} is the reported ceiling. No reviewed source here establishes it as ${s.name}’s highest note.` },
@@ -238,7 +238,7 @@ function singerFaq(s: SingerRecord): SingerFaq {
     ? "The catalog record does not independently establish"
     : "The reviewed sources do not independently establish";
   return {
-    lede: `The catalog lists ${low} to ${high} as a reported reference span, not an independently verified physiological limit.`,
+    lede: `Suede Sing lists ${s.name} from ${low} to ${high} as a reported reference span, not an independently verified physiological limit.`,
     items: [
       {
         q: `How high can ${s.name} sing?`,
@@ -296,6 +296,7 @@ export default async function SingerPage({
   const pageUrl = `${SITE_URL}/singers/${s.slug}`;
   const answer = queryAlignedDescription(s);
   const faq = singerFaq(s);
+  const rangeQuestion = `What is the vocal range of ${s.name}?`;
   // The atlas chapter profiling this singer; rosters are public, entry prose is Pro.
   const atlasChapter = ATLAS_CONTENTS.find((c) => c.singers.some((row) => row.slug === s.slug));
   const intent = searchIntentFor(s.slug);
@@ -361,7 +362,7 @@ export default async function SingerPage({
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
         isPartOf: { "@id": `${pageUrl}#webpage` },
-        mainEntity: faq.items.map((f) => ({
+        mainEntity: [{ q: rangeQuestion, a: faq.lede }, ...faq.items].map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -554,9 +555,7 @@ export default async function SingerPage({
               <p className="mt-3 max-w-3xl text-sm text-mut">
                 {evidenceParagraph(s, Boolean(evidence.reviewConfirmation))}
               </p>
-              {/* A confirmed record's sources predate the confirmation and were
-                  not part of a source review: say what they can't do, as the
-                  pending branch does. */}
+              {/* Catalog confirmation does not verify an individual source's endpoints. */}
               {evidence.reviewConfirmation && evidence.sources.length > 0 && (
                 <p className="mt-3 max-w-3xl text-xs text-dim">
                   These sources support only the claims named below. They do not verify
@@ -651,7 +650,7 @@ export default async function SingerPage({
 
         {/* The question families people search, in the same words as the FAQPage markup. */}
         <Card>
-          <h2 className="text-xl">{s.name}&rsquo;s highest note, lowest note and octaves</h2>
+          <h2 id="vocal-range" className="scroll-mt-24 text-xl">{rangeQuestion}</h2>
           <p className="mt-2 max-w-3xl text-sm text-mut">{faq.lede}</p>
           <div className="mt-4 max-w-3xl space-y-5">
             {/* On voice-type intent pages that question has its own card above. */}
