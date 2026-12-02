@@ -87,6 +87,13 @@ describe("robots.txt", () => {
     }
   });
 
+  it("states the content-signals policy on the wildcard group", () => {
+    const wildcard = rules.find((r) => r.userAgent === "*");
+    expect(wildcard?.other).toEqual({
+      "Content-Signal": "search=yes, ai-input=yes, ai-train=yes",
+    });
+  });
+
   it("points at the sitemap on the canonical origin", () => {
     expect(result.sitemap).toEqual([`${SITE_URL}/sitemap.xml`, `${SITE_URL}/ai-instructions-sitemap.xml`]);
   });
