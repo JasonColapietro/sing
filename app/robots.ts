@@ -65,7 +65,13 @@ const ACCESS = { allow: "/", disallow: "/api/" };
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", ...ACCESS },
+      {
+        userAgent: "*",
+        ...ACCESS,
+        // Cloudflare's content-signals directive: the same allow-all policy,
+        // stated as use permissions (search index, AI answers, training).
+        other: { "Content-Signal": "search=yes, ai-input=yes, ai-train=yes" },
+      },
       ...AI_CRAWLERS.map((userAgent) => ({ userAgent, ...ACCESS })),
     ],
     sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/ai-instructions-sitemap.xml`],
