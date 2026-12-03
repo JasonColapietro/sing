@@ -43,6 +43,7 @@ export const HEAD_TERM_OWNERS: Readonly<Record<string, string>> = {
   "online singing practice": "/",
   "online vocal coach": "/pro",
   "pitch training": "/studio",
+  "voice spectrogram": "/analyze",
   "voice analyzer": "/analyze",
   "vocal analyzer": "/analyze",
   "vocal warm up exercises": "/warmups",
@@ -94,9 +95,9 @@ export const ROUTE_KEYWORDS = {
     "suede voice app",
   ],
   "/analyze": [
+    "voice spectrogram",
     "voice analyzer",
     "vocal analyzer",
-    "voice spectrogram",
     "vocal tone analyzer",
     "singing harmonics",
     "voice frequency analyzer",
