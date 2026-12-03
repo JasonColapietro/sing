@@ -169,9 +169,8 @@ export default function AnalyzeClient() {
 
   return (
     <PageShell
-      kicker="Voice analyzer"
-      title="Live voice spectrogram and tone analyzer"
-      subtitle="A voice analyzer for singers: sing into your microphone to see your harmonics on a live spectrogram, read your tone, and track estimated vocal load. Free, with no time limit."
+      title="Voice analyzer for singers"
+      subtitle="Sing a note into your microphone to see its harmonics on a live spectrogram and track your estimated vocal load. Practice for free with no time limit."
       actions={
         <div className="flex items-center gap-2">
           {xpNote && <Pill tone="ok">{xpNote}</Pill>}
@@ -242,9 +241,11 @@ export default function AnalyzeClient() {
             <SpectrogramFigure className="h-[260px] sm:h-[320px]" />
           )}
           <p className="max-w-prose border-t border-line px-4 py-3 text-xs text-mut">
-            Time runs left to right, pitch bottom to top. Stacked lines are the
-            harmonics of one note; the stack jumping is a register change, and a
-            steady ripple is vibrato.
+            Time runs left to right, with higher frequencies toward the top.
+            Hold one note and change from “oo” to “ah” at the same volume.
+            If the pitch stays steady, the lines stay level. Watch which ones
+            darken as the vowel changes. Those harmonics are getting stronger,
+            changing the tone color, or timbre, you hear.
           </p>
         </Card>
 

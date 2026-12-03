@@ -11,7 +11,7 @@ export const metadata = withCanonicalOpenGraph({
   keywords: routeKeywords("/analyze"),
   title: ANALYZE_GUIDE.pageName,
   description:
-    "Voice spectrogram for singers: see your harmonics on a live spectrogram and track estimated vocal load. Free, no time limit; audio stays on your device.",
+    "Use this free voice analyzer to see your harmonics on a live spectrogram, compare vowel sounds and track estimated vocal load. Audio stays on your device.",
   alternates: { canonical: `${SITE_URL}/analyze` },
 });
 

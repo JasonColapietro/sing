@@ -941,10 +941,10 @@ export const STUDIO_GUIDE: GuideContent = {
 export const ANALYZE_GUIDE: GuideContent = {
   path: "/analyze",
   // The page's <title> without the site suffix; the WebPage JSON-LD name.
-  pageName: "Voice Spectrogram & Tone Analyzer Online",
-  heading: "What does a spectrogram show a singer?",
+  pageName: "Voice Analyzer and Live Spectrogram",
+  heading: "What does a vocal analyzer show when you sing?",
   answer:
-    "A spectrogram plots every frequency in your voice against time, so one sung note appears as a stack of horizontal lines: the fundamental at the bottom and its harmonics above. It shows the parts of singing you cannot hear from the inside: where a register changes, how fast a vibrato moves, and how much energy sits in the band that makes a voice carry.",
+    "A vocal analyzer shows how the frequencies in your voice change over time. On a live spectrogram, a steady sung note makes a stack of lines. The fundamental frequency sets the pitch, and the relative strength of the harmonics helps give each vowel its sound.",
   body: [
     "Pitch tells you which note. Everything else about how a voice sounds (bright or dark, thin or full, ringing or swallowed) comes from the relative strength of the harmonics above that note, and that is what a spectrogram makes visible. Two singers on the same pitch produce completely different pictures.",
     "The band around 3 kHz is worth knowing about. Many trained classical voices show a cluster of energy there, usually called the singer's formant, and it is the standard explanation for how one unamplified voice is heard over an orchestra. It is not a target to chase directly; it tends to appear as a by-product of an efficient, well-resonated tone.",
