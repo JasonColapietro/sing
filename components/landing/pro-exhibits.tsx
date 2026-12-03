@@ -6,7 +6,7 @@ import { TakeSample } from "@/components/pro/take-sample";
  *
  * A server component with no data imports (the bundle rule at the top of
  * lib/pro-inventory.ts). No price and no link: the teaser's own two buttons
- * are the ways on, and the homepage states the price once, on the first of
+ * are the ways on, and the homepage states the prices just above
  * them (pro-claims.test.tsx). The books are not drawn here: the teaser's
  * list already names them, and two cover cards pushed the room directory a
  * screen further down a phone.

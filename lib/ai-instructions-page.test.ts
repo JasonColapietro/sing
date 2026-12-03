@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { ORG_NODE, ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
-import { PRICING, SOLD_OUT_PLANS, formatPrice, proHeadline } from "@/lib/pro-shared";
+import { PRICING, formatPrice, proHeadline } from "@/lib/pro-shared";
 
 const html = readFileSync(new URL("../public/ai-instructions.html", import.meta.url), "utf8");
 const sitemap = readFileSync(
@@ -88,8 +88,7 @@ describe("/ai-instructions static page", () => {
     expect(text).toContain("The pitch studio, the vocal range test and the recorder are free with no limit.");
     expect(text).toContain(`has ${FREE_DAILY_MINUTES} free minutes a day`);
     expect(text).toContain(`Suede Pro is ${proHeadline()}`);
-    expect(SOLD_OUT_PLANS).toContain("monthly");
-    expect(text).toContain(`the ${formatPrice(PRICING.monthly.amount)} monthly plan is sold out`);
+    expect(text).toContain(`Monthly membership is ${formatPrice(PRICING.monthly.amount)} a month for signups through December 31, 2026 (Eastern time)`);
     expect(html).toMatch(/<a href="https:\/\/sing\.suedeai\.ai\/pro">[^<]+<\/a>/);
     expect(html).not.toContain("\u2014");
   });

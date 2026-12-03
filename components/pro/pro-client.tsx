@@ -12,6 +12,7 @@ import {
   clearStartedCheckout,
   confirmCheckout,
   getProState,
+  isCheckoutPending,
   isCheckoutSessionId,
   isDefinitiveRejection,
   openBillingPortal,
@@ -29,9 +30,10 @@ import {
 } from "@/lib/pro";
 import {
   formatPrice,
+  getProFaq,
+  isPlanOnSale,
   PORTAL_RETURN_PARAM,
   PRICING,
-  PRO_FAQ,
   type CheckoutPlan,
 } from "@/lib/pro-shared";
 import { SITE_URL } from "@/lib/site";
@@ -46,31 +48,26 @@ import {
   TOTAL_WORDS,
 } from "@/lib/pro-inventory";
 import { UnlockStack } from "./unlock-stack";
+import { useMonthlySignupOpen } from "./use-monthly-signup";
 
 /**
  * The purchase objections this repo can answer, under the buy card: the
- * price and that it is paid once, what stays free, and how Pro reaches a
- * second browser. Each is a PRO_FAQ entry, question and answer word for word
+ * available prices, what stays free, and how Pro reaches a
+ * second browser. Each is a shared FAQ entry, question and answer word for word
  * (picked by id, never by retyping the question), so nothing new is claimed.
  */
 const BUY_ANSWER_IDS = ["price", "stays-free", "devices"];
-const BUY_ANSWERS = BUY_ANSWER_IDS.flatMap((id) => PRO_FAQ.filter((item) => item.id === id));
-/**
- * The rest, for the "Fair questions" section further down. A free visitor
- * reads the three above at the card; printing them again there made the page
- * longer and answered nothing new. An owner gets OWNER_ANSWERS instead. The
- * FAQPage markup carries all of PRO_FAQ
- * either way (app/pro/page.tsx), and every answer is on the page, as Google
- * asks of marked-up answers: the card's are in disclosures.
- */
-const LATER_ANSWERS = PRO_FAQ.filter((item) => !BUY_ANSWER_IDS.includes(item.id));
 /**
  * An owner's questions: how Pro works for them, with none of the purchase
  * ones (the price, what stays free, whether Pro is needed, what an upgrade
  * brings). Their answers sold what the owner already has.
  */
 const OWNER_ANSWER_IDS = ["voice-uploaded", "devices", "sync"];
-const OWNER_ANSWERS = OWNER_ANSWER_IDS.flatMap((id) => PRO_FAQ.filter((item) => item.id === id));
+
+const lifetimePrice = formatPrice(PRICING.lifetime.amount);
+const monthlyPrice = formatPrice(PRICING.monthly.amount);
+const monthlyLabel = `Subscribe for ${monthlyPrice}/month`;
+const monthlyTerms = "Renews monthly until you cancel. Join through December 31, 2026 (Eastern time).";
 
 /**
  * Numbers first, feature names second.
@@ -134,7 +131,7 @@ type BuySpot = "hero" | "card" | "end" | "bar";
 type Task =
   | { kind: "idle" }
   | { kind: "working" }
-  /** `ref` is the checkout session id, shown only when someone has paid and confirmation still failed. */
+  /** A checkout reference for recovery or support when payment is unresolved. */
   | { kind: "error"; message: string; ref?: string };
 
 function messageOf(error: unknown, fallback: string): string {
@@ -193,7 +190,7 @@ function openRestore() {
 export type CheckoutLanding =
   | { kind: "portal" }
   | { kind: "confirm"; sessionId: string; fromUrl: boolean; marked: boolean }
-  /** A checkout this browser began and never returned from: resolved quietly. */
+  /** A checkout this browser began and never returned from. */
   | { kind: "started"; sessionId: string; marked: boolean }
   | { kind: "cancelled" | "unreferenced" | "none"; marked: boolean };
 
@@ -224,9 +221,8 @@ export function readCheckoutLanding(
     return { kind: "unreferenced", marked };
   }
   // A plain visit after a checkout this browser began and never came back
-  // from. Resolved without a word (resolveStartedCheckout) unless Stripe
-  // says it was paid: the buyer may be on Stripe's page in another tab, or
-  // may have simply closed it.
+  // from. Check before offering another payment: the buyer may have paid
+  // in a different tab, or may have simply closed it.
   if (isCheckoutSessionId(started)) {
     return { kind: "started", sessionId: started, marked };
   }
@@ -643,16 +639,26 @@ export function checkEndingPlan(
 
 export function ProClient({
   pack,
+  initialMonthlyOpen = false,
 }: {
   /** The showcase's pro pack card, rendered on the server (app/pro/page.tsx). */
   pack?: ReactNode;
+  initialMonthlyOpen?: boolean;
 }) {
   const pro = useProState();
-  // Lifetime is the only plan on sale, so there is no toggle to set this.
-  const [billing] = useState<CheckoutPlan>("lifetime");
+  const monthlyOpen = useMonthlySignupOpen(initialMonthlyOpen);
+  const faq = getProFaq(monthlyOpen);
+  const buyAnswers = BUY_ANSWER_IDS.flatMap((id) => faq.filter((item) => item.id === id));
+  const laterAnswers = faq.filter((item) => !BUY_ANSWER_IDS.includes(item.id));
+  const ownerAnswers = OWNER_ANSWER_IDS.flatMap((id) => faq.filter((item) => item.id === id));
   const [welcome, setWelcome] = useState<Welcome | null>(null);
   const justUpgraded = welcome !== null;
-  const [checkout, setCheckout] = useState<Task>({ kind: "idle" });
+  const [checkout, setCheckout] = useState<Task | { kind: "checking-started" }>({ kind: "idle" });
+  // Event replay can deliver a click before the first recovery effect runs.
+  const landingReady = useRef(false);
+  const landingRead = useRef(false);
+  const checkingSession = useRef<string | null>(null);
+  const confirming = checkout.kind === "working" || checkout.kind === "checking-started";
   const [portal, setPortal] = useState<Task>({ kind: "idle" });
   // A note about the address /pro opened with that confirms nothing: a
   // cancelled checkout, or a success address without a usable session id.
@@ -662,7 +668,8 @@ export function ProClient({
   // Between the buy tap and Stripe's page. Kept apart from `checkout`, whose
   // "working" state means a payment is being confirmed: before a card has
   // been entered, nobody should read that a payment is being confirmed.
-  const [opening, setOpening] = useState(false);
+  const [openingPlan, setOpeningPlan] = useState<CheckoutPlan | null>(null);
+  const opening = openingPlan !== null;
   // Which buy button was pressed, so a failed start is answered beside the
   // button that failed rather than beside every buy button on the page.
   const [buySpot, setBuySpot] = useState<BuySpot>("card");
@@ -673,7 +680,6 @@ export function ProClient({
   // app/api/redeem). It is not a plan with renewals or anything to cancel,
   // and its holder is the free singer most ready to keep Pro for life.
   const onPass = pro.active && pro.status === "trialing";
-  const lifetimePurchase = billing === "lifetime";
   const subscriptionPlan =
     !onPass && (pro.plan === "monthly" || pro.plan === "annual");
   // A subscription set to end, as last cached. The lifetime offer waits for
@@ -683,7 +689,7 @@ export function ProClient({
   // under the confirmation. A reply that lands after the purchase is dropped
   // anyway (lib/pro.ts revalidatePro).
   const endingAsCached =
-    pro.active && subscriptionPlan && pro.cancelAtPeriodEnd && checkout.kind !== "working";
+    pro.active && subscriptionPlan && pro.cancelAtPeriodEnd && !confirming;
   const [endingCheckedFrom, setEndingCheckedFrom] = useState<number | null>(null);
   useEffect(() => {
     if (!endingAsCached) return;
@@ -705,18 +711,39 @@ export function ProClient({
   // page must not offer them a second $79 button under "your payment went
   // through".
   const paidButUnconfirmed = checkout.kind === "error" && Boolean(checkout.ref);
-  const price = formatPrice(PRICING[billing].amount);
-  const priceUnit = lifetimePurchase ? "one time" : "per month";
-  const priceNote = lifetimePurchase
-    ? "One payment. Lifetime Pro. No renewal."
-    : `Keep the ${formatPrice(PRICING.monthly.amount)} monthly price while your subscription remains active. Cancel anytime.`;
-  // The price and the no-renewal line sit on the card; the blurb names the offer.
-  const plansBlurb = `Early Access is the lifetime plan. The ${formatPrice(PRICING.monthly.amount)} monthly plan is sold out.`;
+  const showMonthly = monthlyOpen && (!pro.active || onPass) && !paidButUnconfirmed;
   const periodEnd = longDate(pro.currentPeriodEnd);
   // Whether the showcase's charts are drawing this visitor's own record: the
   // hero's jump link promises "your own voice" only when they are.
   const ownVoice = useOwnVoice(pro.active);
   const showsOwnVoice = ownVoice.tallies !== null || ownVoice.history !== null;
+
+  const checkStarted = useCallback(async (sessionId: string) => {
+    if (checkingSession.current === sessionId) return;
+    checkingSession.current = sessionId;
+    landingReady.current = false;
+    setCheckout({ kind: "checking-started" });
+    const result = await resolveStartedCheckout(sessionId);
+    if (checkingSession.current !== sessionId) return;
+    checkingSession.current = null;
+    if (result === "processing" || result === "unverified") {
+      setCheckout({
+        kind: "error",
+        message: result === "processing"
+          ? "Your earlier payment is still pending. Reload this page to check again."
+          : "We couldn't check your earlier payment. Check your connection and reload this page to try again.",
+        ref: sessionId,
+      });
+      revealPlans();
+      return;
+    }
+    landingReady.current = true;
+    setCheckout({ kind: "idle" });
+    if (result === "active") {
+      setWelcome("purchase");
+      revealPlans();
+    }
+  }, []);
 
   // Stripe returns to /pro?checkout=success&session_id=… — confirm the
   // session with the API, then strip the query so a refresh stays clean.
@@ -730,12 +757,17 @@ export function ProClient({
   // retries, and a confirmed purchase, which that browser cannot store either,
   // confirms again rather than coming back as a $79 button.
   useEffect(() => {
+    // A return consumes URL markers. Effect replay must use its original
+    // result instead of opening another confirmation against the parked id.
+    if (landingRead.current) return;
+    landingRead.current = true;
     const landing = readCheckoutLanding(
       window.location.search,
       pendingCheckout(),
       startedCheckout(),
     );
     const clearAddress = () => window.history.replaceState({}, "", "/pro");
+    landingReady.current = landing.kind !== "started" && landing.kind !== "confirm";
     // Back from the Stripe billing portal: a cancellation or a card update
     // just changed the subscription, so re-check now rather than within the
     // usual 12-hour window. useProState re-renders the plan line from it.
@@ -748,15 +780,9 @@ export function ProClient({
     // Stripe returns to the top of the page, where the hero's buttons lead
     // away, while every message about the purchase renders in the plans
     // section several screens down: revealPlans at each of those moments.
-    // A checkout this browser began and never returned from: one quiet
-    // question to Stripe. Nothing on the page changes unless it was paid,
-    // in which case Pro arrives with the same welcome a return gets.
     if (landing.kind === "started") {
-      void resolveStartedCheckout(landing.sessionId).then((state) => {
-        if (!state?.active) return;
-        setWelcome("purchase");
-        revealPlans();
-      });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the earlier checkout is only known from browser storage after hydration
+      void checkStarted(landing.sessionId);
       return;
     }
 
@@ -766,7 +792,6 @@ export function ProClient({
       // browser began is over.
       if (landing.kind === "cancelled") clearStartedCheckout();
       if (landing.kind === "none") return;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the checkout outcome only exists in the URL, so it can only be read after hydration
       setReturnNote(landing.kind);
       if (landing.kind === "cancelled") revealBuy();
       else revealPlans();
@@ -781,18 +806,20 @@ export function ProClient({
     confirmCheckout(sessionId)
       .then((state) => {
         if (state.active) {
+          landingReady.current = true;
           setCheckout({ kind: "idle" });
           setWelcome("purchase");
           revealPlans();
           return;
         }
-        if (state.status === "processing") {
+        if (isCheckoutPending(state.status)) {
           // The card is still being processed: not a refusal, not yet a
           // purchase. The id stays parked, and the note says what a reload
           // does, the same as for a check Stripe could not answer.
           setCheckout({
             kind: "error",
-            message: confirmFailureMessage(new Error("processing"), parked).message,
+            message: "Stripe hasn't confirmed your payment yet. Reload this page and we'll try again." +
+              (parked ? "" : " This browser isn't saving site data. Keep the checkout reference below."),
             ref: sessionId,
           });
           revealPlans();
@@ -821,7 +848,7 @@ export function ProClient({
         setCheckout({ kind: "error", message: failure.message, ref: sessionId });
         revealPlans();
       });
-  }, []);
+  }, [checkStarted]);
 
   // "Already have Pro?" links and the emailed Pro key land on /pro#restore.
   // The prerendered page holds the free unlock form there, so the browser
@@ -846,32 +873,55 @@ export function ProClient({
   // Stripe…" and disabled.
   useEffect(() => {
     const onShow = (event: PageTransitionEvent) => {
-      if (event.persisted) setOpening(false);
+      if (!event.persisted) return;
+      setOpeningPlan(null);
+      const sessionId = startedCheckout();
+      if (sessionId) void checkStarted(sessionId);
     };
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
-  }, []);
+  }, [checkStarted]);
 
   // The buy buttons stay focusable while busy (aria-disabled, not disabled):
   // a disabled button drops focus to the page, so after a failed start the
   // next Tab skipped the retry. The press is ignored here instead.
-  const buyBusy = opening || checkout.kind === "working";
-  const goPro = useCallback(async (from: BuySpot = "card") => {
-    if (buyBusy) return;
+  const buyBusy = opening || confirming;
+  const goPro = useCallback(async (from: BuySpot, plan: CheckoutPlan) => {
+    if (buyBusy || !landingReady.current) return;
     setBuySpot(from);
-    setOpening(true);
+    if (plan === "monthly" && !isPlanOnSale("monthly")) {
+      setCheckout({ kind: "error", message: "Monthly signups have closed. No checkout was started." });
+      return;
+    }
+    setOpeningPlan(plan);
     setCheckout({ kind: "idle" });
     setReturnNote(null);
     try {
-      await startCheckout(billing);
+      await startCheckout(plan);
     } catch (error) {
-      setOpening(false);
+      setOpeningPlan(null);
       setCheckout({
         kind: "error",
         message: messageOf(error, "Could not start checkout."),
       });
     }
-  }, [billing, buyBusy]);
+  }, [buyBusy]);
+
+  function monthlyButton(spot: BuySpot) {
+    if (!showMonthly) return null;
+    return (
+      <Button
+        variant="violet"
+        size={spot === "card" ? "md" : "lg"}
+        className={spot === "card" ? "w-full" : undefined}
+        onClick={() => goPro(spot, "monthly")}
+        aria-disabled={buyBusy || undefined}
+        {...BUY_ANCHOR}
+      >
+        {openingPlan === "monthly" && buySpot === spot ? "Opening Stripe…" : monthlyLabel}
+      </Button>
+    );
+  }
 
   /**
    * The buy button and what sits under it, for a free singer, a pass holder
@@ -890,14 +940,14 @@ export function ProClient({
         </p>
       ) : (
         <Button
-          variant="violet"
+          variant={showMonthly ? "outline" : "violet"}
           size="md"
           className="w-full"
-          onClick={() => goPro("card")}
+          onClick={() => goPro("card", "lifetime")}
           aria-disabled={buyBusy || undefined}
           {...BUY_ANCHOR}
         >
-          {opening
+          {openingPlan === "lifetime" && buySpot === "card"
             ? "Opening Stripe…"
             : checkout.kind === "working"
               ? "Confirming payment…"
@@ -933,7 +983,7 @@ export function ProClient({
             onClick={openRestore}
             className="underline decoration-line2 underline-offset-4 hover:text-ink"
           >
-            Your Pro key unlocks other browsers
+            Already have Pro? Restore access with your key
           </a>
         )}
       </p>
@@ -1066,17 +1116,18 @@ export function ProClient({
                     {/* The priced button buys: it opens Stripe, as the card's does.
                         While a charge awaits confirmation it only jumps to the
                         card, which explains what to do. */}
-                    {lifetimePurchase && !paidButUnconfirmed ? (
+                    {monthlyButton("hero")}
+                    {!paidButUnconfirmed ? (
                       <Button
-                        variant="violet"
+                        variant={showMonthly ? "outline" : "violet"}
                         size="lg"
-                        onClick={() => goPro("hero")}
+                        onClick={() => goPro("hero", "lifetime")}
                         aria-disabled={buyBusy || undefined}
                         {...BUY_ANCHOR}
                       >
-                        {opening && buySpot === "hero"
+                        {openingPlan === "lifetime" && buySpot === "hero"
                           ? "Opening Stripe…"
-                          : `Get lifetime Pro: ${price} once`}
+                          : `Get lifetime Pro: ${lifetimePrice} once`}
                       </Button>
                     ) : (
                       // A plain anchor: see jumpInPage.
@@ -1097,6 +1148,7 @@ export function ProClient({
                       or keep practicing free
                     </Link>
                   </div>
+                  {showMonthly && <p className="order-1 mt-2 text-sm text-mut sm:order-2">{monthlyTerms}</p>}
                   {checkout.kind === "error" && !checkout.ref && buySpot === "hero" && (
                     <p
                       role="alert"
@@ -1156,16 +1208,22 @@ export function ProClient({
               <div>
                 <SectionLabel hairline className="mb-4">Pricing</SectionLabel>
                 <h2 className="max-w-2xl text-2xl sm:text-3xl">
-                  One plan, for life.
+                  {pro.active ? "Your Pro membership" : monthlyOpen ? "Monthly or lifetime Pro" : "One plan, for life."}
                 </h2>
-                <p className="mt-3 max-w-xl text-mut">{plansBlurb}</p>
+                {!pro.active && (
+                  <p className="mt-3 max-w-xl text-mut">
+                    {monthlyOpen
+                      ? "Both plans unlock the same practice tools."
+                      : "New monthly signups are closed. Lifetime access is available."}
+                  </p>
+                )}
               </div>
             </div>
           )}
 
-          {checkout.kind === "working" && !justUpgraded && (
-            <p className="mx-auto mt-8 max-w-2xl rounded-xl border border-violet/40 bg-panel px-4 py-3 text-center text-sm text-mut">
-              Confirming your payment with Stripe…
+          {confirming && !justUpgraded && (
+            <p role="status" className="mx-auto mt-8 max-w-2xl rounded-xl border border-violet/40 bg-panel px-4 py-3 text-center text-sm text-mut">
+              {checkout.kind === "checking-started" ? "Checking your earlier checkout…" : "Confirming your payment with Stripe…"}
             </p>
           )}
           {checkout.kind === "error" && (
@@ -1210,9 +1268,6 @@ export function ProClient({
             </p>
           )}
 
-          {/* One plan on sale, so no purchase toggle: the struck-through
-              Monthly option beside it read as a broken control. The plans
-              blurb names the sold-out plan once. */}
           <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2">
             {/* The louder card, first in the source and on screen at every
                 width with no CSS order, so Tab order and screen order agree;
@@ -1227,9 +1282,7 @@ export function ProClient({
               <span id={buyHeadingId} className="sr-only">
                 {pro.active
                   ? "Your Suede Pro access"
-                  : lifetimePurchase
-                    ? "Suede Pro lifetime"
-                    : "Suede Pro monthly"}
+                  : monthlyOpen ? "Suede Pro plans" : "Suede Pro lifetime"}
               </span>
               <div
                 aria-hidden
@@ -1254,33 +1307,37 @@ export function ProClient({
                   </div>
                   <p className="mt-1.5 text-sm text-mut">
                     {onPass
-                      ? "Free for 30 days, with nothing to cancel. Keep Pro for life below."
+                      ? showMonthly
+                        ? "Free for 30 days. If you want to keep Pro, choose a membership below."
+                        : "Free for 30 days, with nothing to cancel. Keep Pro for life below."
                       : pro.plan === "lifetime"
                         ? "No subscription. No renewal. Yours for life."
                         : "Manage or cancel it below."}
                   </p>
                 </>
               ) : (
-                <>
+                <div id="monthly" className="scroll-mt-24">
+                  {showMonthly && (
+                    <div className="my-4 border-b border-line pb-5">
+                      <p className="text-sm text-mut">{monthlyTerms}</p>
+                      <div className="mt-3">{monthlyButton("card")}</div>
+                    </div>
+                  )}
                   <div className="mt-3 flex items-baseline gap-2">
                     <span className="tabular font-mono text-5xl text-violet-ink sm:text-6xl">
-                      {price}
+                      {lifetimePrice}
                     </span>
-                    <span className="text-sm text-mut">{priceUnit}</span>
+                    <span className="text-sm text-mut">one time</span>
                   </div>
-                  <p className="mt-1.5 text-sm text-mut">{priceNote}</p>
-                </>
+                  <p className="mt-1.5 text-sm text-mut">One payment. Lifetime Pro. No renewal.</p>
+                </div>
               )}
               {/* The button sits under the price and above the list: every
                   priced ask on the site lands on this card, and with the
                   bullets first the button sat below a phone's fold. */}
               {!pro.active && (
                 <div className="mt-5">
-                  {buyControls(
-                    lifetimePurchase
-                      ? `Get lifetime Pro: ${price} once`
-                      : `Go Pro: ${price}/month`,
-                  )}
+                  {buyControls(`Get lifetime Pro: ${lifetimePrice} once`)}
                 </div>
               )}
               <p className="mt-6 text-sm text-mut">
@@ -1324,11 +1381,15 @@ export function ProClient({
                             Checkout cancelled. Nothing was charged, and your Pro access is unchanged.
                           </p>
                         )}
-                        {buyControls(
-                          lifetimePurchase
-                            ? `Keep Pro for life: ${price} once`
-                            : `Go Pro: ${price}/month`,
+                        {showMonthly && (
+                          <div id="monthly" className="mb-4 scroll-mt-24">
+                            <p className="mb-2 text-sm text-mut">
+                              If you subscribe during your free pass, billing starts now. {monthlyTerms}
+                            </p>
+                            {monthlyButton("card")}
+                          </div>
                         )}
+                        {buyControls(`Keep Pro for life: ${lifetimePrice} once`)}
                       </div>
                     )}
                     {subscriptionPlan && (
@@ -1396,7 +1457,7 @@ export function ProClient({
             <div className="mx-auto mt-8 max-w-4xl">
               <h3 className="text-lg">Before you pay</h3>
               <div className="mt-3 grid gap-3">
-                {BUY_ANSWERS.map((item) => (
+                {buyAnswers.map((item) => (
                   <details
                     key={item.id}
                     className="rounded-2xl border border-line bg-panel px-5 py-1"
@@ -1540,7 +1601,7 @@ export function ProClient({
             {pro.active ? "Your data and your devices" : "Before you decide"}
           </h2>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {(pro.active ? OWNER_ANSWERS : LATER_ANSWERS).map((item) => (
+            {(pro.active ? ownerAnswers : laterAnswers).map((item) => (
               <div
                 key={item.id}
                 className="rounded-2xl border border-line bg-panel p-5 sm:p-6"
@@ -1563,24 +1624,23 @@ export function ProClient({
             The pitch meter, range test and recorder stay free, with no clock.
           </p>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            {monthlyButton("end")}
             {showPurchaseOptions && !paidButUnconfirmed ? (
               // The page's last word is a real buy button, not a jump back
               // up: a reader who got this far has passed the chapter lists,
               // the table and the FAQ, and the card is several screens above.
               <Button
-                variant="violet"
+                variant={showMonthly ? "outline" : "violet"}
                 size="lg"
-                onClick={() => goPro("end")}
+                onClick={() => goPro("end", "lifetime")}
                 aria-disabled={buyBusy || undefined}
                 {...BUY_ANCHOR}
               >
-                {opening
+                {openingPlan === "lifetime" && buySpot === "end"
                   ? "Opening Stripe…"
                   : onPass || lapsing
-                    ? `Keep Pro for life: ${price} once`
-                    : lifetimePurchase
-                      ? `Get lifetime Pro: ${price} once`
-                      : `Go Pro: ${price}/month`}
+                    ? `Keep Pro for life: ${lifetimePrice} once`
+                    : `Get lifetime Pro: ${lifetimePrice} once`}
               </Button>
             ) : (
               <LinkButton
@@ -1609,8 +1669,9 @@ export function ProClient({
           <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
             {showPurchaseOptions && (
               <>
-                One payment
-                <span className="mx-2 text-line2">·</span>Never renews
+                {showMonthly
+                  ? <>{onPass && "If you subscribe during your free pass, billing starts now. "}{monthlyTerms}</>
+                  : <>One payment<span className="mx-2 text-line2">·</span>Never renews</>}
                 <span className="mx-2 text-line2">·</span>
               </>
             )}
@@ -1633,16 +1694,25 @@ export function ProClient({
           proActive: pro.active,
           paidButUnconfirmed,
           justUpgraded,
-          confirming: checkout.kind === "working",
+          confirming,
         })}
-        label={`Get lifetime Pro: ${price} once`}
+        label={showMonthly ? "See monthly and lifetime plans" : `Get lifetime Pro: ${lifetimePrice} once`}
         busy={buyBusy}
         error={
           checkout.kind === "error" && !checkout.ref && buySpot === "bar"
             ? checkout.message
             : null
         }
-        onBuy={() => goPro("bar")}
+        onBuy={() => {
+          if (buyBusy) return;
+          if (showMonthly) {
+            const card = document.getElementById("buy");
+            card?.focus({ preventScroll: true });
+            card?.scrollIntoView({ block: "start" });
+          } else {
+            void goPro("bar", "lifetime");
+          }
+        }}
       />
     </main>
   );

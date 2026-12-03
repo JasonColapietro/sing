@@ -49,10 +49,10 @@ function state(overrides: Partial<ProState> = {}): ProState {
 }
 
 /** The props /pro hands the bar for an entitlement. */
-function barFor(pro: ProState) {
+function barFor(pro: ProState, initialMonthlyOpen = false) {
   proState.current = pro;
   bar.props.length = 0;
-  renderToStaticMarkup(<ProClient />);
+  renderToStaticMarkup(<ProClient initialMonthlyOpen={initialMonthlyOpen} />);
   expect(bar.props).toHaveLength(1);
   return bar.props[0];
 }
@@ -102,6 +102,10 @@ describe("what the buy bar watches on /pro", () => {
 });
 
 describe("who the page lets the buy bar follow", () => {
+  it("directs a free visitor to both plans during holiday signup", () => {
+    expect(barFor(state(), true).label).toBe("See monthly and lifetime plans");
+  });
+
   it("a free visitor, with the price read from PRICING", () => {
     const props = barFor(state());
     expect(props.enabled).toBe(true);

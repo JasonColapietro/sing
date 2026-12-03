@@ -3,9 +3,10 @@ import { PackSample } from "@/components/pro/pack-sample";
 import { AUTHOR_ID, AUTHOR_NODE } from "@/lib/author";
 import { withCanonicalOpenGraph } from "@/lib/og";
 import {
-  formatPrice,
+  getProFaq,
+  isPlanOnSale,
+  MONTHLY_SIGNUP_END,
   PRICING,
-  PRO_FAQ,
   type CheckoutPlan,
 } from "@/lib/pro-shared";
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
@@ -14,11 +15,13 @@ import { routeKeywords } from "@/lib/keywords";
 import { FREE_STUDIO_OFFER } from "@/lib/web-app-schema";
 
 const PRO_TITLE = "Online Vocal Coach for Singers: Suede Pro";
+// Re-evaluate signup availability on the first request after the deadline.
+export const dynamic = "force-dynamic";
 
 export const metadata = withCanonicalOpenGraph({
   keywords: routeKeywords("/pro"),
   title: PRO_TITLE,
-  description: `Online vocal coach for singers: the full adaptive plan, per-note analytics, take analysis and two books on top of the free studio. ${formatPrice(PRICING.lifetime.amount)} once, for life.`,
+  description: "See Suede Pro membership options for an online vocal coach, personalized daily singing lessons, per-note feedback and two vocal training books.",
   alternates: { canonical: `${SITE_URL}/pro` },
   // Declared, with no `images`: the helper then leaves the sitewide card out
   // and Next attaches the route's own opengraph-image.tsx beside this file
@@ -27,7 +30,7 @@ export const metadata = withCanonicalOpenGraph({
   openGraph: { type: "website" },
 });
 
-function offerFor(plan: CheckoutPlan) {
+function offerFor(plan: CheckoutPlan, monthlyOpen: boolean) {
   const { amount } = PRICING[plan];
   // Schema wants a plain decimal string, so "79" is written "79.00" here even
   // though the page shows it without the cents.
@@ -42,29 +45,20 @@ function offerFor(plan: CheckoutPlan) {
     description:
       plan === "lifetime"
         ? "One payment for lifetime access. No renewal."
-        : // Legacy subscribers renew at their own (older) price, so the
-          // renewal clause names no amount; the price field still carries 4.99.
-          "Sold out. Existing subscribers keep renewing at the price they signed up at.",
-    // Google reads Offer.price directly. A UnitPriceSpecification for the
-    // monthly plan triggers an unsupported-type warning in Rich Results Test;
-    // the offer's name and description retain its monthly, sold-out status.
+        : monthlyOpen
+          ? "Sign up through December 31, 2026 (Eastern time). Billed monthly until canceled."
+          : "Monthly signups are closed. Existing subscribers keep their rate.",
     price,
     priceCurrency: "USD",
     availability:
-      plan === "monthly"
+      plan === "monthly" && !monthlyOpen
         ? "https://schema.org/SoldOut"
         : "https://schema.org/InStock",
+    ...(plan === "monthly" && monthlyOpen ? { availabilityEnds: new Date(MONTHLY_SIGNUP_END).toISOString() } : {}),
   };
 }
 
-/** Lifetime is the only purchasable offer; monthly is listed as SoldOut. */
-const OFFERS = [offerFor("monthly"), offerFor("lifetime")];
-
-/**
- * The machine-readable price: both read PRICING, and the FAQ is built from
- * PRO_FAQ, the array the page displays, so the markup cannot drift.
- */
-const PRO_JSON_LD = {
+const proJsonLd = (monthlyOpen: boolean) => ({
   "@context": "https://schema.org",
   "@graph": [
     // The publisher, spelled out rather than pointed at. Every template on
@@ -129,32 +123,33 @@ const PRO_JSON_LD = {
       // on both ends, and neither this node nor /#app is either one.
       isPartOf: { "@id": `${SITE_URL}/#app` },
       url: `${SITE_URL}/pro`,
-      offers: OFFERS,
+      offers: [offerFor("monthly", monthlyOpen), offerFor("lifetime", monthlyOpen)],
     },
     {
       "@type": "FAQPage",
       "@id": `${SITE_URL}/pro#faq`,
       isPartOf: { "@id": `${SITE_URL}/pro#webpage` },
-      mainEntity: PRO_FAQ.map((item) => ({
+      mainEntity: getProFaq(monthlyOpen).map((item) => ({
         "@type": "Question",
         name: item.q,
         acceptedAnswer: { "@type": "Answer", text: item.a },
       })),
     },
   ],
-};
+});
 
 export default function ProPage() {
+  const monthlyOpen = isPlanOnSale("monthly");
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(PRO_JSON_LD) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(proJsonLd(monthlyOpen)) }}
       />
       {/* The pack card is rendered here, on the server, and handed in as a
           node: it reads the exercise catalogue, which the page's client
           bundle does not carry (components/pro/pack-sample.tsx). */}
-      <ProClient pack={<PackSample />} />
+      <ProClient pack={<PackSample />} initialMonthlyOpen={monthlyOpen} />
     </>
   );
 }

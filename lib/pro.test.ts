@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   clearStartedCheckout,
   confirmCheckout,
+  getProState,
   isCheckoutSessionId,
   isDefinitiveRejection,
   NETWORK_ERROR_MESSAGE,
@@ -337,24 +338,25 @@ describe("a checkout this browser began and may never return from", () => {
     const stored = stubStorage({ [STARTED]: "cs_test_paid" });
     const fetch = vi.fn(answer(200, paid));
     vi.stubGlobal("fetch", fetch);
-    const state = await resolveStartedCheckout("cs_test_paid");
-    expect(state?.active).toBe(true);
-    expect(state?.proKey).toBe("suede-pro_paid");
+    expect(await resolveStartedCheckout("cs_test_paid")).toBe("active");
+    expect(getProState()).toMatchObject({ active: true, proKey: "suede-pro_paid" });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(stored.has(STARTED)).toBe(false);
   });
 
   it("keeps an open or processing session for the next visit, and forgets any other", async () => {
-    for (const [status, kept] of [
-      ["open", true],
-      ["processing", true],
-      ["expired", false],
-      ["canceled", false],
-      [null, false],
+    for (const [status, result, kept] of [
+      ["open", "unpaid", true],
+      ["processing", "processing", true],
+      ["incomplete", "processing", true],
+      ["incomplete_expired", "unpaid", false],
+      ["expired", "unpaid", false],
+      ["canceled", "unpaid", false],
+      [null, "unpaid", false],
     ] as const) {
       const stored = stubStorage({ [STARTED]: "cs_test_wait" });
       vi.stubGlobal("fetch", answer(200, { ...paid, active: false, proKey: null, status }));
-      expect(await resolveStartedCheckout("cs_test_wait"), String(status)).toBeNull();
+      expect(await resolveStartedCheckout("cs_test_wait"), String(status)).toBe(result);
       expect(stored.has(STARTED), String(status)).toBe(kept);
     }
   });
@@ -362,24 +364,24 @@ describe("a checkout this browser began and may never return from", () => {
   it("never lets an old answer wipe a newer checkout begun while it was asked", async () => {
     const stored = stubStorage({ [STARTED]: "cs_test_newer" });
     vi.stubGlobal("fetch", answer(200, { ...paid, active: false, proKey: null, status: "expired" }));
-    expect(await resolveStartedCheckout("cs_test_older")).toBeNull();
+    expect(await resolveStartedCheckout("cs_test_older")).toBe("unpaid");
     expect(stored.get(STARTED)).toBe("cs_test_newer");
   });
 
   it("forgets a refused id, and keeps one Stripe could not be asked about", async () => {
     let stored = stubStorage({ [STARTED]: "cs_test_refused" });
     vi.stubGlobal("fetch", answer(400, { error: "Provide a checkout session id." }));
-    expect(await resolveStartedCheckout("cs_test_refused")).toBeNull();
+    expect(await resolveStartedCheckout("cs_test_refused")).toBe("unpaid");
     expect(stored.has(STARTED)).toBe(false);
     for (const status of [429, 502]) {
       stored = stubStorage({ [STARTED]: "cs_test_busy" });
       vi.stubGlobal("fetch", answer(status, { error: "Try again in a moment." }));
-      expect(await resolveStartedCheckout("cs_test_busy"), String(status)).toBeNull();
+      expect(await resolveStartedCheckout("cs_test_busy"), String(status)).toBe("unverified");
       expect(stored.get(STARTED), String(status)).toBe("cs_test_busy");
     }
     stored = stubStorage({ [STARTED]: "cs_test_offline" });
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
-    expect(await resolveStartedCheckout("cs_test_offline")).toBeNull();
+    expect(await resolveStartedCheckout("cs_test_offline")).toBe("unverified");
     expect(stored.get(STARTED)).toBe("cs_test_offline");
   });
 });

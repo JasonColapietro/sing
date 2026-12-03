@@ -378,31 +378,38 @@ export function clearStartedCheckout(): void {
   }
 }
 
+/** A subscription's first invoice or a one-time payment can still settle. */
+export function isCheckoutPending(status: string | null): boolean {
+  return status === "processing" || status === "incomplete";
+}
+
 /**
  * Resolves a checkout this browser began but never returned from: one
- * question to Stripe, no retries and no words to the singer. A paid session
+ * question to Stripe. A paid session
  * unlocks Pro here, the same as a confirmed return. One still open (the buyer
  * may be on Stripe's page in another tab) or a card still processing waits
  * for the next visit. Anything else, an expired session above all, is
- * forgotten. Returns the state when Pro arrived, else null.
+ * forgotten. The caller can resume sales once the checkout is known unpaid.
  */
-export async function resolveStartedCheckout(sessionId: string): Promise<ProState | null> {
+export async function resolveStartedCheckout(sessionId: string): Promise<"active" | "unpaid" | "processing" | "unverified"> {
   let reply: Entitlement;
   try {
     reply = await post<Entitlement>("/api/entitlement", { sessionId });
   } catch (error) {
     // A refusal says the id is useless. Offline, or a busy shared address,
     // says nothing about it: ask again next time.
-    if (isDefinitiveRejection(error)) forgetStarted(sessionId);
-    return null;
+    if (!isDefinitiveRejection(error)) return "unverified";
+    forgetStarted(sessionId);
+    return "unpaid";
   }
   if (reply.active) {
-    const state = apply(reply);
+    apply(reply);
     forgetStarted(sessionId);
-    return state;
+    return "active";
   }
-  if (reply.status !== "open" && reply.status !== "processing") forgetStarted(sessionId);
-  return null;
+  if (isCheckoutPending(reply.status)) return "processing";
+  if (reply.status !== "open") forgetStarted(sessionId);
+  return "unpaid";
 }
 
 /**
@@ -445,7 +452,7 @@ export async function confirmCheckout(
         !reply.active && load().active ? stateFrom(reply) : apply(reply);
       // /pro has already stripped the return URL and cleared the started id.
       // Keep the only remaining reference until a processing payment settles.
-      if (state.active || state.status !== "processing") clearPendingCheckout();
+      if (state.active || !isCheckoutPending(state.status)) clearPendingCheckout();
       return state;
     } catch (error) {
       if (isDefinitiveRejection(error)) {

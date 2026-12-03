@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { SUPPORT_EMAIL } from "@/lib/organization";
-import { isCheckoutPlan, LIFETIME_OFFER } from "@/lib/pro-shared";
+import { isCheckoutPlan, isPlanOnSale, LIFETIME_OFFER } from "@/lib/pro-shared";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   getStripe,
@@ -51,38 +51,28 @@ export async function POST(request: Request) {
   // Annual remains a valid legacy entitlement, but it must never begin a new
   // sale. Keep this guard ahead of every Stripe lookup and client call.
   if (plan === "annual") {
-    return json(
-      {
-        error:
-          "The yearly plan is no longer on sale. Choose lifetime.",
-      },
-      { status: 409 },
-    );
-  }
-
-  // Monthly is sold out. Existing monthly subscriptions (renewals, portal,
-  // cancellation) never pass through here; this only stops new sales. Keep
-  // this ahead of every Stripe lookup too.
-  if (plan === "monthly") {
-    return json(
-      { error: "The monthly plan is no longer on sale." },
-      { status: 409 },
-    );
+    return json({ error: "The yearly plan is no longer on sale." }, { status: 409 });
   }
 
   if (!isCheckoutPlan(plan)) {
     return json(
-      { error: "Choose the lifetime plan." },
+      { error: "Choose a listed Pro plan." },
       { status: 400 },
     );
   }
 
+  // The deadline controls new checkout starts. A session already opened can
+  // finish, and Stripe renews existing subscriptions independently.
+  if (!isPlanOnSale(plan)) {
+    return json({ error: "Monthly enrollment is closed." }, { status: 409 });
+  }
+
   try {
-    const priceId = await resolvePriceId(plan);
+    const priceId = await resolvePriceId(plan, { provisionMissing: plan === "lifetime" });
     const origin = siteOrigin(request);
     const metadata = {
       app: "suede-sing",
-      offer: LIFETIME_OFFER,
+      offer: plan === "lifetime" ? LIFETIME_OFFER : "holiday-2026",
       plan,
     };
     const common = {
@@ -96,15 +86,16 @@ export async function POST(request: Request) {
       billing_address_collection: "auto" as const,
       metadata,
     };
-    // Lifetime is the only plan that can reach this point. Monthly
-    // subscription sessions are intentionally gone; existing subscriptions
-    // renew and cancel through Stripe and /api/portal, not here.
-    const session = await getStripe().checkout.sessions.create({
-      ...common,
-      mode: "payment",
-      customer_creation: "always",
-      payment_intent_data: { metadata },
-    });
+    const session = await getStripe().checkout.sessions.create(
+      plan === "monthly"
+        ? { ...common, mode: "subscription", subscription_data: { metadata } }
+        : {
+            ...common,
+            mode: "payment",
+            customer_creation: "always",
+            payment_intent_data: { metadata },
+          },
+    );
 
     if (!session.url) {
       throw new Error("Stripe returned a session without a redirect URL.");

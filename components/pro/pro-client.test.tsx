@@ -52,26 +52,43 @@ describe("Pro purchase choices", () => {
     proState.current = state();
   });
 
-  it("sells lifetime, shows monthly as disabled and sold out, never offers annual", () => {
-    const html = renderToStaticMarkup(<ProClient />);
-
-    expect(html).toContain("Early Access");
-    expect(html).toContain("$4.99");
-    expect(html).toContain("$79");
-    expect(html).toContain("Lifetime");
-    // No scarcity claim the checkout does not enforce.
-    expect(html).not.toContain("first 10 members");
-    expect(html).not.toContain("Founding offer");
-    // Monthly is named once, as sold out, in the plans blurb. It is never a
-    // control: a struck-through option beside the one plan on sale read as a
-    // broken toggle, so nothing on the page offers a disabled option.
-    expect(html).toContain("The $4.99 monthly plan is sold out");
-    expect(html).not.toContain('aria-label="Purchase option"');
-    expect(html).not.toMatch(/<button[^>]*disabled[^>]*>[^<]*Monthly/);
+  it("sells lifetime and closes monthly signup outside the holiday offer", () => {
+    const html = renderToStaticMarkup(<ProClient initialMonthlyOpen={false} />);
+    expect(html).toContain("New monthly signups are closed.");
     expect(html).toContain("Get lifetime Pro: $79 once");
-    expect(html).not.toContain("Go Pro: $4.99/month");
-    expect(html).not.toContain("Keep the $4.99 monthly price");
+    expect(html).not.toContain("Subscribe for $4.99/month");
     expect(html).not.toMatch(/\b(?:annual|yearly)\b/i);
+  });
+
+  it("offers distinct subscription and lifetime buttons in the hero, card and final section", () => {
+    const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />);
+    expect(html.match(/<button[^>]*>Subscribe for \$4\.99\/month<\/button>/g)).toHaveLength(3);
+    expect(html.match(/<button[^>]*>Get lifetime Pro: \$79 once<\/button>/g)).toHaveLength(3);
+    expect(html).toContain("Renews monthly until you cancel. Join through December 31, 2026 (Eastern time).");
+    expect(html).toContain('id="monthly"');
+    expect(html).not.toMatch(/sold out|signups are closed|annual plan/i);
+  });
+
+  it.each(["monthly", "annual", "lifetime"] as const)("never sells a second subscription to a %s member", (plan) => {
+    proState.current = state({ active: true, plan, status: "active" });
+    expect(renderToStaticMarkup(<ProClient initialMonthlyOpen />)).not.toContain("Subscribe for $4.99/month");
+  });
+
+  it.each([
+    { status: "past_due", cancelAtPeriodEnd: false },
+    { status: "active", cancelAtPeriodEnd: true },
+  ])("keeps the monthly option off an existing $status subscription", (subscription) => {
+    proState.current = state({ active: true, plan: "monthly", ...subscription });
+    expect(renderToStaticMarkup(<ProClient initialMonthlyOpen />)).not.toContain("Subscribe for $4.99/month");
+  });
+
+  it("lets a free pass holder explicitly start monthly billing during the offer", () => {
+    proState.current = state({ active: true, plan: "monthly", status: "trialing", subscriptionId: "sub_pass" });
+    const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />);
+    expect(html).toContain('id="monthly"');
+    expect(html).toContain("Subscribe for $4.99/month");
+    expect(html).toContain("If you subscribe during your free pass, billing starts now.");
+    expect(html).toContain("Keep Pro for life: $79 once");
   });
 
   it("lands every buy link on the Pro card, which states the no-limit benefit first", () => {
@@ -86,7 +103,7 @@ describe("Pro purchase choices", () => {
     expect(html).toContain(
       "No daily limit on guided practice: warmups, ear training, breath and songs",
     );
-    expect(html).toContain("Your Pro key unlocks other browsers");
+    expect(html).toContain("Already have Pro? Restore access with your key");
     // True with or without accounts: the cap needs none, and none is promised.
     expect(html).not.toMatch(/free accounts?/i);
     expect(html).not.toMatch(/no (?:account|sign-?up) (?:needed|required)/i);
@@ -179,7 +196,7 @@ describe("Pro purchase choices", () => {
     // Not gated on the welcome: after a restored key for a plan that is still
     // ending, the lifetime offer has to show.
     const src = readFileSync(new URL("./pro-client.tsx", import.meta.url), "utf8");
-    expect(src).toMatch(/const endingAsCached =[^;]*checkout\.kind !== "working";/);
+    expect(src).toMatch(/const endingAsCached =[^;]*!confirming;/);
     expect(src).not.toMatch(/const endingAsCached =[^;]*welcome/);
   });
 
@@ -315,7 +332,7 @@ describe("restoring Pro on a new browser", () => {
     // the unlock form sits about 1,400px further down, closed.
     const html = renderToStaticMarkup(<ProClient />);
     expect(html).toMatch(
-      /<a[^>]*href="#restore"[^>]*>Your Pro key unlocks other browsers<\/a>/,
+      /<a[^>]*href="#restore"[^>]*>Already have Pro\? Restore access with your key<\/a>/,
     );
   });
 

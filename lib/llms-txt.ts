@@ -40,7 +40,7 @@ import {
   PRO_PROGRAM_NAMES,
   SONG_COUNT,
 } from "@/lib/pro-inventory";
-import { PRICING, SOLD_OUT_PLANS, formatPrice } from "@/lib/pro-shared";
+import { PRICING, formatPrice } from "@/lib/pro-shared";
 import { SONGS } from "@/components/songs/data";
 import {
   HUB_GENRES,
@@ -151,16 +151,11 @@ function listJoin(items: readonly string[]): string {
     : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-/**
- * The Pro price as the pricing page states it, read from the same constants:
- * a sold-out plan is named as sold out, never offered.
- */
+/** These files are prerendered. Qualify monthly enrollment with its actual deadline. */
 export function proPriceLine(): string {
   const lifetime = `${formatPrice(PRICING.lifetime.amount)} once for lifetime access`;
   const monthly = `${formatPrice(PRICING.monthly.amount)} a month`;
-  return SOLD_OUT_PLANS.includes("monthly")
-    ? `${lifetime} (the ${formatPrice(PRICING.monthly.amount)} monthly plan is sold out)`
-    : `${monthly} or ${lifetime}`;
+  return `${lifetime}, or ${monthly} for signups through December 31, 2026 (Eastern time). Monthly memberships renew at that rate until canceled`;
 }
 
 /** Every /compare page, one line per competitor. */

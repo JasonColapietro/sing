@@ -250,13 +250,18 @@ export function Button({
   );
 }
 
+/** Pricing is rendered for the time of the visit. Only fetch it on navigation. */
+export function pricingLinkPrefetch(href: string, fallback?: boolean) {
+  return /^\/pro\/?(?:[?#]|$)/.test(href) ? false : fallback;
+}
+
 export function LinkButton({
   href,
   variant = "violet",
   size = "md",
   className,
   fullLoad = false,
-  prefetch,
+  prefetch: requestedPrefetch,
   onClick,
   children,
 }: {
@@ -293,6 +298,7 @@ export function LinkButton({
       </a>
     );
   }
+  const prefetch = pricingLinkPrefetch(href, requestedPrefetch);
   return (
     <Link href={href} prefetch={prefetch} onClick={onClick} className={classes}>
       {children}

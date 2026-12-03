@@ -27,7 +27,7 @@ const monthlyPrice = {
   active: true,
   currency: "usd",
   unit_amount: 499,
-  recurring: { interval: "month" },
+  recurring: { interval: "month", interval_count: 1, usage_type: "licensed" },
   product: "prod_existing",
 };
 
@@ -87,6 +87,24 @@ describe("resolvePriceId provisioning", () => {
     await expect(resolvePriceId("monthly")).resolves.toBe("price_new_monthly");
     expect(api.pricesCreate).not.toHaveBeenCalled();
   });
+
+  it("never provisions a missing price for holiday checkout", async () => {
+    api.pricesList.mockResolvedValue({ data: [] });
+    await expect(resolvePriceId("monthly", { provisionMissing: false }))
+      .rejects.toBeInstanceOf(PriceNotConfiguredError);
+    expect(api.productsCreate).not.toHaveBeenCalled();
+    expect(api.pricesCreate).not.toHaveBeenCalled();
+  });
+
+  it.each([{ interval_count: 3 }, { usage_type: "metered" }])(
+    "rejects a price that does not bill once each month at a fixed rate (%j)", async (overrides) => {
+      api.pricesList.mockResolvedValue({
+        data: [{ ...monthlyPrice, recurring: { ...monthlyPrice.recurring, ...overrides } }],
+      });
+      await expect(resolvePriceId("monthly", { provisionMissing: false }))
+        .rejects.toBeInstanceOf(PriceMismatchError);
+    },
+  );
 
   it("still refuses an existing price at the wrong amount", async () => {
     api.pricesList.mockResolvedValue({

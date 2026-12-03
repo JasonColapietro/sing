@@ -558,7 +558,7 @@ export function ProgramTodayCard({
                         Recovery week asks for none, since a tired voice is
                         not one to measure (components/practice/program-day.ts
                         recoveryWeekOf). */}
-                    <Link href={PRO_BUY_HREF} className="underline">Pro</Link> ({PRO_PRICE_ONCE}) removes the cap
+                    <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link> ({PRO_PRICE_ONCE}) removes the cap
                     {day.items.some((i) => i.kind === "range") ? "; the range test is always free" : ""}.
                   </p>
                 )}

@@ -23,7 +23,8 @@ vi.mock("@/lib/pro", async (importOriginal) => {
   return { ...actual, useProState: () => proState.current };
 });
 
-import { jumpInPage } from "@/components/ui";
+import { jumpInPage, LinkButton } from "@/components/ui";
+import { ProWhisper } from "./gate";
 import { ProClient } from "./pro-client";
 
 function state(overrides: Partial<ProState> = {}): ProState {
@@ -50,6 +51,24 @@ function anchor(html: string, label: string): string {
   expect(end, label).toBeGreaterThan(-1);
   return html.slice(html.lastIndexOf("<a ", end), end + 1);
 }
+
+describe("pricing links fetch on navigation", () => {
+  it.each(["/pro", "/pro#buy", "/pro#restore", "/pro#showcase", "/pro?plan=monthly#buy"])(
+    "keeps %s navigable without fetching its offer in the background", (href) => {
+      const tag = anchor(renderToStaticMarkup(<LinkButton href={href}>See plans</LinkButton>), "See plans");
+      expect(tag).toContain(`href="${href}"`);
+      expect(tag).toContain('data-prefetch="false"');
+    },
+  );
+
+  it("also covers the mic gate's text link, while unrelated destinations keep their own prefetch behavior", () => {
+    expect(anchor(renderToStaticMarkup(<ProWhisper />), "Pro")).toContain('data-prefetch="false"');
+    for (const prefetch of [undefined, false, true]) {
+      const tag = anchor(renderToStaticMarkup(<LinkButton href="/progress" prefetch={prefetch}>Progress</LinkButton>), "Progress");
+      expect(tag).toContain(`data-prefetch="${String(prefetch)}"`);
+    }
+  });
+});
 
 describe("in-page jumps to the buy card", () => {
   beforeEach(() => {

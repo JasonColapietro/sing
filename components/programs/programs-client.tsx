@@ -361,14 +361,14 @@ function ProgramDetail({
               {freeLabel().replace(/^w/, "W")} is free.
             </span>{" "}
             It uses only free exercises, and each day&apos;s guided practice fits the free plan&apos;s five minutes. Day{" "}
-            {FREE_WEEKS * 7 + 1} onward needs <Link href={PRO_BUY_HREF} className="underline">Pro</Link> ({PRO_PRICE_ONCE}).
+            {FREE_WEEKS * 7 + 1} onward needs <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link> ({PRO_PRICE_ONCE}).
           </p>
         )}
         {freeWeeks !== null && (
           <p className="mt-4 max-w-2xl text-sm text-mut" {...prepaintMarker(hydrated, { plan: "not-pro" })}>
             <span className="font-medium text-ink">On the free plan.</span> Its days run longer than
             the five guided minutes a day, so each spreads over a few calendar days and the whole
-            program takes about {freeWeeks} weeks. <Link href={PRO_BUY_HREF} className="underline">Pro</Link>{" "}
+            program takes about {freeWeeks} weeks. <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link>{" "}
             ({PRO_PRICE_ONCE}) removes the cap{hasRangeTest(program) ? "; the range test is always free" : ""}.
           </p>
         )}

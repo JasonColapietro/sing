@@ -233,6 +233,7 @@ export function Suggestion({
               {" "}
               <Link
                 href="/pro#buy"
+                prefetch={false}
                 onClick={onFollow}
                 className="text-violet-ink underline decoration-violet/50 underline-offset-2 hover:decoration-violet"
               >

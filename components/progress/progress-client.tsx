@@ -633,7 +633,7 @@ export function DataControls({
               <FreeOnly>
                 <p className="text-xs text-mut">
                   Already have Pro?{" "}
-                  <Link href="/pro#restore" className="text-violet-ink underline underline-offset-4">
+                  <Link href="/pro#restore" prefetch={false} className="text-violet-ink underline underline-offset-4">
                     Unlock it in this browser
                   </Link>
                   ; your synced record merges into this one.
@@ -731,7 +731,7 @@ function SyncAsk() {
     <FreeOnly>
       <p className="text-xs text-mut">
         {SYNC_GIVES}.{" "}
-        <Link href={PRO_BUY_HREF} className="text-violet-ink underline underline-offset-4">
+        <Link href={PRO_BUY_HREF} prefetch={false} className="text-violet-ink underline underline-offset-4">
           {`Go Pro: ${PRO_PRICE_ONCE}`}
         </Link>
       </p>
@@ -795,7 +795,7 @@ export function FreshStart({ programRunning = false }: {
             <FreeOnly>
               <p className="mt-2 text-center text-sm text-mut">
                 Have Pro?{" "}
-                <Link href="/pro#restore" className="text-violet-ink underline underline-offset-4">
+                <Link href="/pro#restore" prefetch={false} className="text-violet-ink underline underline-offset-4">
                   Unlock it in this browser
                 </Link>{" "}
                 and your synced sessions, streak and range come back here.

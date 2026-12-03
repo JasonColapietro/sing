@@ -52,6 +52,7 @@ export function FreeAllowance({
           <span className="mx-2 text-line2">·</span>
           <Link
             href={PRO_BUY_HREF}
+            prefetch={false}
             className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
           >
             Pro has no daily limit
@@ -114,6 +115,7 @@ export function CapWall({ cap, className = "" }: { cap: FreeCap; className?: str
             </LinkButton>
             <Link
               href={PRO_RESTORE_HREF}
+              prefetch={false}
               className="flex min-h-11 items-center justify-center text-center text-sm text-mut underline underline-offset-4 hover:text-ink"
             >
               {prepaintWords(hydrated, RESTORE_LABEL)}
@@ -140,6 +142,7 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
         <div className="flex items-center justify-center gap-3">
           <Link
             href={PRO_BUY_HREF}
+            prefetch={false}
             className={`inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--s-ok)] px-7 py-2 text-center text-base font-medium leading-tight text-[oklch(0.15_0.02_155)] hover:brightness-110 ${SESSION_FOCUS}`}
           >
             {GO_PRO_LABEL}
@@ -179,6 +182,7 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
         </Link>
         <Link
           href={PRO_RESTORE_HREF}
+          prefetch={false}
           className={`mt-4 inline-flex min-h-11 items-center text-sm text-[var(--s-mut)] underline underline-offset-4 hover:text-[var(--s-ink)] ${SESSION_FOCUS}`}
         >
           {RESTORE_LABEL}
@@ -204,6 +208,7 @@ export function CappedAgainNote({ notReached = 0 }: { notReached?: number }) {
       test stay open now.{" "}
       <Link
         href={PRO_BUY_HREF}
+        prefetch={false}
         className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         {`Keep practicing today with Pro, ${formatPrice(PRICING.lifetime.amount)} once`}

@@ -32,6 +32,7 @@ import { PathSection, RoutineGrid } from "@/components/warmups/routine-home";
 import { DEFAULT_PROGRESS } from "@/lib/progress-shape";
 import { formatPrice, PRICING } from "@/lib/pro-shared";
 import { ProInlineNudge } from "./gate";
+import * as signup from "./use-monthly-signup";
 import { ProSlotProvider } from "./slot";
 import { TakeSample } from "./take-sample";
 import {
@@ -120,6 +121,19 @@ describe("purchase asks on locked surfaces", () => {
     expect(label(<BookCta />)).toEqual([UNLOCK_BOTH_BOOKS]);
     expect(label(<AtlasCta />)).toEqual([UNLOCK_BOTH_BOOKS]);
     expect(label(<ProInlineNudge>Pro charts your range tests over time</ProInlineNudge>)).toEqual([GO_PRO]);
+  });
+
+  it("links a singer who has just seen a result to monthly pricing during enrollment", () => {
+    const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
+    try {
+      const html = renderToStaticMarkup(<ProInlineNudge>Analyze your next take</ProInlineNudge>);
+      expect(proLinks(html)).toEqual([{
+        href: PRO_BUY_HREF,
+        text: `See Pro plans from ${formatPrice(PRICING.monthly.amount)}/month`,
+      }]);
+    } finally {
+      open.mockRestore();
+    }
   });
 
   it.each(SURFACES)("%s: goes to the buy card, with the price", (_name, el, priced, count) => {

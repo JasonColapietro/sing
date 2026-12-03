@@ -378,6 +378,7 @@ function LockedStepsAsk({ first, count }: { first: number; count: number }) {
       <span>{lockedStepsLine(first, count)}.</span>
       <Link
         href={PRO_BUY_HREF}
+        prefetch={false}
         className="inline-flex min-h-11 items-center text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         {GO_PRO}

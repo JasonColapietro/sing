@@ -3,6 +3,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useIsPro, useProReady } from "@/lib/pro";
+import { PRICING, formatPrice } from "@/lib/pro-shared";
+import { useMonthlySignupOpen } from "./use-monthly-signup";
 import { prepaintMarker, useHydrated } from "@/components/prepaint";
 import { proMomentSeen } from "@/lib/pro-signal";
 import { useProgress } from "@/lib/progress";
@@ -78,6 +80,7 @@ export function ProWhisper({ className = "" }: { className?: string }) {
       Free ·{" "}
       <Link
         href="/pro#buy"
+        prefetch={false}
         className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         Pro
@@ -143,6 +146,7 @@ export function ProCrescendoNudge({
 export function ProInlineNudge({ children }: { children: string }) {
   const isPro = useIsPro();
   const ready = useProReady();
+  const monthlyOpen = useMonthlySignupOpen(false);
   if (!ready || isPro) return null;
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-mut">
@@ -150,10 +154,10 @@ export function ProInlineNudge({ children }: { children: string }) {
       <span>{children}</span>
       <Link
         href={PRO_BUY_HREF}
+        prefetch={false}
         className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
-        {/* Priced, like every other ask: the singer knows the cost before the tap. */}
-        {GO_PRO}
+        {monthlyOpen ? `See Pro plans from ${formatPrice(PRICING.monthly.amount)}/month` : GO_PRO}
       </Link>
     </p>
   );

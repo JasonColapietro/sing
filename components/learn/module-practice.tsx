@@ -42,7 +42,7 @@ export function GuidedCapNote({ full = false }: { full?: boolean }) {
   return (
     <p className="text-xs text-dim" data-guided-cap>
       Guided practice is {FREE_DAILY_MINUTES} free minutes a day;{" "}
-      <Link href="/pro" className="underline hover:text-ink">
+      <Link href="/pro" prefetch={false} className="underline hover:text-ink">
         Pro
       </Link>{" "}
       removes the limit.
@@ -80,7 +80,7 @@ export function CompanionButtons({
           <p className="text-xs text-dim" data-guided-cap>
             The Morning reset is about four minutes of guided practice, out of
             the free plan&apos;s {FREE_DAILY_MINUTES} minutes a day;{" "}
-            <Link href="/pro" className="underline hover:text-ink">
+            <Link href="/pro" prefetch={false} className="underline hover:text-ink">
               Pro
             </Link>{" "}
             removes the limit. The range test itself has no clock.
@@ -197,7 +197,7 @@ export function ModulePractice({
                   {item.pro && (
                     <span className="text-xs text-dim">
                       Part of{" "}
-                      <Link href="/pro" className="underline hover:text-ink">
+                      <Link href="/pro" prefetch={false} className="underline hover:text-ink">
                         Suede Pro
                       </Link>
                     </span>
