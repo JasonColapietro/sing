@@ -26,6 +26,12 @@ const paid = {
   paymentIntentId: "pi_browser_recovery", customerId: "cus_browser_recovery",
   proKey: "suede-pro_browser_recovery_fixture", email: "fixture@example.com",
 };
+const monthlySubscription = {
+  ...inactive, active: true, plan: "monthly", status: "active",
+  subscriptionId: "sub_browser_monthly", customerId: "cus_browser_monthly",
+  currentPeriodEnd: "2027-01-25T17:00:00.000Z",
+  proKey: "suede-pro_browser_monthly_fixture", email: "fixture@example.com",
+};
 
 async function stored(page) {
   return page.evaluate((keys) => ({
@@ -36,6 +42,7 @@ async function stored(page) {
 }
 
 async function fixture(browser, expectedPlan = "lifetime") {
+  const entitlement = expectedPlan === "monthly" ? monthlySubscription : paid;
   const context = await browser.newContext({ serviceWorkers: "block" });
   const wire = { status: "processing", httpStatus: 200, confirmations: [], purchases: 0, errors: [] };
   await context.addInitScript((origin) => {
@@ -66,7 +73,7 @@ async function fixture(browser, expectedPlan = "lifetime") {
       return await route.fulfill({
         status: wire.httpStatus,
         json: wire.httpStatus === 400 ? { error: "Invalid checkout reference" }
-          : wire.status === "succeeded" ? paid : { ...inactive, status: wire.status },
+          : wire.status === entitlement.status ? entitlement : { ...inactive, status: wire.status },
       });
     } catch (error) {
       wire.errors.push(error.message);
@@ -77,11 +84,10 @@ async function fixture(browser, expectedPlan = "lifetime") {
   return { context, wire, page: await context.newPage() };
 }
 
-async function unlocked(page) {
+async function unlocked(page, entitlement = paid) {
   await page.getByRole("link", { name: "Sing your first pro warmup", exact: true }).waitFor();
   const state = await stored(page);
-  assert.equal(state.pro.active, true);
-  assert.equal(state.pro.proKey, paid.proKey);
+  assert.partialDeepStrictEqual(state.pro, entitlement);
   assert.equal(state.pending, null);
   assert.equal(state.started, null);
 }
@@ -172,7 +178,8 @@ try {
   }
 
   for (const status of ["processing", "incomplete"]) {
-    const { context, page, wire } = await fixture(browser);
+    const entitlement = status === "incomplete" ? monthlySubscription : paid;
+    const { context, page, wire } = await fixture(browser, entitlement.plan);
     try {
       wire.status = status;
       await page.goto(new URL(`/pro?checkout=success&session_id=${sessionId}`, base).href);
@@ -183,13 +190,13 @@ try {
       await page.getByText(/Reload this page and we'll try again/).waitFor();
       assert.equal((await stored(page)).pending, sessionId);
       assert.equal((await stored(page)).pro.active, false, "processing alone does not grant Pro");
-      wire.status = "succeeded";
+      wire.status = entitlement.status;
       await page.close();
       const later = await context.newPage();
       await later.goto(new URL("/pro", base).href);
-      await unlocked(later);
+      await unlocked(later, entitlement);
       await later.reload({ waitUntil: "networkidle" });
-      assert.equal((await stored(later)).pro.active, true, "paid entitlement survives refresh");
+      assert.partialDeepStrictEqual((await stored(later)).pro, entitlement);
       assert.equal(wire.confirmations.length, 3);
       assert.equal(wire.purchases, 0, "recovery never starts a second purchase");
       assert.deepEqual(wire.errors, []);
@@ -198,10 +205,11 @@ try {
   }
 
   {
-    const { context, page, wire } = await fixture(browser);
+    const { context, page, wire } = await fixture(browser, "monthly");
     try {
+      await context.clock.setFixedTime(new Date("2026-12-25T17:00:00Z"));
       await page.goto(new URL("/pro", base).href, { waitUntil: "networkidle" });
-      await page.getByRole("button", { name: /Get lifetime Pro/ }).first().click();
+      await page.locator("#buy").getByRole("button", { name: "Subscribe for $4.99/month" }).click();
       await page.waitForURL(new URL("/fixture-checkout", base).href);
       assert.equal((await stored(page)).started, sessionId, "checkout id saved before leaving");
       await page.close(); // The successful Stripe redirect never arrives.
@@ -211,9 +219,12 @@ try {
       await later.getByText("Your earlier payment is still pending.", { exact: false }).waitFor();
       assert.equal((await stored(later)).started, sessionId, "incomplete subscription remains recoverable");
       assert.equal(wire.confirmations.length, 1);
-      wire.status = "succeeded";
+      wire.status = monthlySubscription.status;
       await later.reload();
-      await unlocked(later);
+      await unlocked(later, monthlySubscription);
+      await later.reload({ waitUntil: "networkidle" });
+      await later.getByRole("button", { name: "Manage or cancel", exact: true }).waitFor();
+      assert.partialDeepStrictEqual((await stored(later)).pro, monthlySubscription);
       assert.equal(wire.confirmations.length, 2);
       assert.equal(wire.purchases, 1, "only the original purchase was started");
       assert.deepEqual(wire.errors, []);
