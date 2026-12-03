@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 import Home from "@/app/page";
@@ -16,16 +16,21 @@ function jsonLdFrom(html: string) {
 }
 
 describe("/pro Early Access offers", () => {
-  it("server-renders lifetime as the offer and monthly as sold out, without an annual offer", () => {
+  beforeEach(() => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-15T12:00:00Z"));
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("server-renders both prices and the holiday enrollment deadline", () => {
     const html = renderToStaticMarkup(<ProPage />);
 
     expect(html).toContain("$4.99");
     expect(html).toContain("$79");
-    expect(html).toContain("Early Access");
+    expect(html).toContain("December 31");
     expect(html).not.toMatch(/\b(?:annual|yearly)\b/i);
   });
 
-  it("marks monthly SoldOut and lifetime InStock as a one-time purchase", () => {
+  it("marks both offers available and dates the monthly signup deadline", () => {
     const data = jsonLdFrom(renderToStaticMarkup(<ProPage />));
     const app = data["@graph"].find((node) =>
       String(node["@id"]).endsWith("/pro#product"),
@@ -50,9 +55,9 @@ describe("/pro Early Access offers", () => {
     ]);
     expect(offers[0]).toMatchObject({
       price: "4.99",
-      availability: "https://schema.org/SoldOut",
-      description:
-        "Sold out. Existing subscribers keep renewing at the price they signed up at.",
+      availability: "https://schema.org/InStock",
+      availabilityEnds: "2027-01-01T05:00:00.000Z",
+      description: expect.stringContaining("Billed monthly until canceled"),
       priceCurrency: "USD",
     });
     expect(offers[1]).toMatchObject({
@@ -66,6 +71,18 @@ describe("/pro Early Access offers", () => {
     for (const offer of offers) expect(offer).not.toHaveProperty("priceSpecification");
     expect(JSON.stringify(offers)).not.toMatch(/annual|yearly|ANN/i);
     expect(JSON.stringify(offers)).not.toContain("—");
+  });
+
+  it("closes monthly signups at midnight Eastern with no rebuild", () => {
+    vi.mocked(Date.now).mockReturnValue(Date.parse("2027-01-01T05:00:00Z"));
+    const html = renderToStaticMarkup(<ProPage />);
+    const app = jsonLdFrom(html)["@graph"].find((node) => node["@type"] === "SoftwareApplication");
+    expect(app?.offers).toEqual([
+      expect.objectContaining({ price: "4.99", availability: "https://schema.org/SoldOut" }),
+      expect.objectContaining({ price: "79.00", availability: "https://schema.org/InStock" }),
+    ]);
+    expect(html).toContain("Monthly signups are closed");
+    expect(html).not.toContain("Billed monthly until canceled");
   });
 });
 
@@ -114,20 +131,11 @@ describe("/pro structured data references", () => {
 });
 
 describe("homepage Pro teaser", () => {
-  it("states the lifetime price, and leaves the sold-out monthly plan to /pro", () => {
+  it("keeps a valid price and plan link in the cached homepage", () => {
     const html = renderToStaticMarkup(<Home />);
-
-    // "Get lifetime Pro", as every marketing surface now words the purchase
-    // (was "Go Pro: $79 once", which gates' quiet nudges keep).
-    expect(html).toContain("Get lifetime Pro: $79 once");
+    expect(html).toContain("View Pro pricing");
     expect(html).toContain('href="/pro#buy"');
-    // The first pricing fact a visitor reads is the price, never that
-    // something sold out; the monthly plan and the renewal terms are /pro's.
     expect(html).not.toMatch(/sold out/i);
-    expect(html).not.toContain("Never renews");
-    expect(html).not.toContain("Cancel in one click");
-    // Once in the page body, on the teaser button (the layout's footer
-    // carries the site's other priced link).
     expect(html.match(/\$79/g)).toHaveLength(1);
   });
 });

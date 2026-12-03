@@ -40,9 +40,14 @@ describe("isProPlan", () => {
 });
 
 describe("isCheckoutPlan", () => {
-  it("keeps monthly sold out: not on sale, still a known plan", () => {
-    expect(isPlanOnSale("monthly")).toBe(false);
-    expect(isPlanOnSale("lifetime")).toBe(true);
+  it.each([
+    ["2026-12-02T04:59:59.999Z", false],
+    ["2026-12-02T05:00:00.000Z", true],
+    ["2027-01-01T04:59:59.999Z", true],
+    ["2027-01-01T05:00:00.000Z", false],
+  ] as const)("checks new monthly signups at %s", (at, expected) => {
+    expect(isPlanOnSale("monthly", Date.parse(at))).toBe(expected);
+    expect(isPlanOnSale("lifetime", Date.parse(at))).toBe(true);
   });
 
   it("recognises monthly and lifetime but never annual", () => {

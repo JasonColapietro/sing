@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, PRICING } from "@/lib/pro-shared";
+import { HomeProPricing } from "@/components/landing/pro-pricing";
 import { AUTHOR_NODE } from "@/lib/author";
 import { NotPro } from "@/components/pro/gate";
 import { PRO_SHOWCASE_HREF, TOTAL_CHAPTERS, TOTAL_WORDS } from "@/lib/pro-inventory";
@@ -38,8 +38,6 @@ import { routeKeywords } from "@/lib/keywords";
 /** The span of the free warmup routines, read from the routines themselves. */
 const WARMUP_MINUTES = ROUTINES.filter((r) => !r.pro).map(routineMinutes);
 const WARMUP_SPAN = `${Math.min(...WARMUP_MINUTES)} to ${Math.max(...WARMUP_MINUTES)}`;
-
-const PRO_PRICE = formatPrice(PRICING.lifetime.amount);
 
 const FEATURES = [
   {
@@ -238,7 +236,6 @@ export default function Home() {
                 Free scores every session and charts your weekly trend. Pro
                 adds:
               </p>
-              {/* Each perk once; the price is on the button only. */}
               <ul className="mt-5 space-y-2.5">
                 {[
                   "No daily limit on guided practice",
@@ -259,11 +256,13 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                {/* NotPro hides the priced ask from a Pro browser before first paint. */}
+              <NotPro as="div">
+                <HomeProPricing />
+              </NotPro>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
                 <NotPro>
                   <LinkButton href="/pro#buy" variant="violet" size="lg">
-                    {`Get lifetime Pro: ${PRO_PRICE} once`}
+                    View Pro pricing
                   </LinkButton>
                 </NotPro>
                 {/* To /pro's demonstration, not its hero: the one look-first

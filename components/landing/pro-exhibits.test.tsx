@@ -107,10 +107,9 @@ describe("the homepage's route to the Pro teaser", () => {
     expect(marked).toHaveLength(2);
   });
 
-  it("still asks for the purchase once: one priced button, landing on the buy card", () => {
-    const priced = anchors(home).filter((a) => /\$\d/.test(a.label));
-    expect(priced).toHaveLength(1);
-    expect(priced[0].href).toBe("/pro#buy");
+  it("takes visitors from both prices to the plan chooser", () => {
+    const plans = anchors(home).filter((a) => a.href === "/pro#buy");
+    expect(plans.map((a) => a.label)).toEqual(["View Pro pricing"]);
     // Every other Pro link on the page is a look, not an ask.
     const pro = anchors(home).filter((a) => /^\/pro(?:[#?]|$)/.test(a.href)).map((a) => a.href);
     expect([...new Set(pro)].sort()).toEqual(["/pro", "/pro#buy", "/pro#showcase"]);

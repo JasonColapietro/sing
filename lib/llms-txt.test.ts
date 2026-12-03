@@ -516,9 +516,8 @@ describe("/llms.txt free and Pro boundary", () => {
   it("quotes the price the pricing page renders, with a pointer to it", () => {
     expect(proPriceLine()).toContain(formatPrice(PRICING.monthly.amount));
     expect(proPriceLine()).toContain(formatPrice(PRICING.lifetime.amount));
-    // Monthly is sold out on /pro, so llms.txt must not offer it.
-    expect(proPriceLine()).toMatch(/monthly plan is sold out/);
-    expect(proPriceLine()).not.toMatch(/a month or/);
+    expect(proPriceLine()).toContain("$4.99 a month for signups through December 31, 2026 (Eastern time)");
+    expect(proPriceLine()).toContain("renew at that rate until canceled");
     expect(llms).toContain(proPriceLine());
     expect(llms).toContain(`Check ${SING_HOME}/pro before quoting a price`);
   });

@@ -111,11 +111,16 @@ function priceMatchesPlan(plan: CheckoutPlan, price: Stripe.Price): boolean {
     price.active &&
     price.currency === "usd" &&
     price.unit_amount === Math.round(PRICING[plan].amount * 100) &&
-    (price.recurring?.interval ?? null) === expectedRecurring
+    (price.recurring?.interval ?? null) === expectedRecurring &&
+    (plan !== "monthly" ||
+      (price.recurring?.interval_count === 1 && price.recurring.usage_type === "licensed"))
   );
 }
 
-export async function resolvePriceId(plan: CheckoutPlan): Promise<string> {
+export async function resolvePriceId(
+  plan: CheckoutPlan,
+  { provisionMissing = true }: { provisionMissing?: boolean } = {},
+): Promise<string> {
   // A lifetime sale at an amount lifetimeAccess does not honour would
   // be refused at its own confirmation and on every recheck after it: the
   // buyer pays and never gets Pro. Refuse the sale until the amount is added.
@@ -147,11 +152,9 @@ export async function resolvePriceId(plan: CheckoutPlan): Promise<string> {
     active: true,
     limit: 1,
   });
-  // A missing price is provisioned rather than refused: the app already
-  // knows the exact amount and billing shape, and a Stripe account switched
-  // between test and live (whose catalogs are separate) otherwise leaves the
-  // buy button dead until someone reruns the setup script by hand. A price
-  // that exists at the wrong amount is still refused below, never edited.
+  if (!data[0] && !provisionMissing) throw new PriceNotConfiguredError(plan);
+  // New monthly checkouts use the existing subscription price. Callers that
+  // provision missing prices retain the existing setup and redemption flow.
   const price = data[0] ?? (await provisionPrice(plan));
   // Stripe holds cents, PRICING dollars.
   if (!priceMatchesPlan(plan, price)) {

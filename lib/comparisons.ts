@@ -24,7 +24,7 @@
  */
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { SINGER_COUNT, SONG_COUNT } from "@/lib/pro-inventory";
-import { PRICING, SOLD_OUT_PLANS, formatPrice } from "@/lib/pro-shared";
+import { PRICING, formatPrice } from "@/lib/pro-shared";
 import { POP_SONGS } from "@/lib/pop-songs";
 import { CATALOG_LESSON_COUNT, COURSE } from "@/lib/voice-lessons";
 
@@ -93,18 +93,13 @@ export interface Competitor {
 
 /* ------------------------------------------------------------ Suede Sing --- */
 
-const PRO_PRICE = formatPrice(PRICING.lifetime.amount);
-const MONTHLY_SOLD_OUT = SOLD_OUT_PLANS.includes("monthly");
-
-/** "$79 once for lifetime access" (with the monthly plan named only while it is on sale). */
-export const SUEDE_PRICE_LINE = MONTHLY_SOLD_OUT
-  ? `${PRO_PRICE} once for lifetime access`
-  : `${formatPrice(PRICING.monthly.amount)} a month or ${PRO_PRICE} once for lifetime access`;
+/** The lifetime option used in comparisons about paying once. */
+export const SUEDE_PRICE_LINE = `${formatPrice(PRICING.lifetime.amount)} once for lifetime access`;
 
 export const SUEDE_FACTS: Record<RowKey, string> = {
   platforms:
     "Any modern browser (Chrome, Safari, Edge or Firefox) on a phone or a computer, with nothing to install. Also a free Chrome extension and the Suede Voice app for iPhone and Android.",
-  price: `Free plan, and Suede Pro at ${SUEDE_PRICE_LINE} (Early Access).`,
+  price: `Free plan. Suede Pro costs ${SUEDE_PRICE_LINE}. Monthly membership is ${formatPrice(PRICING.monthly.amount)} a month for signups through December 31, 2026 (Eastern time).`,
   free: `The pitch studio, range test, recorder, metronome, keyboard, drone, voice analyzer, the ${CATALOG_LESSON_COUNT}-lesson voice course and ${SINGER_COUNT} singer range pages, with no daily limit. Guided warmups, ear training, breath drills and song practice share ${FREE_DAILY_MINUTES} free minutes a day.`,
   practice:
     "A live pitch meter that reads your note in cents with a scrolling pitch trace, warmups scored note by note, ear-training games and breath drills with a sustain test.",

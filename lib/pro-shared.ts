@@ -117,15 +117,13 @@ export const PRICING: Record<CheckoutPlan, PlanPrice> = {
  */
 export const LIFETIME_OFFER = "early-access";
 
-/**
- * Plans that exist (and keep serving current subscribers) but can no longer
- * start a new sale. Checkout rejects these; the pricing UI shows them as
- * "Sold out" and JSON-LD marks them schema.org/SoldOut.
- */
-export const SOLD_OUT_PLANS: ReadonlyArray<CheckoutPlan> = ["monthly"];
+// New monthly signups run through December 31 in the site's Eastern time zone.
+// Renewals and entitlement checks are independent of the signup window.
+export const MONTHLY_SIGNUP_START = Date.parse("2026-12-02T00:00:00-05:00");
+export const MONTHLY_SIGNUP_END = Date.parse("2027-01-01T00:00:00-05:00");
 
-export function isPlanOnSale(plan: CheckoutPlan): boolean {
-  return !SOLD_OUT_PLANS.includes(plan);
+export function isPlanOnSale(plan: CheckoutPlan, now = Date.now()): boolean {
+  return plan === "lifetime" || (now >= MONTHLY_SIGNUP_START && now < MONTHLY_SIGNUP_END);
 }
 
 /** "$4.99", "$79": a trailing ".00" on a whole-dollar price reads as a typo. */
@@ -198,6 +196,15 @@ export const PRO_FAQ: Array<{
   {
     id: "price",
     q: "How much does Suede Pro cost?",
-    a: `Suede Pro is ${formatPrice(PRICING.lifetime.amount)} for lifetime access. The ${formatPrice(PRICING.monthly.amount)} monthly plan is sold out for now; existing subscribers keep renewing at the price they signed up at and can cancel from the billing portal. Either way, your recordings, scores, and streaks remain yours.`,
+    a: `Suede Pro is ${formatPrice(PRICING.lifetime.amount)} for lifetime access. Monthly signups are closed. Existing subscribers keep their rate and can cancel in the billing portal.`,
   },
 ];
+
+/** Use the same price answer for the visible FAQ and its structured data. */
+export function getProFaq(monthlyOpen: boolean) {
+  if (!monthlyOpen) return PRO_FAQ;
+  return PRO_FAQ.map((entry) => entry.id === "price" ? {
+    ...entry,
+    a: `Join for ${formatPrice(PRICING.monthly.amount)} a month through December 31, 2026 (Eastern time). Your membership renews at that rate until you cancel. Lifetime access is also available for ${formatPrice(PRICING.lifetime.amount)} once.`,
+  } : entry);
+}

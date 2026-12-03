@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const stripe = vi.hoisted(() => ({
   createSession: vi.fn(),
@@ -32,6 +32,8 @@ function checkout(plan: unknown) {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T12:00:00Z"));
   rate.limited = null;
   stripe.resolvePriceId.mockReset().mockImplementation(async (plan: string) =>
     plan === "lifetime" ? "price_lifetime" : "price_monthly",
@@ -42,27 +44,50 @@ beforeEach(() => {
   });
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("POST /api/checkout", () => {
   it("rejects annual before resolving a price or creating a Stripe session", async () => {
     const response = await checkout("annual");
     const body = (await response.json()) as { error?: string };
 
     expect(response.status).toBe(409);
-    expect(body.error).toBe(
-      "The yearly plan is no longer on sale. Choose lifetime.",
-    );
+    expect(body.error).toBe("The yearly plan is no longer on sale.");
     expect(stripe.resolvePriceId).not.toHaveBeenCalled();
     expect(stripe.createSession).not.toHaveBeenCalled();
   });
 
-  it("rejects monthly before resolving a price or creating a Stripe session", async () => {
-    const response = await checkout("monthly");
-    const body = (await response.json()) as { error?: string };
+  it.each(["2026-11-30T00:00:00Z", "2027-01-01T05:00:00Z"])(
+    "rejects new monthly enrollment at %s before consulting Stripe",
+    async (at) => {
+      vi.setSystemTime(new Date(at));
+      const response = await checkout("monthly");
+      const body = (await response.json()) as { error?: string };
 
-    expect(response.status).toBe(409);
-    expect(body.error).toBe("The monthly plan is no longer on sale.");
-    expect(stripe.resolvePriceId).not.toHaveBeenCalled();
-    expect(stripe.createSession).not.toHaveBeenCalled();
+      expect(response.status).toBe(409);
+      expect(body.error).toBe("Monthly enrollment is closed.");
+      expect(stripe.resolvePriceId).not.toHaveBeenCalled();
+      expect(stripe.createSession).not.toHaveBeenCalled();
+    },
+  );
+
+  it("starts a recurring subscription at the existing monthly price through December 31 ET", async () => {
+    vi.setSystemTime(new Date("2027-01-01T04:59:59.999Z"));
+    const response = await checkout("monthly");
+    expect(response.status).toBe(200);
+    expect(stripe.resolvePriceId).toHaveBeenCalledWith("monthly", { provisionMissing: false });
+    const params = stripe.createSession.mock.calls[0][0];
+    const metadata = { app: "suede-sing", plan: "monthly", offer: "holiday-2026" };
+    expect(params).toMatchObject({
+      mode: "subscription",
+      line_items: [{ price: "price_monthly", quantity: 1 }],
+      metadata,
+      subscription_data: { metadata },
+    });
+    expect(params).not.toHaveProperty("customer_creation");
+    expect(params).not.toHaveProperty("payment_intent_data");
   });
 
   it("creates a one-time Checkout Session for the Early Access lifetime plan", async () => {
@@ -75,7 +100,7 @@ describe("POST /api/checkout", () => {
       url: "https://checkout.stripe.com/c/pay/cs_live_should_not_exist",
       id: "cs_live_should_not_exist",
     });
-    expect(stripe.resolvePriceId).toHaveBeenCalledWith("lifetime");
+    expect(stripe.resolvePriceId).toHaveBeenCalledWith("lifetime", { provisionMissing: true });
     expect(stripe.createSession).toHaveBeenCalledWith(
       expect.objectContaining({
         mode: "payment",
@@ -106,7 +131,7 @@ describe("POST /api/checkout", () => {
     const body = (await response.json()) as { error?: string };
 
     expect(response.status).toBe(400);
-    expect(body.error).toBe("Choose the lifetime plan.");
+    expect(body.error).toBe("Choose a listed Pro plan.");
     expect(stripe.resolvePriceId).not.toHaveBeenCalled();
     expect(stripe.createSession).not.toHaveBeenCalled();
   });
@@ -117,6 +142,7 @@ describe("POST /api/checkout", () => {
     expect(success.status).toBe(200);
     expect(success.headers.get("cache-control")).toBe("private, no-store");
 
+    vi.setSystemTime(new Date("2027-01-01T05:00:00Z"));
     const soldOut = await checkout("monthly");
     expect(soldOut.status).toBe(409);
     expect(soldOut.headers.get("cache-control")).toBe("private, no-store");

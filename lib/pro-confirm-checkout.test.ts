@@ -38,19 +38,19 @@ afterEach(() => {
 });
 
 describe("checkout confirmation across page visits", () => {
-  it("retains a processing return through repeated reloads, then unlocks the paid session", async () => {
+  it.each(["processing", "incomplete"])("retains a %s return through repeated reloads, then unlocks the paid session", async (status) => {
     const stored = storage();
     let pro = await import("./pro");
     pro.rememberStartedCheckout(SESSION);
     expect(pro.rememberPendingCheckout(SESSION)).toBe(true);
     expect(stored.has(STARTED)).toBe(false);
-    const fetch = vi.fn().mockImplementation(() => reply({ ...INACTIVE, status: "processing" }));
+    const fetch = vi.fn().mockImplementation(() => reply({ ...INACTIVE, status }));
     vi.stubGlobal("fetch", fetch);
 
     for (let visit = 0; visit < 2; visit++) {
       expect(pro.pendingCheckout()).toBe(SESSION);
       const state = await pro.confirmCheckout(pro.pendingCheckout()!);
-      expect(state).toMatchObject({ active: false, proKey: null, status: "processing" });
+      expect(state).toMatchObject({ active: false, proKey: null, status });
       expect(stored.get(PENDING)).toBe(SESSION);
       // Reload drops module memory and the stripped return URL. Only storage survives.
       vi.resetModules();
@@ -72,7 +72,7 @@ describe("checkout confirmation across page visits", () => {
     expect(pro.pendingCheckout()).toBeNull();
   });
 
-  it.each(["expired", "canceled", "requires_payment_method", null])(
+  it.each(["expired", "incomplete_expired", "canceled", "requires_payment_method", null])(
     "clears a pending checkout when Stripe definitively answers %s",
     async (status) => {
       const stored = storage();

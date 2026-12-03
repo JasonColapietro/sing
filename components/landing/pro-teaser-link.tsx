@@ -6,8 +6,7 @@ export const PRO_TEASER_ID = "pro";
 /**
  * The quiet route from a free call to action to the homepage's Pro teaser: a
  * text link, never a button, so the actions beside it stay the primary ones,
- * and unpriced, because the homepage prints the price once, on the teaser's
- * button (pro-claims.test.tsx).
+ * and unpriced, because the teaser lists both membership prices.
  *
  * In the server HTML behind NotPro's pre-paint marker: a Pro browser hides it
  * before the first paint, so it neither shows nor moves anything for an
