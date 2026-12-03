@@ -1003,6 +1003,10 @@ export const ANALYZE_GUIDE: GuideContent = {
   },
   faq: [
     {
+      q: "Does the vocal analyzer show pitch or tone?",
+      a: "It shows both. A change in pitch moves the stack of harmonic lines up or down on the spectrogram. A change in tone can happen on the same note: the lines stay at the same frequencies while their strength changes. The tone view also shows how much energy falls in the ring band around 3 kHz.",
+    },
+    {
       q: "What is a spectrogram in singing?",
       a: "It is a display of every frequency present in your voice, plotted against time. One sung note shows as a stack of lines (the fundamental plus its harmonics) and the pattern of those lines is what makes a voice sound bright, dark, full or thin.",
     },

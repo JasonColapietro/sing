@@ -246,6 +246,12 @@ export default function AnalyzeClient() {
             harmonics of one note; the stack jumping is a register change, and a
             steady ripple is vibrato.
           </p>
+          <p className="max-w-prose px-4 pb-3 text-xs text-mut">
+            Try holding one note and changing from “oo” to “ah” at the same
+            volume. If the pitch stays steady, the lines stay level. Watch which
+            ones darken as the vowel changes. Those harmonics are getting
+            stronger, changing the tone color, or timbre, you hear.
+          </p>
         </Card>
 
         <div className="grid gap-6 lg:grid-cols-2">

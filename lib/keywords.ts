@@ -43,6 +43,9 @@ export const HEAD_TERM_OWNERS: Readonly<Record<string, string>> = {
   "online singing practice": "/",
   "online vocal coach": "/pro",
   "pitch training": "/studio",
+  "voice spectrogram": "/analyze",
+  "voice analyzer": "/analyze",
+  "vocal analyzer": "/analyze",
   "vocal warm up exercises": "/warmups",
   "learn to sing": "/learn",
   "free singing lessons online": "/learn",
@@ -94,6 +97,7 @@ export const ROUTE_KEYWORDS = {
   "/analyze": [
     "voice spectrogram",
     "voice analyzer",
+    "vocal analyzer",
     "vocal tone analyzer",
     "singing harmonics",
     "voice frequency analyzer",
