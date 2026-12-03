@@ -115,7 +115,7 @@ const proJsonLd = (monthlyOpen: boolean) => ({
       name: "Suede Pro",
       description:
         // Song scores and their trend are free, so they never describe the paid tier.
-        "The coach's full daily practice plan, every step built from your own scores, per-note accuracy and range history, pitch analysis on every recorded take, pro warmup packs, no daily limit on guided practice, cloud sync, and two books with PDFs.",
+        "The coach's full daily practice plan, every step built from your own scores, per-note accuracy and range history, pitch analysis on every recorded take, pro warmup packs, no daily limit on guided practice, cloud sync, two books and three practice workbooks with five downloadable PDFs.",
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web Browser",
       publisher: { "@id": "https://suedeai.ai/#organization" },

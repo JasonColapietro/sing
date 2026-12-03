@@ -1,0 +1,405 @@
+{
+  "intro": "A good place to hear a singer’s sense of time is the gap before the next line. Can you tell when the voice will come back? In these lessons you’ll learn to feel that space, choose where the words belong and carry a steady pulse while the melody moves around it.\nPick an easy note. Give yourself four even taps, then sing the words Wait for the morning train any way you like. Keep tapping through a gap, sing the line again and record both passes. Save the take. Where did the word train begin each time? How long did it last? You’ll return to those questions with a much sharper ear by the last lesson.",
+  "tools": [
+    "A quiet place and a comfortable speaking pitch",
+    "A clock or metronome with a steady tick",
+    "A recorder and a pencil for marking lyrics"
+  ],
+  "lessons": [
+    {
+      "title": "Make four beats feel like home",
+      "goal": "Keep an even pulse through a sung line and find the next first beat without a cue.",
+      "explain": [
+        "Look at the second hand of a clock. Each tick gives you one beat at 60 beats per minute, often written 60 BPM. Arrange four ticks into a group and count them aloud. A recurring group like this is a bar. Give the first count a little extra weight and you’ll hear a shape in what was once a row of identical sounds.",
+        "A singer has two jobs here. One part of your attention follows the pulse, the regular walk of the music. The other part hears the rhythm, the particular lengths and starting points of your words. Start with the two lined up. When you can still feel your taps beneath a held vowel, you’re ready to let those jobs move independently."
+      ],
+      "example": "Use a pitch you could hum easily. The first four cells put a fresh word on each tap. In the second bar, stay on the vowel of home for four taps. Let the lips close for the final m just before you begin the next round. Keep your hand moving across the bar line.",
+      "pattern": [
+        "Take",
+        "the",
+        "long",
+        "way",
+        "home",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "caption": "Each cell lasts one beat. Bars begin in cells 1 and 5. A hold continues the previous vowel.",
+      "drill": [
+        "Count four bars at 60 BPM. Tap your leg with two fingers, using a slightly firmer tap on one. Check whether the spaces before and after that firmer tap sound equally long.",
+        "Speak the first four words in time, then hum through the second bar for four counts. Repeat three times. Listen for a short fourth beat as you prepare to start the line again.",
+        "Record two sung rounds with the tapping audible. Play them back and count aloud over the second bar. Mark the beat where you hear the next Take, then repeat once with lighter taps."
+      ],
+      "rescue": "If the held note makes the next entrance feel like a guess, sing a separate hum on each of its four beats. Join the first pair on the next pass, then the second pair. Finally sing one continuous vowel.",
+      "check": "On three consecutive rounds, the next first word lands on the firm tap and all eight taps remain evenly spaced.",
+      "prompt": "Which of the four taps under home was hardest to feel, and what brought it back?"
+    },
+    {
+      "title": "Find the space between taps",
+      "goal": "Place two equal syllables inside a beat while keeping the underlying taps steady.",
+      "explain": [
+        "Count one and two and three and four and while tapping only the numbers. Each and falls exactly halfway between two taps. In a bar of four quarter-note beats, those eight equal positions are eighth notes. You can hear the midpoint without learning to read a staff. Listen to the sound of the gap on each side of every and.",
+        "Words can distort that neat division. Give a small word such as the or a its usual conversational speed and it may arrive almost on top of the next word. A long vowel can do the opposite and steal space from its neighbor. Keep the taps slow enough to pronounce everything easily. You’re listening for evenly spaced beginnings, with room for natural differences in the endings."
+      ],
+      "example": "Set four taps at 60 BPM. Speak Sunny on the first tap and its midpoint, morning on the second pair, by the on the third and river on the fourth. Sing the same eight syllables on one easy note. A small lift in pitch on riv gives you an audible landmark for beat four.",
+      "pattern": [
+        "Sun",
+        "ny",
+        "morn",
+        "ing",
+        "by",
+        "the",
+        "riv",
+        "er"
+      ],
+      "caption": "One bar of 4/4. Read two cells per beat, with taps on Sun, morn, by and riv.",
+      "drill": [
+        "Tap four beats and speak the numbers and their midpoints twice. Keep your hand low. Notice whether the upward movement halfway between taps gives you an easy physical cue for each and.",
+        "Replace the counts with the eight syllables. Alternate one bar of counts and one bar of speech three times. Listen especially for the spacing of the last three syllables as you approach river.",
+        "Sing the bar four times, leaving a full bar to rest between attempts. Record the last two. On playback tap the numbers, then play again and tap only the words between them."
+      ],
+      "rescue": "If the second syllable in each pair comes out short and late, set the tick to 120 BPM and give every syllable its own click. Keep tapping every second click. Return to 60 BPM and imagine the missing clicks.",
+      "check": "Across two recorded bars, four stressed or leading syllables coincide with taps and the other four divide those gaps evenly.",
+      "prompt": "Which pair sounded least even when you sang it, and how did it sound when spoken?"
+    },
+    {
+      "title": "Give a rest its full length",
+      "goal": "Sing two separated phrases and come back precisely after a silent beat.",
+      "explain": [
+        "Silence can have an exact duration. Imagine a partner singing one short response between your lines. Even when that partner is absent, their place in the music remains. Give that imaginary answer a seat at the table by counting its full length. A rest is that measured stretch of silence. You can start one on a beat or between beats.",
+        "Listen to both edges of each rest. A short first word can leave an unexpectedly wide gap even when the following word starts in the right place. A late release can squeeze the space until a reply feels rushed. Treat the end of a sung vowel as a rhythmic event you can rehearse on its own, just as carefully as the attack that started it."
+      ],
+      "example": "Count two bars in four. Sing Send on beat one and word on beat two. End word as the third tap arrives. Stay silent through that beat and sing when on four. In the next bar, put you and land on the first two beats. Leave beats three and four open for an imagined answer.",
+      "pattern": [
+        "Send",
+        "word",
+        "rest",
+        "when",
+        "you",
+        "land",
+        "rest",
+        "rest"
+      ],
+      "caption": "One beat per cell at 60 BPM. Each word lasts a beat. Silence starts exactly on each rest cell.",
+      "drill": [
+        "Choose a quiet tapping surface. Count two bars and clap only where the strip says rest. Repeat the pattern three times until the pair of claps at the end feels comfortably spaced.",
+        "Speak the line twice with the claps in place. Listen for a clean gap around when. Take away the claps for two more rounds while keeping the same silent count in your head.",
+        "Record three sung passes with the tick audible. On playback sing a gentle la over each written rest. Check whether every la fits between your recorded words without crowding the next entrance."
+      ],
+      "rescue": "If you cut every word short in anticipation of a rest, rehearse word on a simple ah vowel for one whole beat. Stop when the next tap sounds. Add the final consonant lightly at the very end of the vowel.",
+      "check": "Your recording leaves one full beat before when and two full beats before the next Send in three successive rounds.",
+      "prompt": "Did you change the ending of word or the start of when to give the reply room?"
+    },
+    {
+      "title": "Step in before the downbeat",
+      "goal": "Count a short pickup and place the strongest word on beat one of the following bar.",
+      "explain": [
+        "A pickup is a little stretch of music that leads into the next strong beat. It can contain a single soft syllable or several words. You already know the gesture from conversation. In the phrase I can wait, the first two words can move quickly toward the point of the sentence. Try saying them as you raise a hand and letting it fall on wait.",
+        "A reliable pickup begins with a clear destination. Hear the first beat of the coming bar, called the downbeat, and work backward to the place where your voice must enter. This helps when a band gives you a short count before a song. You can use the last part of that count as actual singing time, provided everyone knows where the first full bar starts."
+      ],
+      "example": "Count one, two, three aloud. Sing I on four and can halfway to the next tap. Land on wait with the next one, stretch its vowel through beat two and release on three. The strip begins on beat three of the count. Its first four cells belong to the count and the last four to the new bar.",
+      "pattern": [
+        "rest",
+        "rest",
+        "I",
+        "can",
+        "wait",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "caption": "Eighth notes from beat 3. Count 3 and 4 and 1 and 2 and. Release wait on the next beat 3.",
+      "drill": [
+        "At 64 BPM, tap four beats and sing only wait on the following downbeat. Hold for two beats. Try this three times, hearing the destination before you make any sound.",
+        "Add can on the and after four. Practice that entrance twice. Then give I the full beginning of beat four. Compare the lengths of the two pickup syllables against the steady tap.",
+        "Loop the written four beats four times. Record the final two, then count the original bar aloud over playback. Check that I always shares beat four and wait always shares beat one."
+      ],
+      "rescue": "If you keep treating I as the first beat, play a stronger click on one or give that tap a different sound. Leave the two short words out for one round and aim the long vowel at that distinctive sound.",
+      "check": "A listener counting along can tap four under I and one under wait for three successive loops.",
+      "prompt": "Which cue helped you hear the landing before you sang the pickup?"
+    },
+    {
+      "title": "Carry a note across the beat",
+      "goal": "Enter between taps and hold a single vowel over the next numbered beat.",
+      "explain": [
+        "A note can start in a weak part of the bar and keep sounding through a strong one. The ear expects a fresh attack on that strong beat. When it arrives under a vowel already in progress, the line seems to lean forward. This is one common kind of syncopation. A tie in written music joins two notes of the same pitch into one continuous sound.",
+        "An easy way to hear the effect is to sing a very ordinary line twice. Give every new word a numbered beat in the first version. In the second, move one word earlier by half a beat and keep its ending fixed. The new start adds an edge of urgency. You can get that feeling at a quiet volume, with every tap exactly where it was."
+      ],
+      "example": "Start at 66 BPM and count in four. Sing Stay all the way through beat one. Leave the first half of two empty, then start close on the and of two. Carry its vowel across beat three. Put now on four. A listener should hear only three separate attacks in the bar.",
+      "pattern": [
+        "Stay",
+        "hold",
+        "rest",
+        "close",
+        "hold",
+        "hold",
+        "now",
+        "hold"
+      ],
+      "caption": "Eight equal cells in 4/4. Tap cells 1, 3, 5 and 7. The word close lasts three eighth notes.",
+      "drill": [
+        "Tap your knee and count a bar of eighth notes twice. The third time, clap only on the and of two. Notice the knee tap that arrives half a beat after the clap.",
+        "Sing close without the other words. Aim for a single clean start on the clap and a smooth sound through the following tap. Repeat four times, ending just as beat four arrives.",
+        "Compare two takes. In the first, put close on three and sing it for a beat. In the second, use the strip. Mark which take sounds more eager and listen for the cause."
+      ],
+      "rescue": "A little pulse in the middle of close can sound like an extra syllable. Tap the numbered beats silently against your palm and sing a smooth oo across the second and third beats. Add the actual consonants on your next pass.",
+      "check": "Your recording contains three attacks, with the middle one halfway between beats two and three and no extra accent on three.",
+      "prompt": "What changed in the feeling of the line when you moved close half a beat earlier?"
+    },
+    {
+      "title": "Choose the vowel’s landing",
+      "goal": "Coordinate opening consonants with the beat so each word sounds clear and on time.",
+      "explain": [
+        "The word stay begins with two consonants before a listener hears the vowel that carries the pitch. The word I can begin with that pitched sound immediately. Put the first hint of both words on a click and you may hear their vowels land in different places. This is a useful distinction whenever a lyric feels strangely late even though you began on time.",
+        "There are several musical choices here. A crisp consonant can act like a drum hit, or it can lead softly into a vowel that lines up with the band. Try both and listen to the result. Singers working together benefit from choosing the same landmark. Otherwise a word can spread over a wider patch of time than any one singer intended."
+      ],
+      "example": "Use two slow bars with a single word on beat two of each. Sing the word I for two beats in the first bar. In the next bar, let the opening st of stay begin near the end of beat one. Aim the vowel at beat two and let it ring through three. Rest on both fourth beats.",
+      "pattern": [
+        "ready",
+        "I",
+        "hold",
+        "rest",
+        "st…",
+        "ay",
+        "hold",
+        "rest"
+      ],
+      "caption": "One cell per beat. Start st near the end of its cell. The vowel ay lands on beat 2 of bar two.",
+      "drill": [
+        "Tap at 60 BPM. Speak the two bars three times. In the second bar, begin the s just before the second tap. Notice how little preparation time you actually need to make stay clear.",
+        "Sing the example on a comfortable pitch. Try two versions where the s starts on beat two, then two where the vowel starts there. Keep the final release on beat four in every version.",
+        "Choose another word beginning with a cluster, such as fly or glow. Record a pair of bars using I and your chosen word. On playback hum along with the beginnings of the pitched sounds."
+      ],
+      "rescue": "If the preparatory consonant starts taking over the whole preceding beat, use a shorter word such as day. Place its vowel first, then add a quick d. Return to stay with the same sense of a small lead into the click.",
+      "check": "The vowels of I and stay line up with the second tap in two recorded pairs, and both words remain recognizable.",
+      "prompt": "Which consonant needed the earliest preparation, and what did you hear on playback?"
+    },
+    {
+      "title": "Let the sentence set the accent",
+      "goal": "Shift the meaning of a line by changing one musical emphasis while keeping its timing intact.",
+      "explain": [
+        "Read the sentence You left the light on. A listener might wonder who did it, what was left on or whether the light is still burning. Each question invites a different emphasis in the answer. Musical phrasing starts here. Speak the sentence to a particular person and pay attention to the one word that seems to carry the point of the exchange.",
+        "Volume is one way to emphasize a word. A small rise in pitch, a clearer vowel or a tiny change in tone can also draw the ear. For this lesson, make a pitch change the only difference between takes. Keeping the rhythm fixed lets you hear how a listener’s attention moves from word to word even with an identical set of entrances."
+      ],
+      "example": "Sing the strip twice, with one beat per cell. Use a comfortable main pitch and another a small step above it. First put the higher note on You and return immediately to the main pitch. Next stay on the main pitch until light, sing that word higher for both cells, then return to your main pitch for the final word.",
+      "pattern": [
+        "You",
+        "left",
+        "the",
+        "light",
+        "hold",
+        "on",
+        "hold",
+        "rest"
+      ],
+      "caption": "Two bars in 4/4. The word light starts on beat 4 and continues through the next downbeat.",
+      "drill": [
+        "Ask yourself who left the light on. Speak the answer twice, tapping the eight beats at 72 BPM. Listen to the sound of You as the answer to a real question.",
+        "Sing the two versions in the example and record both. Follow the strip precisely, especially the sustained word across the bar line. Play them in reverse order and write down which word attracts your ear first.",
+        "Make a third version answering whether the light is still burning. Put the higher note on the final word for two beats. Record it twice and compare its ending with your first version."
+      ],
+      "rescue": "If every downbeat attracts a new accent, tap with your fingertips on a folded towel. Speak the sentence once without tapping and circle the important word. Bring the quiet taps back, keeping the natural speech emphasis you just heard.",
+      "check": "You can identify the intended focus word in each of three recordings while tapping the same eight beats across all three.",
+      "prompt": "How would the listener’s reply change after each version of the same sentence?"
+    },
+    {
+      "title": "Fit a flurry of short syllables",
+      "goal": "Move from two to four syllables per beat and land the following long word on time.",
+      "explain": [
+        "A beat can hold four equal pieces. In common time these are sixteenth notes, often counted one e and a, with e sounding like the letter and a like a short uh. Each spoken number begins a new beat. The spoken and still marks the halfway point. You now have a place for one extra sound in each half of the beat.",
+        "Four short syllables can feel alarmingly fast after a long held note. The pulse underneath them gives you a way to measure the distance. Practice the first and third syllables as landmarks, then fit the other two into the spaces between them. Pay particular attention to the first slow word that follows. That landing tells you whether the quick syllables occupied their intended space."
+      ],
+      "example": "Set a slow 52 BPM. Speak Out of the rain across the four subdivisions of beat one. Start now on beat two and let it last the entire beat. Rest through beats three and four. On the next attempt, place Out and the exactly where you would ordinarily count one and.",
+      "pattern": [
+        "Out",
+        "of",
+        "the",
+        "rain",
+        "now",
+        "hold",
+        "hold",
+        "hold"
+      ],
+      "caption": "Each cell is a sixteenth note. Count 1 e and a 2 e and a, then leave beats 3 and 4 silent.",
+      "drill": [
+        "Tap the pulse and speak one e and a two, ending the spoken two at beat three. Rest until the bar repeats. Try four rounds and listen for even distances between the first five starts.",
+        "Keep Out and the on their landmarks while saying the other two syllables lightly. Then speak all four clearly. Repeat twice, letting the word now arrive with the next tap.",
+        "Sing the strip three times on one easy note. Record it and tap along with playback. Compare the lengths of the four quick syllables together and the long word that follows them."
+      ],
+      "rescue": "If the word rain pushes now late, speak the line on four short da sounds followed by a long da. Add only the vowels of the original words. Put back the final n of rain just before the next word begins.",
+      "check": "Three consecutive attempts put now on beat two and leave two complete silent beats after its release.",
+      "prompt": "Which pair of quick syllables most often took extra time, and what helped them fit?"
+    },
+    {
+      "title": "Turn a phrase in three",
+      "goal": "Feel a repeating three-beat bar and shape a six-beat phrase across two downbeats.",
+      "explain": [
+        "Try tracing a small triangle in the air. Touch the bottom corner on one, move out on two and return toward the start on three. The next downward gesture begins a fresh bar. This three-beat pattern gives a line a recurring turn, familiar from the steps of a slow waltz. In the time signature 3/4, each bar contains three quarter-note beats.",
+        "Two bars in three contain six beats, which can also be grouped in other ways. Your job is to make the intended grouping easy to hear. A soft arrival on the first beat of each bar helps. Allow the next two beats to travel toward the next arrival. If you linger on the third beat every time, you may accidentally create the sensation of an extra count."
+      ],
+      "example": "At 72 BPM, count one two three twice. Sing Spin me a in the first bar and slow turn in the second. Give slow one beat and turn two. Let the first word of each bar lift a small step above your main note, then return to the main note for the rest of that bar.",
+      "pattern": [
+        "Spin",
+        "me",
+        "a",
+        "slow",
+        "turn",
+        "hold"
+      ],
+      "caption": "Each cell is one quarter note. In 3/4 the downbeats fall on Spin and slow. Repeat after cell 6.",
+      "drill": [
+        "Trace your triangle while counting four bars. Change to a small downward point on one and two gentle taps on two and three. Check that every downward point arrives three ticks after the previous one.",
+        "Sing only Spin and slow on the downbeats, leaving two silent beats after each word. Repeat three times. Then sing the full line twice, preserving that distance between the two higher notes.",
+        "Record four bars, repeating the line once. Replay and tap only the first beat of each bar. For a second listen, count all three beats while tracking the length of the final turn."
+      ],
+      "rescue": "If a fourth beat sneaks in after turn, speak turn and then say three, using the extra word to mark the final beat. Replace that spoken count with the sustained vowel and begin Spin on the next tap.",
+      "check": "Four downbeats arrive three clicks apart, and your repeated line begins immediately after the second beat of turn.",
+      "prompt": "What did your hand do during the held note that kept the next downbeat close?"
+    },
+    {
+      "title": "Hear two big beats in six",
+      "goal": "Group six short notes into two flowing pulses and distinguish that feel from a three-beat bar.",
+      "explain": [
+        "Imagine two long strides, each with three small sounds inside it. That is a common way to feel 6/8 time. A bar contains six eighth notes, grouped into two beats of three eighths each. Each big beat is called a dotted quarter note. Say ONE two three FOUR five six and let your hand come down only on the capitalized counts.",
+        "The same six short sounds can make a different shape when you organize them in pairs. Tap on positions one, three and five and you get the three quarter-note beats of 3/4. Tap on one and four and you get the two big beats of 6/8. You can compare both organizations while keeping the duration of each small unit exactly the same."
+      ],
+      "example": "Say Over the water now with six even syllables. Tap O and wa, the beginnings of the two groups in the strip. Give each of those syllables a slight pitch lift. For comparison, sing the same six sounds again, emphasizing O, the and ter. The second version may sound odd in speech. Listen to the change in motion.",
+      "pattern": [
+        "O",
+        "ver",
+        "the",
+        "wa",
+        "ter",
+        "now"
+      ],
+      "caption": "One bar of 6/8. Each cell lasts an eighth note. Tap the two dotted-quarter beats on cells 1 and 4.",
+      "drill": [
+        "Set a metronome to 120 BPM for the small units. Speak the numbers from one to six, one per click. Tap twice per bar for four bars and count how many clicks fit inside each tap interval.",
+        "Switch to three taps per bar for two rounds of the six syllables. Return to two taps for another two rounds. Keep the click unchanged so the total length of each bar stays constant.",
+        "Set the metronome to 40 BPM for the big beats, or tap every third tick yourself. Sing three syllables per big beat for four bars. Check whether wa arrives exactly with the second tap."
+      ],
+      "rescue": "If your second group comes out faster, give both groups the same three syllables for a moment. Repeat O ver the twice per bar. Keep that spacing as you replace the second group with wa ter now.",
+      "check": "You can switch from three taps to two taps under the same six syllables without adding or losing a small unit.",
+      "prompt": "Which words felt easiest to sing when the six sounds were grouped in threes?"
+    },
+    {
+      "title": "Change the swing of a pair",
+      "goal": "Compare even eighths with a long-short pair while preserving each numbered beat.",
+      "explain": [
+        "Picture a beat split into three equal slots. Start a sound in the first slot, sustain it through the middle one and sing a shorter sound in the third. The result is a long-short pair. This gives you a repeatable starting point for exploring swing. In actual performances the ratio varies with the singer, the band, the style and the tempo.",
+        "The most useful landmark in the pair is often the next beat. If you delay the second syllable, the gap from that syllable to the next beat must shrink by the same amount. Keep your main taps steady and pay attention to the little rebound into each new beat. That rebound helps the phrase move even at an easy pace."
+      ],
+      "example": "Set a pulse of 60 BPM. Sing Take a ride now as four even eighth notes over two beats. Repeat with the strip, extending Take and ride through the middle slot of their beats. Begin a and now in the last slot of each group. Leave two beats for listening before repeating the comparison.",
+      "pattern": [
+        "Take",
+        "hold",
+        "a",
+        "ride",
+        "hold",
+        "now"
+      ],
+      "caption": "Two beats, three equal slots per beat. Tap Take and ride. The short words occupy slots 3 and 6.",
+      "drill": [
+        "Count one trip let two trip let on a loop for four rounds. Tap only the numbers. Then say the numbers and each let aloud, thinking the middle syllables silently to preserve the spacing.",
+        "Alternate an even version and a long-short version of the example three times. Keep your pitch level. Listen for the difference in the position of a relative to the beginning of ride.",
+        "Record a third version with the short words a little earlier than the last triplet slot. Compare all three versions. Choose the one that gives the line the most convincing sense of movement to your ear."
+      ],
+      "rescue": "If the pair turns into a march of two equally heavy accents, sing the long syllables alone for a bar. Slip the short syllables in softly on the next pass, keeping the main words exactly where your taps place them.",
+      "check": "Take and ride line up with the same taps in all three versions, while the shorter syllables audibly change position.",
+      "prompt": "Where did the short syllables sit in the version you would keep for a performance?"
+    },
+    {
+      "title": "Put a comma in the music",
+      "goal": "Choose a phrase break that clarifies a lyric and leaves a measured space for the next entrance.",
+      "explain": [
+        "A musical phrase can feel like a sentence, a question or a thought left hanging. Where you leave space can change what the listener believes belongs together. Speak the words When the rain ends we go and listen for the point where one idea gives way to the next. A small pause there can help a listener hear the second idea coming.",
+        "Plan a break by deciding both when the previous word finishes and when the next one begins. You can leave room for an easy breath inside that space. Choose a pace and phrase length that feel comfortable from the first try. If you want more room, shorten the preceding note by a measured amount or divide the line into smaller musical thoughts."
+      ],
+      "example": "Tap two bars at 68 BPM. Put When the rain ends on beats one through four. Leave the next bar’s first beat completely open and sing we on two and go on three, holding through four. In a second version, extend ends halfway through the next downbeat, leaving half a beat of silence before we.",
+      "pattern": [
+        "When",
+        "the",
+        "rain",
+        "ends",
+        "rest",
+        "we",
+        "go",
+        "hold"
+      ],
+      "caption": "One beat per cell in 4/4. The first bar ends on ends. The second bar begins with a silent beat.",
+      "drill": [
+        "Speak the line three times, putting a small pencil mark after the word that ends the first thought. Tap steadily through the pause. Notice whether the pause changes the way you say we go.",
+        "Sing the strip twice. Give the first silent beat to an easy breath if you want one. Record a third pass and listen for whether the last consonants of ends are clear before the silence.",
+        "Try releasing ends halfway through beat four of the first bar. Keep we on beat two of the next bar. Compare that longer break with your first recording and choose a version for the lyric."
+      ],
+      "rescue": "If finding a breath makes we arrive late, begin with just the two words we go and count the silent beat before them. Add ends on the preceding beat, releasing early enough to keep the pause comfortable. Rebuild the opening gradually.",
+      "check": "You can perform two different lengths of pause while placing we on the second beat of the new bar each time.",
+      "prompt": "Which length of silence made the decision to go sound most convincing?"
+    },
+    {
+      "title": "Keep time when the click vanishes",
+      "goal": "Carry a phrase through a silent reference beat and check your timing when the next cue arrives.",
+      "explain": [
+        "A full stream of clicks gives you frequent chances to correct your pace. Remove a few and you can hear where the line wants to speed up or stretch. Try letting a tap represent two beats. Your voice now supplies the positions between taps. A steady movement of your hand can trace those missing beats even when the hand makes no sound.",
+        "For a different challenge, imagine the sound of a drummer marking beats two and four, a familiar backbeat. Your first word may need to arrive before the first audible accent. Count one complete bar to establish the relationship. If you catch yourself moving the whole line so its first syllable lands on the click, bring back the complete count and listen for that shift."
+      ],
+      "example": "Start with eight quiet taps at 80 BPM and speak the strip, one cell per tap. On the next pass, tap audibly only on beats two and four of each bar. The four audible taps should coincide with the second syllable and the rest in each bar. Keep both instances of time ringing for one beat.",
+      "pattern": [
+        "Take",
+        "your",
+        "time",
+        "rest",
+        "Give",
+        "me",
+        "time",
+        "rest"
+      ],
+      "caption": "Two bars of 4/4. Each cell lasts one beat. Sound the backbeat on cells 2, 4, 6 and 8.",
+      "drill": [
+        "Say one two three four while patting your knee on two and four. Continue for four bars. Let your hand move through the quiet beats so you can see exactly where each number belongs.",
+        "Set the metronome to 40 BPM. Treat the first click as two, count three in the gap and let the next click be four. Start Take halfway to the following click. Sing the two bars twice.",
+        "Record two rounds with the sparse click. Replay the recording and tap every beat, including the missing ones. Listen to the start of Give after the gap. Mark whether it falls early, late or on time."
+      ],
+      "rescue": "If two and four keep turning into one and three, alternate a spoken count bar with a sung bar. Say two and four a little louder in the count bar. Keep hearing those numbers underneath the next line as you sing.",
+      "check": "You can sing four bars with only backbeat clicks, landing your and me on clicks and starting Take and Give between them.",
+      "prompt": "Which silent position tempted you to change pace, and which word gave the change away?"
+    },
+    {
+      "title": "Build a four-bar performance",
+      "goal": "Record a four-bar vocal interpretation with a pickup, a held offbeat and a deliberate phrase break.",
+      "explain": [
+        "Return to the opening line about the morning train. You now have several ways to shape it. A pickup can make the singer sound eager to speak. A held offbeat can make an arrival feel surprisingly early. A full beat of silence can let the listener imagine the scene. Decide whether your singer wants someone to stay or is ready to leave.",
+        "Use the timing below as a first arrangement. Sing it on one note until the rhythm feels familiar, then choose a second comfortable note a small step higher for one important word. Record each interpretation with the same audible taps. When you compare them, listen first for the words that catch your attention. On a second pass check the precise placement of those words."
+      ],
+      "example": "Sing Wait on four and for halfway to bar one. Use the strip for bar one. In bar two sing I on two, can on three and stay on four. Hold stay through beat one of bar three, rest on two, then sing till on three and the on four. In bar four sing dawn for three beats and rest on four.",
+      "pattern": [
+        "the",
+        "morn",
+        "hold",
+        "ing",
+        "rest",
+        "train",
+        "hold",
+        "hold"
+      ],
+      "caption": "Bar 1, one eighth per cell. Tap cells 1, 3, 5 and 7. Release train on the downbeat of bar 2.",
+      "drill": [
+        "Write four groups of four numbers. Mark every word over its starting point and circle the empty first beat of bar two. Speak the arrangement twice at 64 BPM, using a full count bar for the pickup.",
+        "Sing the line twice on one pitch. Then lift either train or stay a small step and sustain that pitch through its entire note. Leave yourself a comfortable pause between takes to decide what the singer means.",
+        "Record the final version and play your baseline from the introduction. Tap through both. Identify the entrance of train, its release and the next word in each take. Save one timing choice you want to reuse."
+      ],
+      "rescue": "If the opening bar feels crowded, speak its eight positions with a tap on each one at half speed. Sing the first two cells, then add the end of morning. Put train after the half-beat rest. Join the pickup only when the bar feels settled.",
+      "check": "Your take puts train on the and of three, leaves bar two’s first beat silent and finishes dawn just as the final beat arrives.",
+      "prompt": "Which timing choice would you keep onstage, and what do you want the audience to hear?"
+    }
+  ],
+  "plan": [
+    "Revisit lessons 1 and 2. Record eight steady beats followed by two bars of eighth notes. Tap along to check the midpoints.",
+    "Join the rests in lesson 3 to the pickup in lesson 4. Count one full bar between examples and listen for each downbeat.",
+    "Use lessons 5 and 6 to sing Stay close now. Decide when the consonants begin and where the long middle vowel lands.",
+    "Choose two focus words from lesson 7. Sing both versions, then practice the four quick syllables in lesson 8 at a deliberately easy tempo.",
+    "Compare lessons 9 and 10. Keep six short syllables even, shifting your taps from three per bar to two. Record the change.",
+    "Combine lessons 11 and 12. Sing When the rain ends with an even opening pair, then swing that pair. Leave the same measured pause.",
+    "Run lesson 14 twice. Use all four taps first, then the backbeat from lesson 13. Keep the take that best conveys your intention."
+  ]
+}

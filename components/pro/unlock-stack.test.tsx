@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ATLAS_CONTENTS } from "@/lib/atlas-data";
 import { BOOK_CONTENTS } from "@/lib/book-data";
 import { PRO_PERKS } from "@/lib/pro";
+import workbooks from "@/lib/workbooks.json";
 import { ATLAS_PROFILES_NOTE, BOOKS, PRO_PROGRAM_COUNT } from "@/lib/pro-inventory";
 import { routineMinutes, stepExercise } from "@/components/warmups/routines";
 import { PACK_SAMPLE, PackSample } from "./pack-sample";
@@ -63,6 +64,20 @@ describe("the unlock stack on /pro", () => {
     state.hydrated = true;
     const after = render();
     expect(after.replace(/ data-prepaint-plan="not-pro"/g, "")).toBe(html.replace(/ data-prepaint-plan="not-pro"/g, ""));
+  });
+
+  it("lists every workbook and offers its download only to a verified member", () => {
+    const visitor = render();
+    state.active = true;
+    state.ready = false;
+    expect(render()).not.toContain("Download the PDF of");
+    state.ready = true;
+    const member = render();
+    for (const { title } of workbooks) {
+      expect(visitor).toContain(title);
+      expect(visitor).not.toContain(`Download the PDF of ${title}`);
+      expect(member).toContain(`aria-label="Download the PDF of ${title}"`);
+    }
   });
 
   it("sells the locked chapters to a free reader", () => {

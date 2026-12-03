@@ -8,6 +8,8 @@ import { ATLAS_PROFILES_NOTE, BOOKS, PRO_PROGRAM_COUNT } from "@/lib/pro-invento
 import { useProReady, useProState } from "@/lib/pro";
 import { SectionLabel } from "@/components/ui";
 import { BookCover, type CoverMotif } from "@/components/book/cover";
+import { PdfDownload } from "@/components/book/pdf-download";
+import workbooks from "@/lib/workbooks.json";
 import { AUTHOR_NAME } from "@/lib/author";
 import { Claim } from "./claim";
 import { NotPro } from "./gate";
@@ -54,8 +56,8 @@ export function UnlockStack({ pack }: { pack?: ReactNode }) {
             : "Everything below opens the second you upgrade"}
         </h2>
         <p className="mt-3 max-w-2xl text-mut">
-          Nothing is drip-fed: both books open in full, both PDFs download,
-          and the pro packs appear in your warmup list on your next session.
+          Every Pro plan includes both complete books, three practice workbooks
+          and all five PDFs to keep.
         </p>
 
         {/* --- the books: cover, figures and free chapters side by side --- */}
@@ -94,6 +96,24 @@ export function UnlockStack({ pack }: { pack?: ReactNode }) {
           </Link>
           : it decides whether any measurement on this site is worth anything.
         </NotPro>
+
+        <section id="workbooks" aria-labelledby="workbooks-heading" tabIndex={-1} className="mt-10 scroll-mt-24 border-t border-line pt-8">
+          <h3 id="workbooks-heading" className="text-2xl">Singing workbooks</h3>
+          <p className="mt-2 max-w-2xl text-mut">
+            Each 32-page PDF has 14 lessons with musical examples, practice drills,
+            space for notes and a seven-day review.
+          </p>
+          <ul className="mt-5 grid gap-4 md:grid-cols-3">
+            {workbooks.map((workbook) => (
+              <li key={workbook.slug} className="flex flex-col rounded-2xl border border-line bg-panel p-5">
+                <p className="text-sm text-violet-ink">{workbook.topic}</p>
+                <h4 className="mt-2 text-xl">{workbook.title}</h4>
+                <p className="mt-2 flex-1 text-sm text-mut">{workbook.description}</p>
+                {owned && <div className="mt-4"><PdfDownload workbook={workbook} /></div>}
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* --- a pro pack as the warmups room draws it, beside the perks with
                 nothing more to draw: the plan is the coach report at the top

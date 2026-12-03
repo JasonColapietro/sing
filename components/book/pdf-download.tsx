@@ -2,19 +2,20 @@
 
 import { useState } from "react";
 import { useProState } from "@/lib/pro";
+import type workbooks from "@/lib/workbooks.json";
 
 /**
  * Pro-only PDF download. Fetches /api/book/pdf (which re-checks the Stripe
  * billing record) and hands the bytes to the browser as a download — the PDFs
  * have no public URL.
  */
-export function PdfDownload({
-  book,
-  filename,
-}: {
-  book: "measured-voice" | "atlas";
-  filename: string;
-}) {
+export function PdfDownload(props:
+  | { book: "measured-voice" | "atlas"; filename: string }
+  | { workbook: (typeof workbooks)[number] }
+) {
+  const workbook = "workbook" in props ? props.workbook : null;
+  const book = "book" in props ? props.book : props.workbook.slug;
+  const filename = "filename" in props ? props.filename : `${book}.pdf`;
   const pro = useProState();
   const [state, setState] = useState<"idle" | "working" | "error">("idle");
 
@@ -51,6 +52,10 @@ export function PdfDownload({
     <span className="inline-flex flex-col items-start gap-1">
       <button
         type="button"
+        aria-label={workbook
+          ? `${state === "working" ? "Preparing" : "Download"} the PDF of ${workbook.title}`
+          : undefined}
+        aria-busy={state === "working"}
         onClick={download}
         disabled={state === "working"}
         className="inline-flex items-center justify-center gap-2 rounded-full border border-line2 px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-violet hover:text-violet-ink disabled:opacity-60"

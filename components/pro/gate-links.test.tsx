@@ -225,6 +225,29 @@ describe("the pages a locked song or chapter is read on", () => {
   // The songbook's own ask (UNLOCK_PRO_SONGBOOK, app/songs) has nothing to
   // render against while PRO_SONGS is empty; its wording is pinned above.
 
+  it("offers both complete books and PDFs on monthly Pro from each book and chapter", async () => {
+    const { default: BookChapter } = await import("@/app/book/[slug]/page");
+    const { default: AtlasChapter } = await import("@/app/atlas/[slug]/page");
+    const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
+    try {
+      for (const el of [
+        <BookCta key="book" />,
+        <AtlasCta key="atlas" />,
+        <ChapterReader key="locked-book" chapter={lockedBookChapter} />,
+        <AtlasChapterReader key="locked-atlas" chapter={lockedAtlasChapter} />,
+        await BookChapter({ params: Promise.resolve({ slug: BOOK_CONTENTS.find((c) => c.free)!.slug }) }),
+        await AtlasChapter({ params: Promise.resolve({ slug: ATLAS_CONTENTS.find((c) => c.free)!.slug }) }),
+      ]) {
+        const html = renderToStaticMarkup(el);
+        expect(buyLabels(html)).toEqual([`Unlock both books from ${formatPrice(PRICING.monthly.amount)}/month`]);
+        expect(html).toContain("Every Pro plan includes");
+        expect(html).toContain("PDF");
+      }
+    } finally {
+      open.mockRestore();
+    }
+  });
+
   it("unlocks both books from a locked chapter's page", async () => {
     const { default: BookChapter } = await import("@/app/book/[slug]/page");
     const { default: AtlasChapter } = await import("@/app/atlas/[slug]/page");
@@ -277,6 +300,7 @@ describe("gate sources", () => {
     ["components/recorder/recorder-page.tsx", 0],
     ["components/can-you-sing/verdict.tsx", 0],
     ["components/book/reader.tsx", 0],
+    ["components/book/unlock-link.tsx", 0],
     ["components/atlas/reader.tsx", 0],
     ["app/book/[slug]/page.tsx", 0],
     ["app/atlas/[slug]/page.tsx", 0],

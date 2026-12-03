@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useProReady, useProState } from "@/lib/pro";
-import { PRO_BUY_HREF, UNLOCK_BOTH_BOOKS } from "@/components/pro/ui";
+import { BookUnlockLink } from "@/components/book/unlock-link";
 import { BOOK_CONTENTS, type BookContentsEntry } from "@/lib/book-data";
 import { Markdown } from "@/lib/markdown";
 import { Button, Card, LinkButton, SectionLabel } from "@/components/ui";
@@ -116,9 +116,7 @@ export function ChapterReader({
   // runs — the loading line never resolves and there is no way through to Pro.
   const ctas = (
     <div className="mt-5 flex flex-wrap gap-3">
-      <LinkButton href={PRO_BUY_HREF} size="sm">
-        {UNLOCK_BOTH_BOOKS}
-      </LinkButton>
+      <BookUnlockLink size="sm" />
       {sample && (
         <LinkButton href={`/book/${sample.slug}`} variant="outline" size="sm">
           Read a free chapter
@@ -147,9 +145,8 @@ export function ChapterReader({
           <SectionLabel>Included with Pro</SectionLabel>
           <h2 className="mt-3 text-xl">{view.message}</h2>
           <p className="mt-2 max-w-xl text-sm text-mut">
-            The Measured Voice comes with Suede Pro: all{" "}
-            {BOOK_CONTENTS.length} chapters, and a PDF to keep. The studio
-            itself stays free either way, and so do chapters {FREE_ORDERS}.
+            Every Pro plan includes all {BOOK_CONTENTS.length} chapters of The Measured Voice,
+            The Voice Atlas and both PDFs to keep. The studio and chapters {FREE_ORDERS} are free.
           </p>
           {ctas}
         </Card>

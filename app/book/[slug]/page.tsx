@@ -11,7 +11,7 @@ import { exitTestFor, PROGRAMME_PART } from "@/lib/programme-exit-tests";
 import { firstFit } from "@/lib/meta-fit";
 import { withCanonicalOpenGraph } from "@/lib/og";
 import { chapterJsonLd } from "@/lib/page-jsonld";
-import { PRO_BUY_HREF, UNLOCK_BOTH_BOOKS } from "@/components/pro/ui";
+import { BookUnlockLink } from "@/components/book/unlock-link";
 import { pageRobots } from "@/lib/robots-meta";
 import { SITE_URL, rangeTestHref } from "@/lib/site";
 import { AuthorByline } from "@/components/book/byline";
@@ -226,11 +226,9 @@ export default async function ChapterPage({
           <FreeOnly>
             <Card>
               <p className="max-w-2xl text-sm text-mut">
-                That was one of {freeCount} free chapters. The remaining {gated}{" "}
-                (the rest of how the voice works, how to read the numbers your
-                own sessions produce, the twelve-week program, and choosing songs
-                that fit the voice you have today) come with Suede Pro, along
-                with a PDF of the whole book.
+                That was one of {freeCount} free chapters. Every Pro plan includes
+                the remaining {gated} chapters of The Measured Voice, all of
+                The Voice Atlas and PDF downloads of both books.
               </p>
               {next && (
                 <p className="mt-2 max-w-2xl text-sm text-mut">
@@ -245,9 +243,7 @@ export default async function ChapterPage({
                 </p>
               )}
               <div className="mt-4">
-                <LinkButton href={PRO_BUY_HREF} size="md">
-                  {UNLOCK_BOTH_BOOKS}
-                </LinkButton>
+                <BookUnlockLink />
               </div>
             </Card>
           </FreeOnly>
