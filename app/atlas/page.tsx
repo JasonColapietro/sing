@@ -15,6 +15,7 @@ import { balancedChunks } from "@/lib/singers-core";
 import { SINGERS_LITE } from "@/lib/singers-lite";
 import { AtlasCta } from "@/components/atlas/cta";
 import { AuthorByline } from "@/components/book/byline";
+import { edition } from "@/lib/library-schema";
 import { BookCover } from "@/components/book/cover";
 import { PullQuote } from "@/components/book/pull-quote";
 import { SafetyLine } from "@/components/learn/safety-note";
@@ -150,12 +151,9 @@ function ChapterSingerIndex({
 export default function AtlasPage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Book",
+    ...edition("the-voice-atlas", "/atlas"),
     name: ATLAS_TITLE,
     description: DESCRIPTION,
-    url: `${SITE_URL}/atlas`,
-    inLanguage: "en",
-    isAccessibleForFree: false,
     // Was an Organization named "Suede Sing" — the product name, not the
     // publisher entity and not a person. A paid book needs a named human
     // author, and the byline below is its on-page counterpart.
