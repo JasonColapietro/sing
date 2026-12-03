@@ -6,7 +6,7 @@ import { FREE_DAILY_SEC, guidedSecondsToday } from "@/lib/free-cap";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { todayPracticeSec, type ProgressState } from "@/lib/progress";
-import { Button, Card, Pill, SectionLabel } from "@/components/ui";
+import { Button, Card, Pill, SectionLabel, pricingLinkPrefetch } from "@/components/ui";
 import { MicAlert } from "@/components/mic-alert";
 import { starsForScore, type Stars } from "./results-screen";
 import { RETIRED_TITLES, titlesFor } from "@/components/warmups/exercises";
@@ -578,7 +578,7 @@ function PathRow({
     return (
       // No aria-label: the visible title, "Pro" pill and description are the
       // name, so nothing shown is hidden from a screen reader (WCAG 2.5.3).
-      <Link href={item.href} className={rowClass}>
+      <Link href={item.href} prefetch={pricingLinkPrefetch(item.href)} className={rowClass}>
         {body}
       </Link>
     );

@@ -80,6 +80,7 @@ export function ProWhisper({ className = "" }: { className?: string }) {
       Free ·{" "}
       <Link
         href="/pro#buy"
+        prefetch={false}
         className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         Pro
@@ -153,6 +154,7 @@ export function ProInlineNudge({ children }: { children: string }) {
       <span>{children}</span>
       <Link
         href={PRO_BUY_HREF}
+        prefetch={false}
         className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         {monthlyOpen ? `See Pro plans from ${formatPrice(PRICING.monthly.amount)}/month` : GO_PRO}

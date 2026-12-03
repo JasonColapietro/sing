@@ -267,7 +267,7 @@ export default function LearnPage() {
             The range test, pitch studio, recorder, and tools are free without a
             practice timer. Guided practice includes {FREE_DAILY_MINUTES} minutes a day
             shared across warmups, ear training, breath, and song practice.
-            {" "}<Link href="/pro" className="text-violet-ink underline underline-offset-4">Pro</Link>{" "}
+            {" "}<Link href="/pro" prefetch={false} className="text-violet-ink underline underline-offset-4">Pro</Link>{" "}
             removes that guided-practice cap. This guide and all{" "}
             {CATALOG_LESSON_COUNT} voice lessons are free to read.
           </p>

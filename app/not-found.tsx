@@ -40,7 +40,7 @@ export default function NotFound() {
                 read from the pricing code. A priced ask lands on the buy card. */}
             <p className="mt-4 text-sm text-mut">
               Or see{" "}
-              <Link href="/pro#buy" className="text-violet-ink underline underline-offset-4">
+              <Link href="/pro#buy" prefetch={false} className="text-violet-ink underline underline-offset-4">
                 what Suede Pro adds
               </Link>
               , {formatPrice(PRICING.lifetime.amount)} once.

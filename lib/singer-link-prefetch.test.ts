@@ -157,9 +157,7 @@ describe("singer and hub pages do not prefetch other hubs and profiles", () => {
     expect(src).not.toMatch(/href: "\/atlas"/);
     const links = openingTags(src).filter((tag) => /href=\{l\.href\}/.test(tag));
     expect(links).toHaveLength(1);
-    expect(links[0], "add prefetch={l.href === \"/singers\" ? false : undefined}").toMatch(
-      /prefetch=\{l\.href === "\/singers" \? false : undefined\}/,
-    );
+    expect(links[0]).toMatch(/prefetch=\{l\.href === "\/singers" \? false : pricingLinkPrefetch\(l\.href\)\}/);
   });
 
   it("components/pro/unlock-stack.tsx book title link (The Voice Atlas on /pro)", () => {

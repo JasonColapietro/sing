@@ -217,7 +217,7 @@ try {
       assert.equal(wire.confirmations.length, 2);
       assert.equal(wire.purchases, 1, "only the original purchase was started");
       assert.deepEqual(wire.errors, []);
-      console.log("ok   interrupted redirect recovers processing-to-paid without a second purchase");
+      console.log("ok   an interrupted subscription checkout recovers without a second purchase");
     } finally { await context.close(); }
   }
 

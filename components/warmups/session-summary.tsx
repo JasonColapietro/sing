@@ -477,6 +477,7 @@ export function SessionSummary({
                 names the limit the singer just reached. */}
             <Link
               href="/pro#buy"
+              prefetch={false}
               className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
             >
               Pro has no daily limit

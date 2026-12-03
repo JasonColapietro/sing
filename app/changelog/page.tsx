@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import Link from "next/link";
-import { LinkButton, PageShell, SectionHeading, SectionLabel } from "@/components/ui";
+import { LinkButton, PageShell, SectionHeading, SectionLabel, pricingLinkPrefetch } from "@/components/ui";
 import { ProChip } from "@/components/pro/ui";
 import { NotPro } from "@/components/pro/gate";
 import V2TraceGlyph from "@/components/v2-glyph";
@@ -537,7 +537,7 @@ function StoryBlock({ story }: { story: Story }) {
                 ·
               </span>
             )}
-            <Link href={l.href} prefetch={l.href === "/singers" ? false : undefined} className={linkClass}>
+            <Link href={l.href} prefetch={l.href === "/singers" ? false : pricingLinkPrefetch(l.href)} className={linkClass}>
               {l.text}
             </Link>
           </span>

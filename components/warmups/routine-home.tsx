@@ -160,6 +160,7 @@ export function RoutineGrid({
           // starts with the visible heading (WCAG 2.5.3).
           <Link
             href={PRO_BUY_HREF}
+            prefetch={false}
             aria-label={lockedPackLabel(routine)}
             className="flex-1 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-ink"
           >
@@ -212,6 +213,7 @@ function PacksAsk() {
       <span>The {PRO_ROUTINES.length} packs below open with Pro.</span>
       <Link
         href={PRO_BUY_HREF}
+        prefetch={false}
         className="inline-flex min-h-11 items-center font-medium text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         {UNLOCK_PRO_PACKS}

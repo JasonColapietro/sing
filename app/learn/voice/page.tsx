@@ -150,7 +150,7 @@ export default function VoiceCoursePage() {
             Reading every lesson is free. Lessons that send you to warm-ups,
             breath, ear training or songs use the shared {FREE_DAILY_MINUTES}-minute
             daily allowance of guided practice, which{" "}
-            <Link href="/pro" className="text-violet-ink underline underline-offset-4">
+            <Link href="/pro" prefetch={false} className="text-violet-ink underline underline-offset-4">
               Pro
             </Link>{" "}
             removes. The pitch studio, range test, recorder and tools have no

@@ -330,6 +330,7 @@ export default function Nav() {
                   card; an owner's manages the plan from the top of /pro. */}
               <Link
                 href={proActive ? "/pro" : "/pro#buy"}
+                prefetch={false}
                 onClick={() => setMenuOpen(false)}
                 className="relative block overflow-hidden rounded-2xl border border-violet/50 bg-panel px-4 py-4 transition-colors hover:border-violet"
               >
@@ -501,6 +502,7 @@ export default function Nav() {
               had no entry at all, and the drawer is two taps away. */}
           <Link
             href="/pro"
+            prefetch={false}
             className={`flex min-h-11 shrink-0 items-center rounded-full px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors sm:px-3 ${
               proActive
                 ? "bg-violet text-[#241a05] hover:bg-violet"
