@@ -31,7 +31,7 @@ export function AtlasCta() {
       )}
       <BookUnlockLink variant="outline" />
       <span className="text-xs text-dim">
-        First {ATLAS_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes both books and their PDFs.
+        First {ATLAS_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes both books and three workbooks as PDFs to keep.
       </span>
     </div>
   );

@@ -2,37 +2,22 @@
  * CHROME_PATH to print with a local Chromium installation. */
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { COVER_STYLES, libraryCover } from "./library-cover.mjs";
 
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 const catalog = json("lib/workbooks.json");
 const css = readFileSync("scripts/workbooks.css", "utf8");
-const art = {
-  "finding-the-note": { lines: ["Finding", "the Note"], ink: "#142f32", accent: "#116257", tint: "#e1f2eb", light: "#aae9c6", shape: "pitch" },
-  "inside-the-beat": { lines: ["Inside", "the Beat"], ink: "#412039", accent: "#8f3054", tint: "#fae9e7", light: "#ffae88", shape: "pulse" },
-  "making-a-song-your-own": { lines: ["Making a Song", "Your Own"], ink: "#1c2851", accent: "#374c97", tint: "#e8ebfc", light: "#c0caff", shape: "stage" },
+const themes = {
+  "finding-the-note": { ink: "#142f32", accent: "#116257", tint: "#e1f2eb" },
+  "inside-the-beat": { ink: "#412039", accent: "#8f3054", tint: "#fae9e7" },
+  "making-a-song-your-own": { ink: "#1c2851", accent: "#374c97", tint: "#e8ebfc" },
 };
 const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const two = (n) => String(n).padStart(2, "0");
 const paragraphs = (lines) => lines.map((line) => `<p>${esc(line)}</p>`).join("");
 
-function cover(book, index, theme) {
-  const marks = Array.from({ length: 31 }, (_, i) => {
-    const wave = Math.sin(i / 3.5);
-    const pulse = [45, 80, 34, 58, 22, 96, 22, 58][i % 8];
-    return `<i style="--i:${i};--rise:${wave * 90}px;--pulse:${pulse}%"></i>`;
-  }).join("");
-  return `<section class="cover">
-    <header><b>Suede Sing</b><span>Practice library &nbsp; / &nbsp; Vol. ${two(index + 1)}</span></header>
-    <div class="topic">${esc(book.topic)}</div>
-    <h1>${theme.lines[0]}<br><em>${theme.lines[1]}</em></h1>
-    <div class="art ${theme.shape}" aria-hidden="true">${marks}</div>
-    <p>${esc(book.description)}</p>
-    <div class="colophon">14 lessons &nbsp; / &nbsp; Guided practice &nbsp; / &nbsp; Seven-day review</div>
-  </section>`;
-}
-
 function workbook(book, index, data) {
-  const theme = art[book.slug];
+  const theme = themes[book.slug];
   if (data.lessons.length !== 14 || data.plan.length !== 7) throw Error("Expected 14 lessons and 7 review days");
   let page = 1;
   function sheet(id, label, body) {
@@ -75,8 +60,8 @@ function workbook(book, index, data) {
     <div class="review">${data.plan.map((day, i) => `<div><b>Day ${i + 1}</b><p>${esc(day)}</p></div>`).join("")}</div>
     <a class="return" href="#start">Return to your starting exercise</a>`);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(book.title)} · Suede Sing</title>
-    <style>${css}</style></head><body style="--ink:${theme.ink};--accent:${theme.accent};--tint:${theme.tint};--light:${theme.light}">
-    ${cover(book, index, theme)}${intro}${contents}${lessons}${review}</body></html>`;
+    <style>${css}${COVER_STYLES}</style></head><body style="--ink:${theme.ink};--accent:${theme.accent};--tint:${theme.tint}">
+    ${libraryCover(book.slug, book.title, { workbookNumber: two(index + 1) })}${intro}${contents}${lessons}${review}</body></html>`;
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });

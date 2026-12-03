@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import { ATLAS } from "@/lib/atlas-data";
 import { BOOK } from "@/lib/book-data";
@@ -73,8 +74,10 @@ describe.each([
     expect(download.status).toBe(200);
     expect(download.headers.get("content-disposition")).toContain(filename);
     expect(download.headers.get("content-type")).toBe("application/pdf");
-    const file = await download.blob();
-    expect(await file.slice(0, 5).text()).toBe("%PDF-");
+    const file = Buffer.from(await download.arrayBuffer());
+    expect(file.subarray(0, 5).toString()).toBe("%PDF-");
+    const original = await readFile(`content/pdfs/${filename}`);
+    expect(file.equals(original)).toBe(true);
   });
 });
 

@@ -175,13 +175,18 @@ export default function AtlasPage() {
   return (
     <PageShell
       kicker={`Included with Pro · ${ATLAS_FREE_COUNT} chapters free`}
-      title={`${ATLAS_TITLE}: how famous singers sing, voice by voice`}
-      subtitle={`${ATLAS_TITLE} is a ${ATLAS_CONTENTS.length}-chapter book on the range, tone and technique of ${ATLAS_SINGER_COUNT} singers: who sings what, how it sounds, and how to borrow it safely. The contents and the first three chapters are free.`}
+      title={
+        <>
+          {ATLAS_TITLE}
+          <span className="mt-2 block text-2xl italic text-cool sm:text-3xl">How famous singers sing, voice by voice</span>
+        </>
+      }
+      subtitle={`How do you recognize a voice in the first few seconds of a song? ${AUTHOR_NAME} takes you inside the sound of ${ATLAS_SINGER_COUNT} singers, from the weight of a low note to the way a chorus lifts.`}
       // In the header, so the free chapter the subtitle promises is one tap
       // away on the first phone screen rather than below the stats and prose.
       actions={
-        <div className="flex items-end gap-5 lg:max-w-sm lg:flex-col lg:items-start">
-          <BookCover title={ATLAS_TITLE} author={AUTHOR_NAME} kicker="How famous singers sing" />
+        <div className="grid max-w-lg grid-cols-[36%_minmax(0,1fr)] items-center gap-5 lg:max-w-sm lg:grid-cols-[43%_minmax(0,1fr)]">
+          <BookCover slug="the-voice-atlas" />
           <AtlasCta />
         </div>
       }
@@ -204,25 +209,19 @@ export default function AtlasPage() {
           </div>
           <AuthorByline className="mt-5">. Published by Suede.</AuthorByline>
           <p className="mt-5 max-w-3xl text-mut">
-            This is the written study rather than the chart. The numbers on one
-            keyboard, searchable and with your own range overlaid, are the{" "}
+            The Voice Atlas is a listening guide to the singers behind the numbers.
+            Pick a voice you love and open the{" "}
             <Link href="/singers" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
               famous vocal ranges chart
             </Link>
-            ; this book is where the same voices are explained voice by voice.
-            Read the chart for the figure. Read this for how the voice was built
-            and what borrowing from it costs.
+            . Compare their span with your own on the keyboard, then turn to
+            their entry in the book with a favorite recording playing.
           </p>
           <p className="mt-5 max-w-3xl text-mut">
-            One book for the question every singer eventually types into a
-            search bar: <em>what is their vocal range, and how do they do
-            that?</em> Six method chapters teach you to read a range claim,
-            decode tonal quality, and borrow technique without hurting
-            yourself. The genre chapters then work through the library voice by
-            voice: cited range, where the extreme notes happened on record,
-            what the voice sounds like, and what to practice if you want some
-            of it. Two generated appendices collect the records and shelve
-            every voice by type.
+            Six opening chapters teach you how to read a range claim and
+            describe what you hear. The genre chapters trace extreme notes
+            back to recordings and point out details you can try in your own
+            key. Two appendices collect the records and group the singers by voice type.
           </p>
           <p className="mt-3 max-w-3xl text-mut">
             Looking for the conventional range of a tenor, soprano or bass

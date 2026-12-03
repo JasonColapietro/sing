@@ -146,7 +146,7 @@ export function ChapterReader({
           <h2 className="mt-3 text-xl">{view.message}</h2>
           <p className="mt-2 max-w-xl text-sm text-mut">
             Every Pro plan includes all {BOOK_CONTENTS.length} chapters of The Measured Voice,
-            The Voice Atlas and both PDFs to keep. The studio and chapters {FREE_ORDERS} are free.
+            The Voice Atlas and three workbooks. Keep all five PDFs. The studio and chapters {FREE_ORDERS} are free.
           </p>
           {ctas}
         </Card>

@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Readable } from "node:stream";
 
 const dependencies = vi.hoisted(() => ({
-  readFile: vi.fn(),
+  open: vi.fn(),
   retrieveSubscription: vi.fn(),
   retrievePaymentIntent: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("node:fs/promises", () => ({ readFile: dependencies.readFile }));
+vi.mock("node:fs/promises", () => ({ open: dependencies.open }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimit: () => null }));
 vi.mock("@/lib/stripe", () => ({
   getStripe: () => ({
@@ -48,7 +49,9 @@ function request(body: Record<string, unknown>) {
 }
 
 beforeEach(() => {
-  dependencies.readFile.mockReset().mockResolvedValue(Buffer.from("%PDF-test"));
+  dependencies.open.mockReset().mockResolvedValue({
+    createReadStream: () => Readable.from([Buffer.from("%PDF-"), Buffer.from("test")]),
+  });
   dependencies.retrieveSubscription.mockReset().mockResolvedValue({
     id: "sub_legacyAnnual",
     ours: true,
@@ -74,6 +77,7 @@ describe("POST /api/book/pdf", () => {
     );
     expect(dependencies.retrievePaymentIntent).not.toHaveBeenCalled();
     expect(response.headers.get("content-type")).toBe("application/pdf");
+    expect(await response.text()).toBe("%PDF-test");
   });
 
   it("serves PDFs to an active lifetime purchaser", async () => {
@@ -108,6 +112,6 @@ describe("POST /api/book/pdf", () => {
     });
 
     expect(response.status).toBe(502);
-    expect(dependencies.readFile).not.toHaveBeenCalled();
+    expect(dependencies.open).not.toHaveBeenCalled();
   });
 });

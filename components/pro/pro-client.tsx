@@ -486,15 +486,15 @@ function RestorePanel({ onUnlocked }: { onUnlocked: () => void }) {
 function MemberBooks() {
   return (
     <div className="mt-5">
-      <p className="text-sm text-mut">Read online or download each PDF to keep.</p>
+      <p className="text-sm text-mut">Your library is ready. Keep all five PDFs, even after your membership ends.</p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         {BOOKS.map(({ href, title }) => (
           <LinkButton key={href} href={href} prefetch={false} variant="outline" size="md">
             Read {title}
           </LinkButton>
         ))}
-        <LinkButton href="#workbooks" fullLoad onClick={jumpInPage} variant="outline" size="md">
-          Get the three workbooks
+        <LinkButton href="#library" fullLoad onClick={jumpInPage} variant="outline" size="md">
+          Download books and workbooks
         </LinkButton>
       </div>
     </div>
@@ -1123,8 +1123,11 @@ export function ProClient({
                     Free scores every session, charts your weekly trend and
                     plans the first two steps of each day. Pro charts your range
                     over months, adds a per-note accuracy chart, and lays out
-                    every step of the daily plan. Every Pro plan includes both
-                    books and three practice workbooks. Keep all five PDFs.
+                    every step of the daily plan. Every Pro plan includes{" "}
+                    <a href="#library" onClick={jumpInPage} className="text-violet-ink underline underline-offset-4">
+                      two books and three practice workbooks
+                    </a>{" "}
+                    you can download and keep.
                   </p>
                   <div className="order-1 mt-6 flex flex-wrap items-center gap-4 sm:order-2 sm:mt-7">
                     {/* The priced button buys: it opens Stripe, as the card's does.
@@ -1227,7 +1230,7 @@ export function ProClient({
                 {!pro.active && (
                   <p className="mt-3 max-w-xl text-mut">
                     {monthlyOpen
-                      ? "Monthly and lifetime Pro both include The Measured Voice and The Voice Atlas. You also get three practice workbooks and all five PDFs to keep."
+                      ? "Monthly and lifetime Pro both include The Measured Voice and The Voice Atlas. Start the 12-week plan, explore your favorite singers and take home all three practice workbooks."
                       : "New monthly signups are closed. Lifetime access is available."}
                   </p>
                 )}
@@ -1506,9 +1509,6 @@ export function ProClient({
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
           <SectionLabel hairline className="mb-4">Side by side</SectionLabel>
           <h2 className="max-w-2xl text-2xl sm:text-3xl">Exactly where free ends</h2>
-          <p className="mt-3 max-w-2xl text-mut">
-            No asterisks. If a row says free, it costs nothing.
-          </p>
           {/* Below sm: stacked rows, never a sideways-scrolling three-column table. */}
           <dl className="mt-8 space-y-3 sm:hidden">
             {PLAN_ROWS.map((row) => (

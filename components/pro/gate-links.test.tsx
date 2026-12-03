@@ -40,7 +40,7 @@ import {
   LockedPanel,
   PRO_BUY_HREF,
   PRO_PRICE_ONCE,
-  UNLOCK_BOTH_BOOKS,
+  UNLOCK_LIBRARY,
   UNLOCK_PRO_PACKS,
   UNLOCK_PRO_SONGBOOK,
   UNLOCK_WITH_PRO,
@@ -110,16 +110,16 @@ describe("purchase asks on locked surfaces", () => {
   it("keeps one purchase vocabulary: a gate unlocks a named thing, a nudge says Go Pro", () => {
     expect(UNLOCK_PRO_PACKS).toBe(`Unlock the pro packs: ${PRICE} once`);
     expect(UNLOCK_PRO_SONGBOOK).toBe(`Unlock the Pro songbook: ${PRICE} once`);
-    expect(UNLOCK_BOTH_BOOKS).toBe(`Unlock both books: ${PRICE} once`);
+    expect(UNLOCK_LIBRARY).toBe(`Unlock all five PDFs: ${PRICE} once`);
     expect(GO_PRO).toBe(`Go Pro: ${PRICE} once`);
     // The buy links only: a locked chapter also carries the owner's way back in (/pro#restore).
     const label = (el: ReactElement) =>
       proLinks(renderToStaticMarkup(el)).filter((l) => l.href === PRO_BUY_HREF).map((l) => l.text);
-    expect(label(<ChapterReader chapter={lockedBookChapter} />)).toEqual([UNLOCK_BOTH_BOOKS]);
-    expect(label(<AtlasChapterReader chapter={lockedAtlasChapter} />)).toEqual([UNLOCK_BOTH_BOOKS]);
+    expect(label(<ChapterReader chapter={lockedBookChapter} />)).toEqual([UNLOCK_LIBRARY]);
+    expect(label(<AtlasChapterReader chapter={lockedAtlasChapter} />)).toEqual([UNLOCK_LIBRARY]);
     // Were "See what Pro includes, $79 once": a tour's label with a price on it.
-    expect(label(<BookCta />)).toEqual([UNLOCK_BOTH_BOOKS]);
-    expect(label(<AtlasCta />)).toEqual([UNLOCK_BOTH_BOOKS]);
+    expect(label(<BookCta />)).toEqual([UNLOCK_LIBRARY]);
+    expect(label(<AtlasCta />)).toEqual([UNLOCK_LIBRARY]);
     expect(label(<ProInlineNudge>Pro charts your range tests over time</ProInlineNudge>)).toEqual([GO_PRO]);
   });
 
@@ -225,7 +225,7 @@ describe("the pages a locked song or chapter is read on", () => {
   // The songbook's own ask (UNLOCK_PRO_SONGBOOK, app/songs) has nothing to
   // render against while PRO_SONGS is empty; its wording is pinned above.
 
-  it("offers both complete books and PDFs on monthly Pro from each book and chapter", async () => {
+  it("offers all five PDFs on monthly Pro from each book and chapter", async () => {
     const { default: BookChapter } = await import("@/app/book/[slug]/page");
     const { default: AtlasChapter } = await import("@/app/atlas/[slug]/page");
     const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
@@ -239,9 +239,9 @@ describe("the pages a locked song or chapter is read on", () => {
         await AtlasChapter({ params: Promise.resolve({ slug: ATLAS_CONTENTS.find((c) => c.free)!.slug }) }),
       ]) {
         const html = renderToStaticMarkup(el);
-        expect(buyLabels(html)).toEqual([`Unlock both books from ${formatPrice(PRICING.monthly.amount)}/month`]);
+        expect(buyLabels(html)).toEqual([`Unlock all five PDFs from ${formatPrice(PRICING.monthly.amount)}/month`]);
         expect(html).toContain("Every Pro plan includes");
-        expect(html).toContain("PDF");
+        expect(html).toContain("three workbooks");
       }
     } finally {
       open.mockRestore();
@@ -255,7 +255,7 @@ describe("the pages a locked song or chapter is read on", () => {
       renderToStaticMarkup(await BookChapter({ params: Promise.resolve({ slug: lockedBookChapter.slug }) })),
       renderToStaticMarkup(await AtlasChapter({ params: Promise.resolve({ slug: lockedAtlasChapter.slug }) })),
     ]) {
-      expect(buyLabels(html)).toEqual([UNLOCK_BOTH_BOOKS]);
+      expect(buyLabels(html)).toEqual([UNLOCK_LIBRARY]);
       expect(html).not.toContain('href="/pro"');
     }
   });

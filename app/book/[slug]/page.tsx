@@ -228,7 +228,7 @@ export default async function ChapterPage({
               <p className="max-w-2xl text-sm text-mut">
                 That was one of {freeCount} free chapters. Every Pro plan includes
                 the remaining {gated} chapters of The Measured Voice, all of
-                The Voice Atlas and PDF downloads of both books.
+                The Voice Atlas and three workbooks. Keep all five PDFs.
               </p>
               {next && (
                 <p className="mt-2 max-w-2xl text-sm text-mut">

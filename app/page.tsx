@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BookCover } from "@/components/book/cover";
+import workbooks from "@/lib/workbooks.json";
 import { HomeProPricing } from "@/components/landing/pro-pricing";
 import { AUTHOR_NODE } from "@/lib/author";
 import { NotPro } from "@/components/pro/gate";
-import { PRO_SHOWCASE_HREF, TOTAL_CHAPTERS, TOTAL_WORDS } from "@/lib/pro-inventory";
+import { PRO_SHOWCASE_HREF } from "@/lib/pro-inventory";
 import { ROUTINES, routineMinutes } from "@/components/warmups/routines";
 import { ORG_NODE } from "@/lib/organization";
 import { VOICE_APP_NODES } from "@/lib/voice-schema";
@@ -243,7 +245,7 @@ export default function Home() {
                   // /pro's wording: one tally per note, only the range over time.
                   "A per-note accuracy chart, and your range charted over months",
                   "Pitch analysis on every recorded take",
-                  `Both books with every Pro plan (${TOTAL_CHAPTERS} chapters and ${TOTAL_WORDS.toLocaleString("en-US")} words), plus three practice workbooks. Keep all five PDFs.`,
+                  "Both books and three practice workbooks to download and keep.",
                 ].map((line) => (
                   <li
                     key={line}
@@ -265,12 +267,20 @@ export default function Home() {
                     View Pro pricing
                   </LinkButton>
                 </NotPro>
-                {/* To /pro's demonstration, not its hero: the one look-first
-                    link the teaser has. */}
                 <LinkButton href={PRO_SHOWCASE_HREF} variant="ghost" size="lg">
                   See everything Pro adds
                 </LinkButton>
               </div>
+              <Link href="/pro#library" prefetch={false} className="mt-7 block max-w-[430px] text-sm font-medium text-violet-ink hover:underline">
+                <span className="mb-4 flex items-end justify-between">
+                  <BookCover slug="the-measured-voice" className="w-[17%]" />
+                  <BookCover slug="the-voice-atlas" className="w-[17%]" />
+                  {workbooks.map(({ slug }) => (
+                    <BookCover key={slug} slug={slug} className="w-[18.6%]" />
+                  ))}
+                </span>
+                Explore all five titles included with Pro <span aria-hidden="true">→</span>
+              </Link>
             </div>
             <div>
               <ProVisual />

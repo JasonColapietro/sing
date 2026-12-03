@@ -70,14 +70,19 @@ export default function BookPage() {
   return (
     <PageShell
       kicker={`Included with Pro · ${FREE_COUNT} chapters free`}
-      title={`${BOOK_TITLE}: a singing book on how your voice works and how to train it`}
-      subtitle={`${BOOK_TITLE} is a ${BOOK_CONTENTS.length}-chapter singing book by ${AUTHOR_NAME}: how the voice works, how to read the numbers your own practice produces, a twelve-week program, and how to choose songs that fit. The contents and ${FREE_COUNT} chapters are free; the rest comes with Suede Pro.`}
+      title={
+        <>
+          {BOOK_TITLE}
+          <span className="mt-2 block text-2xl italic text-cool sm:text-3xl">A singing book with a twelve-week practice plan</span>
+        </>
+      }
+      subtitle={`You can hit the high note once. Can you sing the whole chorus three times? In ${BOOK_TITLE}, ${AUTHOR_NAME} shows you how to find the keys that fit your voice and build a twelve-week practice plan around what you hear.`}
       // In the header, not at the foot of the first card: on a phone the card's
       // stats and paragraphs pushed "Read a free chapter" a screen and a half
       // below the subtitle that promises it.
       actions={
-        <div className="flex items-end gap-5 lg:max-w-sm lg:flex-col lg:items-start">
-          <BookCover title={BOOK_TITLE} author={AUTHOR_NAME} kicker="A singing book" />
+        <div className="grid max-w-lg grid-cols-[36%_minmax(0,1fr)] items-center gap-5 lg:max-w-sm lg:grid-cols-[43%_minmax(0,1fr)]">
+          <BookCover slug="the-measured-voice" />
           <BookCta />
         </div>
       }
@@ -100,16 +105,14 @@ export default function BookPage() {
           </div>
           <AuthorByline className="mt-5">. Published by Suede.</AuthorByline>
           <p className="mt-5 max-w-2xl text-mut">
-            {BOOK_CONTENTS.length} chapters on how the voice works, how to read the
-            numbers your own sessions produce, a twelve-week program built from
-            the rooms you already have, and how to pick songs that fit the voice
-            you have today. Written for the reading you do between sessions.
+            Start with a recording of a line that keeps giving you trouble. Find
+            where your voice changes gear, learn what a pitch trace can tell
+            you, then try that line a step lower. The twelve-week program takes
+            you from a first range test to a set of songs you can sing with confidence.
           </p>
           <p className="mt-3 max-w-2xl text-sm text-mut">
-            The contents below are free, and so are {FREE_COUNT} chapters. Read
-            them before you decide whether the writing is worth paying for. Pro
-            unlocks the other {BOOK_CONTENTS.filter((c) => !c.free).length} and
-            the PDF.
+            Read {FREE_COUNT} chapters free. Every Pro plan includes all {BOOK_CONTENTS.length} chapters
+            and a PDF you can keep.
           </p>
         </Card>
 

@@ -25,6 +25,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
+import { COVER_STYLES, bookPageStyles, libraryCover } from "./library-cover.mjs";
 import { MARKDOWN_PDF_STYLES, figureHtml, isTableLine, tableHtml } from "./markdown-pdf.mjs";
 
 const SRC = "content/book";
@@ -294,28 +295,8 @@ function contentsHtml(pages) {
   </nav>`;
 }
 
-/**
- * The cover. The bars are the same pitch-trace motif the site uses on its share
- * cards — a voice settling onto a target note — so the book looks like it came
- * from the same place as the app.
- */
-const TRACE = [30, 44, 38, 54, 48, 60, 56, 66, 62, 72, 69, 76, 74, 79, 78, 80, 80, 80];
-
-const coverHtml = () => `<section class="cover">
-  <p class="kicker">Included with Suede Pro</p>
-  <h1>${esc(TITLE)}</h1>
-  <p class="sub">${esc(SUBTITLE)}</p>
-  <div class="trace">
-    ${TRACE.map(
-      (h, i) =>
-        `<span class="bar${i >= TRACE.length - 4 ? " lit" : ""}" style="height:${h}%"></span>`,
-    ).join("")}
-  </div>
-  <p class="mark">Suede Sing<span class="dot">·</span>sing.suedeai.ai</p>
-</section>`;
-
 const styles = `
-  @page { size: A5; margin: 18mm 16mm; }
+  ${bookPageStyles(TITLE)}
   * { box-sizing: border-box; }
   /* Liberation Sans is listed first on purpose. It is Helvetica's metric twin
      and is absent on a Mac, where the stack falls through to Helvetica Neue as
@@ -332,25 +313,11 @@ const styles = `
      (hanging) character, so it reaches the bookmark. The generated headings
      carry no stray whitespace of their own, so nothing else changes. */
   h1, h2, h3, h4 { white-space: pre-wrap; }
-  .cover { height: 92vh; display: flex; flex-direction: column;
-           page-break-after: always; border-top: 2.5pt solid #9d3f33; padding-top: 9mm; }
-  .cover .kicker { font-family: ui-monospace, Menlo, monospace; font-size: 8pt;
-                   letter-spacing: .22em; text-transform: uppercase; color: #9d3f33; margin: 0 0 22mm; }
-  .cover h1 { font-size: 34pt; line-height: 1.0; margin: 0; letter-spacing: -.025em; }
-  .cover p.sub { color: #5c564d; font-size: 12.5pt; margin: 7mm 0 0; }
-  /* The pitch-trace motif from the site's share cards: a voice wandering, then
-     settling onto the target for the last four readings. */
-  .trace { margin-top: auto; display: flex; align-items: flex-end; gap: 1.6mm; height: 34mm; }
-  .trace .bar { flex: 1 1 auto; border-radius: 1mm; background: #b6c9c4; }
-  .trace .bar.lit { background: #9d3f33; }
-  .cover .mark { margin-top: 8mm; font-family: ui-monospace, Menlo, monospace;
-                 font-size: 8pt; letter-spacing: .18em; text-transform: uppercase; color: #8a8272; }
-  .cover .mark .dot { margin: 0 2mm; color: #c9bda0; }
 
   /* Part opener: numeral, name, and the chapters under it as links. */
   .part { page-break-before: always; page-break-after: always;
           border-top: 1pt solid #ddd4c4; padding-top: 7mm;
-          display: flex; flex-direction: column; height: 88vh; }
+          display: flex; flex-direction: column; height: 153mm; }
   .part-head { display: flex; align-items: flex-start; gap: 6mm; margin-bottom: 10mm; }
   .part-num { font-family: ui-monospace, Menlo, monospace; font-size: 30pt; line-height: .9;
               color: #e4d9c6; letter-spacing: -.02em; }
@@ -429,7 +396,7 @@ const styles = `
 
   /* Colophon */
   .colophon { page-break-before: always; border-top: 1pt solid #ddd4c4; padding-top: 7mm;
-              display: flex; flex-direction: column; height: 86vh; }
+              display: flex; flex-direction: column; height: 149mm; }
   .colophon h2 { font-size: 15pt; margin: 0 0 4mm; }
   .colophon p { font-size: 9.5pt; color: #5c564d; max-width: 92%; }
   .colo-meta { margin-top: auto; font-family: ui-monospace, Menlo, monospace; font-size: 8pt;
@@ -439,8 +406,8 @@ const styles = `
 `;
 
 const documentHtml = (pages, face) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>${esc(TITLE)}</title><style>${styles}${MARKDOWN_PDF_STYLES}</style></head><body>
-  ${coverHtml()}
+<title>${esc(TITLE)}</title><style>${styles}${MARKDOWN_PDF_STYLES}${COVER_STYLES}</style></head><body>
+  ${libraryCover("the-measured-voice", TITLE)}
   ${contentsHtml(pages)}
   ${bodyHtml(pages)}
   <section class="note">
@@ -469,16 +436,8 @@ const documentHtml = (pages, face) => `<!doctype html><html lang="en"><head><met
 const PDF_OPTIONS = {
   format: "A5",
   printBackground: true,
-  displayHeaderFooter: true,
-  // tagged is what makes outline (the reader's bookmark sidebar) possible.
   tagged: true,
   outline: true,
-  // Chromium prints one header for every page — it has no notion of a running
-  // chapter title — so the header carries the book, and the footer the page.
-  headerTemplate:
-    '<div style="width:100%;padding:0 16mm;font-size:6.5pt;letter-spacing:.18em;text-transform:uppercase;color:#c9bda0;font-family:Menlo,monospace;text-align:right;">The Measured Voice</div>',
-  footerTemplate:
-    '<div style="width:100%;font-size:7pt;color:#8a8272;font-family:Helvetica,Arial,sans-serif;text-align:center;"><span class="pageNumber"></span></div>',
   margin: { top: "18mm", bottom: "16mm", left: "16mm", right: "16mm" },
 };
 
@@ -543,15 +502,17 @@ function locateOpeners(pdfPath) {
  * The typeface the body actually printed in, read back from pass one, so the
  * colophon tells the truth on whichever machine built the file (Helvetica Neue
  * on a Mac, Liberation Sans on Linux) instead of asserting a face it may not
- * have. The body font is the first non-monospace face in the embedded list.
+ * have. Read the contents page to skip the cover. Its folio is Helvetica
+ * on macOS, where the actual text is set in Helvetica Neue.
  */
 function bodyFace(pdfPath) {
-  const rows = execFileSync("pdffonts", [pdfPath], { encoding: "utf8" })
+  const rows = execFileSync("pdffonts", ["-f", "2", "-l", "2", pdfPath], { encoding: "utf8" })
     .split("\n")
     .slice(2)
     .map((l) => l.split(/\s+/)[0]?.replace(/^[A-Z]{6}\+/, ""))
     .filter((n) => n && !/mono|menlo|courier/i.test(n));
-  const base = rows[0]?.replace(/[-,].*$/, "");
+  const body = rows.find((name) => name !== "Helvetica") ?? rows[0];
+  const base = body?.replace(/[-,].*$/, "");
   if (!base) return "a sans-serif face";
   return (
     { DejaVuSans: "DejaVu Sans", HelveticaNeue: "Helvetica Neue" }[base] ??
