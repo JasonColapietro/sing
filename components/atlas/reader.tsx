@@ -139,7 +139,7 @@ export function AtlasChapterReader({ chapter }: { chapter: AtlasContentsEntry })
           <p className="mt-2 max-w-2xl text-sm text-mut">
             Chapters 1–{free.length} and every singer&rsquo;s range page are
             free. Every Pro plan includes The Voice Atlas with its entry notes,
-            The Measured Voice and both PDFs to keep.
+            The Measured Voice and three workbooks. Keep all five PDFs.
           </p>
           {ctas}
         </Card>

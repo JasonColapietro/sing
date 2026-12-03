@@ -394,7 +394,8 @@ describe("restoring Pro on a new browser", () => {
     );
     expect(html).toContain("Welcome to Suede Pro");
     expect(html).toContain("Your Pro key");
-    expect(html).toContain("Read online or download each PDF to keep.");
+    expect(html).toContain("Keep all five PDFs");
+    expect(html).toMatch(/href="#library"[^>]*>Download books and workbooks/);
     expect(html).toMatch(/href="\/book"[^>]*>Read The Measured Voice/);
     expect(html).toMatch(/href="\/atlas"[^>]*>Read The Voice Atlas/);
   });

@@ -66,14 +66,17 @@ describe("the unlock stack on /pro", () => {
     expect(after.replace(/ data-prepaint-plan="not-pro"/g, "")).toBe(html.replace(/ data-prepaint-plan="not-pro"/g, ""));
   });
 
-  it("lists every workbook and offers its download only to a verified member", () => {
+  it("lists all five volumes and offers each PDF only to a verified member", () => {
     const visitor = render();
     state.active = true;
     state.ready = false;
     expect(render()).not.toContain("Download the PDF of");
     state.ready = true;
     const member = render();
-    for (const { title } of workbooks) {
+    expect(visitor).toContain("42 workbook lessons");
+    expect(visitor).toContain('href="#buy"');
+    expect(member).not.toContain('href="#buy"');
+    for (const { title } of [...BOOKS, ...workbooks]) {
       expect(visitor).toContain(title);
       expect(visitor).not.toContain(`Download the PDF of ${title}`);
       expect(member).toContain(`aria-label="Download the PDF of ${title}"`);
@@ -82,7 +85,7 @@ describe("the unlock stack on /pro", () => {
 
   it("sells the locked chapters to a free reader", () => {
     const html = render();
-    expect(html).toContain("Everything below opens the second you upgrade");
+    expect(html).toContain("Included with every Pro plan");
     expect(html).toContain("with Pro.");
     expect(html).toContain('aria-label="Included with Pro"');
     expect(html).not.toContain(`href="/book/${paid.slug}"`);
@@ -91,7 +94,7 @@ describe("the unlock stack on /pro", () => {
   it("opens every chapter to an owner, without calling paid chapters free", () => {
     state.active = true;
     const html = render();
-    expect(html).toContain("Everything below is open to you now");
+    expect(html).toContain("Read either book online or download all five PDFs to keep.");
     expect(html).toContain(`All ${BOOK_CONTENTS.length} chapters are open to you`);
     expect(html).toContain(`href="/book/${paid.slug}"`);
     expect(html).not.toContain('aria-label="Included with Pro"');
@@ -114,16 +117,23 @@ describe("the unlock stack on /pro", () => {
     expect(html).not.toContain("chapters Pro opens");
   });
 
-  it("draws both book covers at the head of their contents", () => {
+  it("opens at the library or workbook anchor with a real cover for each title", () => {
     const html = render();
-    expect(html.match(/aspect-\[3\/4\]/g)).toHaveLength(2);
-    expect(html.indexOf("aspect-[3/4]")).toBeLessThan(html.indexOf('href="/book"'));
+    expect(html).toMatch(/id="library"[^>]*tabindex="-1"/i);
+    expect(html).toMatch(/id="workbooks"[^>]*tabindex="-1"/i);
+    const gallery = html.slice(html.indexOf('id="library"'), html.indexOf('id="workbooks"'));
+    for (const [slug, href] of [["the-measured-voice", "/book"], ["the-voice-atlas", "/atlas"]]) {
+      expect(gallery).toContain(`src="/covers/${slug}.webp"`);
+      expect(gallery).toContain(`href="${href}"`);
+    }
+    const practice = html.slice(html.indexOf('id="workbooks"'));
+    for (const { slug } of workbooks) expect(practice).toContain(`src="/covers/${slug}.webp"`);
   });
 
   it("prerenders the sales version until the entitlement is read", () => {
     state.active = true;
     state.ready = false;
-    expect(render()).toContain("Everything below opens the second you upgrade");
+    expect(render()).toContain("Included with every Pro plan");
   });
 
   // The next four moved here from pro-showcase.test.tsx with the exhibits
@@ -148,17 +158,14 @@ describe("the unlock stack on /pro", () => {
     expect(html).toMatch(/<a[^>]*href="\/programs"[^>]*>Week 1 of every program is free<\/a>/);
   });
 
-  it("makes each book concrete: its cover with its own figure, its figures, and its free chapters to read now", () => {
+  it("lists each book's own figures and its free chapters below the shelf", () => {
     const html = render();
-    const books = html.slice(html.indexOf(">Two books, with PDFs</h3>"), html.indexOf(">Pro warmup packs</h3>"));
-    expect(books.match(/class="figure relative flex aspect-\[3\/4\]/g)).toHaveLength(BOOKS.length);
-    // A drawing on each cover, not a blank tile.
-    expect(books.match(/<svg viewBox="0 0 96 36"/g)).toHaveLength(BOOKS.length);
+    const books = html.slice(html.indexOf('id="workbooks"'), html.indexOf(">Pro warmup packs</h3>"));
     for (const [book, contents] of [
       [BOOKS[0], BOOK_CONTENTS],
       [BOOKS[1], ATLAS_CONTENTS],
     ] as const) {
-      const at = books.indexOf(`>${book.title}</a></h3>`);
+      const at = books.indexOf(`>${book.title}</h4>`);
       expect(at, book.title).toBeGreaterThan(-1);
       const block = books.slice(at, books.indexOf("</details>", at));
       expect(block).toContain(`${book.chapters} chapters`);

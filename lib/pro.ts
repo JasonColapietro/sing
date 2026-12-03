@@ -612,8 +612,8 @@ export const PRO_PERKS: ProPerk[] = [
   },
   {
     id: "book",
-    title: "Two books, with PDFs",
-    desc: `${TOTAL_CHAPTERS} chapters and ${TOTAL_WORDS.toLocaleString("en-US")} words: The Measured Voice and The Voice Atlas (${ATLAS_VOICE_COUNT} singer profiles), in full, with both PDFs to keep.`,
+    title: "Inside the two books",
+    desc: `The Measured Voice and The Voice Atlas span ${TOTAL_CHAPTERS} chapters and ${TOTAL_WORDS.toLocaleString("en-US")} words. Follow the 12-week training plan or explore ${ATLAS_VOICE_COUNT} singer profiles to hear how different voices approach the same challenge.`,
   },
   {
     id: "history",
@@ -692,8 +692,9 @@ export const PLAN_ROWS: Array<{
   },
   { label: "The Measured Voice (book)", free: "Contents + 3 chapters", pro: "All 28 chapters + PDF" },
   { label: "The Voice Atlas (book)", free: "Contents + first 3 chapters", pro: "All 27 chapters + PDF" },
+  { label: "Practice workbooks", free: "Summaries", pro: "3 PDFs, 42 lessons" },
   // Singer pages have always been free and the comparison table never said
   // so — the single largest free asset in the product, invisible on the page
   // whose whole job is to argue that free is generous.
-  { label: `Famous voices (all ${SINGER_COUNT})`, free: "Every singer page", pro: "+ the Atlas chapters behind them" },
+  { label: `Famous voices (${SINGER_COUNT})`, free: "Every singer page", pro: "+ Atlas chapters" },
 ];

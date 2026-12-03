@@ -6,8 +6,8 @@ import { ATLAS_CONTENTS, ATLAS_TITLE } from "@/lib/atlas-data";
 import { BOOK_CONTENTS, BOOK_TITLE } from "@/lib/book-data";
 import { ATLAS_PROFILES_NOTE, BOOKS, PRO_PROGRAM_COUNT } from "@/lib/pro-inventory";
 import { useProReady, useProState } from "@/lib/pro";
-import { SectionLabel } from "@/components/ui";
-import { BookCover, type CoverMotif } from "@/components/book/cover";
+import { jumpInPage, SectionLabel } from "@/components/ui";
+import { BookCover } from "@/components/book/cover";
 import { PdfDownload } from "@/components/book/pdf-download";
 import workbooks from "@/lib/workbooks.json";
 import { AUTHOR_NAME } from "@/lib/author";
@@ -16,7 +16,7 @@ import { NotPro } from "./gate";
 
 /**
  * What a buyer gets the moment the payment clears, each thing drawn once: the
- * two books as their covers beside their free chapters, a real pro pack card,
+ * five-volume library with chapter previews, a real pro pack card,
  * and the perks with nothing more to draw. The showcase above the buy card
  * keeps only the charts and the take drawing; the rest of "what Pro adds"
  * lives here, so the card is not a showcase's length down the page.
@@ -27,8 +27,8 @@ import { NotPro } from "./gate";
  *   prose stays on the server. The titles are read from that data, never
  *   typed here.
  * - Figures come from lib/pro-inventory.ts and each is stated once here: the
- *   totals in the "book" and "warmups" perk sentences, each book's own under
- *   its title. No numeral tiles repeating them.
+ *   totals in the "book" and "warmups" perk sentences, each book’s own
+ *   figures above its chapter list.
  * - `pack` is the server-rendered pack card (components/pro/pack-sample.tsx):
  *   it reads the exercise catalogue, which this client bundle must not carry.
  * - Nothing here states a price or holds a buy button.
@@ -47,39 +47,77 @@ export function UnlockStack({ pack }: { pack?: ReactNode }) {
       aria-labelledby="unlocks-heading"
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <SectionLabel className="mb-4 border-violet/50 text-violet-ink">
-          Included, instantly
-        </SectionLabel>
-        <h2 id="unlocks-heading" className="max-w-2xl text-2xl sm:text-3xl">
-          {owned
-            ? "Everything below is open to you now"
-            : "Everything below opens the second you upgrade"}
-        </h2>
-        <p className="mt-3 max-w-2xl text-mut">
-          Every Pro plan includes both complete books, three practice workbooks
-          and all five PDFs to keep.
-        </p>
+        <div id="library" tabIndex={-1} className="scroll-mt-6 focus-visible:outline-none focus-visible:[&>h2]:decoration-violet/50 focus-visible:[&>h2]:underline focus-visible:[&>h2]:decoration-2 focus-visible:[&>h2]:underline-offset-4">
+          <SectionLabel className="mb-4 border-violet/50 text-violet-ink">
+            {owned ? "Your Pro membership" : "Included with every Pro plan"}
+          </SectionLabel>
+          <h2 id="unlocks-heading" className="text-4xl sm:text-5xl">
+            The Suede Sing library
+          </h2>
+          <p className="mt-3 max-w-2xl text-mut">
+            {owned
+              ? "Read either book online or download all five PDFs to keep."
+              : "Bring a song you love. Choose from 42 workbook lessons to tune a tricky note, hold the beat or make a lyric yours. Read both books online and keep all five PDFs."}
+            {!owned && (
+              <NotPro>
+                {" "}
+                <a
+                  href="#buy"
+                  onClick={jumpInPage}
+                  className="inline-flex min-h-11 items-center font-medium text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+                >
+                  See Pro plans
+                </a>
+              </NotPro>
+            )}
+          </p>
 
-        {/* --- the books: cover, figures and free chapters side by side --- */}
-        <Claim id="book" className="mt-8" />
-        <div className="mt-5 grid gap-x-10 gap-y-8 lg:grid-cols-2">
-          <BookContents
-            title={BOOK_TITLE}
-            kicker="A singing book"
-            motif="trace"
-            href="/book"
-            entries={BOOK_CONTENTS}
-            owned={owned}
-          />
-          <BookContents
-            title={ATLAS_TITLE}
-            kicker="How famous singers sing"
-            motif="keys"
-            href="/atlas"
-            entries={ATLAS_CONTENTS}
-            note={ATLAS_PROFILES_NOTE}
-            owned={owned}
-          />
+          <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+            <LibraryTitle
+              slug="the-measured-voice"
+              title={BOOK_TITLE}
+              description="Find the spot where your voice changes gear, then build a twelve-week routine around the songs you love."
+              href="/book"
+            >
+              {owned && <PdfDownload book="measured-voice" filename="the-measured-voice.pdf" title={BOOK_TITLE} />}
+            </LibraryTitle>
+            <LibraryTitle
+              slug="the-voice-atlas"
+              title={ATLAS_TITLE}
+              description="Put on a favorite record. Hear where the singer changes color, bends a note or lifts a chorus, then try it in your key."
+              href="/atlas"
+            >
+              {owned && <PdfDownload book="atlas" filename="the-voice-atlas.pdf" title={ATLAS_TITLE} />}
+            </LibraryTitle>
+            <section id="workbooks" aria-label="Singing workbooks" tabIndex={-1}
+              className="grid scroll-mt-6 gap-8 focus-visible:outline-violet focus-visible:outline-offset-8 sm:col-span-2 sm:grid-cols-3 sm:gap-6 lg:col-span-3">
+              {workbooks.map((workbook) => (
+                <LibraryTitle
+                  key={workbook.slug}
+                  slug={workbook.slug}
+                  title={workbook.title}
+                  description={workbook.description}
+                >
+                  {owned && <PdfDownload workbook={workbook} />}
+                </LibraryTitle>
+              ))}
+            </section>
+          </div>
+
+          <div className="mt-10 border-t border-line pt-8">
+            <Claim id="book" />
+            <p className="mt-2 text-sm text-mut">Both books by {AUTHOR_NAME}</p>
+          </div>
+          <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-2">
+            <BookContents title={BOOK_TITLE} href="/book" entries={BOOK_CONTENTS} owned={owned} />
+            <BookContents
+              title={ATLAS_TITLE}
+              href="/atlas"
+              entries={ATLAS_CONTENTS}
+              note={ATLAS_PROFILES_NOTE}
+              owned={owned}
+            />
+          </div>
         </div>
 
         {/* Free-only nudges (this one, "Week 1 … is free" and a row's FREE
@@ -94,26 +132,8 @@ export function UnlockStack({ pack }: { pack?: ReactNode }) {
           >
             When the numbers lie to you
           </Link>
-          : it decides whether any measurement on this site is worth anything.
+          {" "}to hear the difference between a pitch reading and a musical choice.
         </NotPro>
-
-        <section id="workbooks" aria-labelledby="workbooks-heading" tabIndex={-1} className="mt-10 scroll-mt-24 border-t border-line pt-8">
-          <h3 id="workbooks-heading" className="text-2xl">Singing workbooks</h3>
-          <p className="mt-2 max-w-2xl text-mut">
-            Each 32-page PDF has 14 lessons with musical examples, practice drills,
-            space for notes and a seven-day review.
-          </p>
-          <ul className="mt-5 grid gap-4 md:grid-cols-3">
-            {workbooks.map((workbook) => (
-              <li key={workbook.slug} className="flex flex-col rounded-2xl border border-line bg-panel p-5">
-                <p className="text-sm text-violet-ink">{workbook.topic}</p>
-                <h4 className="mt-2 text-xl">{workbook.title}</h4>
-                <p className="mt-2 flex-1 text-sm text-mut">{workbook.description}</p>
-                {owned && <div className="mt-4"><PdfDownload workbook={workbook} /></div>}
-              </li>
-            ))}
-          </ul>
-        </section>
 
         {/* --- a pro pack as the warmups room draws it, beside the perks with
                 nothing more to draw: the plan is the coach report at the top
@@ -148,6 +168,41 @@ export function UnlockStack({ pack }: { pack?: ReactNode }) {
   );
 }
 
+/** A5 books and Letter workbooks stand at the same height on a wide shelf. */
+function LibraryTitle({
+  slug, title, description, href, children,
+}: {
+  slug: string;
+  title: string;
+  description: string;
+  href?: "/book" | "/atlas";
+  children: ReactNode;
+}) {
+  return (
+    <article className="relative grid grid-cols-[36%_minmax(0,1fr)] items-start gap-5 sm:flex sm:flex-col sm:items-stretch">
+      <BookCover slug={slug} className={href ? "mx-auto w-[91.2%]" : "w-full"} />
+      <div className="flex flex-1 flex-col">
+        <p className="font-mono text-label uppercase tracking-wider text-amber-ink">
+          {href ? "Book" : "32-page workbook"}
+        </p>
+        <h3 className="mt-1.5 font-display text-[1.75rem] font-normal leading-[1.08] text-ink">
+          {href ? (
+            <Link
+              href={href}
+              prefetch={href === "/atlas" ? false : undefined}
+              className="underline decoration-line2 decoration-1 underline-offset-4 after:absolute after:inset-0 hover:text-violet-ink focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-violet"
+            >
+              {title}
+            </Link>
+          ) : title}
+        </h3>
+        <p className="mt-3 flex-1 text-sm leading-relaxed text-mut">{description}</p>
+        {children && <div className="relative mt-4">{children}</div>}
+      </div>
+    </article>
+  );
+}
+
 interface ContentsEntry {
   slug: string;
   order: number;
@@ -159,18 +214,12 @@ interface ContentsEntry {
 
 function BookContents({
   title,
-  kicker,
-  motif,
   href,
   entries,
   note,
   owned,
 }: {
   title: string;
-  /** The cover's mono line, as the book's own page draws it. */
-  kicker: string;
-  /** The book's own figure, drawn on its cover. */
-  motif: CoverMotif;
   href: string;
   entries: readonly ContentsEntry[];
   /** One more line about the book, under its figures. */
@@ -224,43 +273,23 @@ function BookContents({
   );
 
   return (
-    /* The cover beside the book's name and figures; the chapters beside the
-       cover too from sm up, and under both on a phone, where a title would
-       wrap to three lines in the column the cover leaves. */
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start items-start gap-x-4 gap-y-4 sm:gap-x-6">
-      <BookCover title={title} author={AUTHOR_NAME} kicker={kicker} motif={motif} className="sm:row-span-2" />
+    <div>
       <div>
-        {/* The book's own hub, by name: this page sells the book and was the
-            one place on the site that never linked to it. */}
-        <h3 className="text-xl text-ink">
-          <Link
-            href={href}
-            prefetch={href === "/atlas" ? false : undefined}
-            className="outline-offset-2 hover:text-violet-ink focus-visible:outline-2 focus-visible:outline-violet"
-          >
-            {title}
-          </Link>
-        </h3>
+        <h4 className="text-xl font-bold text-ink">{title}</h4>
         <p className="tabular mt-1.5 font-mono text-[11px] uppercase leading-5 tracking-[0.14em] text-dim">
           {entries.length} chapters
           <span className="mx-1.5 text-line2">·</span>
           {meta?.words.toLocaleString("en-US")} words
-          {meta ? (
-            <>
-              <span className="mx-1.5 text-line2">·</span>
-              {meta.pdfMb} MB PDF
-            </>
-          ) : null}
         </p>
         <p className="mt-1.5 text-xs text-mut">
           {owned
-            ? `All ${entries.length} chapters are open to you; the PDF downloads from the book's page.`
+            ? `All ${entries.length} chapters are open to you.`
             : `${free} readable now, ${entries.length - free} with Pro.`}
         </p>
         {note && <p className="mt-1.5 text-xs text-mut">{note}</p>}
       </div>
 
-      <div className="col-span-2 sm:col-span-1 sm:col-start-2">
+      <div className="mt-4">
         <ol className="divide-y divide-line border-y border-line">
           {visible.map(row)}
         </ol>

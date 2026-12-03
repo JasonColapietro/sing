@@ -32,7 +32,7 @@ export function BookCta() {
       )}
       <BookUnlockLink variant="outline" />
       <span className="text-xs text-dim">
-        {BOOK_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes both books and their PDFs.
+        {BOOK_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes both books and three workbooks as PDFs to keep.
       </span>
     </div>
   );

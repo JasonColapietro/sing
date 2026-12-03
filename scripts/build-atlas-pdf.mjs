@@ -15,6 +15,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
+import { COVER_STYLES, bookPageStyles, libraryCover } from "./library-cover.mjs";
 import { MARKDOWN_PDF_STYLES, figureHtml, isTableLine, tableHtml } from "./markdown-pdf.mjs";
 import { ATLAS_SUBTITLE, ATLAS_TITLE, buildAtlas, labelToMidi } from "./compile-atlas.mjs";
 
@@ -334,7 +335,7 @@ function contentsHtml(pages) {
 }
 
 const styles = `
-  @page { size: A5; margin: 18mm 16mm; }
+  ${bookPageStyles(ATLAS_TITLE)}
   * { box-sizing: border-box; }
   /* Liberation Sans first, as in build-book-pdf.mjs: Helvetica's metric twin,
      absent on a Mac (which falls through to Helvetica Neue), and on Linux the
@@ -345,25 +346,10 @@ const styles = `
      drops the space at every soft wrap ("Whereit breaks"); pre-wrap keeps it,
      as in build-book-pdf.mjs. */
   h1, h2, h3, h4 { white-space: pre-wrap; }
-  .cover { height: 92vh; display: flex; flex-direction: column;
-           page-break-after: always; border-top: 2.5pt solid #9d3f33; padding-top: 9mm; }
-  .cover .kicker { font-family: ui-monospace, Menlo, monospace; font-size: 8pt;
-                   letter-spacing: .22em; text-transform: uppercase; color: #9d3f33; margin: 0 0 22mm; }
-  .cover h1 { font-size: 34pt; line-height: 1.0; margin: 0; letter-spacing: -.025em; }
-  .cover p.sub { color: #5c564d; font-size: 12.5pt; margin: 7mm 0 0; }
-  /* A keyboard-span motif: the range bars this book is a catalogue of. */
-  .trace { margin-top: auto; display: flex; flex-direction: column; gap: 2mm; }
-  .trace .row { height: 4.6mm; background: #efe6d5; border-radius: 2.3mm; position: relative; }
-  .trace .row span { position: absolute; top: 0; height: 100%; border-radius: 2.3mm;
-                     background: #b6c9c4; }
-  .trace .row.lit span { background: #9d3f33; }
-  .cover .mark { margin-top: 8mm; font-family: ui-monospace, Menlo, monospace;
-                 font-size: 8pt; letter-spacing: .18em; text-transform: uppercase; color: #8a8272; }
-  .cover .mark .dot { margin: 0 2mm; color: #c9bda0; }
 
   .part { page-break-before: always; page-break-after: always;
           border-top: 1pt solid #ddd4c4; padding-top: 7mm;
-          display: flex; flex-direction: column; height: 88vh; }
+          display: flex; flex-direction: column; height: 153mm; }
   .part-head { display: flex; align-items: flex-start; gap: 6mm; margin-bottom: 10mm; }
   .part-num { font-family: ui-monospace, Menlo, monospace; font-size: 30pt; line-height: .9;
               color: #e4d9c6; letter-spacing: -.02em; }
@@ -399,7 +385,7 @@ const styles = `
 
   /* Colophon */
   .colophon { page-break-before: always; border-top: 1pt solid #ddd4c4; padding-top: 7mm;
-              display: flex; flex-direction: column; height: 86vh; }
+              display: flex; flex-direction: column; height: 149mm; }
   .colophon h2 { font-size: 15pt; margin: 0 0 4mm; }
   .colophon p { font-size: 9.5pt; color: #5c564d; max-width: 92%; }
   .colo-meta { margin-top: auto; font-family: ui-monospace, Menlo, monospace; font-size: 8pt;
@@ -475,23 +461,12 @@ const styles = `
   .note { page-break-before: always; color: #5c564d; font-size: 9.5pt; }
 `;
 
-/** A few real spans from the library, drawn as range bars on the cover. */
-const COVER_RANGES = [[18, 62], [28, 74], [8, 96], [34, 70], [22, 58]];
-
+const entryCount = chapters.reduce((n, c) => n + c.entries.length, 0);
 const documentHtml = (pages) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>${esc(ATLAS_TITLE)}</title><style>${styles}${MARKDOWN_PDF_STYLES}</style></head><body>
-  <section class="cover">
-    <p class="kicker">Included with Suede Pro</p>
-    <h1>${esc(ATLAS_TITLE)}</h1>
-    <p class="sub">${esc(ATLAS_SUBTITLE)}</p>
-    <div class="trace">
-      ${COVER_RANGES.map(
-        (r, i) =>
-          `<div class="row${i === 2 ? " lit" : ""}"><span style="left:${r[0]}%;width:${r[1] - r[0]}%"></span></div>`,
-      ).join("")}
-    </div>
-    <p class="mark">Suede Sing<span class="dot">\u00b7</span>sing.suedeai.ai</p>
-  </section>
+<title>${esc(ATLAS_TITLE)}</title><style>${styles}${MARKDOWN_PDF_STYLES}${COVER_STYLES}</style></head><body>
+  ${libraryCover("the-voice-atlas", ATLAS_TITLE, {
+    caption: `Explore the range, tone and signature sounds of ${entryCount} singers.`,
+  })}
   ${contentsHtml(pages)}
   ${bodyHtml(pages)}
   <section class="note">
@@ -524,13 +499,8 @@ const documentHtml = (pages) => `<!doctype html><html lang="en"><head><meta char
 const PDF_OPTIONS = {
   format: "A5",
   printBackground: true,
-  displayHeaderFooter: true,
   tagged: true,
   outline: true,
-  headerTemplate:
-    '<div style="width:100%;padding:0 16mm;font-size:6.5pt;letter-spacing:.18em;text-transform:uppercase;color:#c9bda0;font-family:Menlo,monospace;text-align:right;">The Voice Atlas</div>',
-  footerTemplate:
-    '<div style="width:100%;font-size:7pt;color:#8a8272;font-family:Helvetica,Arial,sans-serif;text-align:center;"><span class="pageNumber"></span></div>',
   margin: { top: "18mm", bottom: "16mm", left: "16mm", right: "16mm" },
 };
 
@@ -611,7 +581,6 @@ if (probePages !== finalPages) {
 }
 
 const words = chapters.reduce((n, c) => n + c.words, 0);
-const entryCount = chapters.reduce((n, c) => n + c.entries.length, 0);
 console.log(
   `wrote ${OUT} — ${chapters.length} chapters, ${entryCount} entries, ${words} words, ${finalPages} pages`,
 );

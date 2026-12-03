@@ -111,7 +111,7 @@ export const UNLOCK_PRO_PACKS = `Unlock the pro packs: ${PRO_PRICE_ONCE}`;
 /** The Pro songbook, on the songbook and on a Pro song's page. */
 export const UNLOCK_PRO_SONGBOOK = `Unlock the Pro songbook: ${PRO_PRICE_ONCE}`;
 /** A locked chapter of either book, and each book's front page. */
-export const UNLOCK_BOTH_BOOKS = `Unlock both books: ${PRO_PRICE_ONCE}`;
+export const UNLOCK_LIBRARY = `Unlock all five PDFs: ${PRO_PRICE_ONCE}`;
 /** The quiet text link of an inline nudge. */
 export const GO_PRO = `Go Pro: ${PRO_PRICE_ONCE}`;
 

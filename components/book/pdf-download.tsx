@@ -10,10 +10,10 @@ import type workbooks from "@/lib/workbooks.json";
  * have no public URL.
  */
 export function PdfDownload(props:
-  | { book: "measured-voice" | "atlas"; filename: string }
+  | { book: "measured-voice" | "atlas"; filename: string; title?: string }
   | { workbook: (typeof workbooks)[number] }
 ) {
-  const workbook = "workbook" in props ? props.workbook : null;
+  const title = "workbook" in props ? props.workbook.title : props.title;
   const book = "book" in props ? props.book : props.workbook.slug;
   const filename = "filename" in props ? props.filename : `${book}.pdf`;
   const pro = useProState();
@@ -52,8 +52,8 @@ export function PdfDownload(props:
     <span className="inline-flex flex-col items-start gap-1">
       <button
         type="button"
-        aria-label={workbook
-          ? `${state === "working" ? "Preparing" : "Download"} the PDF of ${workbook.title}`
+        aria-label={title
+          ? `${state === "working" ? "Preparing" : "Download"} the PDF of ${title}`
           : undefined}
         aria-busy={state === "working"}
         onClick={download}

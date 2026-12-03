@@ -25,8 +25,6 @@ export interface BookInventory {
   words: number;
   /** Chapters readable without paying. */
   free: number;
-  /** Approximate PDF size, for "yours to keep". */
-  pdfMb: number;
   href: string;
 }
 
@@ -36,7 +34,6 @@ export const BOOKS: BookInventory[] = [
     chapters: 28,
     words: 39582,
     free: 3,
-    pdfMb: 1.4,
     href: "/book",
   },
   {
@@ -44,7 +41,6 @@ export const BOOKS: BookInventory[] = [
     chapters: 27,
     words: 70658,
     free: 3,
-    pdfMb: 5.0,
     href: "/atlas",
   },
 ];

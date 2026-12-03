@@ -238,7 +238,7 @@ export default function ProMoments() {
           {[
             "No daily limit on guided practice",
             "The coach's full daily plan: every step, built from your own scores.",
-            "Both books in full, with PDFs to keep",
+            "Two books and three workbooks. Keep all five PDFs.",
             "Pitch analysis on every recorded take",
           ].map((line) => (
             <li

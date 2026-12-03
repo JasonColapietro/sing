@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+import { open } from "node:fs/promises";
+import { Readable } from "node:stream";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { INACTIVE } from "@/lib/pro-shared";
@@ -114,10 +115,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const bytes = await readFile(
-      path.join(process.cwd(), "content", "pdfs", pdf),
-    );
-    return new Response(new Uint8Array(bytes), {
+    // The illustrated Atlas exceeds Vercel's buffered response limit.
+    // Open first so a missing file still reaches the error handler.
+    const file = await open(path.join(process.cwd(), "content", "pdfs", pdf));
+    const stream = Readable.toWeb(file.createReadStream());
+    return new Response(stream as ReadableStream<Uint8Array>, {
       headers: {
         "content-type": "application/pdf",
         "content-disposition": `attachment; filename="${pdf}"`,

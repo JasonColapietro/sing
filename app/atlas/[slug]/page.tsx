@@ -200,7 +200,7 @@ export default async function AtlasChapterPage({
               <p className="max-w-2xl text-sm text-mut">
                 That was one of the {free.length} free chapters. Every Pro plan
                 includes The Voice Atlas with all its entry notes, The Measured
-                Voice and PDF downloads of both books.
+                Voice and three workbooks. Keep all five PDFs.
               </p>
               {nextFree && (
                 <p className="mt-2 max-w-2xl text-sm text-mut">

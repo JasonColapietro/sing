@@ -104,7 +104,7 @@ export const QUERY_OWNERSHIP: readonly QueryCluster[] = [
       {
         href: "/atlas",
         question: "How is that voice built, and what would borrowing from it cost me?",
-        scopeLine: "This is the written study rather than the chart.",
+        scopeLine: "The Voice Atlas is a listening guide to the singers behind the numbers.",
         descriptionMark: "voice by voice",
       },
     ],
