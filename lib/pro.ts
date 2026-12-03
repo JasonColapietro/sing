@@ -692,7 +692,7 @@ export const PLAN_ROWS: Array<{
   },
   { label: "The Measured Voice (book)", free: "Contents + 3 chapters", pro: "All 28 chapters + PDF" },
   { label: "The Voice Atlas (book)", free: "Contents + first 3 chapters", pro: "All 27 chapters + PDF" },
-  { label: "Practice workbooks", free: "Previews", pro: "3 PDFs, 42 lessons" },
+  { label: "Practice workbooks", free: "Summaries", pro: "3 PDFs, 42 lessons" },
   // Singer pages have always been free and the comparison table never said
   // so — the single largest free asset in the product, invisible on the page
   // whose whole job is to argue that free is generous.
