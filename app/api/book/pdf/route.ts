@@ -3,6 +3,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { INACTIVE } from "@/lib/pro-shared";
 import { rateLimit } from "@/lib/rate-limit";
+import workbooks from "@/lib/workbooks.json";
 import {
   entitlementFrom,
   entitlementFromLifetime,
@@ -38,16 +39,11 @@ function json(body: unknown, init?: ResponseInit) {
  * subscription or lifetime-payment check /api/book performs for chapters.
  */
 
-const PDFS: Record<string, { file: string; filename: string }> = {
-  "measured-voice": {
-    file: "the-measured-voice.pdf",
-    filename: "the-measured-voice.pdf",
-  },
-  atlas: {
-    file: "the-voice-atlas.pdf",
-    filename: "the-voice-atlas.pdf",
-  },
-};
+const PDFS = new Map([
+  ["measured-voice", "the-measured-voice.pdf"],
+  ["atlas", "the-voice-atlas.pdf"],
+  ...workbooks.map(({ slug }) => [slug, `${slug}.pdf`] as const),
+]);
 
 export async function POST(request: Request) {
   const limited = rateLimit(request, "book-pdf", { limit: 10, windowMs: 60_000 });
@@ -69,7 +65,7 @@ export async function POST(request: Request) {
     return json({ error: "Expected a JSON body." }, { status: 400 });
   }
 
-  const pdf = typeof book === "string" ? PDFS[book] : undefined;
+  const pdf = typeof book === "string" ? PDFS.get(book) : undefined;
   if (!pdf) {
     return json({ error: "Unknown book." }, { status: 400 });
   }
@@ -119,12 +115,12 @@ export async function POST(request: Request) {
     }
 
     const bytes = await readFile(
-      path.join(process.cwd(), "content", "pdfs", pdf.file),
+      path.join(process.cwd(), "content", "pdfs", pdf),
     );
     return new Response(new Uint8Array(bytes), {
       headers: {
         "content-type": "application/pdf",
-        "content-disposition": `attachment; filename="${pdf.filename}"`,
+        "content-disposition": `attachment; filename="${pdf}"`,
         "cache-control": "private, no-store",
       },
     });

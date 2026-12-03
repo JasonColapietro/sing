@@ -1,0 +1,401 @@
+{
+  "intro": "The note that slips away often has an address. It might be the first vowel after a long silence, the lower note of a descending pair, or the same pitch sung against a different chord. This book gives you a way to find that address and practice the few seconds that need attention.\nStart with a small experiment. Play any easy note on a keyboard, release it, count two quiet beats and sing it back on oo. Check against the key. Try three times and write down what happened on the first sound of each attempt. Save that recording. You’ll use the same little test at the end of the book, along with a new eight-beat melody you can sing in two keys.",
+  "tools": [
+    "A keyboard or piano app with labeled keys",
+    "A recorder for short takes and playback",
+    "A pencil and a quiet place to listen"
+  ],
+  "lessons": [
+    {
+      "title": "Meet a single note",
+      "goal": "Echo one comfortable keyboard pitch and hear where your first sung sound lands.",
+      "explain": [
+        "A piano key produces a bright attack followed by a fading ring. Your voice might sound rounder, breathier or louder. Those differences in sound quality can distract you from pitch, the part of the sound you recognize as higher or lower. Give the key a moment to ring. Listen for the steady musical note you could carry away from the piano.",
+        "Find an easy starting place by humming a little agreement, as if someone just offered you tea. Let the last part settle. Try nearby keys until one sounds close to that hum. Two keys with the same letter name can be an octave apart, a large jump. Pick the one near your speaking sound. Keep that key as your starting point for today."
+      ],
+      "example": "Use C if it feels easy. On a keyboard, C is the white key immediately left of a pair of black keys. Play it for one beat, release it and wait a beat. Sing oo for two beats. Repeat the key immediately afterward. Listen for a step up or down between your last sound and the piano.",
+      "pattern": [
+        "Key",
+        "Wait",
+        "Oo",
+        "Hold",
+        "Key"
+      ],
+      "caption": "One cell per steady beat. Hold continues the previous vowel. Each Key sounds the same pitch.",
+      "drill": [
+        "Record three rounds of the five beats. Leave enough silence between rounds to recognize each new attempt. Use the same starting key, a gentle volume and the same short vowel each time.",
+        "Replay the first round. Hum along with the original key, then stop and listen to the recorded voice. Write higher, lower, close or unsure beside the first bit of the vowel.",
+        "Listen to the other two rounds. Pick the closest entrance and echo that single recording once. Check against the original piano key again to see whether the entrance travels in the same direction."
+      ],
+      "rescue": "If every keyboard note sounds foreign, start with your voice. Hold an easy hum briefly, release it and search a small group of neighboring keys. Once you find a close one, repeat only the key and your echo.",
+      "check": "In two of three recordings, the checking key sounds like a continuation of your sung note with a different tone color.",
+      "prompt": "Which key and vowel gave you your easiest match today?"
+    },
+    {
+      "title": "Which way did it move?",
+      "goal": "Recognize a rise, fall or repeated pitch before trying to sing the second note.",
+      "explain": [
+        "Two notes give you the outline of a melody. You can hear the second sound rise or fall even when you have no idea how far it moved. Practice that decision separately. Let your hand draw the motion while you listen. If the second sound stays at the same height, draw a level line and give that answer equal weight.",
+        "An easy way to fool yourself is to play the higher note louder every time. Make two taps with roughly equal weight. Then deliberately play a lower piano note more strongly and listen again. Pay attention to the direction you would move a hum to follow the piano. This separates musical height from the way a player emphasizes a note."
+      ],
+      "example": "Find C, then the next two white keys to its right, D and E. Play the six cells as three pairs with a short pause between pairs. Say the directions aloud before singing. C to E rises, E to D falls, and D to D stays level. Echo each pair on two light repetitions of loo.",
+      "pattern": [
+        "C",
+        "E",
+        "E",
+        "D",
+        "D",
+        "D"
+      ],
+      "caption": "One beat per note. Pause after cells two and four. Each adjacent pair is a new question.",
+      "drill": [
+        "Make six short recordings using different pairs drawn from C, D and E. Include at least one repeat. Say the letter names after a three-beat pause at the end of each recording.",
+        "Play the recordings out of order with your eyes away from the keys. During each pause, use your hand to show the direction and say your answer. Check against the spoken names.",
+        "Choose a rise and a fall. Play only the first key from each pair, then sing both notes. Play the second key to check where you landed. Repeat the less certain direction twice."
+      ],
+      "rescue": "If you keep answering up whenever the second note is louder, sing the first sound under your breath after the second has finished. Compare the remembered second note with that quiet reference. Try again using even piano taps.",
+      "check": "Label at least five of six pairs correctly on playback, including a repeated note and a change of direction.",
+      "prompt": "Which direction could you hear clearly before you could sing it?"
+    },
+    {
+      "title": "Hear it in the gap",
+      "goal": "Bring a starting pitch back after a silent count without humming through the wait.",
+      "explain": [
+        "When the piano stops, see whether you can still imagine the note continuing at the same height. Musicians call this kind of silent hearing audiation. It can feel faint at first. Even a brief impression gives you something to aim toward before a vowel begins. Start with a gap short enough that the musical sound is still easy to recall.",
+        "A useful test is to change just the length of the wait. If a short delay works and a long one falls apart, you have found a practice target. Singing the note several times in a row might make a satisfying loop, yet an actual song may ask you to wait through a long drum fill before coming back in."
+      ],
+      "example": "Choose D in a comfortable octave. Sound it and let go. Tap your leg three times while imagining the same D repeated on each tap. Sing the imagined fourth repetition on mm for one beat, then play D to compare. Keep the taps silent enough that you can hear the beginning of your voice on playback.",
+      "pattern": [
+        "D",
+        "Wait",
+        "Wait",
+        "Wait",
+        "Mm",
+        "D"
+      ],
+      "caption": "Count six even beats. The two D cells are piano notes. The three waits are completely silent.",
+      "drill": [
+        "Play your key and wait one beat. Imagine the sound in the gap, then sing it once. Repeat three times, checking with the piano immediately after each answer. Mark any entrance that needed a slide.",
+        "Try the three-beat gap shown above for three more rounds. Keep the imagined pitch present by picturing the key sounding on every tap. Record how many answers began close to the target.",
+        "Switch to another nearby key and shorten the wait to one beat again. Try two rounds. Increase the gap only when the new note feels as familiar as the first one."
+      ],
+      "rescue": "If the imagined sound disappears as you count, tap one finger per beat without saying numbers. Alternate one round of quiet humming through the gap with one silent round. Listen for continuity in the first instant of the answer.",
+      "check": "After three silent beats, start on the chosen key twice in succession and confirm each entrance against the piano.",
+      "prompt": "How long could you keep the note present before you had to reconstruct it?"
+    },
+    {
+      "title": "Keep the middle steady",
+      "goal": "Identify whether a short sustained pitch changes at the beginning, middle or release.",
+      "explain": [
+        "A sustained note has a shape through time. An entrance may start just below the target and settle, or an easy beginning may gradually drift downward before the next word. Those are different practice problems. Divide a short note into three listening points, then compare each point with a reference. You only need a few seconds of sound to learn something.",
+        "Some voices naturally move a little around the center of a sustained pitch. Listen for the overall direction of that center. On a short recording, ask whether the same piano key still makes musical sense beside the last part of the vowel. Keep the length and volume easy enough to repeat without making a contest out of the final beat."
+      ],
+      "example": "Play E, the white key immediately right of the pair of black keys. Sing oh for three even beats. Tap E again on the middle beat while the vowel continues, and once more after you release. The middle tap lets you compare simultaneous sounds. The last tap gives you a clear comparison in sequence.",
+      "pattern": [
+        "E",
+        "Oh",
+        "Hold + E",
+        "Hold",
+        "E"
+      ],
+      "caption": "One beat per cell. The middle E sounds on the piano while your three-beat oh continues.",
+      "drill": [
+        "Record the pattern twice at a conversational volume. On the first playback, listen only to the beginning. Note whether you hear a scoop, a clear match or an entrance above the key.",
+        "On the next playback, follow the vowel from the middle piano tap into the release. Mark a rising arrow, a falling arrow or a short horizontal line for the path you hear.",
+        "Try a two-beat vowel, then the three-beat version again. Keep the volume similar through the release. Compare the last beat of each version with the next piano tap and write down any change."
+      ],
+      "rescue": "If the checking tap swallows your voice, play it more gently or move the recorder closer to you. If the end drifts on every attempt, finish after two easy beats and revisit the longer version on another day.",
+      "check": "You can describe the beginning, middle and release separately and repeat a three-beat sound whose center stays near the reference.",
+      "prompt": "Where in the note did the biggest change occur, and what did it sound like?"
+    },
+    {
+      "title": "Neighbors of different sizes",
+      "goal": "Sing a whole step and a half step from the same note and hear the difference on the return.",
+      "explain": [
+        "On a piano, the smallest move from one key to the very next key, counting black and white keys together, is a half step. Two half steps make a whole step. The white keys D and E have a black key between them. E and F sit directly together. This makes E a handy meeting place for two differently sized movements.",
+        "Try singing a small loop that moves away from E and comes back. The lower neighbor D is a whole step away, and the upper neighbor F is a half step away. If you give each side the same distance, one of the notes will miss. Listen to each pair individually several times before joining them into a continuous line."
+      ],
+      "example": "Locate E and F, then D. Tap a steady beat. Play E, F, E and pause for one beat. Continue with E, D, E and another pause. Sing each little arc on nee. On the next pass play just the two starting notes, leaving your voice to supply the neighbors and both returns.",
+      "pattern": [
+        "E",
+        "F",
+        "E",
+        "Rest",
+        "E",
+        "D",
+        "E",
+        "Rest"
+      ],
+      "caption": "Each letter gets one beat on nee. Each rest lasts one beat. F is directly above E, D is below.",
+      "drill": [
+        "Play E and F alternately four times, singing along on the last two pairs. Listen for how little the note rises. End with a fresh E and check it against the key.",
+        "Repeat with E and D. After the last downward move, hold the D in your imagination for one beat. Sing back up to E, then check that home note with the piano.",
+        "Record the complete strip twice, first with all the keys and then with only the starting E of each arc. Compare the two neighbor notes with the fully played version, one arc at a time."
+      ],
+      "rescue": "If F keeps coming out too high, play E, F and the black key just above F in sequence. Sing the middle pitch while it rings. Return to E and try the short climb again, stopping at F.",
+      "check": "Sing the full strip from E alone and verify both neighbors and both returns correctly on two consecutive attempts.",
+      "prompt": "Did you tend to enlarge the half step or shrink the whole step?"
+    },
+    {
+      "title": "Build a third from the inside",
+      "goal": "Land on a third directly by rehearsing the step between the two outer notes.",
+      "explain": [
+        "Count letter names inclusively to name a musical interval. C, D, E gives you three names, so C up to E is a third. D, E, F is also a third. The first distance contains four half steps and the second contains three. Singers often recognize the difference most easily by walking through the middle note before making the jump.",
+        "A middle note can be useful even after you remove it from the performance. Give that note its own silent beat. Imagine it clearly while your hand keeps time, then let the destination sound right on cue. When the jump feels familiar, take away the extra beat and compare the result with the original three notes played slowly on the keyboard."
+      ],
+      "example": "First play C, D, E on three beats and let the fourth beat go by quietly. On the second group sing C, imagine D in silence, sing E, then check E on the piano. Repeat with D, E, F. You have just compared a major third with a minor third using the same rhythm.",
+      "pattern": [
+        "C",
+        "D",
+        "E",
+        "Rest",
+        "C",
+        "Think D",
+        "E",
+        "Check E"
+      ],
+      "caption": "One beat per cell. Play beats 1–3 and 8. Sing beats 5 and 7. Imagine D during beat 6.",
+      "drill": [
+        "Sing C, D, E along with the keys twice. Next, sing C and E with one empty beat between them. Compare your sung E with the key immediately after the jump.",
+        "Move the start to D. Walk through E to F twice, then leave E silent. Ask whether the destination feels nearer or farther than the previous jump, and confirm by playing both outer notes.",
+        "Alternate the two jumps without the empty beat. Give each pair two beats, then allow two beats to play the keys back. Record three pairs and identify the landing that needs the most attention."
+      ],
+      "rescue": "If the two thirds sound identical, keep the starting note fixed. Play C to E and then C to E flat, the black key just left of E. Alternate twice, then return to the white-key exercises with that contrast in mind.",
+      "check": "From separate starting cues of C and D, sing E and F respectively with no audible middle note and confirm both destinations.",
+      "prompt": "What changed when you removed the beat for the imagined middle note?"
+    },
+    {
+      "title": "Reach the fifth and come back",
+      "goal": "Sing the outer notes of a major triad in both directions and recover your starting pitch.",
+      "explain": [
+        "Three notes, C, E and G, make up a C major triad. Stack them together on a piano and you hear a chord. Sing them in succession and you have the beginnings of an arpeggio, a musical chord played one pitch at a time. The outside distance from C up to G is a perfect fifth, spanning seven half steps.",
+        "The middle E gives your ear a place to stop on the way to the top. You may find G quite easy on the way up and still lose C when you jump straight back down. Practice each direction as a separate task. The final C gives you a simple way to tell whether the whole trip ended where it began."
+      ],
+      "example": "Find three white keys by starting on C and skipping one white key between each pair. Play C, E, G and E, then return to C. Sing the five notes on no. In the second half of the strip, travel directly from C to G and back. Keep the upper note light and short.",
+      "pattern": [
+        "C",
+        "E",
+        "G",
+        "E",
+        "C",
+        "G",
+        "C",
+        "Rest"
+      ],
+      "caption": "Sing one note on each of the first seven beats. Rest on beat eight. Both Gs are above C.",
+      "drill": [
+        "Check that all three notes feel easy before starting. Play the triad together, then play the first five notes separately. Sing those five notes twice with the keys, matching the lower C each time.",
+        "Play C and E, then sing G by yourself. Check it immediately. Now reverse the path by playing G and E and singing C alone. Try each direction twice before dropping the middle note.",
+        "Play the first C and sing the entire strip without accompaniment. Compare the final C with your starting key. On a second take, check the high G before you return, then finish the pattern."
+      ],
+      "rescue": "If the top feels out of reach, move the whole shape down. Try G, B and the next D above B, with G in an easier octave. Play all three new notes separately before making a direct jump.",
+      "check": "Your direct jump and your step through the triad arrive on the same G, then return to the original C.",
+      "prompt": "Was the middle note more helpful for finding the top or returning home?"
+    },
+    {
+      "title": "Step down with a destination",
+      "goal": "Keep the steps of a descending line distinct and arrive on a planned final pitch.",
+      "explain": [
+        "A melody that drops from G down to the nearest C on white keys has four moves. Three are whole steps, and the move from F to E is a half step. A smooth, continuous downward slide can blur those distances. Give each note a clear time to begin and listen for the smaller move near the middle of the phrase.",
+        "One way to practice a descent is to learn the final two notes first. Start with D and C. Add E before that pair, then F and finally G. This is called backward chaining. You sing forward through each short fragment while gradually moving its starting point earlier. The landing becomes familiar well before you have to manage the whole line."
+      ],
+      "example": "Play C to establish the destination. Leave a beat of silence, then play the G above it. Sing from G down to C on five separate repetitions of da. Return to the C key on the last beat. Listen closely when F gives way to E. The two notes sit next to each other on the keyboard.",
+      "pattern": [
+        "Cue C",
+        "Rest",
+        "G",
+        "F",
+        "E",
+        "D",
+        "C",
+        "Check C"
+      ],
+      "caption": "One beat per cell. Play the cue, double your sung G on the piano, and check C after you finish.",
+      "drill": [
+        "Play and sing D down to C twice. Then play only E and sing E, D, C. Tap C after you finish. Keep the last two notes moving at the same speed as the first.",
+        "Start at F and sing F, E, D, C three times. Make one recording with piano support and one without. Compare the first move on each take to see whether E lands too low.",
+        "Add G and use the complete strip. On a second run, leave out the starting C cue. Predict the final sound as soon as you hear G and compare the actual ending with the keyboard."
+      ],
+      "rescue": "If the lower end blurs, separate the last three notes with a small silence after each one. Place E, D and C individually against the keys. Join them again on a single vowel once each landing sounds clear.",
+      "check": "With only a G cue, sing the five-note descent twice and hear the same ending C when the keyboard checks it.",
+      "prompt": "Which added starting note first changed the accuracy of your ending?"
+    },
+    {
+      "title": "Keep home in your ear",
+      "goal": "Hear the pull toward a tonal center and return to it after an unfinished phrase.",
+      "explain": [
+        "In many melodies one pitch feels like a place to finish. That pitch is the tonic, often called home. A note can take on that role when you hear it repeatedly in a particular musical setting over time. In this lesson, establish C as home by playing the C major chord, C, E and G, and then sounding C alone.",
+        "A melody can pause somewhere that still feels open. Try stopping on D after the C major chord and noticing whether you want to continue. Then try C. The feeling of arrival is a musical clue you can use when a starting note has faded away. An instrument check will tell you whether the imagined home stayed in the same place."
+      ],
+      "example": "Play C, E and G together for one beat, then lift your hand. Sing E, G, E, D on loo and pause for two beats. During the pause, imagine how the phrase could end. Sing C on beat eight and check it against the keyboard. Repeat once, stopping on D to compare the two endings.",
+      "pattern": [
+        "Chord",
+        "E",
+        "G",
+        "E",
+        "D",
+        "Wait",
+        "Wait",
+        "C"
+      ],
+      "caption": "One beat per cell. Chord means C, E and G together. Sing the letters. Count the two waits silently.",
+      "drill": [
+        "Play the C major chord and sing a short C. Sound the chord once more, then sing D followed by C. Repeat three times. Notice when you first expect to hear the final note.",
+        "Record the strip twice. On the first take, end on D instead of C. On the second, use C. Play the takes back in reverse order and describe how settled each ending sounds.",
+        "Invent a four-note question using only C, D, E and G. Finish it on D, wait two beats and sing home. Check the final pitch, then change the question and try once more."
+      ],
+      "rescue": "If your last sung D starts to feel like home during the gap, quietly play the C major chord on the first waiting beat. Try again with a softer chord, then remove it when the ending feels predictable.",
+      "check": "After two different four-note questions and a silent pause, find the original C without a new cue each time.",
+      "prompt": "Which sound kept the ending in mind while you waited?"
+    },
+    {
+      "title": "Name the notes by their jobs",
+      "goal": "Use scale degrees to remember a tune as a sequence of places in a key.",
+      "explain": [
+        "Give the home note the number 1. In C major, the white keys rising from C give you C, D, E, F, G, A, B and the next C. Number the first seven in order. The higher C begins the same series again an octave above. The numbers are called scale degrees, and each one tells you where you are relative to home.",
+        "You can describe a tune with very few numbers. A line that moves from 1 to 3 to 2 to 1 rises, then takes two steps back. Saying the numbers out loud makes the contour easy to remember. If singing the word three feels clumsy, speak the numbers first, then switch to a smooth syllable while keeping the shape in mind."
+      ],
+      "example": "Play C, E, D, C once and sing one, three, two, one. The second four beats begin on the same C, rise straight to G and return through E. Play the complete eight-note line at a comfortable pace. Sing the numbers with it, then sing the same line on la while you follow the strip.",
+      "pattern": [
+        "1",
+        "3",
+        "2",
+        "1",
+        "1",
+        "5",
+        "3",
+        "1"
+      ],
+      "caption": "Each cell is one beat in C major. Sing 1 as C, 2 as D, 3 as E and 5 as G.",
+      "drill": [
+        "Draw four boxes and write C, D, E and G in them. Put 1, 2, 3 and 5 underneath. Point to a box, sing its degree from home and check with its key. Try all four.",
+        "Play the opening four beats twice. Cover the letters in your boxes and use only the numbers to sing the phrase. Check whether the two descending steps bring you back to C.",
+        "Choose a new order for the middle two notes of either group. Sing the altered four-beat line, name the degrees you used, then play them on the keyboard to check your musical spelling."
+      ],
+      "rescue": "If 3 sounds like a request to jump three steps, count aloud from C as one, D as two and E as three. Put a finger on each key as you count, then jump straight from C to E.",
+      "check": "Sing the eight beats from a single C cue and write the four letter names corresponding to the degrees you used.",
+      "prompt": "Which degree could you find immediately, and which needed a walk up from home?"
+    },
+    {
+      "title": "Move a tune to a new key",
+      "goal": "Transfer a four-note melody between two comfortable keys while preserving its shape.",
+      "explain": [
+        "Transposing a melody means moving every note by the same musical distance. If you begin on a different pitch but keep the same series of steps and jumps, listeners can still recognize the tune. Scale degrees make this manageable. Find the new home and rebuild the familiar distances from there. A keyboard provides a quick check for each new landing.",
+        "Here the home note moves up a whole step from C to D. The new major third above D is F sharp, the black key immediately to the right of F. D up to F would give you a smaller third. That single black key is a useful test of whether you carried the sound of the melody into its new setting."
+      ],
+      "example": "Sing C, E, D, C on the words Take the train home. The numbers are 1, 3, 2, 1. Now sound D and imagine the same words beginning there. The new melody is D, F sharp, E, D. Check the high note of each version and notice that each one sits four half steps above its home.",
+      "pattern": [
+        "C",
+        "E",
+        "D",
+        "C",
+        "D",
+        "F♯",
+        "E",
+        "D"
+      ],
+      "caption": "One syllable per beat. Sing Take the train home twice, first in C major and then in D major.",
+      "drill": [
+        "Play both four-note versions slowly. Check that the two home notes and both higher notes feel comfortable. Sing each melody once with the keys and once immediately afterward from memory, keeping the words equally clear.",
+        "Play C, sing the first group and pause. Play D, wait two beats and sing the second group. Replay F sharp to check the second word of that group. Repeat the switch twice.",
+        "Start with the higher version and return to the lower one. Record both. Compare the rise on the word the and the two downward steps after it. Circle the place where the versions differ most."
+      ],
+      "rescue": "If your hand automatically lands on F, quietly play D, E, F sharp, E, D twice. Sing just D and F sharp, then put the words back. You can lower both groups by an octave if that feels easier.",
+      "check": "From separate cues of C and D, perform the same four words with a major third on each opening jump.",
+      "prompt": "What helped you predict the black key before you tested it?"
+    },
+    {
+      "title": "Carry the tune into words",
+      "goal": "Keep pitch targets intact when consonants and changing vowels enter a familiar phrase.",
+      "explain": [
+        "Singing a melody on one syllable gives you a consistent sound to follow. Real words change that sound from note to note. The first vowel in the word day can have a different brightness from the vowel in moon even at the same pitch. Listen for the musical height running through those changes. Test it by replacing a word with the original practice syllable.",
+        "Consonants can also change when the pitched part of a word becomes audible. In a word such as stay, the s and t can occupy a surprising amount of a short beat. Practice giving the first clear vowel a definite place on the pulse. A quiet spoken pass helps you find a timing that leaves enough room for the melody."
+      ],
+      "example": "Sing the eight notes on loo. Then sing Stay till the last train rolls back home, giving each word one note. Start the first s just before beat one so that the vowel in stay arrives on the beat. On beats four and five the pitch repeats. Listen for the same E through last and train.",
+      "pattern": [
+        "C",
+        "D",
+        "E",
+        "E",
+        "E",
+        "D",
+        "C",
+        "C"
+      ],
+      "caption": "One beat per word in Stay till the last train rolls back home. Last and train share E.",
+      "drill": [
+        "Play the notes once, sing them on loo twice, then record a pass with the words. Compare the repeated Es in the two versions. Mark the first word that changes the height of your line.",
+        "Speak the three words the last train on even taps. Sing those words on the single key E, checking the vowel of each word separately. Repeat once and let the consonants sound natural.",
+        "Return to the full line. Alternate a take on loo with a take on the words. Compare the first and last C of both takes, then listen again to the transition from last to train."
+      ],
+      "rescue": "If the pitch dips on train, sing a short ay against E. Add the opening consonants quietly and check the vowel again. Put last immediately before train, then restore the whole phrase once the two vowels agree.",
+      "check": "The three middle Es stay at one height on the words, and your final home matches the original C.",
+      "prompt": "Which word changed the melody most, and how did you put it back in tune?"
+    },
+    {
+      "title": "Write down what you hear",
+      "goal": "Recover a short recorded melody by ear and verify your answer one note at a time.",
+      "explain": [
+        "Taking down a melody by ear is called melodic dictation. A small selection of possible notes makes a good first puzzle. Choose C, D, E and G as the available pitches. Give yourself the starting note, then follow the line with arrows before writing letter names. A repeated note gets a level mark. This rough map can guide a second listening pass.",
+        "The most useful place to check is often the first point where your version departs from the recording. Later notes can feel wrong because you began them from an unexpected place. Stop at the first difference and play the two possible answers against the original. Keep the entire opening in mind as you decide which answer makes the melody recognizable."
+      ],
+      "example": "Make a practice recording of the strip on a keyboard. The first four notes climb, repeat and fall. The next four rise to the highest note, return through E and D, then finish on C. Cover the strip. Replay your recording and draw the seven connections between its eight sounds. Reveal the strip to compare.",
+      "pattern": [
+        "C",
+        "E",
+        "E",
+        "D",
+        "G",
+        "E",
+        "D",
+        "C"
+      ],
+      "caption": "Play one key per beat. The seven moves are up, same, down, up, down, down, down.",
+      "drill": [
+        "Create three four-beat questions, each starting on C and using only C, D, E and G. Record each separately. Write the key names on a folded sheet and set it aside until tomorrow.",
+        "On the next day, play one recording without looking at the sheet. Sing it back, then draw the three directions. Use the keyboard to find the second note and continue until you have all four.",
+        "Play your written answer beside the original. At the first difference, loop just the two adjacent sounds. Correct your answer, then sing it once through. Repeat the process with the two remaining questions."
+      ],
+      "rescue": "If you remember only the last note, pause playback after the first pair. Sing that pair twice, write it down and begin the recording again. Add a single note at a time until the whole question fits together.",
+      "check": "Recover two of the three four-note questions exactly, including any repeated pitches, and identify the first error in the remaining question if needed.",
+      "prompt": "Which clue helped most when two possible answers shared the same direction?"
+    },
+    {
+      "title": "A chorus in two keys",
+      "goal": "Record a complete eight-beat chorus in two keys, with an accurate entrance, leap and return.",
+      "explain": [
+        "A short performance brings several listening skills into one place. Here you wait through a count, hear an opening pitch, leap from home to the fifth and descend to a familiar ending. Use one recording to judge the entry, another to judge the leap and a final playback to follow the whole musical thought. You can learn a great deal from three careful listens.",
+        "Choose two comfortable keys before you begin. C major and D major are written out below. If either melody sits awkwardly, try the whole line in a different octave or stay in your easier key for today. A useful second take has a clear purpose. Decide which specific landing you want to improve before you reach for the record button."
+      ],
+      "example": "Sing I see the light across the bay. Divide across into two syllables, a and cross. In C major, sing C, G, E, D, E, D, C, C. In D major the line becomes D, A, F sharp, E, F sharp, E, D, D. Give the first word and the final word the same steady pitch.",
+      "pattern": [
+        "1",
+        "5",
+        "3",
+        "2",
+        "3",
+        "2",
+        "1",
+        "1"
+      ],
+      "caption": "One beat per syllable. Sing I / see / the / light / a / cross / the / bay. Numbers are scale degrees.",
+      "drill": [
+        "Repeat your opening experiment with the same easy starting key and two silent beats. Record three attempts, then compare those entrances with your first recording. Write down one detail you can now hear more clearly.",
+        "Play the opening C and wait two silent beats. Sing the chorus on loo, check the final C, then record it with words. Compare the leap on see with the G key before taking another pass.",
+        "Sound D and sing the second version. Listen once for the leap to A and once for the two F sharps. Record a final pair of choruses with the same pulse and save both takes."
+      ],
+      "rescue": "If the leap knocks the rest of the tune off course, sing 1, 3, 5 slowly and repeat 5, 3, 2. Then sing 1, 5, 3, 2 directly before adding the last four notes and the words.",
+      "check": "In each key, your first and last pitches agree and you can confirm the highest note and both thirds against the keyboard.",
+      "prompt": "What can you now hear in your first recording that escaped you at the time?"
+    }
+  ],
+  "plan": [
+    "Use lessons 1 and 4. Record three short echoes and one sustained note. Label the entrance, middle and release on playback.",
+    "Combine lessons 2 and 3. Name six directions by ear, then test your starting note after one, two and three silent beats.",
+    "Revisit lessons 5 and 6. Sing the neighbors around E, then compare the two thirds. Check the distances on the keyboard.",
+    "Link lessons 7 and 8. Jump from C to G and descend to C. Repeat with only the starting pitch supplied.",
+    "Work through lessons 9 and 10. Invent a question ending on D, answer on C and write the scale degrees you sang.",
+    "Pair lessons 11 and 12. Move a melody between keys, then add words. Record three short questions for tomorrow using lesson 13.",
+    "Solve yesterday’s recorded questions with lesson 13, then finish with the chorus in lesson 14. Save your clearest take in each key."
+  ]
+}

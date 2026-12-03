@@ -184,7 +184,7 @@ export const PRO_FAQ: Array<{
     // Built from the inventory, never typed: this answer is also FAQPage
     // markup, and a hard-coded count here once drifted ~21,000 words behind
     // the figure the rest of the page printed.
-    a: `No daily limit on guided practice, the coach's full daily plan, ${PRO_PROGRAM_COUNT === 2 ? "both" : "all"} Pro programs in full, and both books in full (${TOTAL_CHAPTERS} chapters and ${TOTAL_WORDS.toLocaleString("en-US")} words across The Measured Voice and The Voice Atlas), plus both PDFs to keep, the pro warmup packs, pitch analysis on every take, a per-note accuracy chart, your range history charted over time, and cloud sync. Nothing is drip-fed and nothing is on a waitlist.`,
+    a: `Every Pro plan includes The Measured Voice and The Voice Atlas in full. Read all ${TOTAL_CHAPTERS} chapters (${TOTAL_WORDS.toLocaleString("en-US")} words) online. You also get three practice workbooks on pitch, rhythm and performance. All five PDFs are yours to keep. Pro includes unlimited guided practice, the coach's full daily plan, ${PRO_PROGRAM_COUNT === 2 ? "both" : "all"} Pro programs in full, Pro warmup packs, pitch analysis on every take, a per-note accuracy chart, your range history charted over time, and cloud sync.`,
   },
   {
     id: "sync",

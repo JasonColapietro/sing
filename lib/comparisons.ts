@@ -120,7 +120,7 @@ export const SUEDE_EDGES = {
   },
   once: {
     title: "Pay once, keep it",
-    body: `Suede Pro is ${SUEDE_PRICE_LINE}. It lifts the daily guided-practice limit, adds more warmups, both books with PDFs, pitch analysis on your recorded takes and progress sync across devices.`,
+    body: `Suede Pro is ${SUEDE_PRICE_LINE}. Every Pro plan includes both books with downloadable PDFs, unlimited guided practice, more warmups, pitch analysis on your recorded takes and progress sync across devices.`,
   },
   private: {
     title: "Your voice stays on your device",
@@ -515,7 +515,7 @@ export function alternativesFaq(c: Competitor): Faq[] {
     },
     {
       q: `Is there a ${c.name} alternative without a subscription?`,
-      a: `Suede Sing. Suede Pro is ${SUEDE_PRICE_LINE}: one payment that lifts the daily guided-practice limit and adds more warmups, both books, pitch analysis on recorded takes and progress sync.`,
+      a: `Suede Sing. Suede Pro is ${SUEDE_PRICE_LINE}. Every Pro plan includes both books and their PDFs, unlimited guided practice, more warmups, pitch analysis on recorded takes and progress sync.`,
     },
     {
       q: `Which ${c.name} alternatives work in a web browser?`,

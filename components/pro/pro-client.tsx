@@ -39,6 +39,7 @@ import {
 import { SITE_URL } from "@/lib/site";
 import { SUPPORT_EMAIL } from "@/lib/organization";
 import {
+  BOOKS,
   PRO_EXERCISES,
   PRO_PACK_COUNT,
   PRO_PACKS_HREF,
@@ -82,7 +83,7 @@ const PRO_CARD_POINTS = [
   // First because it is what a singer arriving from the free-practice wall
   // came for, and the wall's button promised it.
   "No daily limit on guided practice: warmups, ear training, breath and songs",
-  `Both books in full: ${TOTAL_CHAPTERS} chapters, ${TOTAL_WORDS.toLocaleString("en-US")} words, and both PDFs to keep`,
+  `Both books in full (${TOTAL_CHAPTERS} chapters, ${TOTAL_WORDS.toLocaleString("en-US")} words) plus three practice workbooks. Keep all five PDFs.`,
   `${PRO_EXERCISES} pro warmup exercises in ${PRO_PACK_COUNT} packs`,
   // Week 1 of each is free on /programs (the table below says so); the rest
   // is a Pro benefit the card never named. "In full", like the books above,
@@ -482,6 +483,24 @@ function RestorePanel({ onUnlocked }: { onUnlocked: () => void }) {
   );
 }
 
+function MemberBooks() {
+  return (
+    <div className="mt-5">
+      <p className="text-sm text-mut">Read online or download each PDF to keep.</p>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+        {BOOKS.map(({ href, title }) => (
+          <LinkButton key={href} href={href} prefetch={false} variant="outline" size="md">
+            Read {title}
+          </LinkButton>
+        ))}
+        <LinkButton href="#workbooks" fullLoad onClick={jumpInPage} variant="outline" size="md">
+          Get the three workbooks
+        </LinkButton>
+      </div>
+    </div>
+  );
+}
+
 /**
  * What the plans section says the moment Pro arrives in this browser: after a
  * checkout, a restored Pro key or a redeemed pass. The restore and redeem
@@ -528,14 +547,7 @@ export function WelcomePanel({
             pro warmup packs, and no daily limit on guided practice. Keep your
             Pro key for the next browser.
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <LinkButton href="/book" variant="violet" size="md">
-              Read The Measured Voice
-            </LinkButton>
-            <LinkButton href="/atlas" prefetch={false} variant="outline" size="md">
-              Read The Voice Atlas
-            </LinkButton>
-          </div>
+          <MemberBooks />
           {/* The key the singer just pasted, so it can follow the books. */}
           {proKey && <ProKeyRow proKey={proKey} />}
         </>
@@ -566,6 +578,7 @@ export function WelcomePanel({
               See your dashboard
             </LinkButton>
           </div>
+          <MemberBooks />
         </>
       )}
     </div>
@@ -1110,7 +1123,8 @@ export function ProClient({
                     Free scores every session, charts your weekly trend and
                     plans the first two steps of each day. Pro charts your range
                     over months, adds a per-note accuracy chart, and lays out
-                    every step of the daily plan.
+                    every step of the daily plan. Every Pro plan includes both
+                    books and three practice workbooks. Keep all five PDFs.
                   </p>
                   <div className="order-1 mt-6 flex flex-wrap items-center gap-4 sm:order-2 sm:mt-7">
                     {/* The priced button buys: it opens Stripe, as the card's does.
@@ -1213,7 +1227,7 @@ export function ProClient({
                 {!pro.active && (
                   <p className="mt-3 max-w-xl text-mut">
                     {monthlyOpen
-                      ? "Both plans unlock the same practice tools."
+                      ? "Monthly and lifetime Pro both include The Measured Voice and The Voice Atlas. You also get three practice workbooks and all five PDFs to keep."
                       : "New monthly signups are closed. Lifetime access is available."}
                   </p>
                 )}
@@ -1314,6 +1328,7 @@ export function ProClient({
                         ? "No subscription. No renewal. Yours for life."
                         : "Manage or cancel it below."}
                   </p>
+                  {!welcome && <MemberBooks />}
                 </>
               ) : (
                 <div id="monthly" className="scroll-mt-24">

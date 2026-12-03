@@ -243,7 +243,7 @@ export default function Home() {
                   // /pro's wording: one tally per note, only the range over time.
                   "A per-note accuracy chart, and your range charted over months",
                   "Pitch analysis on every recorded take",
-                  `Both books in full: ${TOTAL_CHAPTERS} chapters, ${TOTAL_WORDS.toLocaleString("en-US")} words, two PDFs to keep`,
+                  `Both books with every Pro plan (${TOTAL_CHAPTERS} chapters and ${TOTAL_WORDS.toLocaleString("en-US")} words), plus three practice workbooks. Keep all five PDFs.`,
                 ].map((line) => (
                   <li
                     key={line}

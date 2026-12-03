@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useProReady, useProState } from "@/lib/pro";
-import { PRO_BUY_HREF, UNLOCK_BOTH_BOOKS } from "@/components/pro/ui";
+import { BookUnlockLink } from "@/components/book/unlock-link";
 import {
   ATLAS_CONTENTS,
   type AtlasContentsEntry,
@@ -108,9 +108,7 @@ export function AtlasChapterReader({ chapter }: { chapter: AtlasContentsEntry })
   // runs — the loading line never resolves and there is no way through to Pro.
   const ctas = (
     <div className="mt-5 flex flex-wrap items-center gap-3">
-      <LinkButton href={PRO_BUY_HREF} size="md">
-        {UNLOCK_BOTH_BOOKS}
-      </LinkButton>
+      <BookUnlockLink />
       {sample && (
         <LinkButton href={`/atlas/${sample.slug}`} variant="outline" size="md">
           Read a free chapter
@@ -140,7 +138,8 @@ export function AtlasChapterReader({ chapter }: { chapter: AtlasContentsEntry })
           <p className="mt-3 max-w-2xl text-mut">{view.message}</p>
           <p className="mt-2 max-w-2xl text-sm text-mut">
             Chapters 1–{free.length} and every singer&rsquo;s range page are
-            free. Pro adds this chapter&rsquo;s text and entry notes, and the PDF.
+            free. Every Pro plan includes The Voice Atlas with its entry notes,
+            The Measured Voice and both PDFs to keep.
           </p>
           {ctas}
         </Card>

@@ -65,13 +65,18 @@ describe("Pro purchase choices", () => {
     expect(html.match(/<button[^>]*>Subscribe for \$4\.99\/month<\/button>/g)).toHaveLength(3);
     expect(html.match(/<button[^>]*>Get lifetime Pro: \$79 once<\/button>/g)).toHaveLength(3);
     expect(html).toContain("Renews monthly until you cancel. Join through December 31, 2026 (Eastern time).");
+    expect(html).toContain("Monthly and lifetime Pro both include The Measured Voice and The Voice Atlas.");
     expect(html).toContain('id="monthly"');
     expect(html).not.toMatch(/sold out|signups are closed|annual plan/i);
   });
 
   it.each(["monthly", "annual", "lifetime"] as const)("never sells a second subscription to a %s member", (plan) => {
     proState.current = state({ active: true, plan, status: "active" });
-    expect(renderToStaticMarkup(<ProClient initialMonthlyOpen />)).not.toContain("Subscribe for $4.99/month");
+    const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />);
+    expect(html).not.toContain("Subscribe for $4.99/month");
+    const membership = html.slice(html.indexOf('id="buy"'), html.indexOf('id="unlocks"'));
+    expect(membership).toMatch(/href="\/book"[^>]*>Read The Measured Voice/);
+    expect(membership).toMatch(/href="\/atlas"[^>]*>Read The Voice Atlas/);
   });
 
   it.each([
@@ -389,6 +394,9 @@ describe("restoring Pro on a new browser", () => {
     );
     expect(html).toContain("Welcome to Suede Pro");
     expect(html).toContain("Your Pro key");
+    expect(html).toContain("Read online or download each PDF to keep.");
+    expect(html).toMatch(/href="\/book"[^>]*>Read The Measured Voice/);
+    expect(html).toMatch(/href="\/atlas"[^>]*>Read The Voice Atlas/);
   });
 
   it("puts a new buyer's key and its save line above the next-step buttons", () => {

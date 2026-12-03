@@ -1,7 +1,7 @@
 "use client";
 
 import { useProState } from "@/lib/pro";
-import { PRO_BUY_HREF, UNLOCK_BOTH_BOOKS } from "@/components/pro/ui";
+import { BookUnlockLink } from "@/components/book/unlock-link";
 import { ATLAS_CONTENTS } from "@/lib/atlas-data";
 import { LinkButton } from "@/components/ui";
 import { PdfDownload } from "@/components/book/pdf-download";
@@ -29,13 +29,9 @@ export function AtlasCta() {
           Read a free chapter
         </LinkButton>
       )}
-      {/* A priced ask lands on the buy card, as the locked chapters' do. */}
-      <LinkButton href={PRO_BUY_HREF} variant="outline" size="md">
-        {UNLOCK_BOTH_BOOKS}
-      </LinkButton>
+      <BookUnlockLink variant="outline" />
       <span className="text-xs text-dim">
-        First {ATLAS_CONTENTS.filter((c) => c.free).length} chapters free ·
-        full book and PDF with Pro
+        First {ATLAS_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes both books and their PDFs.
       </span>
     </div>
   );
