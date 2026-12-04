@@ -508,10 +508,13 @@ function MemberBooks() {
  * input vanish and sales copy take its place.
  */
 export function WelcomePanel({
+  showBooks = true,
   how,
   proKey,
   periodEnd,
 }: {
+  /** The dedicated book page already presents the download and library link. */
+  showBooks?: boolean;
   how: Welcome;
   proKey: string | null;
   /** The pass's end date, already formatted for reading. */
@@ -547,7 +550,7 @@ export function WelcomePanel({
             pro warmup packs, and no daily limit on guided practice. Keep your
             Pro key for the next browser.
           </p>
-          <MemberBooks />
+          {showBooks && <MemberBooks />}
           {/* The key the singer just pasted, so it can follow the books. */}
           {proKey && <ProKeyRow proKey={proKey} />}
         </>
@@ -578,7 +581,7 @@ export function WelcomePanel({
               See your dashboard
             </LinkButton>
           </div>
-          <MemberBooks />
+          {showBooks && <MemberBooks />}
         </>
       )}
     </div>
@@ -652,10 +655,13 @@ export function checkEndingPlan(
 
 export function ProClient({
   pack,
+  book,
   initialMonthlyOpen = false,
 }: {
   /** The showcase's pro pack card, rendered on the server (app/pro/page.tsx). */
   pack?: ReactNode;
+  /** A title-specific landing page uses the same purchase and restore controls. */
+  book?: { details: ReactNode; download: ReactNode };
   initialMonthlyOpen?: boolean;
 }) {
   const pro = useProState();
@@ -1031,8 +1037,8 @@ export function ProClient({
     }
   }, []);
 
-  return (
-    <main>
+  const introduction = book ? null : (
+    <>
       {/* 1 — Hero */}
       <section className="mx-auto w-full max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
@@ -1214,13 +1220,16 @@ export function ProClient({
           ) : undefined
         }
       />
+    </>
+  );
 
-      {/* 3 — Plans */}
+  const QuestionsHeading = book ? "h2" : "h3";
+  const plans = (
       <section id="plans" className="scroll-mt-20 border-t border-line bg-panel/40">
         <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
           {welcome ? (
-            <WelcomePanel how={welcome} proKey={pro.proKey} periodEnd={periodEnd} />
-          ) : (
+            <WelcomePanel showBooks={!book} how={welcome} proKey={pro.proKey} periodEnd={periodEnd} />
+          ) : !book && (
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <SectionLabel hairline className="mb-4">Pricing</SectionLabel>
@@ -1285,10 +1294,15 @@ export function ProClient({
             </p>
           )}
 
-          <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2">
-            {/* The louder card, first in the source and on screen at every
-                width with no CSS order, so Tab order and screen order agree;
-                every buy link lands on its #buy. */}
+          <div className={book
+            ? "mx-auto grid max-w-5xl items-start gap-8 md:grid-cols-2 md:gap-14"
+            : "mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2"}>
+            {book && (
+              <article>
+                {book.details}
+                {pro.active && <div className="mt-5">{book.download}</div>}
+              </article>
+            )}
             <div
               id="buy"
               tabIndex={-1}
@@ -1331,7 +1345,7 @@ export function ProClient({
                         ? "No subscription. No renewal. Yours for life."
                         : "Manage or cancel it below."}
                   </p>
-                  {!welcome && <MemberBooks />}
+                  {!welcome && !book && <MemberBooks />}
                 </>
               ) : (
                 <div id="monthly" className="scroll-mt-24">
@@ -1437,43 +1451,42 @@ export function ProClient({
               )}
             </div>
 
-            {/* Free. Its own height, at the top of the row: stretched to
-                the Pro card's, its action sat about 380px under its list at
-                1280. */}
-            <div className="flex flex-col self-start rounded-2xl border border-line bg-panel p-6 sm:p-7">
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mut">
-                Free
-              </span>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="tabular font-mono text-3xl text-mut">$0</span>
-                <span className="text-sm text-mut">the whole studio</span>
+            {!book && (
+              <div className="flex flex-col self-start rounded-2xl border border-line bg-panel p-6 sm:p-7">
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-mut">
+                  Free
+                </span>
+                <div className="mt-3 flex items-baseline gap-2">
+                  <span className="tabular font-mono text-3xl text-mut">$0</span>
+                  <span className="text-sm text-mut">the whole studio</span>
+                </div>
+                <p className="mt-2 text-sm text-mut">
+                  Every practice room, open right now.
+                </p>
+                <ul className="mt-5 space-y-2.5">
+                  {FREE_CARD_POINTS.map((point) => (
+                    <PlanPoint key={point}>{point}</PlanPoint>
+                  ))}
+                </ul>
+                <div className="pt-6">
+                  <LinkButton
+                    href="/studio"
+                    variant="outline"
+                    size="md"
+                    className="w-full"
+                  >
+                    Keep practicing free
+                  </LinkButton>
+                </div>
               </div>
-              <p className="mt-2 text-sm text-mut">
-                Every practice room, open right now.
-              </p>
-              <ul className="mt-5 space-y-2.5">
-                {FREE_CARD_POINTS.map((point) => (
-                  <PlanPoint key={point}>{point}</PlanPoint>
-                ))}
-              </ul>
-              <div className="pt-6">
-                <LinkButton
-                  href="/studio"
-                  variant="outline"
-                  size="md"
-                  className="w-full"
-                >
-                  Keep practicing free
-                </LinkButton>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* The questions still open at the button, closed until asked for:
               open, they would push the pass and unlock forms a screen down. */}
           {!pro.active && (
             <div className="mx-auto mt-8 max-w-4xl">
-              <h3 className="text-lg">Before you pay</h3>
+              <QuestionsHeading className="text-lg">Before you pay</QuestionsHeading>
               <div className="mt-3 grid gap-3">
                 {buyAnswers.map((item) => (
                   <details
@@ -1498,7 +1511,14 @@ export function ProClient({
           )}
         </div>
       </section>
+  );
 
+  if (book) return <main>{plans}</main>;
+
+  return (
+    <main>
+      {introduction}
+      {plans}
       {/* 3b — What the money buys, itemised. Directly under the buy card so a
               monthly subscriber and a lifetime buyer can both answer "what do
               I actually get today?" before leaving for Checkout. */}

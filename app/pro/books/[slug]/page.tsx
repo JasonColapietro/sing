@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { BookCover } from "@/components/book/cover";
+import { PdfDownload } from "@/components/book/pdf-download";
+import { ProClient } from "@/components/pro/pro-client";
+import { AUTHOR_NODE } from "@/lib/author";
+import { normalizeKeywords } from "@/lib/keywords";
+import { bookActionPath, LIBRARY_BOOKS, LIBRARY_NODES } from "@/lib/library-schema";
+import { withCanonicalOpenGraph } from "@/lib/og";
+import { ORG_PUBLISHER_NODE } from "@/lib/organization";
+import { isPlanOnSale } from "@/lib/pro-shared";
+import { SITE_URL } from "@/lib/site";
+
+// An open signup window can close between deployments.
+export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return LIBRARY_BOOKS.map(({ slug }) => ({ slug }));
+}
+
+function titleFor(slug: string) {
+  const index = LIBRARY_BOOKS.findIndex((book) => book.slug === slug);
+  if (index === -1) notFound();
+  return { book: LIBRARY_BOOKS[index], edition: LIBRARY_NODES[index] };
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { book, edition } = titleFor((await params).slug);
+  return withCanonicalOpenGraph({
+    title: `${book.title} PDF with Suede Pro`,
+    description: book.description,
+    keywords: normalizeKeywords([
+      book.title,
+      "topic" in book ? book.topic : "singing technique book",
+      "singing PDF",
+      "Suede Sing",
+    ]),
+    alternates: { canonical: `${SITE_URL}${bookActionPath(book.slug)}` },
+    openGraph: { type: "book", images: [{ url: edition.image, alt: book.title }] },
+  });
+}
+
+export default async function BookActionPage({ params }: Props) {
+  const { book, edition } = titleFor((await params).slug);
+  const schema = {
+    "@context": "https://schema.org",
+    ...edition,
+    url: `${SITE_URL}${bookActionPath(book.slug)}`,
+    author: "href" in book ? AUTHOR_NODE : ORG_PUBLISHER_NODE,
+    publisher: ORG_PUBLISHER_NODE,
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
+      />
+      <ProClient
+        initialMonthlyOpen={isPlanOnSale("monthly")}
+        book={{
+          details: (
+            <>
+              <div className="flex items-center gap-5 md:mb-7 md:block">
+                <BookCover slug={book.slug} className="w-24 sm:w-32 md:mb-7 md:w-56" />
+                <div>
+                  <span className="font-mono text-xs uppercase tracking-wider text-violet-ink">
+                    {"href" in book ? `${book.chapters} chapters` : "14 lessons"} · PDF
+                  </span>
+                  <h1 className="mt-2 text-3xl sm:text-4xl md:text-5xl">{book.title}</h1>
+                  <p className="mt-2 text-sm text-mut">
+                    {"href" in book ? `By ${AUTHOR_NODE.name}` : book.topic}
+                  </p>
+                </div>
+              </div>
+              <p className="mt-5 text-lg">{book.description}</p>
+              <p className="mt-3 text-sm text-mut">
+                Every Pro plan includes this title and the rest of the{" "}
+                <Link href="/pro#library" className="text-violet-ink underline underline-offset-4">
+                  five-book library
+                </Link>. Download all five PDFs to keep.
+              </p>
+              {"href" in book && (
+                <Link href={book.href} className="mt-4 inline-block text-sm text-violet-ink underline underline-offset-4">
+                  Read the free chapters
+                </Link>
+              )}
+            </>
+          ),
+          download: "download" in book
+            ? <PdfDownload book={book.download} filename={`${book.slug}.pdf`} title={book.title} />
+            : <PdfDownload workbook={book} />,
+        }}
+      />
+    </>
+  );
+}
