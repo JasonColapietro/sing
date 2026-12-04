@@ -4,6 +4,7 @@ import { BookCover } from "@/components/book/cover";
 import { PdfDownload } from "@/components/book/pdf-download";
 import { ProClient } from "@/components/pro/pro-client";
 import { AUTHOR_NODE } from "@/lib/author";
+import { normalizeKeywords } from "@/lib/keywords";
 import { bookActionPath, LIBRARY_BOOKS, LIBRARY_NODES } from "@/lib/library-schema";
 import { withCanonicalOpenGraph } from "@/lib/og";
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
@@ -30,6 +31,12 @@ export async function generateMetadata({ params }: Props) {
   return withCanonicalOpenGraph({
     title: `${book.title} PDF with Suede Pro`,
     description: book.description,
+    keywords: normalizeKeywords([
+      book.title,
+      "topic" in book ? book.topic : "singing technique book",
+      "singing PDF",
+      "Suede Sing",
+    ]),
     alternates: { canonical: `${SITE_URL}${bookActionPath(book.slug)}` },
     openGraph: { type: "book", images: [{ url: edition.image, alt: book.title }] },
   });
