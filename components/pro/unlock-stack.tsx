@@ -73,22 +73,11 @@ export function UnlockStack({ pack }: { pack?: ReactNode }) {
           </p>
 
           <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-            <LibraryTitle
-              slug="the-measured-voice"
-              title={BOOK_TITLE}
-              description="Find the spot where your voice changes gear, then build a twelve-week routine around the songs you love."
-              href="/book"
-            >
-              {owned && <PdfDownload book="measured-voice" filename="the-measured-voice.pdf" title={BOOK_TITLE} />}
-            </LibraryTitle>
-            <LibraryTitle
-              slug="the-voice-atlas"
-              title={ATLAS_TITLE}
-              description="Put on a favorite record. Hear where the singer changes color, bends a note or lifts a chorus, then try it in your key."
-              href="/atlas"
-            >
-              {owned && <PdfDownload book="atlas" filename="the-voice-atlas.pdf" title={ATLAS_TITLE} />}
-            </LibraryTitle>
+            {BOOKS.map(({ slug, title, description, href, download }) => (
+              <LibraryTitle key={slug} slug={slug} title={title} description={description} href={href}>
+                {owned && <PdfDownload book={download} filename={`${slug}.pdf`} title={title} />}
+              </LibraryTitle>
+            ))}
             <section id="workbooks" aria-label="Singing workbooks" tabIndex={-1}
               className="grid scroll-mt-6 gap-8 focus-visible:outline-violet focus-visible:outline-offset-8 sm:col-span-2 sm:grid-cols-3 sm:gap-6 lg:col-span-3">
               {workbooks.map((workbook) => (
@@ -179,7 +168,7 @@ function LibraryTitle({
   children: ReactNode;
 }) {
   return (
-    <article className="relative grid grid-cols-[36%_minmax(0,1fr)] items-start gap-5 sm:flex sm:flex-col sm:items-stretch">
+    <article id={slug} className="relative scroll-mt-6 grid grid-cols-[36%_minmax(0,1fr)] items-start gap-5 sm:flex sm:flex-col sm:items-stretch">
       <BookCover slug={slug} className={href ? "mx-auto w-[91.2%]" : "w-full"} />
       <div className="flex flex-1 flex-col">
         <p className="font-mono text-label uppercase tracking-wider text-amber-ink">

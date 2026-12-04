@@ -20,17 +20,23 @@
  */
 
 export interface BookInventory {
+  slug: string;
+  download: "measured-voice" | "atlas";
+  description: string;
   title: string;
   chapters: number;
   words: number;
   /** Chapters readable without paying. */
   free: number;
-  href: string;
+  href: "/book" | "/atlas";
 }
 
 export const BOOKS: BookInventory[] = [
   {
     title: "The Measured Voice",
+    slug: "the-measured-voice",
+    download: "measured-voice",
+    description: "Find the spot where your voice changes gear, then build a twelve-week routine around the songs you love.",
     chapters: 28,
     words: 39582,
     free: 3,
@@ -38,6 +44,9 @@ export const BOOKS: BookInventory[] = [
   },
   {
     title: "The Voice Atlas",
+    slug: "the-voice-atlas",
+    download: "atlas",
+    description: "Put on a favorite record. Hear where the singer changes color, bends a note or lifts a chorus, then try it in your key.",
     chapters: 27,
     words: 70658,
     free: 3,

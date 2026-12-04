@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 import Home from "@/app/page";
+import BookPage from "@/app/book/page";
+import AtlasPage from "@/app/atlas/page";
+import { SITE_URL } from "@/lib/site";
 import ProPage from "./page";
 
 function jsonLdFrom(html: string) {
@@ -63,7 +66,7 @@ describe("/pro Early Access offers", () => {
     expect(offers[1]).toMatchObject({
       price: "79.00",
       availability: "https://schema.org/InStock",
-      description: "One payment for lifetime access. No renewal.",
+      description: expect.stringContaining("One payment for lifetime access. No renewal."),
       priceCurrency: "USD",
     });
     // Google rejects UnitPriceSpecification for this software-app field.
@@ -71,6 +74,45 @@ describe("/pro Early Access offers", () => {
     for (const offer of offers) expect(offer).not.toHaveProperty("priceSpecification");
     expect(JSON.stringify(offers)).not.toMatch(/annual|yearly|ANN/i);
     expect(JSON.stringify(offers)).not.toContain("—");
+  });
+
+  it("connects both offers to the same five paid books shown on the page", () => {
+    const html = renderToStaticMarkup(<ProPage />);
+    const graph = jsonLdFrom(html)["@graph"];
+    const paid = graph.find((node) => node["@type"] === "SoftwareApplication")!;
+    const books = graph.filter((node) => node["@type"] === "Book");
+    expect(books.map((book) => book.name)).toEqual([
+      "The Measured Voice", "The Voice Atlas", "Finding the Note", "Inside the Beat", "Making a Song Your Own",
+    ]);
+    expect(new Set(books.map((book) => book["@id"])).size).toBe(5);
+    expect(paid.hasPart).toEqual(books.map((book) => ({ "@id": book["@id"] })));
+    expect(graph.find((node) => node["@type"] === "WebApplication")).not.toHaveProperty("hasPart");
+    for (const offer of paid.offers as Record<string, unknown>[]) {
+      expect(offer.itemOffered).toEqual({ "@id": paid["@id"] });
+      expect(offer.description).toContain("All five PDFs are included");
+    }
+    const visible = html.replace(/<script[\s\S]*?<\/script>/g, "");
+    for (const book of books) {
+      expect(book).toMatchObject({
+        bookFormat: "https://schema.org/EBook",
+        encodingFormat: "application/pdf",
+        isAccessibleForFree: false,
+        isPartOf: { "@id": paid["@id"] },
+      });
+      const image = new URL(String(book.image));
+      expect(image.origin).toBe(SITE_URL);
+      expect(visible).toContain(`src="${image.pathname}"`);
+      expect(visible).toContain(String(book.name));
+      const url = new URL(String(book.url));
+      if (url.pathname === "/pro") {
+        expect(visible).toContain(`id="${url.hash.slice(1)}"`);
+      } else {
+        const hub = renderToStaticMarkup(url.pathname === "/book" ? <BookPage /> : <AtlasPage />);
+        expect(jsonLdFrom(hub)).toMatchObject({
+          "@id": book["@id"], name: book.name, url: book.url, image: book.image,
+        });
+      }
+    }
   });
 
   it("closes monthly signups at midnight Eastern with no rebuild", () => {

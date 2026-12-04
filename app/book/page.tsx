@@ -13,6 +13,7 @@ import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { PROGRAMME_PART } from "@/lib/programme-exit-tests";
 import { SITE_URL } from "@/lib/site";
 import { AuthorByline } from "@/components/book/byline";
+import { edition } from "@/lib/library-schema";
 import { BookCover } from "@/components/book/cover";
 import { BookCta } from "@/components/book/cta";
 import { PullQuote } from "@/components/book/pull-quote";
@@ -45,12 +46,9 @@ export const metadata: Metadata = withCanonicalOpenGraph({
 export default function BookPage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Book",
+    ...edition("the-measured-voice", "/book"),
     name: BOOK_TITLE,
     description: DESCRIPTION,
-    url: `${SITE_URL}/book`,
-    inLanguage: "en",
-    isAccessibleForFree: false,
     // Was an Organization named "Suede Sing" — the product name, not the
     // publisher entity and not a person. A paid book needs a named human
     // author, and the byline below is its on-page counterpart.

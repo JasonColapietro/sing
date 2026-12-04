@@ -111,6 +111,7 @@ export function chapterJsonLd(chapter: {
     publisher: ORG_PUBLISHER_NODE,
     isPartOf: {
       "@type": "Book",
+      "@id": `${SITE_URL}/${chapter.section}#book`,
       name: chapter.bookTitle,
       url: `${SITE_URL}/${chapter.section}`,
     },

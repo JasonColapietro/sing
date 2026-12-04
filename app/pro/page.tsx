@@ -12,6 +12,7 @@ import {
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { SITE_URL } from "@/lib/site";
 import { routeKeywords } from "@/lib/keywords";
+import { LIBRARY_NODES, PRO_ID } from "@/lib/library-schema";
 import { FREE_STUDIO_OFFER } from "@/lib/web-app-schema";
 
 const PRO_TITLE = "Online Vocal Coach for Singers: Suede Pro";
@@ -21,7 +22,7 @@ export const dynamic = "force-dynamic";
 export const metadata = withCanonicalOpenGraph({
   keywords: routeKeywords("/pro"),
   title: PRO_TITLE,
-  description: "See Suede Pro membership options for an online vocal coach, personalized daily singing lessons, per-note feedback and two vocal training books.",
+  description: "See Suede Pro membership options for an online vocal coach, personalized daily singing lessons, per-note feedback and five downloadable books and workbooks.",
   alternates: { canonical: `${SITE_URL}/pro` },
   // Declared, with no `images`: the helper then leaves the sitewide card out
   // and Next attaches the route's own opengraph-image.tsx beside this file
@@ -37,17 +38,20 @@ function offerFor(plan: CheckoutPlan, monthlyOpen: boolean) {
   const price = amount.toFixed(2);
   return {
     "@type": "Offer",
+    "@id": `${SITE_URL}/pro#offer-${plan}`,
+    itemOffered: { "@id": PRO_ID },
     url: `${SITE_URL}/pro`,
     name:
       plan === "lifetime"
         ? "Suede Pro lifetime access"
         : "Suede Pro monthly",
-    description:
+    description: (
       plan === "lifetime"
         ? "One payment for lifetime access. No renewal."
         : monthlyOpen
           ? "Sign up through December 31, 2026 (Eastern time). Billed monthly until canceled."
-          : "Monthly signups are closed. Existing subscribers keep their rate.",
+          : "Monthly signups are closed. Existing subscribers keep their rate."
+    ) + " All five PDFs are included with every Pro plan.",
     price,
     priceCurrency: "USD",
     availability:
@@ -83,12 +87,13 @@ const proJsonLd = (monthlyOpen: boolean) => ({
       isPartOf: { "@id": `${SITE_URL}/#website` },
       publisher: { "@id": "https://suedeai.ai/#organization" },
       inLanguage: "en",
-      mainEntity: { "@id": `${SITE_URL}/pro#product` },
+      mainEntity: { "@id": PRO_ID },
       // The page's own byline names the person who builds this; the node makes
       // that machine-readable instead of leaving the app unattributed.
       author: { "@id": AUTHOR_ID },
     },
     AUTHOR_NODE,
+    ...LIBRARY_NODES,
     {
       // The free studio the paid tier is part of: the identifying properties
       // of the homepage's WebApplication node, so the `isPartOf` below
@@ -111,7 +116,7 @@ const proJsonLd = (monthlyOpen: boolean) => ({
       // monthly plan, so the warnings would sit open forever. Matches the
       // free tier's node on the homepage and the rest of the Suede estate.
       "@type": "SoftwareApplication",
-      "@id": `${SITE_URL}/pro#product`,
+      "@id": PRO_ID,
       name: "Suede Pro",
       description:
         // Song scores and their trend are free, so they never describe the paid tier.
@@ -123,6 +128,7 @@ const proJsonLd = (monthlyOpen: boolean) => ({
       // on both ends, and neither this node nor /#app is either one.
       isPartOf: { "@id": `${SITE_URL}/#app` },
       url: `${SITE_URL}/pro`,
+      hasPart: LIBRARY_NODES.map((book) => ({ "@id": book["@id"] })),
       offers: [offerFor("monthly", monthlyOpen), offerFor("lifetime", monthlyOpen)],
     },
     {
@@ -144,7 +150,7 @@ export default function ProPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(proJsonLd(monthlyOpen)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(proJsonLd(monthlyOpen)).replace(/</g, "\\u003c") }}
       />
       {/* The pack card is rendered here, on the server, and handed in as a
           node: it reads the exercise catalogue, which the page's client
