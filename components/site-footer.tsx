@@ -69,6 +69,10 @@ const MORE_FROM_SUEDE: FooterLink[] = [
   { href: "/compare", label: "Compare singing apps" },
   { href: "https://strumly.suedeai.ai/capo", label: "Capo calculator on Strumly" },
   { href: "https://suedeai.ai", label: "Suede" },
+  { href: "https://suedeai.ai/music", label: "Suede music sites and tools" },
+  { href: "https://suedeai.ai/ios", label: "Suede music apps for iPhone" },
+  { href: "https://muse.suedeai.ai", label: "Muse, the AI songwriting companion" },
+  { href: "https://studio.suedeai.ai", label: "AI music generator with stems" },
   { href: "https://suedeai.ai/books", label: "Books on working with AI" },
 ];
 
