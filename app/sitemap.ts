@@ -16,6 +16,7 @@ import {
 import { POP_SONGS } from "@/lib/pop-songs";
 import { COMPARE_PATH, COMPARISONS_CHECKED, comparisonPages } from "@/lib/comparisons";
 import { getSingerPageLastModified } from "@/lib/singer-evidence";
+import { bookActionPath, LIBRARY_BOOKS } from "@/lib/library-schema";
 import { SITE_URL } from "@/lib/site";
 import { BLOG_PATH, POSTS as BLOG_POSTS, latestPostDate, postPath } from "@/lib/blog";
 import { VOICE_LEARN_PATH, coursePaths } from "@/lib/voice-lessons";
@@ -73,6 +74,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/analyze",
     "/progress",
     "/pro",
+    ...LIBRARY_BOOKS.map(({ slug }) => bookActionPath(slug)),
     "/book",
     "/atlas",
     "/can-you-sing",

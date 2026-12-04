@@ -4,6 +4,12 @@ import { BOOKS } from "./pro-inventory";
 import { SITE_URL } from "./site";
 import workbooks from "./workbooks.json";
 
+export const LIBRARY_BOOKS = [...BOOKS, ...workbooks];
+
+export function bookActionPath(slug: string) {
+  return `/pro/books/${slug}`;
+}
+
 export const PRO_ID = `${SITE_URL}/pro#product`;
 
 // Point to the public reading page or workbook card. The downloads themselves
@@ -22,7 +28,7 @@ export function edition(slug: string, href?: string) {
   };
 }
 
-export const LIBRARY_NODES = [...BOOKS, ...workbooks].map((book) => ({
+export const LIBRARY_NODES = LIBRARY_BOOKS.map((book) => ({
   ...edition(book.slug, "href" in book ? book.href : undefined),
   name: book.title,
   description: book.description,
