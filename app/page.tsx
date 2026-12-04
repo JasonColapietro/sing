@@ -113,6 +113,62 @@ const FEATURES = [
   },
 ];
 
+/** How a first session runs, in the order the rooms are built to be used. */
+const HOW_STEPS = [
+  {
+    title: "Allow the microphone",
+    body: "Open any room in your browser and allow the mic. Pitch is measured in the browser on your device, and the audio is never uploaded.",
+  },
+  {
+    title: "Take the vocal range test",
+    body: "Sing your lowest and highest clear notes. The range test reports the span in octaves and estimates the conventional voice type that overlaps it.",
+  },
+  {
+    title: "Warm up with live pitch feedback",
+    body: "Guided warmups play each pattern, count you in and score your pitch note by note as the key moves a semitone every rep.",
+  },
+  {
+    title: "Sing real songs in your range",
+    body: "With a range saved, song pages open fitted to your voice and score you line by line against the target notes.",
+  },
+  {
+    title: "Track your progress",
+    body: "XP, streaks, a practice calendar and your latest range stay on your device, and the coach plans what to sing next.",
+  },
+];
+
+/** Homepage FAQ: one array feeds the visible answers and the FAQPage node. */
+const HOME_FAQS: [string, string][] = [
+  [
+    "Is Suede Sing free?",
+    "Yes. The pitch studio, the vocal range test, the recorder, the metronome, keyboard and drone, the voice analyzer, the voice course and every singer page are free with no daily limit. Guided practice (warmups, ear training, breath drills and song practice) shares 5 free minutes a day.",
+  ],
+  [
+    "How does online singing practice with live pitch work?",
+    "Sing into your microphone and the pitch studio shows the note you are singing, its frequency and how many cents sharp or flat you are, on a scrolling pitch trace. Warmups and songs score every note against its target.",
+  ],
+  [
+    "What does the vocal range test measure?",
+    "The range test reports the lowest and highest clear notes the microphone heard in that session, and names the conventional voice type that overlaps the span. Retake it on a warmed-up voice to see your full range.",
+  ],
+  [
+    "Is my voice recorded or uploaded?",
+    "No. Pitch analysis runs in the browser on your device and microphone audio is not uploaded. Recorder takes stay on your device.",
+  ],
+  [
+    "Is there a singing app for iPhone and Android?",
+    "Yes. Suede Voice is the Suede singing app: \u201cSuede Voice: Singing Coach\u201d on the App Store and \u201cSuede Voice: Vocal Range Test\u201d on Google Play, with a free vocal range test and on-device analysis.",
+  ],
+  [
+    "What does Suede Pro add?",
+    "No daily limit on guided practice, the coach\u2019s full daily plan, a per-note accuracy chart, your range charted over months, pitch analysis on every recorded take, and the Suede Sing books and workbooks to keep.",
+  ],
+  [
+    "Who makes Suede Sing?",
+    "Suede, the company founded by Jason Colapietro, which also builds Muse, Suede Studio and the Suede Voice mobile app.",
+  ],
+];
+
 // Homepage-only head additions, kept here so routes with their own canonical
 // are not overridden by layout.tsx.
 const HOME_TITLE = "Online Singing Practice with Live Pitch | Suede Sing";
@@ -160,6 +216,16 @@ const HOME_JSON_LD = {
     },
     ...VOICE_APP_NODES,
     ORG_NODE,
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/#faq`,
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      mainEntity: HOME_FAQS.map(([question, answer]) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
     // The organization's founder pointer has to resolve on this page alone.
     AUTHOR_NODE,
     {
@@ -322,6 +388,29 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 4.5 — How a first session runs, step by step. */}
+      <section id="how-it-works" className="border-t border-line">
+        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+          <SectionHeading
+            label="How it works"
+            lede="Five steps from a cold voice to a scored song, all in the browser."
+          >
+            How online singing practice works on Suede Sing
+          </SectionHeading>
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {HOW_STEPS.map((step, i) => (
+              <li key={step.title} className="rounded-2xl border border-line bg-panel p-5">
+                <span className="font-mono text-label text-violet-ink">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-2 text-lg text-ink">{step.title}</h3>
+                <p className="mt-1.5 text-sm text-mut">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       {/* 5 — The same sourced app facts as /compare. */}
       <section className="border-t border-line">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
@@ -367,6 +456,42 @@ export default function Home() {
 
       {/* 7 — The iPhone and Android companion */}
       <IosBand />
+
+      {/* 7.5 — FAQ: the same words as the FAQPage node. */}
+      <section id="faq" className="border-t border-line">
+        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+          <SectionHeading label="Questions">
+            Singing practice, pitch and range questions
+          </SectionHeading>
+          <div className="mt-8 grid gap-x-10 gap-y-7 md:grid-cols-2">
+            {HOME_FAQS.map(([question, answer]) => (
+              <div key={question} className="border-t border-line pt-4">
+                <h3 className="text-lg text-ink">{question}</h3>
+                <p className="mt-1.5 text-sm text-mut">{answer}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 max-w-3xl text-sm text-mut">
+            Suede Sing is made by{" "}
+            <a href="https://suedeai.ai" className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              Suede
+            </a>
+            , founded by{" "}
+            <a href="https://suedeai.ai/founder" className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              Jason Colapietro
+            </a>
+            . See{" "}
+            <a href="https://suedeai.ai/music" className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              every Suede music site and tool
+            </a>{" "}
+            and the{" "}
+            <a href="https://suedeai.ai/ios" className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              Suede music apps for iPhone and iPad
+            </a>
+            .
+          </p>
+        </div>
+      </section>
 
       {/* 8 — Final CTA */}
       <section className="border-t border-line">
