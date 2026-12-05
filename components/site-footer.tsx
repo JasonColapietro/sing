@@ -74,6 +74,15 @@ const MORE_FROM_SUEDE: FooterLink[] = [
   { href: "https://muse.suedeai.ai", label: "Muse, the AI songwriting companion" },
   { href: "https://studio.suedeai.ai", label: "AI music generator with stems" },
   { href: "https://suedeai.ai/books", label: "Books on working with AI" },
+  // Suede Agent Studio and its four product clusters (cross-site linking,
+  // 2026-12-05: every Suede surface links the Studio and its clusters), then
+  // the Studio product a voice teacher reaches for first.
+  { href: "https://suedeai.app/", label: "Suede Agent Studio" },
+  { href: "https://suedeai.app/features#product-sites-find", label: "Find customers" },
+  { href: "https://suedeai.app/features#product-sites-answer", label: "Answer and book" },
+  { href: "https://suedeai.app/features#product-sites-sell", label: "Sell and get paid" },
+  { href: "https://suedeai.app/features#product-sites-grow", label: "Market and grow" },
+  { href: "https://courses.suedeai.app/", label: "Sell voice lessons online" },
 ];
 
 const linkClass =
