@@ -22,6 +22,13 @@ describe("the footer's hub columns", () => {
   });
 
   // The founder's AI Operator Series lives on suedeai.ai/books.
+  it("links Suede Agent Studio and its four product clusters", () => {
+    expect(html).toContain('href="https://suedeai.app/"');
+    for (const cluster of ["find", "answer", "sell", "grow"]) {
+      expect(html).toContain(`href="https://suedeai.app/features#product-sites-${cluster}"`);
+    }
+  });
+
   it("credits the founder's books on suedeai.ai/books once", () => {
     expect(html.match(/href="https:\/\/suedeai\.ai\/books"[^>]*>\s*Books on working with AI/g)).toHaveLength(1);
   });
