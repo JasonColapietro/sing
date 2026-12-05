@@ -5,8 +5,8 @@ import { SITE_URL } from "@/lib/site";
 
 export const VOICE_PAGE_URL = `${SITE_URL}${VOICE_PAGE_PATH}`;
 export const ANDROID_EXERCISE_COUNT = 96;
-/** Public US App Store listing and lookup API, checked 2026-11-11. */
-export const IOS_APP_VERSION = "2.0";
+/** Public US App Store listing and lookup API, checked 2026-12-05. */
+export const IOS_APP_VERSION = "2.2.1";
 export const IOS_FREE_FEATURES = [
   "Vocal range tests with no daily limit or account",
   "Lowest note, highest note and passaggio on a keyboard",
@@ -24,19 +24,19 @@ export const IOS_PRO_FEATURES = [
 /** Unedited images from the current App Store listing; provenance in docs/seo. */
 export const IOS_SCREENSHOTS = [
   {
-    src: "/voice/ios-famous-ranges.jpg",
-    alt: "Suede Voice for iPhone: famous singers with voice types and vocal range bars",
-    caption: "Compare your range with famous singers",
+    src: "/voice/ios-221-vocal-practice.jpg",
+    alt: "Suede Voice App Store artwork reading Vocal practice made easy",
+    caption: "A singing practice studio for iPhone",
   },
   {
-    src: "/voice/ios-guided-drills.jpg",
-    alt: "Suede Voice for iPhone: the exercise library with 96 drills and warmup categories",
-    caption: "Choose a drill for the skill you want to practice",
+    src: "/voice/ios-221-sing-in-your-range.jpg",
+    alt: "Suede Voice range analysis with a piano keyboard, lowest and highest notes, and voice type",
+    caption: "See your range and voice type",
   },
   {
-    src: "/voice/ios-progress.jpg",
-    alt: "Suede Voice for iPhone: practice streak, daily goal and weekly progress",
-    caption: "Follow your practice over time",
+    src: "/voice/ios-221-personalized-exercises.jpg",
+    alt: "Suede Voice practice screen showing a Mix Finder drill, a daily goal, and the last measured range",
+    caption: "Choose targeted exercises and track your practice",
   },
 ];
 
@@ -59,7 +59,7 @@ export const VOICE_APP_NODES = [
     installUrl: APP_STORE_URL,
     downloadUrl: APP_STORE_URL,
     sameAs: [APP_STORE_URL],
-    description: "Singing practice for iPhone from Suede. Unlimited vocal range tests are free; Suede Voice Pro adds a daily plan, scored exercises, songs and progress tracking.",
+    description: "Singing practice for iPhone from Suede. Note Finder shows your live note, octave and pitch on staff, piano or guitar. Unlimited vocal range tests are free; Suede Voice Pro adds a daily plan, scored exercises, songs and progress tracking.",
     featureList: [
       ...IOS_FREE_FEATURES,
       ...IOS_PRO_FEATURES.map((feature) => `${feature} with Pro`),
