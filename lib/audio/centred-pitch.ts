@@ -186,15 +186,17 @@ export function tendencyCents(tendency: Tendency): number | null {
 
 /**
  * One encouraging line on where held notes sat, or null when too little was
- * held to say. Rounded to 5 cents: "about 25 cents", not "23.4".
+ * held to say. Worded as the warmup and song summaries word theirs
+ * (components/warmups/lib.ts leanLine, components/songs/lib.ts), so the rooms
+ * agree.
  */
 export function tendencyLine(meanCents: number | null): string | null {
   if (meanCents === null || !Number.isFinite(meanCents)) return null;
   if (Math.abs(meanCents) < TENDENCY_CENTS) {
     return "Centered on the note: your held notes averaged within 10 cents of it.";
   }
-  const n = Math.max(TENDENCY_CENTS, Math.round(Math.abs(meanCents) / 5) * 5);
+  const n = Math.round(Math.abs(meanCents));
   return meanCents < 0
-    ? `You sat about ${n} cents under the note on average. Think slightly higher as you hold.`
-    : `You sat about ${n} cents over the note on average. Think slightly lower as you hold.`;
+    ? `You sat about ${n} cents under the note on average. Think slightly higher.`
+    : `You sat about ${n} cents over the note on average. Think slightly lower.`;
 }

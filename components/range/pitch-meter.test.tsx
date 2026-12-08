@@ -321,9 +321,9 @@ describe("the pitch meter's verdict and summary", () => {
   it("names where held notes sat, once enough was held", () => {
     const flat = renderToStaticMarkup(<LastRun low={60} high={60} lastLog={null} tendency={-26} />);
     expect(flat).toContain("You have held C4 so far.");
-    expect(flat).toContain("You sat about 25 cents under the note on average. Think slightly higher as you hold.");
+    expect(flat).toContain("You sat about 26 cents under the note on average. Think slightly higher.");
     const sharp = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={14} />);
-    expect(sharp).toContain("You sat about 15 cents over the note on average. Think slightly lower as you hold.");
+    expect(sharp).toContain("You sat about 14 cents over the note on average. Think slightly lower.");
     const centred = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={-4} />);
     expect(centred).toContain("Centered on the note");
     // Too little held to say: nothing, rather than a guess.

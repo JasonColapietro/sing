@@ -5,6 +5,7 @@ import {
   type Monitoring,
 } from "./devices";
 import { requireAccountToUse } from "@/lib/account-gate";
+import { MIC_BLOCKED_MESSAGE } from "./mic-blocked";
 
 /**
  * Shared microphone acquisition for every listening surface.
@@ -37,7 +38,9 @@ function micErrorMessage(cause: unknown): string {
     case "NotAllowedError":
     case "PermissionDeniedError":
     case "SecurityError":
-      return "Microphone access is blocked. Allow the mic in your browser's site settings, then try again.";
+      // Retrying cannot work once the browser remembers a Block; the message
+      // says where to lift it, and the gate's action reloads (mic-blocked.ts).
+      return MIC_BLOCKED_MESSAGE;
     case "NotFoundError":
     case "DevicesNotFoundError":
       return "No microphone found. Plug one in, or if you're on a laptop, check it isn't disabled in your system sound settings.";

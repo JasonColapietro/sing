@@ -272,7 +272,7 @@ describe("the mid-session cap slide", () => {
       "Pro has no daily limit, and adds every step of the coach&apos;s plan, the pro warmup packs and both books.",
     );
     expect(slide.match(/href=\{PRO_BUY_HREF\}/g)).toHaveLength(1);
-    expect(slide).toContain("{GO_PRO_LABEL}");
+    expect(slide).toContain("goProLabel(useMonthlySignupOpen(false))");
     expect(source).toContain('const PRO_BUY_HREF = "/pro#buy";');
   });
 

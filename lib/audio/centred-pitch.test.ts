@@ -165,13 +165,13 @@ describe("held-note tendency", () => {
     const mean = tendencyOf((t) => voiceAt(60, t, { offset: -25, depth: 35 }), 4000);
     expect(mean).not.toBeNull();
     expect(tendencyLine(mean)).toBe(
-      "You sat about 25 cents under the note on average. Think slightly higher as you hold.",
+      "You sat about 25 cents under the note on average. Think slightly higher.",
     );
   });
 
   it("names a sharp tendency the other way", () => {
     expect(tendencyLine(18)).toBe(
-      "You sat about 20 cents over the note on average. Think slightly lower as you hold.",
+      "You sat about 18 cents over the note on average. Think slightly lower.",
     );
     expect(tendencyLine(-10)).toContain("about 10 cents under");
   });
