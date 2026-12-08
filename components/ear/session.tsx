@@ -125,6 +125,20 @@ export interface EarVariant {
 }
 
 /**
+ * The round the top bar names: the one under way, or, while a round's result
+ * is up, the one just played. "Round 2/10" over round 1's miss read as if
+ * round 2 had been lost already.
+ */
+export function shownRound(
+  session: Pick<EarSession, "round" | "results">,
+  showingResult: boolean,
+): number {
+  return showingResult && session.results.length > 0
+    ? Math.min(session.results.length, ROUNDS)
+    : session.round;
+}
+
+/**
  * A game's live screen: the full-screen dark session surface, with the round
  * UI in the body. The top bar carries the way out and the progress through
  * the ten rounds; the score and the current streak sit in its right slot, the
@@ -136,6 +150,7 @@ export function GameShell({
   session,
   onExit,
   variant,
+  showingResult = false,
   children,
 }: {
   game: GameId;
@@ -143,9 +158,16 @@ export function GameShell({
   session: EarSession;
   onExit: () => void;
   variant?: EarVariant;
+  /**
+   * A round's result is on screen, waiting on Next round. The round is
+   * recorded as its result appears, so session.round has already moved on;
+   * the top bar names the round just played until the singer moves on.
+   */
+  showingResult?: boolean;
   children: ReactNode;
 }) {
   const closeLabel = useStepCloseLabel("Exit game");
+  const round = shownRound(session, showingResult);
   return (
     <SessionShell
       // A variant names itself in the title, which truncates; the subtitle
@@ -153,8 +175,8 @@ export function GameShell({
       title={variant?.label ?? GAME_NAMES[game]}
       subtitle={
         variant
-          ? `Round ${session.round}/${ROUNDS}`
-          : `${difficultyLabel(difficulty)} · Round ${session.round}/${ROUNDS}`
+          ? `Round ${round}/${ROUNDS}`
+          : `${difficultyLabel(difficulty)} · Round ${round}/${ROUNDS}`
       }
       progress={(session.results.length / ROUNDS) * 100}
       onClose={onExit}
@@ -239,6 +261,29 @@ export function AnswerButton({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * A keyboard shortcut named beside its control ("Enter", "R"). Hidden where
+ * the main pointer is a finger: on a phone it names keys there are none of.
+ * Out of the accessibility tree everywhere, as the control's name is enough.
+ */
+export function KeyHint({
+  children,
+  tone = "dim",
+}: {
+  children: ReactNode;
+  /** "primary" on the filled Next round button, which the dim ink would not read on. */
+  tone?: "dim" | "primary";
+}) {
+  return (
+    <span
+      className={`font-mono text-xs pointer-coarse:hidden ${tone === "primary" ? "opacity-70" : "text-[var(--s-dim)]"}`}
+      aria-hidden="true"
+    >
+      {children}
+    </span>
   );
 }
 

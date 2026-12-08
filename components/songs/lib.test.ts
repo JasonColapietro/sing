@@ -9,6 +9,7 @@ import {
 } from "@/components/range/pitch-meter-hint";
 import { ALL_SONGS, SONGS, PRO_SONGS, songBySlug } from "./data";
 import {
+  rehearsalCapReached,
   AUTO_TEMPO_DOWN_SCORE,
   AUTO_TEMPO_UP_SCORE,
   BAND_ORDER,
@@ -979,5 +980,17 @@ describe("the result card's key", () => {
     expect(songKeyLabel(song, 0)).toBe("D");
     expect(songKeyLabel(song, -1 + 12)).toBe("C# (+11)");
     expect(songKeyLabel({ defaultKeyRootMidi: 57, tags: ["minor"] }, -1)).toBe("G# (-1)");
+  });
+});
+
+describe("a rehearsal on the free plan at a loop line", () => {
+  it("ends once the run has used the free seconds left when it started", () => {
+    expect(rehearsalCapReached(20, 19.4)).toBe(false);
+    expect(rehearsalCapReached(20, 19.6)).toBe(true);
+    expect(rehearsalCapReached(20, 150)).toBe(true);
+  });
+
+  it("never ends for Pro", () => {
+    expect(rehearsalCapReached(Number.POSITIVE_INFINITY, 10_000)).toBe(false);
   });
 });

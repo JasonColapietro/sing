@@ -497,3 +497,11 @@ describe("the player's wiring", () => {
     expect(source).toContain("const readout = centsReadout(currentCents);");
   });
 });
+
+describe("the player's control strip on desktop", () => {
+  it("starts clear of the folded Light / Dark / AI tab, so Reference is never under it", () => {
+    const src = readFileSync(join(__dirname, "exercise-player.tsx"), "utf8");
+    // The tab folds over the bottom-left corner from 641px up, 54px in.
+    expect(src).toMatch(/<div className="flex items-center gap-2 sm:pl-12">\s*<SessionButton\s+label="Reference"/);
+  });
+});

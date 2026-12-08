@@ -33,6 +33,7 @@ import {
   GameShell,
   RoundFeedback,
   ShellBar,
+  KeyHint,
   ShellButton,
   StepDone,
   useActiveStart,
@@ -369,7 +370,13 @@ export function PitchMatchGame({
   // game opens is the one they play on.
   if (!listening) {
     return (
-      <GameShell game="pitch-match" difficulty={difficulty} session={session} onExit={onExit}>
+      <GameShell
+        game="pitch-match"
+        difficulty={difficulty}
+        session={session}
+        onExit={onExit}
+        showingResult={phase === "result"}
+      >
         <MicGate
           tone="session"
           audioSetup={<SessionAudioSetup />}
@@ -390,7 +397,13 @@ export function PitchMatchGame({
       : "—";
 
   return (
-    <GameShell game="pitch-match" difficulty={difficulty} session={session} onExit={onExit}>
+    <GameShell
+      game="pitch-match"
+      difficulty={difficulty}
+      session={session}
+      onExit={onExit}
+      showingResult={phase === "result"}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--s-dim)]">
@@ -416,7 +429,7 @@ export function PitchMatchGame({
           onClick={() => target !== null && playTone(target, { dur: 1.1, gain: 0.25 })}
         >
           Hear again
-          <span className="font-mono text-xs text-[var(--s-dim)]" aria-hidden="true">R</span>
+          <KeyHint>R</KeyHint>
         </ShellButton>
       </div>
 
@@ -482,7 +495,7 @@ export function PitchMatchGame({
           />
           <ShellButton tone="primary" onClick={next}>
             Next round
-            <span className="font-mono text-xs opacity-70" aria-hidden="true">Enter</span>
+            <KeyHint tone="primary">Enter</KeyHint>
           </ShellButton>
         </div>
       )}

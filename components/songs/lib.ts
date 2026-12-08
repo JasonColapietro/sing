@@ -9,6 +9,7 @@ import type {
 } from "./types";
 import type { Achievement, SessionLog, VocalRange } from "@/lib/progress";
 import { SILENCE_RMS } from "@/lib/audio/pitch";
+import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import {
   UNPITCHED_HINT,
   meterInputHint,
@@ -917,6 +918,27 @@ export interface SessionSummaryData {
   /** Derived performance-mode totals; 0 for a rehearsal. */
   points: number;
   topMultiplier: number;
+  /**
+   * A rehearsal that ended itself at a loop line because the run had used up
+   * the free minutes left when it started (rehearsalCapReached).
+   */
+  capStopped?: boolean;
+}
+
+/** Why a rehearsal ended itself at the cap (SongPlayer, capStopped). */
+export const SONG_CAP_STOPPED_LINE = `The song stopped at the end of that loop because it used today's ${FREE_DAILY_MINUTES} free minutes. Everything you sang up to there is saved.`;
+
+/**
+ * Whether a rehearsal has used up today's free minutes, asked as a loop
+ * closes. A rehearsal loops until the singer ends it, so a free singer who
+ * started with a minute left would otherwise sing on without limit; the cap
+ * rule is never mid-loop. `leftSec` is what was left when the run started
+ * (Infinity on Pro) and `awakeSec` the time the run would log now
+ * (finalize's durationSec).
+ */
+export function rehearsalCapReached(leftSec: number, awakeSec: number): boolean {
+  if (!Number.isFinite(leftSec)) return false;
+  return Math.max(1, Math.round(awakeSec)) >= leftSec;
 }
 
 // ---------------------------------------------------------------------------

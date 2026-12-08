@@ -935,7 +935,11 @@ export function ExercisePlayer({
         </div>
       )}
 
-      <div className="flex items-center gap-2">
+      {/* sm:pl-12 clears the folded Light / Dark / AI tab (agent-view-fit.tsx),
+          which sits over the bottom-left corner from 641px up (x16-54): it
+          covered the left of Reference, the control the coaching sends a
+          low scorer to. On a phone the tab sits higher, beside the body. */}
+      <div className="flex items-center gap-2 sm:pl-12">
         <SessionButton
           label="Reference"
           onClick={() => restartCurrentRep({ teach: true })}

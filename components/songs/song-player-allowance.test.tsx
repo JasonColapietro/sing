@@ -33,4 +33,29 @@ describe("the free-minutes readout in the song player", () => {
     // Nothing between them but the readout's own close and the row's open.
     expect(html.slice(at, transport)).toMatch(/^data-testid="allowance">Free guided practice today<\/p><div $/);
   });
+
+  it("is handed the seconds the run has used, so it can count down while singing", () => {
+    const seen: number[] = [];
+    const html = renderToStaticMarkup(
+      <SongPlayer
+        song={songBySlug("silent-night")!}
+        pitch={{ listening: false, error: null } as unknown as UsePitchResult}
+        range={{}}
+        mode="rehearsal"
+        onModeChange={() => {}}
+        pass="guided"
+        onPassChange={() => {}}
+        onFinish={() => {}}
+        onExit={() => {}}
+        capLeftSec={20}
+        allowance={(spent) => {
+          seen.push(spent);
+          return <p data-testid="allowance">{`${20 - spent}s left`}</p>;
+        }}
+      />,
+    );
+    // Before a run nothing is spent.
+    expect(seen).toEqual([0]);
+    expect(html).toContain('data-testid="allowance">20s left</p>');
+  });
 });

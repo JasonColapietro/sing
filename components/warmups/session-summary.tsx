@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useMemo } from "react";
 import { ALL_EXERCISES, EXERCISES } from "./exercises";
 import { useIsPro } from "@/lib/pro";
 import { useProgress } from "@/lib/progress";
@@ -31,6 +31,19 @@ import { MODE_LABELS, useWarmupPrefs } from "./prefs";
 import { leanLine, pitchLean, sungReps, type GuideHeard, type SessionSummaryData } from "./lib";
 import { CAPPED_REASON } from "@/components/practice/use-capped-start";
 import { CAP_BENEFIT, CAP_HEADING, CapActions } from "@/components/practice/free-cap";
+
+/**
+ * The weakest note's average miss in the live readout's words (centsReadout
+ * in exercise-player.tsx): cents under a semitone, whole semitones from one
+ * up. "About 400.2 cents off" beside a readout that had said "4 semitones
+ * high" read as two different instruments.
+ */
+export function offOnAverage(cents: number): string {
+  const abs = Math.abs(cents);
+  if (Math.round(abs) < 100) return `about ${Math.round(abs)} cents off on average`;
+  const st = Math.round(abs / 100);
+  return `about ${st} ${st === 1 ? "semitone" : "semitones"} off on average`;
+}
 
 /** Why an endless walk ended itself at the cap (ExercisePlayer, capStopped). */
 export const CAP_STOPPED_LINE =
@@ -145,7 +158,6 @@ export function SessionSummary({
   // only the fallback for a summary built without that.
   const { guidePct } = useWarmupPrefs();
   const heard: GuideHeard = data.guide ?? (guidePct > 0 ? "on" : "off");
-  const cappedId = useId();
   // A completed result: the one-time Pro moment (components/pro/moments.tsx)
   // listens for this and decides for itself whether to open. Sent when the
   // singer leaves this summary, not as it appears: it sits in the page, so a
@@ -235,7 +247,9 @@ export function SessionSummary({
           <Stat
             label="Best rep"
             value={best ? `${best.score}%` : "—"}
-            sub={best ? midiToLabel(best.root) : undefined}
+            // The rep's root, said as one: beside "F3 was the shakiest note"
+            // (a sung pitch) a bare "F3" read as both the best and the worst.
+            sub={best ? `on root ${midiToLabel(best.root)}` : undefined}
             tone="cool"
           />
           <Stat
@@ -255,6 +269,11 @@ export function SessionSummary({
             </span>
             <span className="sr-only">{starRatingLabel(stars, PRACTICE_STAR_MAX)}</span>
           </div>
+        )}
+        {/* Why it ended without End: said with the score, so a low number
+            is never the only thing on the first screen. */}
+        {data.capStopped && (
+          <p className="mt-4 max-w-md text-sm text-ink">{CAP_STOPPED_LINE}</p>
         )}
 
         <div className="mt-6 space-y-2">
@@ -290,6 +309,28 @@ export function SessionSummary({
           ))}
         </div>
       </Card>
+
+      {capped && (
+        // Straight under the score, not after the whole page: why the
+        // session ended (or why it cannot run again today), with the same
+        // ways forward as every room's cap wall (CapActions). Placed last, it
+        // sat more than two phone screens down, under a disabled button.
+        <Card className="border-violet/40">
+          <SectionLabel>Free practice</SectionLabel>
+          <h3 className="mt-3 text-lg">{CAP_HEADING}</h3>
+          <p className="mt-1.5 max-w-md text-sm text-mut">{CAPPED_REASON}</p>
+          <p className="mt-2 max-w-md text-sm text-mut">{CAP_BENEFIT}</p>
+          <CapActions className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" />
+          <div className="mt-3 flex flex-wrap gap-3 border-t border-line pt-3">
+            <Button variant="ghost" onClick={onLibrary}>
+              Back to library
+            </Button>
+            <LinkButton href="/analyze" variant="ghost">
+              See your tone
+            </LinkButton>
+          </div>
+        </Card>
+      )}
 
       {diagnosis && (
         <Card>
@@ -333,24 +374,22 @@ export function SessionSummary({
                 {TOLERANCE_CENTS} cents of the target for{" "}
                 {diagnosis.weakest.accuracy}% of its scored time
                 {diagnosis.weakest.cents !== null
-                  ? `, about ${diagnosis.weakest.cents} cents off on average`
+                  ? `, ${offOnAverage(diagnosis.weakest.cents)}`
                   : ""}
                 .
               </>
             )}
           </p>
           {diagnosis.lean && <p className="mt-2 max-w-xl text-sm text-ink">{diagnosis.lean}</p>}
-          <div className="mt-5">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNext(ex.id)}
-              disabled={capped}
-              aria-describedby={capped ? cappedId : undefined}
-            >
-              Run this ladder again
-            </Button>
-          </div>
+          {/* Capped, the run cannot start today: the cap card above says
+              so and offers what can, so no dead button sits here. */}
+          {!capped && (
+            <div className="mt-5">
+              <Button variant="outline" size="sm" onClick={() => onNext(ex.id)}>
+                Run this ladder again
+              </Button>
+            </div>
+          )}
         </Card>
       )}
 
@@ -409,7 +448,7 @@ export function SessionSummary({
         )}
       </Card>
 
-      {/* At the cap the note under the buttons is this screen's one ask. */}
+      {/* At the cap the cap card under the score is this screen's one ask. */}
       {!capped && (
       <div>
         <ProCrescendoNudge
@@ -421,29 +460,7 @@ export function SessionSummary({
       </div>
       )}
 
-      {capped ? (
-        // The same ways forward as every room's cap wall (CapActions): the
-        // runs this summary would start are closed until midnight, so a
-        // disabled "Available tomorrow" was the loudest thing on the page.
-        <Card className="border-violet/40">
-          <SectionLabel>Free practice</SectionLabel>
-          <h3 className="mt-3 text-lg">{CAP_HEADING}</h3>
-          <p id={cappedId} className="mt-1.5 max-w-md text-sm text-mut">
-            {data.capStopped ? `${CAP_STOPPED_LINE} ` : ""}
-            {CAPPED_REASON}
-          </p>
-          <p className="mt-2 max-w-md text-sm text-mut">{CAP_BENEFIT}</p>
-          <CapActions className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" />
-          <div className="mt-3 flex flex-wrap gap-3 border-t border-line pt-3">
-            <Button variant="ghost" onClick={onLibrary}>
-              Back to library
-            </Button>
-            <LinkButton href="/analyze" variant="ghost">
-              See your tone
-            </LinkButton>
-          </div>
-        </Card>
-      ) : (
+      {!capped && (
       <Card>
         {nextDaily ? (
           <>

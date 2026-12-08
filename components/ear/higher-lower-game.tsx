@@ -6,6 +6,7 @@ import { pick, randInt, type Difficulty } from "./lib";
 import {
   AnswerButton,
   GameShell,
+  KeyHint,
   ShellButton,
   StepDone,
   useActiveStart,
@@ -132,14 +133,20 @@ export function HigherLowerGame({
   const correctAnswer = truth(round);
 
   return (
-    <GameShell game="higher-lower" difficulty={difficulty} session={session} onExit={onExit}>
+    <GameShell
+      game="higher-lower"
+      difficulty={difficulty}
+      session={session}
+      onExit={onExit}
+      showingResult={answered !== null}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--s-mut)]">
           Two notes. Was the second one higher{hasSame ? ", lower, or the same" : " or lower"}?
         </p>
         <ShellButton onClick={play}>
           Hear again
-          <span className="font-mono text-xs text-[var(--s-dim)]" aria-hidden="true">R</span>
+          <KeyHint>R</KeyHint>
         </ShellButton>
       </div>
 
@@ -172,7 +179,7 @@ export function HigherLowerGame({
                 {arrow}
               </span>
               <span className="text-sm">{LABELS[a]}</span>
-              <kbd className="rounded border border-[var(--s-line)] px-1.5 font-mono text-[10px] opacity-70">
+              <kbd className="rounded border border-[var(--s-line)] px-1.5 pointer-coarse:hidden font-mono text-[10px] opacity-70">
                 {keyHint}
               </kbd>
             </AnswerButton>

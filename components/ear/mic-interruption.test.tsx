@@ -29,7 +29,7 @@ vi.mock("./session", () => {
   return {
     useEarSession: () => session,
     useActiveStart: () => [0, fixture.restartClock],
-    GameShell: "game-shell", ShellButton: "shell-button",
+    GameShell: "game-shell", ShellButton: "shell-button", KeyHint: "key-hint",
     ShellBar: "shell-bar", RoundFeedback: "feedback", StepDone: "step-done",
   };
 });

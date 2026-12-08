@@ -1,12 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { LinkButton } from "@/components/ui";
 
 import { Button, Card, Pill, ProgressBar, SectionLabel, Stat } from "@/components/ui";
 import { midiToLabel } from "@/lib/audio/notes";
 import { ProCrescendoNudge } from "@/components/pro/gate";
-import { useProResultOnLeave } from "@/lib/use-pro-result-on-leave";
+import { leaveIntoRun, useProResultOnLeave } from "@/lib/use-pro-result-on-leave";
 import { MicAlert } from "@/components/mic-alert";
 import { AudioSetup } from "@/components/audio/audio-setup";
 import { IconMic } from "./icons";
@@ -19,6 +19,7 @@ import { liveStreak } from "@/components/account/save-state";
 import {
   JUDGMENTS,
   PASS_LABEL,
+  SONG_CAP_STOPPED_LINE,
   formatTempoPct,
   isSessionOfSong,
   phraseLoopRange,
@@ -56,6 +57,12 @@ const JUDGMENT_TONE: Record<Judgment, "ok" | "cool" | "violet" | "rec"> = {
 };
 
 type ScoredSongLog = SessionLog & { score: number };
+
+/**
+ * What a start from the summary returns: true once the next run has started.
+ * Anything else (a capped press, a start that failed) leaves the summary up.
+ */
+type RunStart = void | Promise<boolean>;
 
 /**
  * Every logged "song" session for this title that carries a score, newest
@@ -134,21 +141,27 @@ export function SessionSummary({
   level,
   onMicOff,
   onLoopPhrase,
+  capWall,
 }: {
   data: SessionSummaryData;
   /** The recorded take; undefined when the singer didn't record this run. */
   take?: TakeState;
-  onAgain: () => void;
+  /**
+   * Each of the starts below (Sing again, Next, Loop this phrase, Enable
+   * microphone) resolves true once the next run has started, so the result
+   * knows its way out was straight into that run (see startRun).
+   */
+  onAgain: () => RunStart;
   onLibrary: () => void;
   /** Title of the next queued song, when a setlist is mid-run. */
   nextInSetlist?: string;
-  onNext?: () => void;
+  onNext?: () => RunStart;
   /**
    * Turns the microphone on and sings the song again, scored. Passed only
    * while the mic is off, so an unscored run never ends on advice to enable a
    * microphone with no control to do it.
    */
-  onEnableMic?: () => void;
+  onEnableMic?: () => RunStart;
   /** Why the microphone failed to start, shown under that control. */
   micError?: string | null;
   /** Why "Sing again" and "Next" cannot start a run today (the free cap); they demote to outline. */
@@ -170,7 +183,13 @@ export function SessionSummary({
    * Reopens the song looping one phrase, from a trickiest note. Passed only
    * when a restart can carry the loop; without it the notes are listed only.
    */
-  onLoopPhrase?: (range: LoopRange) => void;
+  onLoopPhrase?: (range: LoopRange) => RunStart;
+  /**
+   * The day's cap wall, when today's free minutes are used. It sits right
+   * under the score, not after the whole page: a run the cap ended, and a
+   * capped "Sing again" (which scrolls to it), both land on it at once.
+   */
+  capWall?: ReactNode;
 }) {
   const unavailableId = useId();
   const {
@@ -196,7 +215,19 @@ export function SessionSummary({
   // open. Sent when the singer leaves this summary, so the modal never
   // covers a grade they have not read. A listen-only run is not a result,
   // and neither is a run the mic heard nothing of.
-  useProResultOnLeave(!listenMode && !silent);
+  // Not when the way out is straight into another run, which plays in the
+  // page with no scroll lock: the modal opened over its count-in and scored
+  // the take the singer asked for under an ad. That run's own summary sends
+  // the signal instead.
+  const intoRun = useRef(false);
+  useProResultOnLeave(!listenMode && !silent, intoRun);
+  /** Starts the next run from this result, marked as such for the moment above. */
+  const startRun = (start: () => RunStart) => leaveIntoRun(intoRun, start);
+  function leaveToLibrary() {
+    // A start still waiting on the mic prompt is dropped by this way out.
+    intoRun.current = false;
+    onLibrary();
+  }
   // Read just after the session logged, so it is today's streak — but read
   // live anyway, so a summary never names a streak that has lapsed.
   const streak = liveStreak(progress.streak);
@@ -267,7 +298,7 @@ export function SessionSummary({
             </p>
             {onEnableMic && (
               <>
-                <Button variant="rec" className="mt-3" onClick={onEnableMic}>
+                <Button variant="rec" className="mt-3" onClick={() => startRun(onEnableMic)}>
                   <IconMic /> Enable microphone and sing again
                 </Button>
                 {micError && (
@@ -315,6 +346,12 @@ export function SessionSummary({
                 scored the same as one in tune; this line says which way. */}
             {tendency && <p className="mt-4 max-w-md text-sm text-ink">{tendency}</p>}
           </>
+        )}
+
+        {/* Why the run ended without End practice: the cap wall under this
+            card says what is still open. */}
+        {data.capStopped && (
+          <p className="mt-4 max-w-md text-sm text-ink">{SONG_CAP_STOPPED_LINE}</p>
         )}
 
         {scored && perLoopScores.length > 0 && (
@@ -421,7 +458,7 @@ export function SessionSummary({
                         variant="outline"
                         size="sm"
                         aria-label={`Loop this phrase: ${label}`}
-                        onClick={() => onLoopPhrase(loop)}
+                        onClick={() => startRun(() => onLoopPhrase(loop))}
                       >
                         Loop this phrase
                       </Button>
@@ -433,6 +470,7 @@ export function SessionSummary({
           </div>
         )}
       </Card>
+      {capWall}
       {take !== undefined && <TakeReview take={take} />}
 
       {scored && (
@@ -518,7 +556,7 @@ export function SessionSummary({
           <>
             <Button
               variant={againUnavailable ? "outline" : "violet"}
-              onClick={onAgain}
+              onClick={() => startRun(onAgain)}
               aria-disabled={againUnavailable ? true : undefined}
               aria-describedby={againUnavailable ? unavailableId : undefined}
             >
@@ -526,7 +564,7 @@ export function SessionSummary({
             </Button>
             <Button
               variant="outline"
-              onClick={onNext}
+              onClick={() => startRun(onNext)}
               aria-disabled={againUnavailable ? true : undefined}
               aria-describedby={againUnavailable ? unavailableId : undefined}
             >
@@ -537,7 +575,7 @@ export function SessionSummary({
           <>
             <Button
               variant={againUnavailable ? "outline" : "violet"}
-              onClick={onNext}
+              onClick={() => startRun(onNext)}
               aria-disabled={againUnavailable ? true : undefined}
               aria-describedby={againUnavailable ? unavailableId : undefined}
             >
@@ -545,7 +583,7 @@ export function SessionSummary({
             </Button>
             <Button
               variant="outline"
-              onClick={onAgain}
+              onClick={() => startRun(onAgain)}
               aria-disabled={againUnavailable ? true : undefined}
               aria-describedby={againUnavailable ? unavailableId : undefined}
             >
@@ -555,14 +593,14 @@ export function SessionSummary({
         ) : (
           <Button
             variant={againUnavailable ? "outline" : "violet"}
-            onClick={onAgain}
+            onClick={() => startRun(onAgain)}
             aria-disabled={againUnavailable ? true : undefined}
             aria-describedby={againUnavailable ? unavailableId : undefined}
           >
             Sing again
           </Button>
         )}
-        <Button variant="outline" onClick={onLibrary}>
+        <Button variant="outline" onClick={leaveToLibrary}>
           Back to library
         </Button>
         <LinkButton href="/analyze" variant="ghost">

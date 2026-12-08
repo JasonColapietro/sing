@@ -24,6 +24,7 @@ import {
   GameShell,
   RoundFeedback,
   ShellBar,
+  KeyHint,
   ShellButton,
   StepDone,
   useActiveStart,
@@ -224,7 +225,13 @@ export function MelodyEchoGame({
   // game opens is the one they play on.
   if (!listening) {
     return (
-      <GameShell game="melody-echo" difficulty={difficulty} session={session} onExit={onExit}>
+      <GameShell
+        game="melody-echo"
+        difficulty={difficulty}
+        session={session}
+        onExit={onExit}
+        showingResult={phase === "result"}
+      >
         <MicGate
           tone="session"
           audioSetup={<SessionAudioSetup />}
@@ -238,7 +245,13 @@ export function MelodyEchoGame({
   }
 
   return (
-    <GameShell game="melody-echo" difficulty={difficulty} session={session} onExit={onExit}>
+    <GameShell
+      game="melody-echo"
+      difficulty={difficulty}
+      session={session}
+      onExit={onExit}
+      showingResult={phase === "result"}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--s-mut)]">
           {phase === "listen" && (
@@ -261,7 +274,7 @@ export function MelodyEchoGame({
           onClick={() => melody && playMelody(melody)}
         >
           Hear again
-          <span className="font-mono text-xs text-[var(--s-dim)]" aria-hidden="true">R</span>
+          <KeyHint>R</KeyHint>
         </ShellButton>
       </div>
 
@@ -295,7 +308,7 @@ export function MelodyEchoGame({
           />
           <ShellButton onClick={finishSinging}>
             I&apos;m done
-            <span className="font-mono text-xs text-[var(--s-dim)]" aria-hidden="true">Enter</span>
+            <KeyHint>Enter</KeyHint>
           </ShellButton>
         </div>
       )}
@@ -341,7 +354,7 @@ export function MelodyEchoGame({
           />
           <ShellButton tone="primary" onClick={next}>
             Next round
-            <span className="font-mono text-xs opacity-70" aria-hidden="true">Enter</span>
+            <KeyHint tone="primary">Enter</KeyHint>
           </ShellButton>
         </div>
       )}

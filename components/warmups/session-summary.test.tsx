@@ -32,7 +32,12 @@ vi.mock("@/lib/progress", async (importOriginal) => {
   };
 });
 
-import { CAP_STOPPED_LINE, SessionSummary, ladderBreakAlongWalk } from "./session-summary";
+import {
+  CAP_STOPPED_LINE,
+  SessionSummary,
+  ladderBreakAlongWalk,
+  offOnAverage,
+} from "./session-summary";
 
 const plan = planDailyThree({ sessions: [], day: "2026-09-03" });
 const noop = () => {};
@@ -90,10 +95,15 @@ describe("the single-exercise summary after one of today's three", () => {
     expect(html).toContain("That&#x27;s today&#x27;s 5 free minutes");
     expect(html).toContain("Free practice is used for today.");
     expect(html).toContain("Pro has no daily limit, and adds every step");
-    // Only running this ladder again is disabled, and it says why.
-    expect(html.match(/<button[^>]*disabled=""/g)?.length).toBe(1);
-    const why = /<button[^>]*disabled=""[^>]*aria-describedby="([^"]+)"/.exec(html)?.[1];
-    expect(html).toContain(`id="${why}"`);
+    // No dead button: running this ladder again is gone, not disabled.
+    expect(html).not.toMatch(/<button[^>]*disabled=""/);
+    expect(html).not.toContain("Run this ladder again");
+    // The cap card sits straight under the score card, before the
+    // diagnosis, the share card and the saved card.
+    const capAt = html.indexOf("That&#x27;s today&#x27;s 5 free minutes");
+    expect(capAt).toBeGreaterThan(html.indexOf("Average score"));
+    expect(capAt).toBeLessThan(html.indexOf("What that means"));
+    expect(capAt).toBeLessThan(html.indexOf("Saved to your progress"));
     // The same set as every cap wall: the priced buy button first, then the
     // free studio, then the restore link.
     const buy = html.search(/<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Keep practicing today with Pro: \$79 once<\/span>/);
@@ -106,10 +116,20 @@ describe("the single-exercise summary after one of today's three", () => {
     expect(html).toContain("Back to library");
   });
 
-  it("says when the walk stopped itself at the cap", () => {
+  it("says when the walk stopped itself at the cap, with the score", () => {
     const html = render({ ...summaryFor(first), capStopped: true }, { capped: true });
-    expect(html).toContain(CAP_STOPPED_LINE.replace(/'/g, "&#x27;"));
+    const line = html.indexOf(CAP_STOPPED_LINE.replace(/'/g, "&#x27;"));
+    expect(line).toBeGreaterThan(html.indexOf("Average score"));
+    // In the first card, ahead of the cap card's heading.
+    expect(line).toBeLessThan(html.indexOf("That&#x27;s today&#x27;s 5 free minutes"));
+    expect(html.split("The exercise stopped").length).toBe(2);
     expect(render(summaryFor(first), { capped: true })).not.toContain("The exercise stopped");
+  });
+
+  it("keeps running the ladder again for a singer under the cap", () => {
+    const html = render(summaryFor(first));
+    expect(html).toContain("Run this ladder again");
+    expect(html).not.toContain("That&#x27;s today&#x27;s 5 free minutes");
   });
 
   it("keeps the catalogue's next exercise for one outside today's three", () => {
@@ -213,6 +233,30 @@ describe("the ladder diagnosis on a descending drill", () => {
     );
     expect(html).toContain("was the shakiest note in the session: within 50 cents of the target for 50% of its scored time, about 40 cents off on average.");
     expect(html).not.toMatch(/in tune/i);
+  });
+
+  it("says a miss of a semitone or more in semitones, as the live readout does", () => {
+    const ex = EXERCISES.find((e) => e.id === plan.picks[0].exercise.id)!;
+    const notes = [{ midi: 53, hitSec: 0, possibleSec: 2, centsSum: 400.2 * 60, centsFrames: 60 }];
+    const rep = { root: 53, score: 40, avgCentsErr: 400, skipped: false, notes };
+    const html = render(
+      { ex, results: [rep], avgScore: 40, best: rep, xpGained: 20, newAchievements: [], mode: "sing-along" },
+      { daily: false },
+    );
+    expect(html).toContain("for 0% of its scored time, about 4 semitones off on average.");
+    expect(html).not.toContain("400.2");
+    // The best rep names its root as a root, not a bare note beside the
+    // shakiest one.
+    expect(html).toContain("on root F3");
+  });
+
+  it("words the average miss like centsReadout", () => {
+    expect(offOnAverage(40)).toBe("about 40 cents off on average");
+    expect(offOnAverage(99.4)).toBe("about 99 cents off on average");
+    expect(offOnAverage(99.6)).toBe("about 1 semitone off on average");
+    expect(offOnAverage(149)).toBe("about 1 semitone off on average");
+    expect(offOnAverage(150)).toBe("about 2 semitones off on average");
+    expect(offOnAverage(-400.2)).toBe("about 4 semitones off on average");
   });
 });
 
