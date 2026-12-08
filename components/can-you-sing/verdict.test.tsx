@@ -64,7 +64,10 @@ describe("song comparison to first practice", () => {
     // The ask goes to the buy card and states the price (was "/pro#plans",
     // "See Pro plans", then "See Pro: $79 once": a gate says "Unlock", one
     // purchase vocabulary, and names its cost).
-    expect(html).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Unlock with Pro: \$79 once<\/a>/);
+    // The label sits in a ReservedLabel (the monthly-window label's width is
+    // reserved beside it), so match the link's text, not its exact markup.
+    const ask = /<a[^>]*href="\/pro#buy"[^>]*>(.*?)<\/a>/.exec(html)?.[1] ?? "";
+    expect(ask.replace(/<[^>]+>/g, "")).toBe("Unlock with Pro: $79 once");
     expect(html.indexOf(`href="${href}`)).toBeLessThan(html.indexOf('href="/pro#buy"'));
     expect(html).toContain("free for 5 minutes a day");
     expect(html).toContain("commonly cited lead-vocal range");

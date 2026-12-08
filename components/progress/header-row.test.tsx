@@ -72,3 +72,14 @@ describe("session totals at the store's cap", () => {
     expect(html).not.toContain("latest 500");
   });
 });
+
+describe("the overview on a phone", () => {
+  it("sets the four cards two across from the smallest width, so the page's plan is not pushed a screen down", () => {
+    const html = render();
+    expect(html).toMatch(/^<div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">/);
+    // A long level title wraps under its number in a half-width card.
+    expect(html).toContain('class="mt-3 flex flex-wrap items-baseline gap-x-2"');
+    // The sessions card's two values stack inside a half-width card.
+    expect(html).toContain('<div class="grid gap-3 sm:grid-cols-2">');
+  });
+});

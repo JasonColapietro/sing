@@ -23,6 +23,7 @@ export {
   goProNudge,
   proAsk,
   proPrice,
+  proTerms,
 } from "./price";
 export { ProAskLabel, ProPriceLabel, ProTerms, useProAsk, useProPrice } from "./price-label";
 
