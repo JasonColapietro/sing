@@ -32,7 +32,9 @@ async function runAudit({ rows = 2, broken = false, alerts = 1, missingAlert = f
         waitFor: async () => {
           if ((kind === 'alert' && !shown) || (kind === 'ready' && !ready)) throw new Error('element missing');
         },
-        evaluate: async (fn) => fn({ parentElement: {
+        // The alert is never inside a path row's <li> here; the audit's
+        // wrong-row case is the kicker text missing from its ancestors.
+        evaluate: async (fn) => fn({ closest: () => null, parentElement: {
           querySelector: (selector) => selector === '#practice-mic-note' ? {} : null,
           textContent: source === 'continue' && !settings.wrongContinue ? settings.continueKicker : '',
         } }),
