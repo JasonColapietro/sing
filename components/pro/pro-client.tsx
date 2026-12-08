@@ -551,10 +551,14 @@ function RestorePanel({ onUnlocked }: { onUnlocked: () => void }) {
   );
 }
 
-function MemberBooks() {
+function MemberBooks({ lifetime = false }: { lifetime?: boolean }) {
   return (
     <div className="mt-5">
-      <p className="text-sm text-mut">Your library is ready. Keep all five PDFs, even after your membership ends.</p>
+      <p className="text-sm text-mut">
+        {lifetime
+          ? "Your library is ready. All five PDFs are yours to keep."
+          : "Your library is ready. Keep all five PDFs, even after your membership ends."}
+      </p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         {BOOKS.map(({ href, title }) => (
           <LinkButton key={href} href={href} prefetch={false} variant="outline" size="md">
@@ -581,6 +585,7 @@ export function WelcomePanel({
   proKey,
   email = null,
   periodEnd,
+  lifetime = false,
 }: {
   /** The dedicated book page already presents the download and library link. */
   showBooks?: boolean;
@@ -590,6 +595,8 @@ export function WelcomePanel({
   email?: string | null;
   /** The pass's end date, already formatted for reading. */
   periodEnd: string | null;
+  /** A lifetime buyer's library never ends, so it is not told "after your membership ends". */
+  lifetime?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   // The button that unlocked Pro unmounts with its form, which drops keyboard
@@ -621,7 +628,7 @@ export function WelcomePanel({
             pro warmup packs, and no daily limit on guided practice. Keep your
             Pro key for the next browser.
           </p>
-          {showBooks && <MemberBooks />}
+          {showBooks && <MemberBooks lifetime={lifetime} />}
           {/* The key the singer just pasted, so it can follow the books. */}
           {proKey && <ProKeyRow proKey={proKey} email={email} />}
         </>
@@ -652,7 +659,7 @@ export function WelcomePanel({
               See your dashboard
             </LinkButton>
           </div>
-          {showBooks && <MemberBooks />}
+          {showBooks && <MemberBooks lifetime={lifetime} />}
         </>
       )}
     </div>
@@ -1316,7 +1323,7 @@ export function ProClient({
       <section id="plans" className="scroll-mt-20 border-t border-line bg-panel/40">
         <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
           {welcome ? (
-            <WelcomePanel showBooks={!book} how={welcome} proKey={pro.proKey} email={pro.email} periodEnd={periodEnd} />
+            <WelcomePanel showBooks={!book} how={welcome} proKey={pro.proKey} email={pro.email} periodEnd={periodEnd} lifetime={pro.plan === "lifetime"} />
           ) : !book && (
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -1433,7 +1440,7 @@ export function ProClient({
                         ? "No subscription. No renewal. Yours for life."
                         : "Manage or cancel it below."}
                   </p>
-                  {!welcome && !book && <MemberBooks />}
+                  {!welcome && !book && <MemberBooks lifetime={pro.plan === "lifetime"} />}
                 </>
               ) : (
                 <div id="monthly" className="scroll-mt-24">
