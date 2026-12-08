@@ -100,9 +100,9 @@ export function ariaCurrentFor(
 /** A room in the phone menu: a header tab, plus one line on what it is. */
 type MenuRoom = (typeof LINKS)[number] & { blurb: string };
 
-/** A header tab with the phone menu's line under it. */
-function menuRoom(href: string, blurb: string, also?: string[]): MenuRoom {
-  const link = LINKS.find((l) => l.href === href)!;
+/** A header tab, found by its label, with the phone menu's line under it. */
+function menuRoom(label: string, blurb: string, also?: string[]): MenuRoom {
+  const link = LINKS.find((l) => l.label === label)!;
   return { ...link, ...(also ? { also } : {}), blurb };
 }
 
@@ -125,21 +125,21 @@ export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
     id: "practice",
     label: "Practice",
     rooms: [
-      menuRoom("/studio", "Live note, cents and a trace."),
-      menuRoom("/range", "Your lowest and highest notes."),
-      menuRoom("/warmups", "Routines scored as you sing.", []),
-      menuRoom("/songs", "Melodies to sing, with a score."),
-      menuRoom("/ear-training", "Interval and melody games."),
-      menuRoom("/breath", "Timed breathing and sustain."),
+      menuRoom("Studio", "Live note, cents and a trace."),
+      menuRoom("Range", "Your lowest and highest notes."),
+      menuRoom("Warmups", "Routines scored as you sing.", []),
+      menuRoom("Songs", "Melodies to sing, with a score."),
+      menuRoom("Ear", "Interval and melody games."),
+      menuRoom("Breath", "Timed breathing and sustain."),
     ],
   },
   {
     id: "explore",
     label: "Read and explore",
     rooms: [
-      menuRoom("/learn", "Lessons, books and guides."),
-      menuRoom("/singers", "Famous ranges beside yours."),
-      menuRoom("/tools", "Metronome, keyboard, drone."),
+      menuRoom("Learn", "Lessons, books and guides."),
+      menuRoom("Singers", "Famous ranges beside yours."),
+      menuRoom("Tools", "Metronome, keyboard, drone."),
     ],
   },
   {
@@ -147,7 +147,7 @@ export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
     label: "Your practice",
     rooms: [
       { href: "/programs", label: "Programs", blurb: "Plans from 1 to 12 weeks." },
-      menuRoom("/progress", "XP, streaks, your next session."),
+      menuRoom("Progress", "XP, streaks, your next session."),
     ],
   },
 ];
