@@ -11,6 +11,7 @@ import { TAKE_SAMPLE_LABEL } from "@/components/pro/take-sample";
 import { HeroSplit } from "./hero-split";
 import { ProExhibits } from "./pro-exhibits";
 import { PRO_TEASER_ID } from "./pro-teaser-link";
+import { CURRENT_RELEASE } from "@/lib/release";
 
 const read = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const text = (html: string) => read(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
@@ -117,5 +118,15 @@ describe("the homepage's route to the Pro teaser", () => {
     // Every other Pro link on the page is a look, not an ask.
     const pro = anchors(home).filter((a) => /^\/pro(?:[#?]|$)/.test(a.href)).map((a) => a.href);
     expect([...new Set(pro)].sort()).toEqual(["/pro", "/pro#buy", "/pro#library", "/pro#showcase"]);
+  });
+});
+
+describe("the hero's What's new chip", () => {
+  it("names the release /changelog leads with", () => {
+    const hero = renderToStaticMarkup(<HeroSplit />);
+    // React separates adjacent text nodes with <!-- -->; the accessible name
+    // has no break there, so drop the markers before reading the text.
+    const chip = anchors(hero.replace(/<!-- -->/g, "")).find((a) => a.href === "/changelog");
+    expect(chip?.label).toBe(`v${CURRENT_RELEASE} · What's new`);
   });
 });

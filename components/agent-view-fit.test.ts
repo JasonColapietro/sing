@@ -23,7 +23,7 @@ function fakeDoc(withHost: boolean) {
   return { doc: doc as unknown as Document, root };
 }
 
-describe("fitting the view switch to the phone gutter", () => {
+describe("fitting the view switch to the page", () => {
   it("waits for the switch: nothing to fit before its host mounts", () => {
     expect(fitAgentView(fakeDoc(false).doc)).toBe(false);
   });
@@ -42,7 +42,21 @@ describe("fitting the view switch to the phone gutter", () => {
     // Plus the pill's 1px right border; its left border is already off at the edge.
     expect(width + 1).toBeLessThan(16);
     // Opened, docked in the agent view, or focused from the keyboard, it is the switch as it ships.
-    for (const rule of AGENT_VIEW_FIT_CSS.match(/\.pill[^{]*\{/g)!) expect(rule).toContain(":not(.open):not(.docked)");
+    const phone = /^@media \(max-width:640px\)\{(.*?\})\}/.exec(AGENT_VIEW_FIT_CSS)![1];
+    for (const rule of phone.match(/\.pill[^{]*\{/g)!) expect(rule).toContain(":not(.open):not(.docked)");
     expect(AGENT_VIEW_FIT_CSS).toContain(".tab:focus-visible{width:28px}");
+  });
+
+  it("folds the switch to its tab wider than a phone too, so it stops covering page text", () => {
+    const desktop = /@media not all and \(max-width:640px\)\{(.*)\}$/.exec(AGENT_VIEW_FIT_CSS)?.[1];
+    expect(desktop).toBeDefined();
+    // Folded: the options and info button hide, the tab shows.
+    expect(desktop).toContain(".pill:not(.open):not(.docked) .seg,.pill:not(.open):not(.docked) .info{display:none}");
+    // The tab stays when open, so keyboard focus on it survives the press.
+    expect(desktop).toContain(".pill:not(.docked) .tab{display:flex}");
+    // A keyboard pick keeps focus on the option, so the options stay shown while it has focus.
+    expect(desktop).toContain(":has(.seg:focus-within) .seg{display:flex}");
+    // Docked in the agent view it is the switch as it ships.
+    for (const rule of desktop!.match(/\.pill[^{,]*[{,]/g)!) expect(rule).toContain(":not(.docked)");
   });
 });

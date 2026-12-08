@@ -18,6 +18,7 @@ vi.mock("@/lib/pro", async (importOriginal) => {
 import {
   checkEndingPlan,
   confirmFailureMessage,
+  mailtoRecipient,
   offersLifetimeBeforeLapse,
   ProClient,
   readCheckoutLanding,
@@ -64,7 +65,7 @@ describe("Pro purchase choices", () => {
     const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />);
     expect(html.match(/<button[^>]*>Subscribe for \$4\.99\/month<\/button>/g)).toHaveLength(3);
     expect(html.match(/<button[^>]*>Get lifetime Pro: \$79 once<\/button>/g)).toHaveLength(3);
-    expect(html).toContain("Renews monthly until you cancel. Join through December 31, 2026 (Eastern time).");
+    expect(html).toContain("Holiday offer: monthly signups end December 31, 2026 (Eastern time). Renews monthly until you cancel.");
     expect(html).toContain("Monthly and lifetime Pro both include The Measured Voice and The Voice Atlas.");
     expect(html).toContain('id="monthly"');
     expect(html).not.toMatch(/sold out|signups are closed|annual plan/i);
@@ -159,6 +160,38 @@ describe("Pro purchase choices", () => {
     expect(html).toContain("Manage or cancel");
     expect(html).toContain("Renews");
     expect(html).not.toContain("Keep Pro for life");
+  });
+
+  it("tells a renewing subscriber the way to lifetime, without offering a second purchase", () => {
+    const renewing = state({
+      active: true,
+      plan: "monthly",
+      status: "active",
+      subscriptionId: "sub_x",
+      customerId: "cus_x",
+      currentPeriodEnd: "2027-01-10T12:00:00.000Z",
+    });
+    const note = /Prefer lifetime\? Set your plan to end in Manage or cancel, then come back to this page\. Lifetime Pro is \$79 once, and your monthly plan won(?:'|&#x27;)t charge again\./;
+    proState.current = renewing;
+    const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />);
+    expect(html).toMatch(note);
+    // The pointer, not the offer: no lifetime button until the plan is set to
+    // end and a fresh check confirms it (offersLifetimeBeforeLapse).
+    expect(html).not.toContain("Keep Pro for life");
+    expect(html).not.toContain("Get lifetime Pro: $79 once</button>");
+    proState.current = { ...renewing, plan: "annual" };
+    expect(renderToStaticMarkup(<ProClient />)).toContain("your annual plan won");
+    // Already ending (the offer's own path), failing payment (no offer would
+    // follow), a pass, or lifetime: no note.
+    for (const other of [
+      { ...renewing, cancelAtPeriodEnd: true },
+      { ...renewing, status: "past_due" },
+      { ...renewing, status: "trialing", subscriptionId: "sub_pass" },
+      { ...renewing, plan: "lifetime" as const, subscriptionId: null, paymentIntentId: "pi_1" },
+    ]) {
+      proState.current = other;
+      expect(renderToStaticMarkup(<ProClient />), JSON.stringify(other)).not.toContain("Prefer lifetime?");
+    }
   });
 
   it("waits for a fresh check before offering lifetime to a subscriber whose plan is set to end", () => {
@@ -356,6 +389,34 @@ describe("restoring Pro on a new browser", () => {
     expect(html).not.toMatch(/<details[^>]*id="restore"/);
   });
 
+  it("addresses the Pro key email to the buyer when the entitlement has their email", () => {
+    proState.current = state({
+      active: true,
+      plan: "lifetime",
+      status: "active",
+      paymentIntentId: "pi_lifetime",
+      proKey: "suede-pro_test",
+      email: "singer@example.com",
+    });
+    expect(renderToStaticMarkup(<ProClient />)).toContain('href="mailto:singer@example.com?subject=');
+    proState.current = { ...proState.current, email: null };
+    expect(renderToStaticMarkup(<ProClient />)).toContain('href="mailto:?subject=');
+    expect(
+      renderToStaticMarkup(<WelcomePanel how="purchase" proKey="suede-pro_test" email="singer@example.com" periodEnd={null} />),
+    ).toContain('href="mailto:singer@example.com?subject=');
+  });
+
+  it("escapes the stored email so it can only ever be one recipient", () => {
+    expect(mailtoRecipient("singer@example.com")).toBe("singer@example.com");
+    expect(mailtoRecipient("a+b@example.com")).toBe("a%2Bb@example.com");
+    expect(mailtoRecipient("x@evil.com?cc=y@z.com")).toBe("x%40evil.com%3Fcc%3Dy@z.com");
+    expect(mailtoRecipient("a@b.com,c@d.com")).toBe("a%40b.com%2Cc@d.com");
+    expect(mailtoRecipient(null)).toBe("");
+    expect(mailtoRecipient("")).toBe("");
+    expect(mailtoRecipient("not-an-email")).toBe("");
+    expect(mailtoRecipient("@example.com")).toBe("");
+  });
+
   it("sends the emailed Pro key to the unlock form, not the sales hero", () => {
     proState.current = state({
       active: true,
@@ -474,7 +535,7 @@ describe("Pro sales copy on the page", () => {
     expect(html).toMatch(/One payment<span[^>]*>·<\/span>Never renews<span[^>]*>·<\/span><a[^>]*href="\/studio"[^>]*>Back to the studio<\/a>/);
   });
 
-  it("answers three purchase questions under the buy card in the FAQ's own words, closed until asked", () => {
+  it("answers four purchase questions under the buy card in the FAQ's own words, closed until asked", () => {
     const html = renderToStaticMarkup(<ProClient />).replaceAll("&#x27;", "'");
     const from = html.indexOf(">Before you pay</h3>");
     expect(from).toBeGreaterThan(-1);
@@ -482,6 +543,7 @@ describe("Pro sales copy on the page", () => {
     const block = html.slice(from, html.lastIndexOf("<details", html.indexOf("Have a code?")));
     const questions = [
       "How much does Suede Pro cost?",
+      "What if Pro isn't right for me?",
       "Does the free studio stay free?",
       "Can I use Pro on my phone and my computer?",
     ];
@@ -501,8 +563,31 @@ describe("Pro sales copy on the page", () => {
       expect(lower.split(`<h3 class="text-lg">${item.q}</h3>`).length - 1, item.q).toBe(1);
       expect(lower, item.q).toContain(item.a);
     }
-    // No refund or guarantee is promised: the repo states none.
-    expect(html).not.toMatch(/refund|guarantee|money.back/i);
+    // Suede's published money-back policy, in its own terms: no guarantee
+    // beyond it, and nothing "no questions asked".
+    expect(html).not.toMatch(/guarantee|no questions asked/i);
+  });
+
+  it("links Suede's 90-day money-back policy beside the lifetime button", () => {
+    const html = renderToStaticMarkup(<ProClient />).replaceAll("&#x27;", "'");
+    const line = html.slice(html.indexOf("Secure checkout by Stripe"), html.indexOf("Already have Pro? Restore access"));
+    expect(line).toMatch(
+      /<a href="https:\/\/suedeai\.ai\/terms#money-back-policy"[^>]*>90-day money-back policy<\/a>/,
+    );
+    const refund = PRO_FAQ.find((item) => item.id === "refund")!;
+    expect(refund.a).toBe(
+      `Suede offers a full refund within 90 days of your purchase, with no fees. Email ${SUPPORT_EMAIL} with your Stripe receipt. A refund ends Pro access, and the free studio stays yours.`,
+    );
+    // A pass holder buys lifetime from the same controls, and sees it too.
+    proState.current = state({ active: true, plan: "monthly", status: "trialing", subscriptionId: "sub_pass" });
+    expect(renderToStaticMarkup(<ProClient />)).toContain(">90-day money-back policy</a>");
+  });
+
+  it("weighs $79 against the monthly plan only while monthly signups are open", () => {
+    // ceil(79 / 4.99) = 16, and 16 x $4.99 = $79.84, more than $79.
+    const line = "Less than 16 months of the monthly plan, and yours for good.";
+    expect(renderToStaticMarkup(<ProClient initialMonthlyOpen />)).toContain(line);
+    expect(renderToStaticMarkup(<ProClient initialMonthlyOpen={false} />)).not.toContain("months of the monthly plan");
   });
 
   it("sells the per-note chart as one chart, not one charted over months", () => {

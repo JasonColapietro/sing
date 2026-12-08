@@ -21,7 +21,10 @@ import {
   PASS_LABEL,
   formatTempoPct,
   isSessionOfSong,
+  phraseLoopRange,
+  pitchTendencyLine,
   type Judgment,
+  type LoopRange,
   type SessionSummaryData,
 } from "./lib";
 import type { SessionMode, Song } from "./types";
@@ -130,6 +133,7 @@ export function SessionSummary({
   listening,
   level,
   onMicOff,
+  onLoopPhrase,
 }: {
   data: SessionSummaryData;
   /** The recorded take; undefined when the singer didn't record this run. */
@@ -162,6 +166,11 @@ export function SessionSummary({
    * does, so that summary carries the control.
    */
   onMicOff?: () => void;
+  /**
+   * Reopens the song looping one phrase, from a trickiest note. Passed only
+   * when a restart can carry the loop; without it the notes are listed only.
+   */
+  onLoopPhrase?: (range: LoopRange) => void;
 }) {
   const unavailableId = useId();
   const {
@@ -198,6 +207,8 @@ export function SessionSummary({
   const grade = computeGrade(score, data.maxCombo, data.judgments);
   const scored = !listenMode && !silent && score !== undefined;
   const wholeLoops = perLoopScores.length - (data.partialLastLoop ? 1 : 0);
+  // Only a run that leaned clearly one way gets the line (pitchTendencyLine).
+  const tendency = scored ? pitchTendencyLine(data.centring) : null;
   const totalJudged = JUDGMENTS.reduce((n, j) => n + data.judgments[j], 0);
   const { previousBest, isNewBest, history } = scored
     ? personalBestInfo(progress.sessions, song, score)
@@ -300,6 +311,9 @@ export function SessionSummary({
                 <span className="sr-only">{starRatingLabel(grade.stars)}</span>
               </div>
             )}
+            {/* The score keeps no direction, so a run sung steadily flat
+                scored the same as one in tune; this line says which way. */}
+            {tendency && <p className="mt-4 max-w-md text-sm text-ink">{tendency}</p>}
           </>
         )}
 
@@ -385,13 +399,37 @@ export function SessionSummary({
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
               Trickiest notes
             </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {hardest.map((n) => (
-                <Pill key={n.index} tone="violet">
-                  {midiToLabel(n.midi)} · &ldquo;{n.lyric}&rdquo;
-                </Pill>
-              ))}
-            </div>
+            <ul className="mt-2 space-y-2">
+              {hardest.map((n) => {
+                const loop = onLoopPhrase ? phraseLoopRange(song, n.index) : null;
+                const repeats = n.repeats ?? 1;
+                const label = `${midiToLabel(n.midi)} · \u201c${n.lyric}\u201d`;
+                return (
+                  <li key={n.index} className="flex flex-wrap items-center gap-3">
+                    <Pill tone="violet">
+                      {label}
+                      {repeats > 1 && (
+                        <span className="tabular">
+                          {" "}
+                          <span aria-hidden="true">×{repeats}</span>
+                          <span className="sr-only">, {repeats} times</span>
+                        </span>
+                      )}
+                    </Pill>
+                    {loop && onLoopPhrase && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Loop this phrase: ${label}`}
+                        onClick={() => onLoopPhrase(loop)}
+                      >
+                        Loop this phrase
+                      </Button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
       </Card>

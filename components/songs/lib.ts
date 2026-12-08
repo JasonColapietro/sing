@@ -509,15 +509,116 @@ export interface HardestNote {
   midi: number;
   lyric: string;
   ratio: number;
+  /**
+   * How many notes of the song share this pitch and syllable and also fell
+   * short ("night" twice in Silent Night). Absent or 1 when it is the only one.
+   */
+  repeats?: number;
 }
 
-/** Notes with the lowest hit ratio, worst first, capped to a handful. */
+/**
+ * Notes with the lowest hit ratio, worst first, capped to a handful. A pitch
+ * and syllable the song repeats is listed once, at its worst instance, with
+ * the count in `repeats`: the summary listed "E4 · night" twice as if it were
+ * two different problems.
+ */
 export function hardestNotes(notes: SongNote[], ratios: number[], max = 3): HardestNote[] {
-  return notes
+  const byNote = new Map<string, HardestNote>();
+  for (const n of notes
     .map((n, i) => ({ index: i, midi: n.midi, lyric: n.lyric, ratio: ratios[i] ?? 0 }))
     .filter((n) => n.ratio < 0.75)
-    .sort((a, b) => a.ratio - b.ratio)
-    .slice(0, max);
+    .sort((a, b) => a.ratio - b.ratio)) {
+    const key = `${n.midi}|${n.lyric.trim().toLowerCase()}`;
+    const seen = byNote.get(key);
+    if (seen) seen.repeats = (seen.repeats ?? 1) + 1;
+    else byNote.set(key, n);
+  }
+  return [...byNote.values()].slice(0, max);
+}
+
+/**
+ * The loop that drills one note's phrase: its lyric line, from the line's
+ * first note to where the next line starts (or the song's end). Both ends sit
+ * on loopBoundaries, so the player keeps every note of the line. Null when the
+ * line is the whole song, which "Sing again" already covers.
+ */
+export function phraseLoopRange(song: Song, noteIndex: number): LoopRange | null {
+  const note = song.notes[noteIndex];
+  if (!note) return null;
+  const line = note.line ?? 0;
+  const inLine = song.notes.filter((n) => (n.line ?? 0) === line);
+  const startBeat = Math.min(...inLine.map((n) => n.startBeat));
+  const lastStart = Math.max(...inLine.map((n) => n.startBeat));
+  const endBeat = loopBoundaries(song).find((b) => b > lastStart) ?? songTotalBeats(song);
+  const range = { startBeat, endBeat };
+  return isWholeSongRange(range, song) ? null : range;
+}
+
+// ---------------------------------------------------------------------------
+// Pitch tendency: which side of the notes a run sat on
+//
+// The score keeps no direction (any frame within TOLERANCE_CENTS is a hit),
+// so a run sung a steady 30 cents flat scored the same as one in tune and
+// nothing said so. This tally keeps the signed offset of the in-tolerance
+// frames only: a wrong note or an octave slip is not a tendency.
+// ---------------------------------------------------------------------------
+
+/** Signed cents of a run's in-tolerance frames, and which side each fell on. */
+export interface CentringTally {
+  signedSum: number;
+  frames: number;
+  under: number;
+  over: number;
+}
+
+export function emptyCentring(): CentringTally {
+  return { signedSum: 0, frames: 0, under: 0, over: 0 };
+}
+
+/** Add one in-tolerance frame. Mutates and returns the tally (it runs per frame). */
+export function addCentring(tally: CentringTally, cents: number): CentringTally {
+  tally.signedSum += cents;
+  tally.frames += 1;
+  if (cents < 0) tally.under += 1;
+  else if (cents > 0) tally.over += 1;
+  return tally;
+}
+
+/** A mean offset smaller than this is centred enough to say nothing. */
+export const TENDENCY_MIN_CENTS = 10;
+/** Share of frames that must sit on the mean's side: a lean, not a wobble. */
+export const TENDENCY_MIN_SIDE_SHARE = 0.65;
+/** Fewer in-tolerance frames than this (about a second) is too little to read. */
+export const TENDENCY_MIN_FRAMES = 60;
+
+/** The run's mean signed offset in cents when it leans clearly one way, else null. */
+export function pitchTendencyCents(tally: CentringTally | undefined): number | null {
+  if (!tally || tally.frames < TENDENCY_MIN_FRAMES) return null;
+  const mean = tally.signedSum / tally.frames;
+  if (Math.abs(mean) < TENDENCY_MIN_CENTS) return null;
+  const side = mean < 0 ? tally.under : tally.over;
+  if (side / tally.frames < TENDENCY_MIN_SIDE_SHARE) return null;
+  return mean;
+}
+
+/** One line for the summary when a run leans flat or sharp, else null. */
+export function pitchTendencyLine(tally: CentringTally | undefined): string | null {
+  const mean = pitchTendencyCents(tally);
+  if (mean === null) return null;
+  const n = Math.round(Math.abs(mean));
+  return mean < 0
+    ? `You sat about ${n} cents under the notes on average. Think slightly higher.`
+    : `You sat about ${n} cents over the notes on average. Think slightly lower.`;
+}
+
+/**
+ * Tone of a loop or running score: the per-loop pills' split, ok at 80 and
+ * violet at 50, quiet below. The number is always printed beside the colour.
+ */
+export function loopScoreTone(score: number): "ok" | "violet" | "mut" {
+  if (score >= 80) return "ok";
+  if (score >= 50) return "violet";
+  return "mut";
 }
 
 /**
@@ -778,6 +879,11 @@ export interface SessionSummaryData {
   maxCombo: number;
   /** How many notes landed in each judgment band, summed over every loop. */
   judgments: JudgmentTally;
+  /**
+   * Signed cents of the in-tolerance frames, for the summary's flat or sharp
+   * line (pitchTendencyLine). Absent on a listen run and on older callers.
+   */
+  centring?: CentringTally;
   /** Per-section scores, for songs that have sections. */
   sectionScores: Array<{ label: string; score: number }>;
   /** The settings the session was actually sung at, for the result card. */

@@ -152,4 +152,27 @@ describe("blog posts", () => {
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: plain.slug }) }));
     expect(html).not.toContain('"@type":"HowTo"');
   });
+
+  it("offers the guide's CTA right after the short answer, ahead of the body and FAQ", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { default: Page } = await import("@/app/guides/[slug]/page");
+    for (const post of POSTS) {
+      const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: post.slug }) }));
+      const answer = html.indexOf("The short answer");
+      const top = html.indexOf('data-guide-cta="top"');
+      const faq = html.indexOf('id="faq-heading"');
+      expect(answer, post.slug).toBeGreaterThan(-1);
+      expect(top, post.slug).toBeGreaterThan(answer);
+      expect(top, post.slug).toBeLessThan(faq);
+      const block = html.slice(top, html.indexOf("</div>", html.indexOf("</p>", top)));
+      const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;");
+      expect(block, post.slug).toContain(`href="${esc(post.cta.href)}"`);
+      expect(block, post.slug).toContain(esc(post.cta.label));
+    }
+  });
+
+  it("points the self-teaching guide's 12-week plan at the 12-week program", () => {
+    const post = POSTS.find((p) => p.slug === "how-to-teach-yourself-to-sing")!;
+    expect(post.body).toContain("](/programs?program=measured-voice-12w)");
+  });
 });

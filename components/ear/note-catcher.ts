@@ -273,11 +273,19 @@ export function markerMidi(midiFloat: number, anchor: number, octaveAgnostic: bo
   return anchor + centsToTarget(midiFloat, anchor, true) / 100;
 }
 
-/** "18 cents sharp", "in tune", "2 semitones flat" — the screen-reader readout's distance. */
-export function describeOffset(cents: number, tolerance: number): string {
+/**
+ * "18 cents sharp", "on the note", "2 semitones flat": the distance a readout
+ * names. `words` swaps the direction words, so Pitch match can say "above"
+ * and "below", which tell a beginner which way to move.
+ */
+export function describeOffset(
+  cents: number,
+  tolerance: number,
+  words: { up: string; down: string } = { up: "sharp", down: "flat" },
+): string {
   const abs = Math.abs(cents);
   if (abs <= tolerance) return "on the note";
-  const dir = cents > 0 ? "sharp" : "flat";
+  const dir = cents > 0 ? words.up : words.down;
   if (abs < 150) return `${Math.round(abs)} cents ${dir}`;
   const semis = Math.round(abs / 100);
   return `${semis} semitones ${dir}`;

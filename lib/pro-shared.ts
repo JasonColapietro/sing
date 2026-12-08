@@ -7,6 +7,8 @@
 // pro-inventory has no imports of its own, so this adds no cycle and keeps the
 // module safe on both sides.
 import { PRO_PROGRAM_COUNT, TOTAL_CHAPTERS, TOTAL_WORDS } from "./pro-inventory";
+// organization has no imports either.
+import { SUPPORT_EMAIL } from "./organization";
 
 /**
  * Where the Stripe billing portal sends a subscriber back to. The marker
@@ -126,6 +128,32 @@ export function isPlanOnSale(plan: CheckoutPlan, now = Date.now()): boolean {
   return plan === "lifetime" || (now >= MONTHLY_SIGNUP_START && now < MONTHLY_SIGNUP_END);
 }
 
+/**
+ * Suede's published money-back policy (suedeai.ai/terms), which covers Suede
+ * purchases made through Stripe (suedeai.org/refund-policy). The same policy
+ * is in the publisher's structured data (lib/organization.ts
+ * hasMerchantReturnPolicy); /pro, its FAQ and the Stripe page quote it from here.
+ */
+export const MONEY_BACK_DAYS = 90;
+export const MONEY_BACK_POLICY_URL = "https://suedeai.ai/terms#money-back-policy";
+
+/**
+ * How many months of the monthly plan cost more than lifetime Pro, when that
+ * is a clean comparison: "less than 16 months" holds only while 16 months of
+ * the monthly price is strictly more than the lifetime price. Worked in whole
+ * cents, so $4.99 never rounds its way into a wrong count. Null when the two
+ * prices divide exactly, where "less than" would not be true.
+ */
+export function lifetimeMonthsEquivalent(
+  pricing: Record<CheckoutPlan, PlanPrice> = PRICING,
+): number | null {
+  const lifetime = Math.round(pricing.lifetime.amount * 100);
+  const monthly = Math.round(pricing.monthly.amount * 100);
+  if (monthly <= 0) return null;
+  const months = Math.ceil(lifetime / monthly);
+  return months * monthly > lifetime ? months : null;
+}
+
 /** "$4.99", "$79": a trailing ".00" on a whole-dollar price reads as a typo. */
 export function formatPrice(amount: number): string {
   return `$${amount.toFixed(2).replace(/\.00$/, "")}`;
@@ -197,6 +225,14 @@ export const PRO_FAQ: Array<{
     id: "price",
     q: "How much does Suede Pro cost?",
     a: `Suede Pro is ${formatPrice(PRICING.lifetime.amount)} for lifetime access. Monthly signups are closed. Existing subscribers keep their rate and can cancel in the billing portal.`,
+  },
+  {
+    id: "refund",
+    q: "What if Pro isn't right for me?",
+    // Suede's published policy, in its own terms: a full refund within 90
+    // days, no fees, by email. No "no questions asked": the policy asks for
+    // purchase details.
+    a: `Suede offers a full refund within ${MONEY_BACK_DAYS} days of your purchase, with no fees. Email ${SUPPORT_EMAIL} with your Stripe receipt. A refund ends Pro access, and the free studio stays yours.`,
   },
 ];
 

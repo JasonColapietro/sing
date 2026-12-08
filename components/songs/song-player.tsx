@@ -51,6 +51,10 @@ import {
   createPendingRequest,
   defaultOctaveAgnostic,
   emptyTally,
+  addCentring,
+  emptyCentring,
+  loopScoreTone,
+  type CentringTally,
   fitTransposeToRange,
   foldedCents,
   hardestNotes,
@@ -90,6 +94,13 @@ import {
 import type { GuidePass, SessionMode } from "./types";
 
 export type Phase = "idle" | "running" | "paused" | "finished";
+
+/** Text colour for the running score, by loopScoreTone. */
+const RUNNING_SCORE_TEXT: Record<ReturnType<typeof loopScoreTone>, string> = {
+  ok: "text-ok-ink",
+  violet: "text-violet-ink",
+  mut: "text-mut",
+};
 
 /** The mic-off line and control: before a run under the line, while paused beside Resume (where the singer just was), and none while running. */
 export function micOffPrompt(phase: Phase): {
@@ -386,6 +397,8 @@ export function SongPlayer({
   // a note can report how sharp or flat it tends to be, not just hit or miss.
   const centsSumRef = useRef<number[]>([]);
   const centsFramesRef = useRef<number[]>([]);
+  /** Signed cents of the run's in-tolerance frames, for the summary's flat or sharp line. */
+  const centringRef = useRef<CentringTally>(emptyCentring());
   /**
    * Why a scored run hears nothing, said while it runs: the shared too-quiet
    * and no-sound hints (components/range/pitch-meter-hint), on the song rule
@@ -841,6 +854,7 @@ export function SongPlayer({
       silent,
       maxCombo: scoringRef.current ? maxComboRef.current : 0,
       judgments: scoringRef.current ? tallyRef.current : emptyTally(),
+      centring: scoringRef.current && !silent ? { ...centringRef.current } : undefined,
       sectionScores,
       transpose: sessionTransposeRef.current,
       // The rate the song ended on — Auto may have moved it several times.
@@ -1006,6 +1020,7 @@ export function SongPlayer({
           centsSumRef.current[idx] = (centsSumRef.current[idx] ?? 0) + Math.abs(cents);
           centsFramesRef.current[idx] = (centsFramesRef.current[idx] ?? 0) + 1;
           if (Math.abs(cents) <= TOLERANCE_CENTS) {
+            addCentring(centringRef.current, cents);
             hitSecRef.current[idx] = (hitSecRef.current[idx] ?? 0) + dt;
             const shift = scoredOctaveShift(
               midiFloat,
@@ -1128,6 +1143,7 @@ export function SongPlayer({
     hitRatioRef.current = notes.map(() => 0);
     centsSumRef.current = notes.map(() => 0);
     centsFramesRef.current = notes.map(() => 0);
+    centringRef.current = emptyCentring();
     inputHintRef.current = freshInputHint();
     inputHintShownRef.current = null;
     setInputHint(null);
@@ -1542,7 +1558,9 @@ export function SongPlayer({
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
                 Score
               </div>
-              <div className="tabular mt-1 font-mono text-5xl font-bold text-ok-ink">
+              <div
+                className={`tabular mt-1 font-mono text-5xl font-bold ${RUNNING_SCORE_TEXT[loopScoreTone(runningScore)]}`}
+              >
                 {runningScore}%
               </div>
               <div role="status">
@@ -1659,7 +1677,13 @@ export function SongPlayer({
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
                 Running score
               </div>
-              <div className="tabular mt-1 font-mono text-2xl text-ok-ink">{runningScore}%</div>
+              {/* Toned like the per-loop pills beside it, so 9% does not
+                  read as a success; the number carries the meaning. */}
+              <div
+                className={`tabular mt-1 font-mono text-2xl ${RUNNING_SCORE_TEXT[loopScoreTone(runningScore)]}`}
+              >
+                {runningScore}%
+              </div>
             </div>
           ) : (
             <div className="max-w-sm">
@@ -1684,7 +1708,7 @@ export function SongPlayer({
                 Per loop
               </span>
               {shownLoopScores.map((s, i) => (
-                <Pill key={i} tone={s >= 80 ? "ok" : s >= 50 ? "violet" : "mut"}>
+                <Pill key={i} tone={loopScoreTone(s)}>
                   {s}%
                 </Pill>
               ))}

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import SiteFooter from "./site-footer";
+import { CURRENT_RELEASE } from "@/lib/release";
 
 describe("the footer's hub columns", () => {
   const html = renderToStaticMarkup(<SiteFooter />);
@@ -43,5 +44,13 @@ describe("the footer's hub columns", () => {
     expect(html).toMatch(/href="\/singers#genres"[^>]*>\s*All genres/);
     const page = readFileSync(new URL("../app/singers/page.tsx", import.meta.url), "utf8");
     expect(page).toMatch(/<section id="genres"[^>]*scroll-mt-20[^>]*>\s*<h2[^>]*>Browse by genre<\/h2>/);
+  });
+});
+
+describe("the footer's changelog link", () => {
+  it("names the release /changelog leads with", () => {
+    const html = renderToStaticMarkup(<SiteFooter />);
+    const link = html.match(/<a[^>]*href="\/changelog"[^>]*>([^<]*(?:<!-- -->[^<]*)*)<\/a>/);
+    expect(link?.[1].replace(/<!-- -->/g, "").replace(/&#x27;|&apos;/g, "'")).toBe(`${CURRENT_RELEASE}: what we've changed`);
   });
 });

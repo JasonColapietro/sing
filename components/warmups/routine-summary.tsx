@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import Link from "next/link";
 import { ProCrescendoNudge } from "@/components/pro/gate";
 import { CappedAgainNote } from "@/components/practice/free-cap";
 import { MicAlert } from "@/components/mic-alert";
@@ -12,6 +13,10 @@ import { SITE_URL } from "@/lib/site";
 import { emitProResult } from "@/lib/pro-signal";
 import type { RoutineSummaryData } from "./routine-runner";
 import { routineMinutes, stepExercise, warmInStep } from "./routines";
+import { leanLine, pitchLean } from "./lib";
+
+/** Under this average a routine's result gets a coaching note, not only a score. */
+export const LOW_SCORE = 40;
 
 /**
  * One row per step. Steps before a `?step=` link's were not part of this run.
@@ -83,7 +88,7 @@ export function RoutineSummary({
   const { goalSec } = useDailyGoal();
   const goalDoneSec = useGoalDoneSec(progress);
 
-  const { sungCount, score, xp, achievements, weakestId } = useMemo(() => {
+  const { sungCount, score, xp, achievements, weakestId, lean } = useMemo(() => {
     // `!= null`, not `!== null`: an entry a resumed run never wrote must not
     // be read as a sung step (step-results.ts).
     const sung = steps.filter((s): s is NonNullable<typeof s> => s != null);
@@ -110,7 +115,15 @@ export function RoutineSummary({
       if (!weakest || s.avgScore < weakest.avgScore) weakest = s;
     }
 
-    return { sungCount: sung.length, score, xp, achievements, weakestId: weakest?.ex.id ?? null };
+    return {
+      sungCount: sung.length,
+      score,
+      xp,
+      achievements,
+      weakestId: weakest?.ex.id ?? null,
+      // The lean across every step's in-tune singing, when there is one.
+      lean: leanLine(pitchLean(sung.flatMap((s) => s.results))),
+    };
   }, [steps]);
 
   // A completed result: the one-time Pro moment listens for this. This screen
@@ -175,6 +188,36 @@ export function RoutineSummary({
           can&apos;t hear. Sing a little louder or closer to the mic, or raise
           your input level in your system sound settings, then press Play again.
         </p>
+      )}
+      {/* A low result says what it most likely means and what to do about
+          it, ahead of any offer: the singer decides here whether to come
+          back tomorrow. Not at the cap, where the ear room it points to is
+          closed until midnight too. */}
+      {!capped && score !== null && score < LOW_SCORE && (
+        <div className="mb-3 space-y-2 rounded-2xl bg-panel p-4 text-sm text-mut sm:p-5">
+          <p className="font-medium text-ink">What a low score usually means</p>
+          <p>
+            Most often the voice was on a different note from the guide, not
+            that it was badly sung. When an exercise starts, press Reference
+            and hum its first note until it matches, then sing.
+          </p>
+          <p>
+            If finding the note still feels like guessing, a couple of minutes
+            of{" "}
+            <Link
+              href="/ear-training"
+              className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+            >
+              Pitch match in ear training
+            </Link>{" "}
+            trains exactly that.
+          </p>
+          {lean && <p>{lean}</p>}
+        </div>
+      )}
+      {/* The lean on its own when the score needs no coaching note. */}
+      {lean && (capped || score === null || score >= LOW_SCORE) && (
+        <p className="mb-3 rounded-2xl bg-panel p-4 text-sm text-mut sm:p-5">{lean}</p>
       )}
       {/* The nudge is built from the site's paper tokens, and the results
           screen is dark — its quiet one-line variant would land at about

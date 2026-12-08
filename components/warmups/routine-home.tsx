@@ -201,6 +201,13 @@ export function lockedPackLabel(routine: Routine): string {
   return `${routine.name}: unlocks with Pro, ${PRO_PRICE_ONCE}`;
 }
 
+const UNLOCK_PRO_PACKS_MONTHLY = `Unlock the pro packs from ${formatPrice(PRICING.monthly.amount)}/month`;
+
+/** The packs' priced link: from the monthly price while it is on sale, else lifetime. */
+export function packsLabel(monthlyOpen: boolean): string {
+  return monthlyOpen ? UNLOCK_PRO_PACKS_MONTHLY : UNLOCK_PRO_PACKS;
+}
+
 /**
  * The one priced line above the pro packs, across the whole grid row. In the
  * server HTML for everyone and behind the pre-paint "not-pro" marker
@@ -208,6 +215,10 @@ export function lockedPackLabel(routine: Routine): string {
  * it and taking it away at hydration moves nothing.
  */
 function PacksAsk() {
+  // The monthly entry while its signups are open; the label it can swap to
+  // after hydration is reserved in place (ReservedLabel), so the swap moves
+  // nothing in this prerendered line.
+  const monthlyOpen = useMonthlySignupOpen(false);
   return (
     <NotPro as="p" className="col-span-full flex flex-wrap items-center gap-x-2 text-sm text-mut">
       <span>The {PRO_ROUTINES.length} packs below open with Pro.</span>
@@ -216,7 +227,7 @@ function PacksAsk() {
         prefetch={false}
         className="inline-flex min-h-11 items-center font-medium text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
-        {UNLOCK_PRO_PACKS}
+        <ReservedLabel label={packsLabel(monthlyOpen)} reserve={packsLabel(!monthlyOpen)} />
       </Link>
     </NotPro>
   );

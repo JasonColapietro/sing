@@ -1,4 +1,5 @@
 import { rangeTestHref } from "@/lib/site";
+import { CURRENT_RELEASE } from "@/lib/release";
 import Image from "next/image";
 import Link from "next/link";
 import { LinkButton } from "@/components/ui";
@@ -68,8 +69,9 @@ export function HeroSplit() {
           className="absolute left-4 top-6 inline-flex min-h-6 items-center whitespace-nowrap gap-1.5 rounded-full border border-violet/40 bg-panel/85 px-2.5 font-mono text-label tracking-[0.08em] text-violet-ink backdrop-blur-sm transition-colors hover:border-violet sm:left-6 sm:top-20"
         >
           {/* Real spaces around the hidden dot, so the link's accessible
-              name reads "v4.2 What's new", not "v4.2What's new". */}
-          v4.2{" "}
+              name reads "v4.3 What's new", not "v4.3What's new". The
+              version is the one /changelog leads with (lib/release.ts). */}
+          v{CURRENT_RELEASE}{" "}
           <span aria-hidden="true">·</span>{" "}
           What&apos;s new
         </Link>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CURRENT_RELEASE } from "@/lib/release";
 import {
   HUB_GENRES,
   VOICE_KINDS,
@@ -236,7 +237,7 @@ export default function SiteFooter() {
             <span>SUEDE SING</span>
             {/* The durable inbound link to /changelog. */}
             <Link href="/changelog" prefetch={false} className={navLinkClass}>
-              4.2: what we&apos;ve changed
+              {CURRENT_RELEASE}: what we&apos;ve changed
             </Link>
             {/* suedeai.org's policy and terms govern this site; plain anchors
                 to another origin. */}

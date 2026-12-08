@@ -8,6 +8,7 @@ import { freqToNote, type NoteInfo } from "./notes";
 import { getAudioContext } from "./context";
 import { MIC_ENDED_MESSAGE, openMic, watchMicEnd } from "./mic";
 import { getAudioPrefs, useAudioPrefs } from "./devices";
+import { createCentreTracker, resetCentreTracker, trackCentre, type CentredPitch } from "./centred-pitch";
 
 export interface PitchFrame {
   /** Median-smoothed frequency in Hz, or null when no confident voiced pitch. */
@@ -17,6 +18,14 @@ export interface PitchFrame {
   /** RMS input level 0..~0.5. Useful for meters and breath work. */
   volume: number;
   note: NoteInfo | null;
+  /**
+   * The note being held and its offset, averaged over the last
+   * CENTRE_WINDOW_MS on the same note (./centred-pitch), or null when
+   * unvoiced. For a verdict ("In tune", its colour, the cents number) that
+   * holds still through vibrato; the needle and trace stay on `freq`.
+   * Optional so a hand-built frame (tests, fixtures) need not carry one.
+   */
+  centre?: CentredPitch | null;
   /** performance.now() timestamp of the frame. */
   t: number;
 }
@@ -121,6 +130,8 @@ export function usePitch(opts?: {
   /** `analyse`, as the loop and a stream that opens later read it. */
   const analyseRef = useRef(analyse);
   const histRef = useRef<number[]>([]);
+  /** The rolling window behind each frame's `centre`. */
+  const centreRef = useRef(createCentreTracker());
   // Whether this hook is still on screen. `start` awaits a permission prompt
   // that a singer can leave open for as long as they like, so the component can
   // be gone by the time the stream arrives.
@@ -163,6 +174,7 @@ export function usePitch(opts?: {
     sourceRef.current?.disconnect();
     sourceRef.current = null;
     histRef.current = [];
+    resetCentreTracker(centreRef.current);
     latest.current = EMPTY_FRAME;
     setFrame(EMPTY_FRAME);
     listeningRef.current = false;
@@ -294,12 +306,14 @@ export function usePitch(opts?: {
         histRef.current = [];
       }
 
+      const t = performance.now();
       const next: PitchFrame = {
         freq,
         clarity: r?.clarity ?? 0,
         volume: rms,
         note: freq !== null ? freqToNote(freq) : null,
-        t: performance.now(),
+        centre: trackCentre(centreRef.current, t, freq),
+        t,
       };
       latest.current = next;
       setFrame(next);
@@ -336,6 +350,7 @@ export function usePitch(opts?: {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
       histRef.current = [];
+      resetCentreTracker(centreRef.current);
       latest.current = EMPTY_FRAME;
       return;
     }

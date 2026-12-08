@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 
 import ChangelogPage from "./page";
 import { PRICING, formatPrice } from "@/lib/pro-shared";
+import { CURRENT_RELEASE } from "@/lib/release";
 
 const html = renderToStaticMarkup(<ChangelogPage />);
 const text = html.replace(/<[^>]+>/g, "").replace(/&#x27;|&apos;/g, "'");
@@ -29,5 +30,12 @@ describe("/changelog", () => {
     expect(text).toContain(
       "Without a saved range, a song opens in the written key and is scored in either octave",
     );
+  });
+
+  it("leads with the release the hero chip and footer name", () => {
+    // The newest "Suede Sing X.Y." line in the log is the current release.
+    const lines = [...text.matchAll(/Suede Sing (\d+\.\d+)\./g)].map((m) => m[1]);
+    expect(lines[0]).toBe(CURRENT_RELEASE);
+    expect(text).toContain(`Suede Sing changelog: everything new in ${CURRENT_RELEASE}`);
   });
 });

@@ -5,6 +5,11 @@ import {
   isCheckoutPlan,
   isPlanOnSale,
   isProPlan,
+  getProFaq,
+  lifetimeMonthsEquivalent,
+  MONEY_BACK_DAYS,
+  MONEY_BACK_POLICY_URL,
+  PRO_FAQ,
   proHeadline,
   proHeadlineLong,
 } from "./pro-shared";
@@ -63,5 +68,38 @@ describe("Early Access headline", () => {
     expect(proHeadlineLong()).toBe(
       "Early Access: $79 once for lifetime access",
     );
+  });
+});
+
+describe("lifetimeMonthsEquivalent", () => {
+  const priced = (monthly: number, lifetime: number) => ({
+    monthly: { ...PRICING.monthly, amount: monthly },
+    lifetime: { ...PRICING.lifetime, amount: lifetime },
+  });
+
+  it("counts the months of monthly that cost more than lifetime: 16 x $4.99 = $79.84 > $79", () => {
+    expect(lifetimeMonthsEquivalent()).toBe(16);
+    expect(16 * 499).toBeGreaterThan(7900);
+    expect(15 * 499).toBeLessThan(7900);
+  });
+
+  it("gives no count when the prices divide exactly, where 'less than' would be false", () => {
+    expect(lifetimeMonthsEquivalent(priced(5, 80))).toBeNull();
+    expect(lifetimeMonthsEquivalent(priced(0, 79))).toBeNull();
+    expect(lifetimeMonthsEquivalent(priced(9.99, 79))).toBe(8);
+  });
+});
+
+describe("money-back FAQ", () => {
+  it("quotes Suede's published 90-day policy and sits in the FAQ whether or not monthly is open", () => {
+    expect(MONEY_BACK_DAYS).toBe(90);
+    expect(MONEY_BACK_POLICY_URL).toBe("https://suedeai.ai/terms#money-back-policy");
+    const refund = PRO_FAQ.find((item) => item.id === "refund");
+    expect(refund?.q).toBe("What if Pro isn't right for me?");
+    expect(refund?.a).toMatch(/^Suede offers a full refund within 90 days of your purchase, with no fees\./);
+    expect(refund?.a).not.toMatch(/no questions asked|guarantee/i);
+    for (const open of [true, false]) {
+      expect(getProFaq(open).find((item) => item.id === "refund")).toEqual(refund);
+    }
   });
 });

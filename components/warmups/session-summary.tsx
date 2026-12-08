@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useMemo } from "react";
-import Link from "next/link";
 import { ALL_EXERCISES, EXERCISES } from "./exercises";
 import { useIsPro } from "@/lib/pro";
 import { useProgress } from "@/lib/progress";
@@ -29,8 +28,13 @@ import { ShareableResult } from "@/components/songs/result-card";
 import { SITE_URL } from "@/lib/site";
 import { TOLERANCE_CENTS } from "./scoring";
 import { MODE_LABELS, useWarmupPrefs } from "./prefs";
-import { sungReps, type GuideHeard, type SessionSummaryData } from "./lib";
+import { leanLine, pitchLean, sungReps, type GuideHeard, type SessionSummaryData } from "./lib";
 import { CAPPED_REASON } from "@/components/practice/use-capped-start";
+import { CAP_BENEFIT, CAP_HEADING, CapActions } from "@/components/practice/free-cap";
+
+/** Why an endless walk ended itself at the cap (ExercisePlayer, capStopped). */
+export const CAP_STOPPED_LINE =
+  "The exercise stopped after the rep that used up today's free minutes, and every rep you sang is saved.";
 
 /**
  * The practice rooms' three-star scale (lib/stars.ts), the one the warmups
@@ -182,6 +186,8 @@ export function SessionSummary({
       weakest: weakNotes(tallies, { limit: 1 }).find((n) => n.accuracy < 100) ?? null,
       broke: ladderBreakAlongWalk(results, ex.ladder === "down"),
       roots: sung.map((r) => r.root),
+      // Which side of the notes the in-tune singing sat on, when it leans.
+      lean: leanLine(pitchLean(sung)),
     };
   }, [results, ex.ladder]);
 
@@ -311,7 +317,8 @@ export function SessionSummary({
               // average is under HELD_FLOOR with no relative fall returns null.
               // Saying the ladder held there would contradict the score right
               // above it. The score has no direction (it keeps absolute
-              // cents), so this names the average, never "under the note".
+              // cents), so this names the average; a lean, when there is
+              // one, is its own line below.
               <>
                 No single root came apart. Your average across the whole
                 ladder stayed under {HELD_FLOOR}% instead, so this one is worth
@@ -332,6 +339,7 @@ export function SessionSummary({
               </>
             )}
           </p>
+          {diagnosis.lean && <p className="mt-2 max-w-xl text-sm text-ink">{diagnosis.lean}</p>}
           <div className="mt-5">
             <Button
               variant="outline"
@@ -413,6 +421,29 @@ export function SessionSummary({
       </div>
       )}
 
+      {capped ? (
+        // The same ways forward as every room's cap wall (CapActions): the
+        // runs this summary would start are closed until midnight, so a
+        // disabled "Available tomorrow" was the loudest thing on the page.
+        <Card className="border-violet/40">
+          <SectionLabel>Free practice</SectionLabel>
+          <h3 className="mt-3 text-lg">{CAP_HEADING}</h3>
+          <p id={cappedId} className="mt-1.5 max-w-md text-sm text-mut">
+            {data.capStopped ? `${CAP_STOPPED_LINE} ` : ""}
+            {CAPPED_REASON}
+          </p>
+          <p className="mt-2 max-w-md text-sm text-mut">{CAP_BENEFIT}</p>
+          <CapActions className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" />
+          <div className="mt-3 flex flex-wrap gap-3 border-t border-line pt-3">
+            <Button variant="ghost" onClick={onLibrary}>
+              Back to library
+            </Button>
+            <LinkButton href="/analyze" variant="ghost">
+              See your tone
+            </LinkButton>
+          </div>
+        </Card>
+      ) : (
       <Card>
         {nextDaily ? (
           <>
@@ -445,22 +476,12 @@ export function SessionSummary({
         )}
         <div className="mt-5 flex flex-wrap gap-3">
           {nextDaily ? (
-            <Button
-              variant="violet"
-              onClick={() => onDaily?.(nextDaily)}
-              disabled={capped}
-              aria-describedby={capped ? cappedId : undefined}
-            >
-              {capped ? "Available tomorrow" : "Sing it"}
+            <Button variant="violet" onClick={() => onDaily?.(nextDaily)}>
+              Sing it
             </Button>
           ) : inPlan ? null : (
-            <Button
-              variant="violet"
-              onClick={() => onNext(nextEx.id)}
-              disabled={capped}
-              aria-describedby={capped ? cappedId : undefined}
-            >
-              {capped ? "Available tomorrow" : "Next exercise"}
+            <Button variant="violet" onClick={() => onNext(nextEx.id)}>
+              Next exercise
             </Button>
           )}
           <Button variant={inPlan && !nextDaily ? "violet" : "outline"} onClick={onLibrary}>
@@ -470,22 +491,8 @@ export function SessionSummary({
             See your tone
           </LinkButton>
         </div>
-        {capped && (
-          <p id={cappedId} className="mt-3 max-w-md text-sm text-mut">
-            {CAPPED_REASON}{" "}
-            {/* The same way out as every other room's cap note: the offer
-                names the limit the singer just reached. */}
-            <Link
-              href="/pro#buy"
-              prefetch={false}
-              className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
-            >
-              Pro has no daily limit
-            </Link>
-            .
-          </p>
-        )}
       </Card>
+      )}
     </div>
   );
 }

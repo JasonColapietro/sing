@@ -170,6 +170,15 @@ const PRODUCT_NAME = "Suede Pro";
  * scripts/stripe-setup.mjs. It names what Pro adds as benefits (every step of
  * the daily plan, not what free withholds) and sells no songbook, since every
  * song is free. scripts/stripe-setup.mjs brings a reused product up to date.
+ *
+ * Owner to-do (round 27 audit): this undersells /pro, which promises "two
+ * books plus three practice workbooks, all five PDFs to keep". A fix
+ * ("…two books and three workbooks, all five PDFs to keep, cloud sync.")
+ * goes here and in scripts/stripe-setup.mjs together, and only lands on the
+ * live Stripe product when the owner runs that script, so it is left as is
+ * until then. The purchase terms (lifetime, nothing renews, money-back
+ * policy, the Pro key) are on Stripe's page through custom_text in
+ * app/api/checkout/route.ts instead.
  */
 export const PRODUCT_DESCRIPTION =
   "The coach's full plan on top of the free vocal studio: every step of the adaptive daily plan, no daily limit on guided practice, per-note analytics, take pitch analysis, two books with PDFs, cloud sync.";

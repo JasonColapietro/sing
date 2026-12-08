@@ -184,6 +184,9 @@ interface OctaveTally {
   centsFrames: number[];
   centsTotal: number;
   frames: number;
+  /** In-tolerance seconds, and their time-weighted signed cents (RepResult.lean). */
+  leanSec: number;
+  leanCentsSec: number;
 }
 
 export function createRepScorer(
@@ -207,6 +210,8 @@ export function createRepScorer(
     centsFrames: segs.map(() => 0),
     centsTotal: 0,
     frames: 0,
+    leanSec: 0,
+    leanCentsSec: 0,
   }));
   let voiced = 0;
   let shown: OctaveTally | null = null;
@@ -256,6 +261,12 @@ export function createRepScorer(
         counted = true;
         t.centsTotal += Math.abs(cents);
         t.frames += 1;
+        // The direction, from in-tune frames only: a wrong note is a miss,
+        // not a lean.
+        if (inTune) {
+          t.leanSec += dt;
+          t.leanCentsSec += cents * dt;
+        }
         if (idx >= 0) {
           t.centsSum[idx] += Math.abs(cents);
           t.centsFrames[idx] += 1;
@@ -294,6 +305,7 @@ export function createRepScorer(
         score,
         avgCentsErr,
         skipped: false,
+        lean: { sec: b.leanSec, centsSec: b.leanCentsSec },
         notes: segs.flatMap((seg, i) => {
           const hitSec = credited(b, i);
           const centsSumSeg = b.centsSum[i] ?? 0;

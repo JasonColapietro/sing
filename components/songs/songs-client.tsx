@@ -470,6 +470,24 @@ export function SongsClient() {
           data={summary}
           take={take}
           onAgain={() => void startSongById(summary.song.id, true)}
+          // A trickiest note's "Loop this phrase": the last run's setup with
+          // the loop set to that note's line, as a rehearsal on Sing along
+          // (a listen pass would score nothing), straight into the count-in.
+          // Capped, the cap wall explains, as "Sing again" does.
+          onLoopPhrase={
+            setup && setup.songId === summary.song.id
+              ? (loop) => {
+                  if (cap.capped) {
+                    showCapWall();
+                    return;
+                  }
+                  setSetup({ ...setup, loop });
+                  setMode("rehearsal");
+                  setPass((p) => (p === "listen" ? "guided" : p));
+                  void startSong(summary.song, true, true);
+                }
+              : undefined
+          }
           againUnavailable={cap.capped ? CAPPED_REASON : undefined}
           // A run sung without a microphone ends on advice to turn it on, so
           // the summary carries the control. It starts the run the way "Sing

@@ -14,8 +14,17 @@ import { useEffect } from "react";
  * (inside the gutter) and 44px tall. Nothing else changes: opened, it is the
  * full switch with its labels; focused from the keyboard, the tab grows back
  * to its own width so its focus ring and glyph are plain; the agent view's
- * docked controls and every desktop placement are untouched. The tab keeps
- * the switch's own accessible name and title.
+ * docked controls are untouched. The tab keeps the switch's own accessible
+ * name and title.
+ *
+ * Wider than a phone the switch ships expanded at the bottom left (Light,
+ * Dark, AI agent and the info button), about 270px wide, and it sat over page
+ * text: the "Secure checkout by Stripe" line under /pro's buy buttons and the
+ * first characters of /learn's reading column. So it folds to the same tab
+ * there too, in its desktop place and size. The tab's own click handler
+ * opens it (it is not phone-only), a click outside or a pick folds it again,
+ * and while keyboard focus is on one of the options the options stay shown,
+ * because on desktop the switch keeps focus on the option it just picked.
  *
  * If the switch changes its markup the selectors match nothing and it is
  * drawn as it ships, so this can only ever be a no-op, never a breakage.
@@ -25,6 +34,15 @@ export const AGENT_VIEW_FIT_CSS =
   ".pill.left:not(.open):not(.docked){padding:0;gap:0}" +
   ".pill:not(.open):not(.docked) .tab{width:13px;height:44px;font-size:10px}" +
   ".pill:not(.open):not(.docked) .tab:focus-visible{width:28px}" +
+  "}" +
+  // Every width the rule above does not cover: the switch's own phone fold,
+  // applied in its desktop place.
+  "@media not all and (max-width:640px){" +
+  ".pill:not(.open):not(.docked) .seg,.pill:not(.open):not(.docked) .info{display:none}" +
+  // Shown open as well, as on phones, so the tab a keyboard user pressed
+  // keeps focus and can fold the switch again.
+  ".pill:not(.docked) .tab{display:flex}" +
+  ".pill:not(.open):not(.docked):has(.seg:focus-within) .seg{display:flex}" +
   "}";
 
 const MARK = "data-sing-fit";

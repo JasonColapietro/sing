@@ -97,6 +97,60 @@ export function ariaCurrentFor(
   return pathname === l.href ? "page" : "location";
 }
 
+/** A room in the phone menu: a header tab, plus one line on what it is. */
+type MenuRoom = (typeof LINKS)[number] & { blurb: string };
+
+/** A header tab with the phone menu's line under it. */
+function menuRoom(href: string, blurb: string, also?: string[]): MenuRoom {
+  const link = LINKS.find((l) => l.href === href)!;
+  return { ...link, ...(also ? { also } : {}), blurb };
+}
+
+/**
+ * The phone menu: the same rooms as the header tabs, with the same names, in
+ * three labelled groups, each with one line on what it is (the room rail's
+ * line where it has one, components/discover/room-rail.tsx). The header row
+ * has no room for any of that and stays as it is.
+ *
+ * Programs gets its own tile here: in the header it lives under Warmups, which
+ * left a returning singer's plan out of the menu altogether. So Warmups drops
+ * /programs from its `also`, and only the Programs tile is current there.
+ *
+ * "Your practice" comes last so Progress stays the sheet's last link, which
+ * the drawer's focus wrap in e2e/navigation.mjs relies on.
+ */
+export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
+  {
+    id: "practice",
+    label: "Practice",
+    rooms: [
+      menuRoom("/studio", "Live note, cents, and an eight-second trace."),
+      menuRoom("/range", "Your lowest and highest notes, plus a voice-type estimate."),
+      menuRoom("/warmups", "Warmup routines by length, scored while you sing.", []),
+      menuRoom("/songs", "Melodies that open fitted to your range once you have tested it."),
+      menuRoom("/ear-training", "Interval, pitch-matching, and melody games."),
+      menuRoom("/breath", "Timed breathing and sustain for steadier phrases."),
+    ],
+  },
+  {
+    id: "explore",
+    label: "Read and explore",
+    rooms: [
+      menuRoom("/learn", "Lessons, books, a glossary and singing guides."),
+      menuRoom("/singers", "Famous voices on one keyboard, with yours overlaid."),
+      menuRoom("/tools", "Metronome, keyboard, and a drone for reference."),
+    ],
+  },
+  {
+    id: "yours",
+    label: "Your practice",
+    rooms: [
+      { href: "/programs", label: "Programs", blurb: "Plans from one to twelve weeks, laid out day by day." },
+      menuRoom("/progress", "XP, streaks, and a coach that plans the next session."),
+    ],
+  },
+];
+
 function MenuIcon() {
   return (
     <svg

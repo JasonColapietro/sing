@@ -1,0 +1,196 @@
+import { describe, expect, it } from "vitest";
+import {
+  CENTRE_WINDOW_MS,
+  SILENCE_RESET_MS,
+  TENDENCY_MIN_MS,
+  addTendency,
+  createCentreTracker,
+  createTendency,
+  resetCentreTracker,
+  tendencyCents,
+  tendencyLine,
+  trackCentre,
+  type CentredPitch,
+} from "./centred-pitch";
+import { midiToFreq, tuneZone } from "./notes";
+
+const FPS = 60;
+const DT = 1000 / FPS;
+
+/** Hz for a note `midi` with a fixed offset and a sine vibrato, at time t (ms). */
+function voiceAt(midi: number, t: number, { offset = 0, depth = 0, rateHz = 5.5, phase = 0 } = {}) {
+  const cents = offset + depth * Math.sin(2 * Math.PI * rateHz * (t / 1000) + phase);
+  return midiToFreq(midi) * Math.pow(2, cents / 1200);
+}
+
+/** Run a held note through a fresh tracker, one frame per 60 fps tick. */
+function hold(
+  durationMs: number,
+  freqAt: (t: number) => number | null,
+  tracker = createCentreTracker(),
+  start = 1000,
+): Array<{ t: number; centre: CentredPitch | null; liveZone: string | null }> {
+  const out = [];
+  for (let t = start; t < start + durationMs; t += DT) {
+    const f = freqAt(t);
+    const centre = trackCentre(tracker, t, f);
+    out.push({ t, centre, liveZone: centre ? tuneZone(centre.live) : null });
+  }
+  return out;
+}
+
+function inTuneShare(frames: ReturnType<typeof hold>, after = CENTRE_WINDOW_MS) {
+  const start = frames[0].t;
+  const warm = frames.filter((f) => f.t - start >= after);
+  return warm.filter((f) => f.centre && tuneZone(f.centre.cents) === "in-tune").length / warm.length;
+}
+
+describe("centred pitch verdict", () => {
+  it("reads an in-tune note with ±35 cent, 5.5 Hz vibrato as in tune", () => {
+    for (const phase of [0, 1, 2, 3]) {
+      const frames = hold(6000, (t) => voiceAt(57, t, { depth: 35, phase }));
+      expect(inTuneShare(frames), `phase ${phase}`).toBeGreaterThanOrEqual(0.9);
+      // The per-frame offset, which the verdict used to be graded on, is out
+      // of the green zone for much of each cycle: the needle still moves.
+      const liveOut = frames.filter((f) => f.liveZone !== "in-tune").length / frames.length;
+      expect(liveOut).toBeGreaterThan(0.3);
+      // And it stays on the one note.
+      expect(new Set(frames.map((f) => f.centre?.label))).toEqual(new Set(["A3"]));
+    }
+  });
+
+  it("reads an operatic ±60 cent vibrato as in tune, on one note", () => {
+    for (const [phase, rateHz] of [[0, 5.5], [1.5, 5.5], [3, 5.5], [0, 4.5], [1, 7]]) {
+      const frames = hold(6000, (t) => voiceAt(69, t, { depth: 60, phase, rateHz }));
+      expect(inTuneShare(frames), `phase ${phase}, ${rateHz} Hz`).toBeGreaterThanOrEqual(0.9);
+      // The vibrato's peaks cross into G#4 and A#4 frame by frame; the
+      // centred note never does.
+      const after = frames.filter((f) => f.t - frames[0].t >= CENTRE_WINDOW_MS);
+      expect(new Set(after.map((f) => f.centre?.label))).toEqual(new Set(["A4"]));
+    }
+  });
+
+  it("reads a steady tone 30 cents flat as flat, never in tune", () => {
+    const frames = hold(4000, (t) => voiceAt(60, t, { offset: -30 }));
+    for (const f of frames) {
+      expect(f.centre?.cents).toBe(-30);
+      expect(tuneZone(f.centre!.cents)).toBe("close");
+      expect(f.centre!.cents).toBeLessThan(0);
+    }
+  });
+
+  it("still reads a vibrato centred 30 cents flat as flat", () => {
+    const frames = hold(6000, (t) => voiceAt(57, t, { offset: -30, depth: 35 }));
+    expect(inTuneShare(frames)).toBe(0);
+  });
+
+  it("starts over on a new note instead of averaging across it", () => {
+    const tracker = createCentreTracker();
+    hold(1000, (t) => voiceAt(57, t), tracker, 1000);
+    const next = hold(1000, (t) => voiceAt(59, t, { depth: 35 }), tracker, 2000);
+    // B3 within a tenth of a second or so, and from then on its window holds
+    // only B3: never a blend of A3 and B3.
+    const switched = next.findIndex((f) => f.centre?.label === "B3");
+    expect(next[switched].t - 2000).toBeLessThan(150);
+    for (const f of next.slice(switched)) expect(f.centre?.label).toBe("B3");
+    expect(next[switched].centre?.settled).toBe(false);
+    const settled = next.filter((f) => f.centre?.settled);
+    expect(settled.length).toBeGreaterThan(0);
+    for (const f of settled) expect(tuneZone(f.centre!.cents)).toBe("in-tune");
+  });
+
+  it("moves to the next semitone without naming a note in between", () => {
+    const tracker = createCentreTracker();
+    hold(1000, (t) => voiceAt(57, t, { depth: 35 }), tracker, 1000);
+    const next = hold(1000, (t) => voiceAt(58, t, { depth: 35 }), tracker, 2000);
+    const switched = next.findIndex((f) => f.centre?.label === "A#3");
+    expect(next[switched].t - 2000).toBeLessThan(200);
+    for (const f of next.slice(switched)) expect(f.centre?.label).toBe("A#3");
+  });
+
+  it("keeps a note sung 45 cents flat on that note, flat", () => {
+    const frames = hold(3000, (t) => voiceAt(60, t, { offset: -45, depth: 20 }));
+    for (const f of frames.filter((x) => x.centre?.settled)) {
+      expect(f.centre).toMatchObject({ label: "C4" });
+      expect(tuneZone(f.centre!.cents)).toBe("off");
+      expect(f.centre!.cents).toBeLessThan(-35);
+    }
+  });
+
+  it("holds through detector jitter on top of vibrato", () => {
+    let seed = 7;
+    const noise = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648 - 0.5) * 20;
+    const frames = hold(6000, (t) => voiceAt(57, t, { depth: 35, offset: noise() }));
+    expect(inTuneShare(frames)).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it("starts over after silence, but not on a dropped frame", () => {
+    const tracker = createCentreTracker();
+    hold(1000, (t) => voiceAt(57, t), tracker, 1000);
+    // One unvoiced frame mid-note keeps the window.
+    expect(trackCentre(tracker, 2000, null)).toBeNull();
+    expect(trackCentre(tracker, 2000 + DT, voiceAt(57, 0))?.settled).toBe(true);
+    // A breath longer than SILENCE_RESET_MS starts the next note fresh.
+    const back = 2000 + DT + SILENCE_RESET_MS + 50;
+    expect(trackCentre(tracker, back, voiceAt(57, 0))?.settled).toBe(false);
+  });
+
+  it("settles once the window has filled", () => {
+    const frames = hold(800, (t) => voiceAt(57, t));
+    const first = frames.findIndex((f) => f.centre?.settled);
+    expect(frames[first].t - frames[0].t).toBeGreaterThanOrEqual(CENTRE_WINDOW_MS);
+    expect(frames[first - 1].t - frames[0].t).toBeLessThan(CENTRE_WINDOW_MS);
+  });
+
+  it("reads the same frame twice without counting it twice", () => {
+    const tracker = createCentreTracker();
+    const a = trackCentre(tracker, 1000, voiceAt(57, 0, { offset: 10 }));
+    const b = trackCentre(tracker, 1000, voiceAt(57, 0, { offset: 40 }));
+    expect(b).toBe(a);
+    expect(tracker.samples).toHaveLength(1);
+    resetCentreTracker(tracker);
+    expect(tracker.samples).toHaveLength(0);
+    expect(trackCentre(tracker, 1000, voiceAt(57, 0, { offset: 40 }))?.cents).toBe(40);
+  });
+});
+
+describe("held-note tendency", () => {
+  function tendencyOf(freqAt: (t: number) => number | null, durationMs: number) {
+    const tendency = createTendency();
+    for (const f of hold(durationMs, freqAt)) addTendency(tendency, f.centre, DT);
+    return tendencyCents(tendency);
+  }
+
+  it("names a flat tendency on a note held 25 cents flat", () => {
+    const mean = tendencyOf((t) => voiceAt(60, t, { offset: -25, depth: 35 }), 4000);
+    expect(mean).not.toBeNull();
+    expect(tendencyLine(mean)).toBe(
+      "You sat about 25 cents under the note on average. Think slightly higher as you hold.",
+    );
+  });
+
+  it("names a sharp tendency the other way", () => {
+    expect(tendencyLine(18)).toBe(
+      "You sat about 20 cents over the note on average. Think slightly lower as you hold.",
+    );
+    expect(tendencyLine(-10)).toContain("about 10 cents under");
+  });
+
+  it("calls vibrato around the note centered", () => {
+    const mean = tendencyOf((t) => voiceAt(57, t, { depth: 60 }), 4000);
+    expect(Math.abs(mean!)).toBeLessThan(5);
+    expect(tendencyLine(mean)).toBe(
+      "Centered on the note: your held notes averaged within 10 cents of it.",
+    );
+  });
+
+  it("says nothing until enough has been held", () => {
+    const tendency = createTendency();
+    // Too short to settle, then not enough settled time.
+    for (const f of hold(CENTRE_WINDOW_MS + TENDENCY_MIN_MS - 200, (t) => voiceAt(60, t, { offset: -30 }))) {
+      addTendency(tendency, f.centre, DT);
+    }
+    expect(tendencyCents(tendency)).toBeNull();
+    expect(tendencyLine(null)).toBeNull();
+  });
+});
