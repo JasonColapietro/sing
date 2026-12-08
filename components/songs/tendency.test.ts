@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { SONGS, songBySlug } from "./data";
 import {
-  TENDENCY_MIN_FRAMES,
+  CENTRING_MAX_DT_SEC,
+  TENDENCY_MIN_SECONDS,
   addCentring,
   emptyCentring,
   hardestNotes,
@@ -14,9 +15,10 @@ import {
 } from "./lib";
 import type { Song } from "./types";
 
-function tallyOf(cents: number[]) {
+/** A tally of frames at a fixed rate (60 Hz unless given). */
+function tallyOf(cents: number[], hz = 60) {
   const t = emptyCentring();
-  for (const c of cents) addCentring(t, c);
+  for (const c of cents) addCentring(t, c, 1 / hz);
   return t;
 }
 
@@ -37,7 +39,7 @@ describe("the flat or sharp line on a song summary", () => {
 
   it("says nothing for a run centred within 10 cents", () => {
     expect(pitchTendencyLine(tallyOf(steady(-9)))).toBeNull();
-    expect(pitchTendencyCents(tallyOf(steady(-10)))).toBe(-10);
+    expect(pitchTendencyCents(tallyOf(steady(-10)))).toBeCloseTo(-10);
   });
 
   it("says nothing for vibrato that swings both ways around the note", () => {
@@ -49,8 +51,39 @@ describe("the flat or sharp line on a song summary", () => {
   });
 
   it("says nothing on too little singing, or on a run with no tally", () => {
-    expect(pitchTendencyLine(tallyOf(steady(-30, TENDENCY_MIN_FRAMES - 1)))).toBeNull();
+    expect(pitchTendencyLine(tallyOf(steady(-30, 60 * TENDENCY_MIN_SECONDS - 1)))).toBeNull();
     expect(pitchTendencyLine(undefined)).toBeNull();
+  });
+
+  it("reads seconds of singing, not frames, whatever the display rate", () => {
+    // A second and a third at 30 Hz is enough to read…
+    expect(pitchTendencyCents(tallyOf(steady(-30, 40), 30))).toBeCloseTo(-30);
+    // …and 100 frames at 120 Hz, under a second, is not.
+    expect(pitchTendencyCents(tallyOf(steady(-30, 100), 120))).toBeNull();
+    expect(pitchTendencyCents(tallyOf(steady(-30, 130), 120))).toBeCloseTo(-30);
+  });
+
+  it("weighs the sides by time, so a lean on long frames is not outvoted by short ones", () => {
+    // Half the frames sit 30 cents flat on long (100 ms) frames, half 20
+    // cents sharp on short (10 ms) ones: by frames an even wobble, by time
+    // the voice sat flat.
+    const t = emptyCentring();
+    for (let i = 0; i < 40; i++) {
+      addCentring(t, -30, 0.1);
+      addCentring(t, 20, 0.01);
+    }
+    expect(t.under / t.seconds).toBeGreaterThan(0.65);
+    expect(pitchTendencyCents(t)).toBeLessThan(-10);
+  });
+
+  it("caps one frame's time, so a stalled frame cannot fill the minimum alone", () => {
+    const t = emptyCentring();
+    addCentring(t, -30, 5);
+    expect(t.seconds).toBe(CENTRING_MAX_DT_SEC);
+    expect(pitchTendencyCents(t)).toBeNull();
+    // A frame with no time adds nothing.
+    addCentring(t, -30, 0);
+    expect(t.seconds).toBe(CENTRING_MAX_DT_SEC);
   });
 });
 

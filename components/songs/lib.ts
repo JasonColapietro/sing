@@ -563,41 +563,61 @@ export function phraseLoopRange(song: Song, noteIndex: number): LoopRange | null
 // frames only: a wrong note or an octave slip is not a tendency.
 // ---------------------------------------------------------------------------
 
-/** Signed cents of a run's in-tolerance frames, and which side each fell on. */
+/**
+ * Signed cents of a run's in-tolerance frames, weighted by the time each
+ * frame stood for, and how long the voice sat on each side. Weighted by time,
+ * not counted by frame, so a 120 Hz display does not read a second of singing
+ * as two, nor a 30 Hz one as half.
+ */
 export interface CentringTally {
+  /** Sum of cents × seconds. */
   signedSum: number;
-  frames: number;
+  /** In-tolerance seconds counted. */
+  seconds: number;
+  /** Seconds under the note. */
   under: number;
+  /** Seconds over the note. */
   over: number;
 }
 
 export function emptyCentring(): CentringTally {
-  return { signedSum: 0, frames: 0, under: 0, over: 0 };
+  return { signedSum: 0, seconds: 0, under: 0, over: 0 };
 }
 
-/** Add one in-tolerance frame. Mutates and returns the tally (it runs per frame). */
-export function addCentring(tally: CentringTally, cents: number): CentringTally {
-  tally.signedSum += cents;
-  tally.frames += 1;
-  if (cents < 0) tally.under += 1;
-  else if (cents > 0) tally.over += 1;
+/**
+ * Longest step, in seconds, one frame may add: the player's own frame cap,
+ * so a stall or a hidden tab cannot hand one frame a whole second.
+ */
+export const CENTRING_MAX_DT_SEC = 0.12;
+
+/**
+ * Add one in-tolerance frame that stood for `dtSec` seconds (capped at
+ * CENTRING_MAX_DT_SEC). Mutates and returns the tally (it runs per frame).
+ */
+export function addCentring(tally: CentringTally, cents: number, dtSec: number): CentringTally {
+  if (!(dtSec > 0) || !Number.isFinite(cents)) return tally;
+  const dt = Math.min(dtSec, CENTRING_MAX_DT_SEC);
+  tally.signedSum += cents * dt;
+  tally.seconds += dt;
+  if (cents < 0) tally.under += dt;
+  else if (cents > 0) tally.over += dt;
   return tally;
 }
 
 /** A mean offset smaller than this is centred enough to say nothing. */
 export const TENDENCY_MIN_CENTS = 10;
-/** Share of frames that must sit on the mean's side: a lean, not a wobble. */
+/** Share of the time that must sit on the mean's side: a lean, not a wobble. */
 export const TENDENCY_MIN_SIDE_SHARE = 0.65;
-/** Fewer in-tolerance frames than this (about a second) is too little to read. */
-export const TENDENCY_MIN_FRAMES = 60;
+/** Less in-tolerance singing than this, in seconds, is too little to read. */
+export const TENDENCY_MIN_SECONDS = 1;
 
 /** The run's mean signed offset in cents when it leans clearly one way, else null. */
 export function pitchTendencyCents(tally: CentringTally | undefined): number | null {
-  if (!tally || tally.frames < TENDENCY_MIN_FRAMES) return null;
-  const mean = tally.signedSum / tally.frames;
+  if (!tally || !(tally.seconds >= TENDENCY_MIN_SECONDS)) return null;
+  const mean = tally.signedSum / tally.seconds;
   if (Math.abs(mean) < TENDENCY_MIN_CENTS) return null;
   const side = mean < 0 ? tally.under : tally.over;
-  if (side / tally.frames < TENDENCY_MIN_SIDE_SHARE) return null;
+  if (side / tally.seconds < TENDENCY_MIN_SIDE_SHARE) return null;
   return mean;
 }
 

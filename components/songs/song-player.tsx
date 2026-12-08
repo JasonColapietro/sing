@@ -1020,7 +1020,7 @@ export function SongPlayer({
           centsSumRef.current[idx] = (centsSumRef.current[idx] ?? 0) + Math.abs(cents);
           centsFramesRef.current[idx] = (centsFramesRef.current[idx] ?? 0) + 1;
           if (Math.abs(cents) <= TOLERANCE_CENTS) {
-            addCentring(centringRef.current, cents);
+            addCentring(centringRef.current, cents, dt);
             hitSecRef.current[idx] = (hitSecRef.current[idx] ?? 0) + dt;
             const shift = scoredOctaveShift(
               midiFloat,

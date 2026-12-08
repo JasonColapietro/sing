@@ -263,11 +263,11 @@ describe("a song run the mic heard nothing of", () => {
   });
 
   it("says a run sat flat, by about how much, under the score", () => {
-    const centring = { signedSum: -30 * 200, frames: 200, under: 200, over: 0 };
+    const centring = { signedSum: -30 * 3, seconds: 3, under: 3, over: 0 };
     const html = render({ ...data(52), centring });
     expect(html).toContain("You sat about 30 cents under the notes on average. Think slightly higher.");
     // A centred run, and a run with no tally, say nothing about direction.
-    expect(render({ ...data(52), centring: { signedSum: 0, frames: 200, under: 100, over: 100 } })).not.toContain("You sat about");
+    expect(render({ ...data(52), centring: { signedSum: 0, seconds: 3, under: 1.5, over: 1.5 } })).not.toContain("You sat about");
     expect(render(data(52))).not.toContain("You sat about");
   });
 
