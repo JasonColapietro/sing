@@ -42,7 +42,7 @@ export function TraceFigure({ className }: { className?: string }) {
     <svg
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label="Example of the studio's pitch trace: over eight seconds a teal line wobbles, then settles inside the green target band at C4, ending twelve cents sharp. Sample data, not your voice."
+      aria-label="Example of a live pitch trace: over eight seconds a teal line wobbles, then settles inside the green target band at C4, ending twelve cents sharp. Sample data, not your voice."
       className={cn("block w-full", className)}
     >
       {LANES.map((y) => (
