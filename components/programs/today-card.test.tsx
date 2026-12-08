@@ -43,10 +43,15 @@ import { reconciledProgram } from "@/components/programs/active-program.testing"
 import { FREE_WEEKS, itemSteps, programById } from "@/lib/programs";
 import type { ProgramReading, ProgramToday } from "@/lib/programs";
 import { PRICING, formatPrice } from "@/lib/pro-shared";
+import * as signup from "@/components/pro/use-monthly-signup";
 
-/** The unlock button to the offer, priced; the `$` is escaped for the pattern. */
+/**
+ * The unlock button to the offer, priced; the `$` is escaped for the pattern.
+ * The label is a ReservedLabel (components/practice/free-cap.tsx): the
+ * lifetime price read, the monthly label it may become reserved beside it.
+ */
 const UNLOCK = new RegExp(
-  `<a[^>]*href="/pro#buy"[^>]*>Unlock with Pro: ${formatPrice(PRICING.lifetime.amount).replace("$", "\\$")} once</a>`,
+  `<a[^>]*href="/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock with Pro: ${formatPrice(PRICING.lifetime.amount).replace("$", "\\$")} once</span><span aria-hidden="true" data-reserve="Unlock with Pro, from ${formatPrice(PRICING.monthly.amount).replace("$", "\\$")}/month"`,
 );
 
 function active(
@@ -116,7 +121,9 @@ describe("the program entry card on a day that needs Pro", () => {
 
   /** The filled (violet) buttons and links in a card's markup, by their text. */
   const filled = (html: string) =>
-    [...html.matchAll(/<(?:a|button)\b[^>]*class="[^"]*\bbg-violet-ink\b[^"]*"[^>]*>(.*?)<\/(?:a|button)>/g)].map((m) => m[1]);
+    [...html.matchAll(/<(?:a|button)\b[^>]*class="[^"]*\bbg-violet-ink\b[^"]*"[^>]*>(.*?)<\/(?:a|button)>/g)].map((m) =>
+      m[1].replace(/<[^>]+>/g, ""),
+    );
 
   it("makes the priced unlock the one filled action, the calendar quiet", () => {
     plan.pro = false;
@@ -416,6 +423,13 @@ describe("the free plan's note on a day longer than five guided minutes", () => 
     expect(recovery).toContain("The free plan covers five guided minutes a day, and this day runs longer");
     // The cap line is a purchase ask, so it goes to the buy card and states the price.
     expect(recovery).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Pro<\/a> \(\$79 once\) removes the cap\.<\/p>/);
+    // While monthly signups are open the same line leads with the monthly price.
+    const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
+    try {
+      expect(note(rw.id, 0)).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Pro<\/a> \(from \$4\.99\/month\) removes the cap\.<\/p>/);
+    } finally {
+      open.mockRestore();
+    }
     expect(recovery).not.toContain("range test is always free");
     // Foundations' day 1 takes one, and still says it is free.
     const f = programById("foundations-2w")!;
