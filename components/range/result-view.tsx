@@ -592,9 +592,19 @@ export function ResultView({
   const songCopy = songCountCopy(counted);
 
   const famous = useMemo(() => {
-    const rows = rankFamousVoices(lowMidi, highMidi);
-    return { rows, best: rows[0] };
-  }, [lowMidi, highMidi]);
+    const ranked = rankFamousVoices(lowMidi, highMidi);
+    if (!narrow) return { rows: ranked, best: ranked[0], holdAll: false };
+    // Too narrow to say who is closest: a 9-semitone first test sits inside
+    // nearly every listed range, and the tie went to the narrowest one, so a
+    // probably female first test was headlined with Johnny Cash one card
+    // below "Too early to tell". The singers whose ranges hold all of it are
+    // listed low to high, with no one singled out.
+    const holding = ranked.filter((f) => f.lowMidi <= lowMidi && f.highMidi >= highMidi);
+    const rows = (holding.length > 0 ? holding : ranked)
+      .slice()
+      .sort((a, b) => a.lowMidi - b.lowMidi || a.highMidi - b.highMidi);
+    return { rows, best: null, holdAll: holding.length > 0 };
+  }, [lowMidi, highMidi, narrow]);
 
   // Axis for the famous comparison: octave-snapped around every listed range
   // (and the singer's own, in case it reaches beyond them).
@@ -950,19 +960,37 @@ export function ResultView({
       {/* Famous voices */}
       <Card>
         <SectionLabel>Famous company</SectionLabel>
-        <h2 className="mt-3 text-xl">
-          Closest reported range to yours:{" "}
-          <span className="text-violet-ink">{famous.best.name}</span>
-        </h2>
-        {/* The order is not the "N st" column: a much wider range can share
-            every note of yours and still sit below a closer one, and without
-            this line that reads as a sorting bug. */}
-        <p className="mt-2 max-w-2xl text-sm text-mut">
-          Ranked by the share of your two ranges&rsquo; combined span that
-          overlaps, so a much wider range can contain all of yours and still
-          rank lower. Reported ranges are approximate figures fans and
-          journalists commonly cite, not lab measurements.
-        </p>
+        {famous.best ? (
+          <>
+            <h2 className="mt-3 text-xl">
+              Closest reported range to yours:{" "}
+              <span className="text-violet-ink">{famous.best.name}</span>
+            </h2>
+            {/* The order is not the "N st" column: a much wider range can share
+                every note of yours and still sit below a closer one, and without
+                this line that reads as a sorting bug. */}
+            <p className="mt-2 max-w-2xl text-sm text-mut">
+              Ranked by the share of your two ranges&rsquo; combined span that
+              overlaps, so a much wider range can contain all of yours and still
+              rank lower. Reported ranges are approximate figures fans and
+              journalists commonly cite, not lab measurements.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="mt-3 text-xl">
+              {famous.holdAll
+                ? "Singers whose reported ranges hold all of yours"
+                : "Reported ranges beside yours"}
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-mut">
+              A first test this narrow fits inside many reported ranges, so no
+              one singer is closest yet. A wider test will narrow this down.
+              Listed from the lowest range up. Reported ranges are approximate
+              figures fans and journalists commonly cite, not lab measurements.
+            </p>
+          </>
+        )}
         <div className="mt-6 space-y-2">
           {famous.rows.map((f, i) => {
             const left = axisPct(f.lowMidi, FAME_LOW, FAME_HIGH);
@@ -972,7 +1000,7 @@ export function ResultView({
               1,
               axisPct(highMidi, FAME_LOW, FAME_HIGH) - uLeft,
             );
-            const isBest = i === 0;
+            const isBest = famous.best !== null && i === 0;
             return (
               <div key={f.name} className="flex items-center gap-3">
                 <Link

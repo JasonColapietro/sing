@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { describeOffset } from "./note-catcher";
 import {
-  LAST_SUNG_WINDOW_MS,
+  LAST_SUNG_LOOKBACK_MS,
+  STEADY_RUN_MIN_MS,
   lastSungFrom,
+  steadyRuns,
   pitchMatchLiveLine,
   pitchMatchMissMessage,
   pitchMatchNoteLabel,
@@ -98,10 +100,63 @@ describe("where a missed round ended", () => {
     expect(lastSungFrom(frames)).toEqual({ midi: A4, cents: 600 });
   });
 
-  it("holds only the last window of frames", () => {
+  it("holds only the lookback of frames", () => {
     const frames: SungFrame[] = [];
     sing(frames, 0, 3000, A4);
-    expect(frames[frames.length - 1].t - frames[0].t).toBeLessThanOrEqual(LAST_SUNG_WINDOW_MS);
-    expect(frames.length).toBeLessThanOrEqual(Math.ceil((LAST_SUNG_WINDOW_MS * 60) / 1000) + 1);
+    expect(frames[frames.length - 1].t - frames[0].t).toBeLessThanOrEqual(LAST_SUNG_LOOKBACK_MS);
+    expect(frames.length).toBeLessThanOrEqual(Math.ceil((LAST_SUNG_LOOKBACK_MS * 60) / 1000) + 1);
+  });
+
+  /** A slide at 60 Hz from one pitch to another over `ms`. */
+  function slide(frames: SungFrame[], from: number, ms: number, fromMidi: number, toMidi: number) {
+    for (let t = 0; t < ms; t += 1000 / 60) {
+      const midi = fromMidi + ((toMidi - fromMidi) * t) / ms;
+      recordSungFrame(frames, { t: from + t, midi, cents: Math.round((midi - D_SHARP_4) * 100) });
+    }
+  }
+
+  it("names the note held, not a sag as it was let go", () => {
+    // Three seconds held 3 semitones under, then a 240 ms sag to 6.2 under.
+    const frames: SungFrame[] = [];
+    sing(frames, 0, 3000, D_SHARP_4 - 3);
+    slide(frames, 3000, 240, D_SHARP_4 - 3, D_SHARP_4 - 6.2);
+    const last = lastSungFrom(frames);
+    expect(last).toEqual({ midi: D_SHARP_4 - 3, cents: -300 });
+    expect(pitchMatchMissMessage("D#", last, 50, true, 1.5)).toBe(
+      "You were around C, 3 semitones below. The note was D#: press Hear again, hum it, then slide up until the needle settles in the middle.",
+    );
+  });
+
+  it("says the note was found when a hold of half a second broke into a crack", () => {
+    // 1.2 s on the target, then 300 ms cracked a fifth up: long enough to be
+    // the latest steady stretch, but the round had found the note.
+    const frames: SungFrame[] = [];
+    sing(frames, 0, 1200, D_SHARP_4);
+    sing(frames, 1200, 300, D_SHARP_4 + 7);
+    const last = lastSungFrom(frames);
+    expect(last?.cents).toBe(700);
+    expect(pitchMatchMissMessage("D#", last, 50, true, 1.5, 1200)).toContain(
+      "You found D#, but the hold broke",
+    );
+    // Under half a second in the band is not a note found.
+    expect(pitchMatchMissMessage("D#", last, 50, true, 1.5, 400)).toContain("7 semitones above");
+  });
+
+  it("ignores a short crack after a wrong note", () => {
+    const frames: SungFrame[] = [];
+    sing(frames, 0, 3000, D_SHARP_4 - 3);
+    sing(frames, 3000, 150, D_SHARP_4 + 2);
+    expect(lastSungFrom(frames)).toEqual({ midi: D_SHARP_4 - 3, cents: -300 });
+  });
+
+  it("falls back to the last moment of singing when nothing was held steadily", () => {
+    // A glissando the whole way: no 250 ms stretch within 50 cents.
+    const frames: SungFrame[] = [];
+    slide(frames, 0, 1500, D_SHARP_4 - 6, D_SHARP_4 + 6);
+    expect(steadyRuns(frames).every((r) => r[r.length - 1].t - r[0].t < STEADY_RUN_MIN_MS)).toBe(true);
+    const last = lastSungFrom(frames)!;
+    // The median of the last 300 ms of a rise to +6 semitones.
+    expect(last.cents).toBeGreaterThan(450);
+    expect(last.cents).toBeLessThan(600);
   });
 });

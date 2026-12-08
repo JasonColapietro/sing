@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_PROGRESS, type ProgressState } from "@/lib/progress-shape";
 import { localDay } from "@/lib/progress";
 import { planDailyThree } from "@/lib/daily-three";
-import { EXERCISES, PRO_PACKS } from "./exercises";
+import { EXERCISES, PRO_PACKS, buildSegments } from "./exercises";
+import { createRepScorer } from "./scoring";
+import { targetMidiAt, type RepResult } from "./lib";
+import { midiToFreq } from "@/lib/audio/notes";
 import type { SessionSummaryData } from "./lib";
 
 const stored = vi.hoisted(() => ({ progress: null as ProgressState | null }));
@@ -37,6 +40,7 @@ import {
   SessionSummary,
   ladderBreakAlongWalk,
   offOnAverage,
+  offWithDirection,
 } from "./session-summary";
 
 const plan = planDailyThree({ sessions: [], day: "2026-09-03" });
@@ -367,5 +371,55 @@ describe("the lean line", () => {
   it("stays quiet for a small lean or too little singing to judge", () => {
     expect(render(data([rep(-15), rep(-15)]), { daily: false })).not.toContain("You sat about");
     expect(render(data([rep(-60, 1.5)]), { daily: false })).not.toContain("You sat about");
+  });
+});
+
+describe("a single warmup sung on a different note from the guide", () => {
+  /** Reps of `id` sung a steady `semis` off the guide, through the real scorer. */
+  function sungOff(id: string, semis: number, reps = 4): SessionSummaryData {
+    const ex = EXERCISES.find((e) => e.id === id)!;
+    const results: RepResult[] = [];
+    for (let k = 0; k < reps; k++) {
+      const root = 50 + k;
+      const { segs } = buildSegments(ex, root, 1);
+      const scorer = createRepScorer(segs);
+      for (const seg of segs) {
+        for (let t = seg.t0 + 1 / 120; t < seg.t0 + seg.dur; t += 1 / 60) {
+          scorer.feed(t, midiToFreq(targetMidiAt(segs, t)! + semis), 1 / 60);
+        }
+      }
+      results.push(scorer.result(root)!);
+    }
+    const avgScore = Math.round(results.reduce((a, r) => a + r.score, 0) / results.length);
+    return { ex, results, avgScore, best: results[0], xpGained: 20, newAchievements: [], mode: "sing-along" };
+  }
+
+  it("says the ladder sat away from the guide, which way, and coaches, instead of 'repeat slower'", () => {
+    const html = render(sungOff("five-note-scale", 4), { daily: false });
+    expect(html).toContain(
+      "No single root came apart: the whole ladder sat away from the guide, about 4 semitones high on average. That usually means the voice settled on a different note, not that it was badly sung.",
+    );
+    expect(html).not.toContain("repeating slower");
+    // The weakest note says its direction too.
+    expect(html).toMatch(/was the shakiest note in the session: [^<]*about 4 semitones high on average\./);
+    // The routine's low-score coaching, under the score card.
+    expect(html).toContain("What a low score usually means");
+    expect(html).toContain('href="/ear-training"');
+    expect(html.indexOf("What a low score usually means")).toBeLessThan(html.indexOf("What that means"));
+  });
+
+  it("keeps the coaching out at the cap, and off a good score", () => {
+    expect(render(sungOff("five-note-scale", 4), { daily: false, capped: true })).not.toContain(
+      "What a low score usually means",
+    );
+    expect(render(sungOff("five-note-scale", 0.1), { daily: false })).not.toContain(
+      "What a low score usually means",
+    );
+  });
+
+  it("words a direction like the live readout", () => {
+    expect(offWithDirection(-400.2)).toBe("about 4 semitones low on average");
+    expect(offWithDirection(120)).toBe("about 1 semitone high on average");
+    expect(offWithDirection(-35)).toBe("about 35 cents under on average");
   });
 });

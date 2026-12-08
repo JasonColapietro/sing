@@ -587,6 +587,26 @@ describe("range result for a narrow first test", () => {
     expect(html).not.toContain("can&#x27;t tell them apart");
   });
 
+  it("names no single closest singer from a narrow test", () => {
+    const html = render(53, 62);
+    const card = html.slice(html.indexOf(">Famous company<"));
+    expect(card).not.toContain("Closest reported range to yours");
+    expect(card).toContain("Singers whose reported ranges hold all of yours");
+    expect(card).toContain("A wider test will narrow this down.");
+    // Every listed singer's reported range holds F3–D4, low to high, and none
+    // is highlighted as the answer.
+    const rows = rankFamousVoices(53, 62).filter((f) => f.lowMidi <= 53 && f.highMidi >= 62);
+    expect(rows.length).toBeGreaterThan(1);
+    const order = rows
+      .slice()
+      .sort((a, b) => a.lowMidi - b.lowMidi || a.highMidi - b.highMidi)
+      .map((f) => card.indexOf(`>${f.name}<`));
+    expect(order.every((at) => at > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(card).not.toContain("bg-cool/50");
+    expect(card).not.toMatch(/text-violet-ink">Johnny Cash</);
+  });
+
   it("sends a narrow result with one close band to the whole library", () => {
     // E2–F3: only the bass band is close, and no female band holds E2.
     const html = render(40, 53);

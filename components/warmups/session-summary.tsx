@@ -28,7 +28,15 @@ import { ShareableResult } from "@/components/songs/result-card";
 import { SITE_URL } from "@/lib/site";
 import { TOLERANCE_CENTS } from "./scoring";
 import { MODE_LABELS, useWarmupPrefs } from "./prefs";
-import { leanLine, pitchLean, sungReps, type GuideHeard, type SessionSummaryData } from "./lib";
+import {
+  leanLine,
+  pitchLean,
+  sungReps,
+  type GuideHeard,
+  type RepResult,
+  type SessionSummaryData,
+} from "./lib";
+import { LOW_SCORE, LowScoreNote } from "./low-score-note";
 import { CAPPED_REASON } from "@/components/practice/use-capped-start";
 import { CAP_BENEFIT, CAP_HEADING, CapActions } from "@/components/practice/free-cap";
 
@@ -44,6 +52,50 @@ export function offOnAverage(cents: number): string {
   const st = Math.round(abs / 100);
   return `about ${st} ${st === 1 ? "semitone" : "semitones"} off on average`;
 }
+
+/**
+ * offOnAverage with a direction, from signed cents (negative is under the
+ * note): "about 4 semitones high on average", "about 40 cents under on
+ * average". Semitones say high or low as the live readout does.
+ */
+export function offWithDirection(signedCents: number): string {
+  const abs = Math.abs(signedCents);
+  if (Math.round(abs) < 100) {
+    return `about ${Math.round(abs)} cents ${signedCents < 0 ? "under" : "over"} on average`;
+  }
+  const st = Math.round(abs / 100);
+  return `about ${st} ${st === 1 ? "semitone" : "semitones"} ${signedCents < 0 ? "low" : "high"} on average`;
+}
+
+/**
+ * The mean signed cents of the sung reps' notes, all of them or those on
+ * `midi`, or null when unmeasured. Null too when the frames did not sit
+ * mostly on one side (under 60% of their absolute mean): a note that swung
+ * both ways has no direction worth naming.
+ */
+export function signedMeanCents(reps: readonly RepResult[], midi?: number): number | null {
+  let signed = 0;
+  let abs = 0;
+  let frames = 0;
+  for (const r of reps) {
+    for (const n of r.notes ?? []) {
+      if (midi !== undefined && n.midi !== midi) continue;
+      if (n.centsSignedSum === undefined || !n.centsFrames) continue;
+      signed += n.centsSignedSum;
+      abs += n.centsSum ?? 0;
+      frames += n.centsFrames;
+    }
+  }
+  if (frames === 0 || abs === 0) return null;
+  if (Math.abs(signed) < 0.6 * abs) return null;
+  return signed / frames;
+}
+
+/**
+ * The average miss, in cents, across the sung reps at which the whole ladder
+ * reads as sung on a different note rather than sung loosely: a semitone.
+ */
+export const AWAY_FROM_GUIDE_CENTS = 100;
 
 /** Why an endless walk ended itself at the cap (ExercisePlayer, capStopped). */
 export const CAP_STOPPED_LINE =
@@ -189,13 +241,21 @@ export function SessionSummary({
     const sung = sungReps(results);
     if (sung.length === 0) return null;
     const tallies = tallyFromScores(sung.flatMap((r) => r.notes ?? []));
+    const weakest = weakNotes(tallies, { limit: 1 }).find((n) => n.accuracy < 100) ?? null;
     return {
       sung,
       // Null when no single note got enough scored time to judge — a short
       // or heavily skipped session says nothing about any one note.
       // A note held for all of its scored time is not shaky, even if it
       // was the least steady of a clean session.
-      weakest: weakNotes(tallies, { limit: 1 }).find((n) => n.accuracy < 100) ?? null,
+      weakest,
+      // Which way the weakest note sat, when it sat one way.
+      weakestSigned: weakest ? signedMeanCents(sung, weakest.midi) : null,
+      // A whole ladder a semitone or more from the guide on average was
+      // sung on a different note, not sung slowly enough.
+      away:
+        sung.reduce((a, r) => a + r.avgCentsErr, 0) / sung.length >= AWAY_FROM_GUIDE_CENTS,
+      signed: signedMeanCents(sung),
       broke: ladderBreakAlongWalk(results, ex.ladder === "down"),
       roots: sung.map((r) => r.root),
       // Which side of the notes the in-tune singing sat on, when it leans.
@@ -310,6 +370,11 @@ export function SessionSummary({
         </div>
       </Card>
 
+      {/* A low score says what it most likely means and what to do about it,
+          as the routine results do, ahead of any offer. Not at the cap,
+          where the ear room it points to is closed until midnight too. */}
+      {!capped && diagnosis && avgScore < LOW_SCORE && <LowScoreNote />}
+
       {capped && (
         // Straight under the score, not after the whole page: why the
         // session ended (or why it cannot run again today), with the same
@@ -360,11 +425,24 @@ export function SessionSummary({
               // above it. The score has no direction (it keeps absolute
               // cents), so this names the average; a lean, when there is
               // one, is its own line below.
-              <>
-                No single root came apart. Your average across the whole
-                ladder stayed under {HELD_FLOOR}% instead, so this one is worth
-                repeating slower rather than chasing one note.
-              </>
+              diagnosis.away ? (
+                // Slowing down does not help a voice on another note: a
+                // steady 4 semitones above the guide used to be told to
+                // repeat the ladder slower.
+                <>
+                  No single root came apart: the whole ladder sat away from
+                  the guide
+                  {diagnosis.signed !== null ? `, ${offWithDirection(diagnosis.signed)}` : ""}.
+                  That usually means the voice settled on a different note,
+                  not that it was badly sung.
+                </>
+              ) : (
+                <>
+                  No single root came apart. Your average across the whole
+                  ladder stayed under {HELD_FLOOR}% instead, so this one is worth
+                  repeating slower rather than chasing one note.
+                </>
+              )
             )}
             {diagnosis.weakest && (
               <>
@@ -373,9 +451,11 @@ export function SessionSummary({
                 was the shakiest note in the session: within{" "}
                 {TOLERANCE_CENTS} cents of the target for{" "}
                 {diagnosis.weakest.accuracy}% of its scored time
-                {diagnosis.weakest.cents !== null
-                  ? `, ${offOnAverage(diagnosis.weakest.cents)}`
-                  : ""}
+                {diagnosis.weakestSigned !== null
+                  ? `, ${offWithDirection(diagnosis.weakestSigned)}`
+                  : diagnosis.weakest.cents !== null
+                    ? `, ${offOnAverage(diagnosis.weakest.cents)}`
+                    : ""}
                 .
               </>
             )}

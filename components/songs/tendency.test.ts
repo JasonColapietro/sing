@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import { SONGS, songBySlug } from "./data";
 import {
   CENTRING_MAX_DT_SEC,
+  LEAN_ONSET_MS,
+  LEAN_WINDOW_CENTS,
   TENDENCY_MIN_SECONDS,
   addCentring,
+  addLeanFrame,
   emptyCentring,
   hardestNotes,
   loopBoundaries,
@@ -14,6 +17,7 @@ import {
   songTotalBeats,
 } from "./lib";
 import type { Song } from "./types";
+import { createOffsetCentre } from "@/lib/audio/centred-pitch";
 
 /** A tally of frames at a fixed rate (60 Hz unless given). */
 function tallyOf(cents: number[], hz = 60) {
@@ -153,5 +157,45 @@ describe("running and per-loop score tone", () => {
     expect(loopScoreTone(79)).toBe("violet");
     expect(loopScoreTone(50)).toBe("violet");
     expect(loopScoreTone(9)).toBe("mut");
+  });
+});
+
+describe("the lean of a song sung with vibrato", () => {
+  /** Notes of `noteMs` each, frames at 60 Hz, `cents(t)` off the written note. */
+  function run(cents: (tMs: number) => number, notes = 12, noteMs = 800) {
+    const tally = emptyCentring();
+    const centre = createOffsetCentre();
+    for (let n = 0; n < notes; n++) {
+      for (let k = 0; k < (noteMs * 60) / 1000; k++) {
+        const t = n * noteMs + (k * 1000) / 60;
+        addLeanFrame(tally, centre, n, t, cents(t), 1 / 60);
+      }
+    }
+    return tally;
+  }
+  const vibrato = (offset: number, depth: number, hz = 5.5) => (t: number) =>
+    offset + depth * Math.sin(2 * Math.PI * hz * (t / 1000));
+
+  it("reads -15 cents with ±45 cents of vibrato as about 15 under, as the pitch meter does", () => {
+    const tally = run(vibrato(-15, 45));
+    expect(pitchTendencyLine(tally)).toBe(
+      "You sat about 15 cents under the notes on average. Think slightly higher.",
+    );
+  });
+
+  it("reads -20 with ±45 at its full size", () => {
+    expect(Math.round(pitchTendencyCents(run(vibrato(-20, 45)))!)).toBe(-20);
+  });
+
+  it("calls in-tune vibrato nothing", () => {
+    expect(pitchTendencyLine(run(vibrato(0, 60)))).toBeNull();
+  });
+
+  it("leaves out a wrong note and the scoop into each note", () => {
+    expect(run(() => -(LEAN_WINDOW_CENTS + 50)).seconds).toBe(0);
+    // A scoop from 90 under for the first 100 ms of each note, then on it.
+    const scoop = run((t) => (t % 800 < 100 ? -90 : 0));
+    expect(Math.abs(pitchTendencyCents(scoop) ?? 0)).toBeLessThan(1);
+    expect(LEAN_ONSET_MS).toBeGreaterThan(100);
   });
 });

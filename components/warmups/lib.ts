@@ -74,6 +74,14 @@ export function playGuide(
   return { segs, totalSec };
 }
 
+/**
+ * One note's scoring in a rep: the Pro analytics' NoteScore, plus the signed
+ * sum of its frames' cents (negative is under the note), so the summary can
+ * say which way a note sat ("about 4 semitones high"). In-session only:
+ * tallyFromScores keeps the unsigned fields, so nothing stored changes shape.
+ */
+export type RepNoteScore = NoteScore & { centsSignedSum?: number };
+
 export interface RepResult {
   root: number;
   score: number;
@@ -83,12 +91,12 @@ export interface RepResult {
    * Per-note scoring for the Pro analytics. A glide segment contributes to
    * both of its endpoints, since the singer had to land each one.
    */
-  notes?: NoteScore[];
+  notes?: RepNoteScore[];
   /**
-   * Which side of the notes the voice sat on, from the in-tolerance frames
-   * only (a wrong note says nothing about a lean): seconds of in-tune singing
-   * and the time-weighted sum of their signed cents (negative is under the
-   * note). The score keeps absolute cents; this is the direction it drops.
+   * Which side of the notes the voice sat on, from held (not glide) notes
+   * sung within LEAN_WINDOW_CENTS past the onset grace (a wrong note says
+   * nothing about a lean): seconds of that singing and the time-weighted sum
+   * of their signed cents (negative is under the note). The score keeps absolute cents; this is the direction it drops.
    * In-session only: the logged session keeps the per-note tally, so nothing
    * stored (contracts/suede-progress.json) changes shape.
    */
@@ -114,7 +122,7 @@ export function repAvgScore(results: RepResult[]): number {
   return Math.round(sung.reduce((a, r) => a + r.score, 0) / sung.length);
 }
 
-/** Seconds of in-tune singing a lean needs before it is named. */
+/** Seconds of held-note singing a lean needs before it is named. */
 export const LEAN_MIN_SEC = 4;
 /** The smallest average lean worth a word, in cents. */
 export const LEAN_MIN_CENTS = 10;

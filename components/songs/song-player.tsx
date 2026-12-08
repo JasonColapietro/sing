@@ -15,6 +15,7 @@ import { freqToMidiFloat } from "@/lib/audio/notes";
 import { playTone, clickAt, createToneGroup, type ToneGroup } from "@/lib/audio/synth";
 import { audioNow, getAudioContext } from "@/lib/audio/context";
 import { liveLags } from "@/lib/audio/latency";
+import { createOffsetCentre } from "@/lib/audio/centred-pitch";
 import { logSession, type VocalRange } from "@/lib/progress";
 import { tallyFromScores } from "@/lib/analytics";
 import { Button, Card, Pill, ProgressBar, SectionLabel } from "@/components/ui";
@@ -51,7 +52,7 @@ import {
   createPendingRequest,
   defaultOctaveAgnostic,
   emptyTally,
-  addCentring,
+  addLeanFrame,
   emptyCentring,
   loopScoreTone,
   type CentringTally,
@@ -410,6 +411,8 @@ export function SongPlayer({
   const centsFramesRef = useRef<number[]>([]);
   /** Signed cents of the run's in-tolerance frames, for the summary's flat or sharp line. */
   const centringRef = useRef<CentringTally>(emptyCentring());
+  /** The vibrato-averaged offset on the note being sung, for the lean's side. */
+  const leanCentreRef = useRef(createOffsetCentre());
   /**
    * Why a scored run hears nothing, said while it runs: the shared too-quiet
    * and no-sound hints (components/range/pitch-meter-hint), on the song rule
@@ -1060,8 +1063,17 @@ export function SongPlayer({
             : foldedCents(midiFloat, target, false);
           centsSumRef.current[idx] = (centsSumRef.current[idx] ?? 0) + Math.abs(cents);
           centsFramesRef.current[idx] = (centsFramesRef.current[idx] ?? 0) + 1;
+          // The lean reads a wider window than the score, past each note's
+          // onset, with its side taken from the vibrato's centre.
+          addLeanFrame(
+            centringRef.current,
+            leanCentreRef.current,
+            idx,
+            awakeSecRef.current * 1000,
+            cents,
+            dt,
+          );
           if (Math.abs(cents) <= TOLERANCE_CENTS) {
-            addCentring(centringRef.current, cents, dt);
             hitSecRef.current[idx] = (hitSecRef.current[idx] ?? 0) + dt;
             const shift = scoredOctaveShift(
               midiFloat,
@@ -1185,6 +1197,7 @@ export function SongPlayer({
     centsSumRef.current = notes.map(() => 0);
     centsFramesRef.current = notes.map(() => 0);
     centringRef.current = emptyCentring();
+    leanCentreRef.current = createOffsetCentre();
     inputHintRef.current = freshInputHint();
     inputHintShownRef.current = null;
     setInputHint(null);

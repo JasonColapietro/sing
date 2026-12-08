@@ -15,6 +15,7 @@ import { frameDelta, isFrameFresh } from "@/lib/audio/frame-clock";
 import { audioNow, getAudioContext } from "@/lib/audio/context";
 import { clickAt, createToneGroup, type ToneGroup } from "@/lib/audio/synth";
 import { liveLags } from "@/lib/audio/latency";
+import { createOffsetCentre, trackOffset, type OffsetCentre } from "@/lib/audio/centred-pitch";
 import { logSession, type VocalRange, type WarmupMode } from "@/lib/progress";
 import { tallyFromScores } from "@/lib/analytics";
 import { createPracticeClock } from "@/lib/practice-clock";
@@ -44,6 +45,7 @@ import {
   mergeGuide,
   playGuide,
   repAvgScore,
+  segmentIndexAt,
   sungReps,
   targetMidiAt,
   traceGuide,
@@ -121,6 +123,34 @@ export function walkCapReached(leftSec: number, lastScoredActiveMs: number | nul
   if (!Number.isFinite(leftSec)) return false;
   if (lastScoredActiveMs === null) return false;
   return practicedDurationSec(0, lastScoredActiveMs) >= leftSec;
+}
+
+/**
+ * How long, in ms, a note has to be sung before the live readout gives it a
+ * number: the scoop into a note is not where the voice is.
+ */
+export const READOUT_SETTLE_MS = 150;
+
+/**
+ * The live readout's cents for one frame: the offset from the guide's note
+ * (`referenceMidi`, referenceMidiAt) averaged over the last CENTRE_WINDOW_MS
+ * on this note (lib/audio/centred-pitch trackOffset), as the pitch meter
+ * and /studio read a voice, so an in-tune vibrato reads near 0 instead of
+ * swinging from -20 to +43 every cycle. `key` names the note (rep and
+ * segment) and starts the window over when it changes, as does a gap in the
+ * voice. Null, read as a dash, between notes, when unvoiced, and for the
+ * first READOUT_SETTLE_MS of each note.
+ */
+export function centredReadoutCents(
+  centre: OffsetCentre,
+  key: string,
+  tMs: number,
+  sungMidi: number | null,
+  referenceMidi: number | null,
+): number | null {
+  const off = sungMidi !== null && referenceMidi !== null ? (sungMidi - referenceMidi) * 100 : null;
+  const c = trackOffset(centre, key, tMs, off);
+  return c && c.sungMs >= READOUT_SETTLE_MS ? Math.round(c.cents) : null;
 }
 
 /**
@@ -303,6 +333,9 @@ export function ExercisePlayer({
   const [hitSec, setHitSec] = useState<number[]>([]);
   const [trace, setTrace] = useState<TracePoint[]>([]);
   const [liveMidiFloat, setLiveMidiFloat] = useState<number | null>(null);
+  /** The live readout's centred cents (centredReadoutCents), null for a dash. */
+  const [currentCents, setCurrentCents] = useState<number | null>(null);
+  const readoutCentreRef = useRef(createOffsetCentre());
   // Which count-in beat is sounding, 1-based; 0 outside the lead stage. The
   // wait before a scored window used to be silent and invisible, which is what
   // made it feel arbitrary — now it is drawn as beats filling.
@@ -634,6 +667,20 @@ export function ExercisePlayer({
         }
         setCursorSec(drawSec);
         setLiveMidiFloat(midiFloat);
+        // Measured the way the scorer measures it: a glide against its ramp
+        // window, not one instant of the ramp, so an eased siren that scores
+        // well does not read hundreds of cents off on the way. Between two
+        // notes there is no reference, and the readout says so: the live
+        // pitch measured against itself used to read 0, "perfect", there.
+        setCurrentCents(
+          centredReadoutCents(
+            readoutCentreRef.current,
+            `${repIndexRef.current}:${segmentIndexAt(segsRef.current, drawSec)}`,
+            nowPerf,
+            midiFloat,
+            midiFloat !== null ? referenceMidiAt(segsRef.current, drawSec, midiFloat) : null,
+          ),
+        );
         scorer.feed(
           elapsed - plan.singAt - scoreLag,
           scorable && frame.freq !== null ? frame.freq : null,
@@ -651,9 +698,11 @@ export function ExercisePlayer({
       } else if (stageNow === "teach") {
         setCursorSec(Math.min(patternSec, Math.max(0, elapsed - outputLag)));
         setLiveMidiFloat(null);
+        setCurrentCents(null);
       } else {
         setCursorSec(null);
         setLiveMidiFloat(null);
+        setCurrentCents(null);
         // The beat that is sounding now, from the same arithmetic clickTimes
         // schedules with, so the dots and the clicks cannot drift apart.
         const beatLen = leadSec(noteDurRef.current) / COUNT_IN_CLICKS;
@@ -791,19 +840,6 @@ export function ExercisePlayer({
   }
 
   const singing = stage === "sing";
-  // Measured the way the scorer measures it: a glide against its ramp window,
-  // not one instant of the ramp, so an eased siren that scores well does not
-  // read hundreds of cents off on the way.
-  // Between two notes there is no reference, and the readout says so: the
-  // live pitch measured against itself used to read 0, "perfect", there.
-  const referenceMidi =
-    singing && liveMidiFloat !== null
-      ? referenceMidiAt(segs, Math.min(cursorSec ?? 0, totalSec), liveMidiFloat)
-      : null;
-  const currentCents =
-    referenceMidi !== null && liveMidiFloat !== null
-      ? Math.round((liveMidiFloat - referenceMidi) * 100)
-      : null;
 
   // Everything both views read, derived once. The session view is a different
   // room, not a different exercise: it must never compute a rep count, a
