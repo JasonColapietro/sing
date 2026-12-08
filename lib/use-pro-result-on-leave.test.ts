@@ -157,3 +157,20 @@ describe("where the page-style results use it", () => {
     }
   });
 });
+
+describe("leaveIntoRun when the start fails", () => {
+  it("clears the mark when the start rejects or throws", async () => {
+    const { leaveIntoRun } = await import("./use-pro-result-on-leave");
+    const rejected = { current: false };
+    leaveIntoRun(rejected, () => Promise.reject(new Error("mic")));
+    expect(rejected.current).toBe(true);
+    for (let i = 0; i < 3; i++) await Promise.resolve();
+    expect(rejected.current).toBe(false);
+    const threw = { current: false };
+    leaveIntoRun(threw, () => {
+      throw new Error("boom");
+    });
+    for (let i = 0; i < 3; i++) await Promise.resolve();
+    expect(threw.current).toBe(false);
+  });
+});

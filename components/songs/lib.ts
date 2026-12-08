@@ -974,6 +974,8 @@ export interface SessionSummaryData {
 
 /** Why a rehearsal ended itself at the cap (SongPlayer, capStopped). */
 export const SONG_CAP_STOPPED_LINE = `The song stopped at the end of that loop because it used today's ${FREE_DAILY_MINUTES} free minutes. Everything you sang up to there is saved.`;
+/** The same stop after a listen pass, where nothing was sung. */
+export const SONG_CAP_STOPPED_LISTEN_LINE = `The song stopped at the end of that loop because it used today's ${FREE_DAILY_MINUTES} free minutes. Your practice time is saved.`;
 
 /**
  * Whether a rehearsal has used up today's free minutes, asked as a loop

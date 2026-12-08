@@ -20,6 +20,7 @@ import {
   JUDGMENTS,
   PASS_LABEL,
   SONG_CAP_STOPPED_LINE,
+  SONG_CAP_STOPPED_LISTEN_LINE,
   formatTempoPct,
   isSessionOfSong,
   phraseLoopRange,
@@ -351,7 +352,9 @@ export function SessionSummary({
         {/* Why the run ended without End practice: the cap wall under this
             card says what is still open. */}
         {data.capStopped && (
-          <p className="mt-4 max-w-md text-sm text-ink">{SONG_CAP_STOPPED_LINE}</p>
+          <p className="mt-4 max-w-md text-sm text-ink">
+            {listenMode ? SONG_CAP_STOPPED_LISTEN_LINE : SONG_CAP_STOPPED_LINE}
+          </p>
         )}
 
         {scored && perLoopScores.length > 0 && (

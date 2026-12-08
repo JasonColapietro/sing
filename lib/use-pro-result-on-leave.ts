@@ -63,7 +63,21 @@ export function leaveIntoRun(
   start: () => void | Promise<boolean>,
 ): void {
   intoRun.current = true;
-  void Promise.resolve(start()).then((started) => {
-    if (started !== true) intoRun.current = false;
-  });
+  // A start that throws, or whose promise rejects, did not start a run: both
+  // clear the mark, and neither is left unhandled.
+  let pending: void | Promise<boolean>;
+  try {
+    pending = start();
+  } catch {
+    intoRun.current = false;
+    return;
+  }
+  void Promise.resolve(pending).then(
+    (started) => {
+      if (started !== true) intoRun.current = false;
+    },
+    () => {
+      intoRun.current = false;
+    },
+  );
 }
