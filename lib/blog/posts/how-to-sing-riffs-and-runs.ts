@@ -331,8 +331,8 @@ export const howToSingRiffsAndRuns: BlogPost = {
     },
   ],
   cta: {
-    href: "/studio",
-    label: "Check your runs in the studio",
-    pitch: "Sing a run slowly and watch the live cents readout and pitch trace show whether every note lands.",
+    href: "/warmups?routine=agility",
+    label: "Start the Agility and runs warmup",
+    pitch: "Staccato, fast five-note runs and a pentatonic riff shape, each note scored as you sing.",
   },
 };

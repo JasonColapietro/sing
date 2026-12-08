@@ -96,7 +96,10 @@ describe("money-back FAQ", () => {
     expect(MONEY_BACK_POLICY_URL).toBe("https://suedeai.ai/terms#money-back-policy");
     const refund = PRO_FAQ.find((item) => item.id === "refund");
     expect(refund?.q).toBe("What if Pro isn't right for me?");
-    expect(refund?.a).toMatch(/^Suede offers a full refund within 90 days of purchase, with no fees\./);
+    expect(refund?.a).toMatch(/^Suede offers a full refund within 90 days of purchase, with no return fees\./);
+    // A subscriber's paid months are refundable under the same policy
+    // (suedeai.org/refund-policy), which the monthly Stripe page also names.
+    expect(refund?.a).toContain("its paid months fall under the same 90-day policy");
     expect(refund?.a).not.toMatch(/no questions asked|guarantee/i);
     for (const open of [true, false]) {
       expect(getProFaq(open).find((item) => item.id === "refund")).toEqual(refund);

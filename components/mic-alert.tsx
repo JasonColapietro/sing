@@ -1,11 +1,39 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { MIC_BLOCKED_ACTION, isMicBlocked, reloadAfterAllowing } from "@/lib/audio/mic-blocked";
+// A cycle (components/ui.tsx imports MicAlert from here), and a safe one: both
+// modules only read the other's exports while rendering, never at load.
+import { Button } from "@/components/ui";
 
 // The blocked state's words and action, for the gates that render this alert:
 // once the browser remembers a Block, their "Try again" should become
 // MIC_BLOCKED_ACTION and call reloadAfterAllowing (lib/audio/mic-blocked.ts).
 export { MIC_BLOCKED_ACTION, MIC_BLOCKED_MESSAGE, isMicBlocked, reloadAfterAllowing } from "@/lib/audio/mic-blocked";
+
+/**
+ * "Reload after allowing", for a start button that is not a mic gate: the
+ * range test's "Start free range test", the warmups "Start here" card. Shown
+ * beside that button only while the error is the blocked state, and as an
+ * outline so the start button stays the primary: a dismissed prompt can still
+ * ask again from it, but a remembered Block only clears on a fresh page.
+ */
+export function MicBlockedReload({
+  error,
+  size = "lg",
+  className,
+}: {
+  error: string | null | undefined;
+  size?: "md" | "lg";
+  className?: string;
+}) {
+  if (!isMicBlocked(error)) return null;
+  return (
+    <Button variant="outline" size={size} className={className} onClick={() => reloadAfterAllowing()}>
+      {MIC_BLOCKED_ACTION}
+    </Button>
+  );
+}
 
 /** Gap left between the message and the top of the phone tab bar. */
 const TAB_BAR_CLEARANCE = 8;

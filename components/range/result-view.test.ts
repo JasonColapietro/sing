@@ -346,8 +346,21 @@ describe("famous-voice comparison", () => {
     );
     expect(html).toContain("Closest reported range to yours:");
     expect(html).not.toContain("overlaps most with");
-    // The (Nst) column is overlap, not the sort key, so the order is explained.
+    // The "N st" column is overlap, not the sort key, so the order is explained.
     expect(html).toContain("combined span that");
+  });
+
+  it("shows overlap as semitones shared, never a count that reads as a place", () => {
+    const html = renderToStaticMarkup(
+      createElement(ResultView, { lowMidi: 48, highMidi: 72, onRetake: () => {} }),
+    );
+    // "(31st)" read as 31st place.
+    expect(html).not.toMatch(/\(\d+st\)/);
+    expect(html).not.toMatch(/\d(st|nd|rd|th)\b/);
+    const counts = [...html.matchAll(/<span aria-hidden="true">(\d+) st<span class="hidden sm:inline"> shared<\/span><\/span><span class="sr-only">(\d+) semitones shared<\/span>/g)];
+    expect(counts.length).toBeGreaterThan(0);
+    for (const m of counts) expect(m[1]).toBe(m[2]);
+    expect(html).toContain("st = semitones shared with your range");
   });
 });
 

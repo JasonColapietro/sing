@@ -294,8 +294,8 @@ export const howToFindYourMixedVoice: BlogPost = {
     { href: "https://studio.suedeai.ai", label: "Suede Studio", blurb: "Generate backing tracks with stems in your key to practice mix in songs." },
   ],
   cta: {
-    href: "/studio",
-    label: "Practice your mix in the studio",
-    pitch: "Slide through your break and watch the live pitch trace show where the voice flips, so you can smooth it out.",
+    href: "/programs?program=mix-4w",
+    label: "Start Mix in 4 weeks (week 1 free)",
+    pitch: "Carry one sound across your break from both sides, a few minutes a day, with a range test at each end.",
   },
 };

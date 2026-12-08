@@ -336,6 +336,18 @@ const LOG: Array<{
   entries: Array<{ day: string; note: string }>;
 }> = [
   {
+    month: "December 2026",
+    entries: [
+      {
+        // The signup window is MONTHLY_SIGNUP_START..END in lib/pro-shared.ts;
+        // page.test.tsx checks this note's last day against it. A dated log
+        // line, so it stays true as history after the window closes.
+        day: "2",
+        note: `Monthly Pro is open for new signups again: ${formatPrice(PRICING.monthly.amount)} a month, for signups through December 31, 2026 (Eastern time). Lifetime access is unchanged at ${formatPrice(PRICING.lifetime.amount)} once.`,
+      },
+    ],
+  },
+  {
     month: "November 2026",
     entries: [{ day: "10", note: `Suede Sing ${CURRENT_RELEASE}.` }],
   },

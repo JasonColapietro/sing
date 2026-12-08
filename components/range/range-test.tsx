@@ -20,7 +20,7 @@ import {
   SectionLabel,
 } from "@/components/ui";
 import { ProWhisper } from "@/components/pro/gate";
-import { MicAlert } from "@/components/mic-alert";
+import { MicAlert, MicBlockedReload } from "@/components/mic-alert";
 import { FigureFrame, RangeFigure } from "@/components/figures";
 import { AudioSetup } from "@/components/audio/audio-setup";
 import { focusIfDropped } from "@/lib/audio/mic-focus";
@@ -420,6 +420,9 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
   const introAlert = error ? (
     <MicAlert message={error} className="mt-4 max-w-md text-sm text-rec" />
   ) : null;
+  // With no saved card on screen, its button cannot have been the one pressed.
+  const introFromStart =
+    micFrom === "intro" || savedRange.lowMidi === undefined || savedRange.highMidi === undefined;
   const wrap = (children: React.ReactNode) =>
     embedded ? (
       <div>
@@ -474,9 +477,12 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
                         ` · tested ${new Date(savedRange.testedAt).toLocaleDateString()}`}
                     </p>
                   </div>
-                  <Button variant="violet" onClick={() => beginFrom("saved")}>
-                    Retake test
-                  </Button>
+                  <div className="flex flex-wrap gap-3">
+                    <Button variant="violet" onClick={() => beginFrom("saved")}>
+                      Retake test
+                    </Button>
+                    {micFrom === "saved" && <MicBlockedReload error={error} size="md" />}
+                  </div>
                 </div>
                 {micFrom === "saved" && introAlert}
                 <div className="mt-5">
@@ -518,17 +524,15 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
                 {recoveryNote}
               </p>
             )}
-            <div className="mt-5">
+            <div className="mt-5 flex flex-wrap gap-3">
               <Button variant="rec" size="lg" onClick={() => beginFrom("intro")}>
                 Start free range test
               </Button>
+              {/* Start can re-ask after a dismissed prompt; a remembered
+                  Block only clears on a fresh page. */}
+              {introFromStart && <MicBlockedReload error={error} />}
             </div>
-            {/* With no saved card on screen, its button cannot have been the
-                one pressed. */}
-            {(micFrom === "intro" ||
-              savedRange.lowMidi === undefined ||
-              savedRange.highMidi === undefined) &&
-              introAlert}
+            {introFromStart && introAlert}
             {/* The result shape, under the start button and any mic error so
                 both stay on a 375x667 phone's first screen after a #start
                 link, as on the pitch meter. The saved card above already

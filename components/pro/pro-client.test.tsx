@@ -19,13 +19,14 @@ import {
   checkEndingPlan,
   confirmFailureMessage,
   mailtoRecipient,
+  PHONE_LEDE,
   offersLifetimeBeforeLapse,
   ProClient,
   readCheckoutLanding,
   WelcomePanel,
 } from "./pro-client";
 import { NETWORK_ERROR_MESSAGE, ProApiError } from "@/lib/pro";
-import { PRO_FAQ } from "@/lib/pro-shared";
+import { getProFaq, PRO_FAQ } from "@/lib/pro-shared";
 import { SUPPORT_EMAIL } from "@/lib/organization";
 import { PRO_PACKS_HREF } from "@/lib/pro-inventory";
 import { ROUTE_KEYWORDS } from "@/lib/keywords";
@@ -69,6 +70,37 @@ describe("Pro purchase choices", () => {
     expect(html).toContain("Monthly and lifetime Pro both include The Measured Voice and The Voice Atlas.");
     expect(html).toContain('id="monthly"');
     expect(html).not.toMatch(/sold out|signups are closed|annual plan/i);
+  });
+
+  it("says the holiday deadline in the hero and the buy card, and ends on the money-back policy", () => {
+    const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />).replaceAll("&#x27;", "'");
+    const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    // Was four times: hero, buy card, the price answer and the final band.
+    expect(text.match(/monthly signups end December 31, 2026/g)).toHaveLength(2);
+    expect(getProFaq(true).find((item) => item.id === "price")!.a).toContain("through December 31, 2026");
+    const final = html.slice(html.lastIndexOf("The studio costs nothing."));
+    expect(final).not.toContain("December");
+    expect(final).toMatch(
+      /Monthly renews until you cancel<span[^>]*>·<\/span><a href="https:\/\/suedeai\.ai\/terms#money-back-policy"[^>]*>90-day money-back policy<\/a><span[^>]*>·<\/span><a[^>]*href="\/studio"/,
+    );
+  });
+
+  it("says what Pro is before the price on a phone", () => {
+    const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />).replaceAll("&#x27;", "'");
+    expect(PHONE_LEDE).toBe(
+      "Pro removes the 5-minute daily limit on guided practice, lays out the coach's full daily plan, and adds two books and three workbooks to keep.",
+    );
+    const lede = html.indexOf(`<p class="mt-4 max-w-xl text-base text-mut sm:hidden">${PHONE_LEDE}</p>`);
+    expect(lede).toBeGreaterThan(-1);
+    // Ahead of the hero's first price button in the phone's order (the
+    // paragraph after it is order-2, so it drops below the buttons).
+    expect(lede).toBeLessThan(html.indexOf("Subscribe for $4.99/month"));
+    // Every clause is one /pro already makes.
+    const included = PRO_FAQ.find((item) => item.id === "included")!.a;
+    expect(included).toContain("the coach's full daily plan");
+    expect(included).toContain("three practice workbooks");
+    expect(included).toContain("All five PDFs are yours to keep");
+    expect(included).toContain("unlimited guided practice");
   });
 
   it.each(["monthly", "annual", "lifetime"] as const)("never sells a second subscription to a %s member", (plan) => {
@@ -408,7 +440,10 @@ describe("restoring Pro on a new browser", () => {
 
   it("escapes the stored email so it can only ever be one recipient", () => {
     expect(mailtoRecipient("singer@example.com")).toBe("singer@example.com");
-    expect(mailtoRecipient("a+b@example.com")).toBe("a%2Bb@example.com");
+    // "+" stays literal (RFC 6068): an app that leaves %2B undecoded would
+    // send a plus-addressed key to "a%2Bb@…".
+    expect(mailtoRecipient("a+b@example.com")).toBe("a+b@example.com");
+    expect(mailtoRecipient("jane+sing@x.com")).toBe("jane+sing@x.com");
     expect(mailtoRecipient("x@evil.com?cc=y@z.com")).toBe("x%40evil.com%3Fcc%3Dy@z.com");
     expect(mailtoRecipient("a@b.com,c@d.com")).toBe("a%40b.com%2Cc@d.com");
     expect(mailtoRecipient(null)).toBe("");
@@ -459,6 +494,21 @@ describe("restoring Pro on a new browser", () => {
     expect(html).toMatch(/href="#library"[^>]*>Download books and workbooks/);
     expect(html).toMatch(/href="\/book"[^>]*>Read The Measured Voice/);
     expect(html).toMatch(/href="\/atlas"[^>]*>Read The Voice Atlas/);
+  });
+
+  it("gives the key's Copy and Email controls full-size tap targets and announces the copy", () => {
+    const html = renderToStaticMarkup(
+      <WelcomePanel how="purchase" proKey="suede-pro_test" email="singer@example.com" periodEnd={null} />,
+    );
+    const copy = html.match(/<button[^>]*>Copy<\/button>/)?.[0] ?? "";
+    const email = html.match(/<a[^>]*href="mailto:[^"]*"[^>]*>Email it to myself<\/a>/)?.[0] ?? "";
+    for (const control of [copy, email]) {
+      expect(control).toContain("min-h-11");
+      expect(control).toContain("text-sm");
+      expect(control).not.toContain("text-[10px]");
+    }
+    // A polite live region beside the key, empty until a copy succeeds.
+    expect(html).toMatch(/<span role="status" aria-live="polite" class="sr-only"><\/span>/);
   });
 
   it("puts a new buyer's key and its save line above the next-step buttons", () => {
@@ -532,7 +582,7 @@ describe("Pro sales copy on the page", () => {
     expect(html).toMatch(/<a[^>]*href="\/studio"[^>]*>or keep practicing free<\/a>/);
     expect(html).not.toContain(">Back to the studio</a>\n");
     expect(html.match(/>Keep practicing free</g)).toHaveLength(1);
-    expect(html).toMatch(/One payment<span[^>]*>·<\/span>Never renews<span[^>]*>·<\/span><a[^>]*href="\/studio"[^>]*>Back to the studio<\/a>/);
+    expect(html).toMatch(/One payment<span[^>]*>·<\/span>Never renews<span[^>]*>·<\/span><a href="https:\/\/suedeai\.ai\/terms#money-back-policy"[^>]*>90-day money-back policy<\/a><span[^>]*>·<\/span><a[^>]*href="\/studio"[^>]*>Back to the studio<\/a>/);
   });
 
   it("answers four purchase questions under the buy card in the FAQ's own words, closed until asked", () => {
@@ -568,19 +618,24 @@ describe("Pro sales copy on the page", () => {
     expect(html).not.toMatch(/guarantee|no questions asked/i);
   });
 
-  it("links Suede's 90-day money-back policy beside the lifetime button", () => {
+  it("links Suede's 90-day money-back policy beside the lifetime button, in the readable sentence", () => {
     const html = renderToStaticMarkup(<ProClient />).replaceAll("&#x27;", "'");
-    const line = html.slice(html.indexOf("Secure checkout by Stripe"), html.indexOf("Already have Pro? Restore access"));
-    expect(line).toMatch(
-      /<a href="https:\/\/suedeai\.ai\/terms#money-back-policy"[^>]*>90-day money-back policy<\/a>/,
+    // Not in the 10px mono line with the Stripe and restore links, where it
+    // broke between "90-day" and "money-back" and ran into the restore link.
+    const mono = html.slice(html.indexOf("Secure checkout by Stripe"), html.indexOf("Already have Pro? Restore access"));
+    expect(mono).not.toContain("money-back");
+    expect(html).toMatch(
+      /Recordings never leave your device\. Not right for you\? Suede's <a href="https:\/\/suedeai\.ai\/terms#money-back-policy"[^>]*whitespace-nowrap[^>]*>90-day money-back policy<\/a> gives a full refund\./,
     );
     const refund = PRO_FAQ.find((item) => item.id === "refund")!;
     expect(refund.a).toBe(
-      `Suede offers a full refund within 90 days of purchase, with no fees. Email ${SUPPORT_EMAIL} with your purchase details, such as your Stripe receipt. A refunded lifetime purchase ends Pro access, and a monthly plan can be cancelled any time. The free studio stays yours either way.`,
+      `Suede offers a full refund within 90 days of purchase, with no return fees. Email ${SUPPORT_EMAIL} with your purchase details, such as your Stripe receipt. A refunded lifetime purchase ends Pro access. A monthly plan can be cancelled any time, and its paid months fall under the same 90-day policy. The free studio stays yours either way.`,
     );
     // A pass holder buys lifetime from the same controls, and sees it too.
     proState.current = state({ active: true, plan: "monthly", status: "trialing", subscriptionId: "sub_pass" });
-    expect(renderToStaticMarkup(<ProClient />)).toContain(">90-day money-back policy</a>");
+    expect(renderToStaticMarkup(<ProClient />).replaceAll("&#x27;", "'")).toMatch(
+      /Not right for you\? Suede's <a[^>]*>90-day money-back policy<\/a> gives a full refund\./,
+    );
   });
 
   it("weighs $79 against the monthly plan only while monthly signups are open", () => {

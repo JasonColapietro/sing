@@ -33,7 +33,8 @@ import {
 import { AccountBackupControls } from "./account-backup-sync";
 import { FreeOnly, ProInlineNudge } from "@/components/pro/gate";
 import { streakChipState } from "@/components/nav";
-import { LockedPanel, ProChip, PRO_BUY_HREF, PRO_PRICE_ONCE } from "@/components/pro/ui";
+import { goProNudge, LockedPanel, ProChip, PRO_BUY_HREF } from "@/components/pro/ui";
+import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
 import { ProSlot, ProSlotProvider, useProSlot } from "@/components/pro/slot";
 import { useDailyGoal, useGoalDoneSec } from "@/components/practice/learn-home";
 import { useActiveProgram } from "@/components/programs/use-program";
@@ -162,13 +163,13 @@ export function DashboardSkeleton() {
         Loading your progress…
       </p>
       <div className="space-y-10" aria-hidden="true">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {["Level", "Streak", "Today", "Sessions"].map((label) => (
             <Card key={label}>
               <SectionLabel>{label}</SectionLabel>
-              <Bar className="mt-3 h-8 w-24" />
+              <Bar className="mt-3 h-8 w-full max-w-24" />
               <Bar className="mt-3 h-2 w-full" />
-              <Bar className="mt-2 h-3 w-32" />
+              <Bar className="mt-2 h-3 w-full max-w-32" />
             </Card>
           ))}
         </div>
@@ -260,10 +261,12 @@ export function HeaderRow({
   // lifetime figure that can go down.
   const atCap = sessionCount >= MAX_SESSIONS;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    // Two across from the smallest phone: stacked one per row, the four cards
+    // filled most of a phone screen on their own.
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <Card>
         <SectionLabel>Level</SectionLabel>
-        <div className="mt-3 flex items-baseline gap-2">
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
           <span className="text-3xl text-violet-ink">{lvl.level}</span>
           <span className="text-mut">{lvl.title}</span>
         </div>
@@ -324,7 +327,8 @@ export function HeaderRow({
       </Card>
 
       <Card>
-        <div className="grid grid-cols-2 gap-3">
+        {/* Stacked in a half-width phone card, where two text-2xl values side by side overflow. */}
+        <div className="grid gap-3 sm:grid-cols-2">
           <Stat
             label="Sessions"
             value={atCap ? `${MAX_SESSIONS}+` : sessionCount.toLocaleString()}
@@ -726,13 +730,14 @@ const SYNC_GIVES = "Pro syncs progress across devices automatically";
  */
 function SyncAsk() {
   const holds = useProSlot(1);
+  const monthlyOpen = useMonthlySignupOpen(false);
   if (holds) return <ProInlineNudge>{SYNC_GIVES}</ProInlineNudge>;
   return (
     <FreeOnly>
       <p className="text-xs text-mut">
         {SYNC_GIVES}.{" "}
         <Link href={PRO_BUY_HREF} prefetch={false} className="text-violet-ink underline underline-offset-4">
-          {`Go Pro: ${PRO_PRICE_ONCE}`}
+          {goProNudge(monthlyOpen)}
         </Link>
       </p>
     </FreeOnly>
@@ -926,14 +931,20 @@ export function ProgressClient() {
         {/* A program started before anything was logged (the one-tap Start
             on /programs) is the plan the singer chose: it leads the empty
             page, ahead of the generic starts, as it does on /warmups. */}
-        {isFresh && activeProgram && !programPaywalled && <ProgramEntryCard active={activeProgram} />}
+        {/* A running program leads the page for everyone, fresh or not: it is
+            the plan the singer chose, and "Open today's plan" is what a
+            returning singer came for. Under the week's numbers and the four
+            stat cards it sat about two phone screens down. */}
+        {activeProgram && !programPaywalled && <ProgramEntryCard active={activeProgram} />}
         {isFresh && <FreshStart programRunning={activeProgram !== null && !programPaywalled} />}
 
         {!isFresh && (
           <Card>
             <SectionLabel>This week so far</SectionLabel>
             <p className="mt-2 text-sm text-mut">Since Monday, compared with the full previous week. Up to three stars per scored session.</p>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-3">
+            {/* Three across at every width: each value is a few characters,
+                and stacked they pushed the page's plan down a phone screen. */}
+            <dl className="mt-4 grid grid-cols-3 gap-3 sm:gap-4">
               {([
                 ["Stars earned", String(weekly.thisWeek.stars), String(weekly.lastWeek.stars)],
                 ["Sessions", String(weekly.thisWeek.sessions), String(weekly.lastWeek.sessions)],
@@ -969,11 +980,9 @@ export function ProgressClient() {
           <AccountSavePrompt when={!isFresh} className="mt-4" />
         </section>
 
-        {/* Today's plan right after the numbers, not six phone screens down
-            under the charts: the running program first, since it is the plan
-            the singer chose, then the coached session. */}
-        {!isFresh && activeProgram && !programPaywalled && <ProgramEntryCard active={activeProgram} />}
-
+        {/* The coached session right after the numbers, not six phone
+            screens down under the charts (the running program, when there
+            is one, already leads the page). */}
         {/* A fresh record's plan is FreshStart's three starts, so the coach waits for the first session. */}
         {!isFresh && (
         <section aria-label="Today's coached session">

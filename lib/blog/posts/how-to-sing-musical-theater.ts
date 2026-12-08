@@ -106,7 +106,7 @@ The idea behind this is [vocal dose](/glossary#vocal-dose): the total amount of 
 
 ::infographic stamina
 
-Two habits matter most. First, warm up before every session and cool down after it, using a routine like [Morning reset](/warmups?routine=morning) to start and the [cool-down routine](/warmups?routine=cooldown) to finish. Second, never stack two heavy belting days in a row. The [belt prep warmup](/warmups?routine=belt-prep) is meant for belt days only.
+Two habits matter most. First, warm up before every session and cool down after it, using a routine like [Morning reset](/warmups?routine=morning) to start and the [cool-down routine](/warmups?routine=cooldown) to finish. Second, never stack two heavy belting days in a row. The [Belt prep pack in Suede Pro](/warmups?routine=belt-prep) is meant for belt days only.
 
 ## Drills for each quality
 

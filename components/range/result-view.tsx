@@ -954,7 +954,7 @@ export function ResultView({
           Closest reported range to yours:{" "}
           <span className="text-violet-ink">{famous.best.name}</span>
         </h2>
-        {/* The order is not the (Nst) column: a much wider range can share
+        {/* The order is not the "N st" column: a much wider range can share
             every note of yours and still sit below a closer one, and without
             this line that reads as a sorting bug. */}
         <p className="mt-2 max-w-2xl text-sm text-mut">
@@ -994,13 +994,18 @@ export function ResultView({
                 </div>
                 {/* The note range is dropped on phones: with it, the bar
                     between the name and the label was about 37px wide.
-                    What is left there, "(24st)", needs no more than w-11. */}
-                <span className="tabular w-11 shrink-0 font-mono text-[11px] text-dim sm:w-24">
+                    What is left there, "24 st", needs no more than w-11.
+                    The count is spaced and, from sm up, says "shared":
+                    "(31st)" read as a ranking, 31st place. */}
+                <span className="tabular w-11 shrink-0 whitespace-nowrap font-mono text-[11px] text-dim sm:w-40">
                   <span className="hidden sm:inline">
                     {midiToLabel(f.lowMidi)}–{midiToLabel(f.highMidi)}{" "}
                   </span>
                   <span className={isBest ? "text-violet-ink" : ""}>
-                    ({f.overlap}st)
+                    <span aria-hidden="true">
+                      {f.overlap} st<span className="hidden sm:inline"> shared</span>
+                    </span>
+                    <span className="sr-only">{f.overlap} semitones shared</span>
                   </span>
                 </span>
               </div>
@@ -1008,7 +1013,7 @@ export function ResultView({
           })}
         </div>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-          Violet = your range · st = semitones of overlap
+          Violet = your range · st = semitones shared with your range
         </p>
         <div className="mt-4">
           <Link

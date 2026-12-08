@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { Fragment, useEffect, useState, type MouseEvent } from "react";
 import { Button, Card, PageShell, Pill, SectionLabel } from "@/components/ui";
-import { ProChip } from "@/components/pro/ui";
+import { ProChip, ProPriceLabel } from "@/components/pro/ui";
 import { useIsPro } from "@/lib/pro";
-import { PRICING, formatPrice } from "@/lib/pro-shared";
 import { localDay } from "@/lib/progress";
 import {
   FREE_WEEKS,
@@ -27,8 +26,6 @@ import { prepaintMarker, useHydrated } from "@/components/prepaint";
 
 /** Where a "needs Pro" link goes: the offer itself, as the day card's unlock button does. */
 const PRO_BUY_HREF = "/pro#buy";
-/** "$79 once", beside each mention of Pro that asks for it; read, never typed. */
-const PRO_PRICE_ONCE = `${formatPrice(PRICING.lifetime.amount)} once`;
 
 function minutesLabel(p: Program): string {
   const { min, max } = programMinutesRange(p);
@@ -361,15 +358,20 @@ function ProgramDetail({
               {freeLabel().replace(/^w/, "W")} is free.
             </span>{" "}
             It uses only free exercises, and each day&apos;s guided practice fits the free plan&apos;s five minutes. Day{" "}
-            {FREE_WEEKS * 7 + 1} onward needs <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link> ({PRO_PRICE_ONCE}).
+            {FREE_WEEKS * 7 + 1} onward needs <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link>{" "}
+            {/* The price ends the sentence, and the one it may become after
+                hydration (the monthly entry while its signups are open) is
+                reserved in place, so this prerendered note does not reflow. */}
+            <ProPriceLabel before="(" after=")." />
           </p>
         )}
         {freeWeeks !== null && (
           <p className="mt-4 max-w-2xl text-sm text-mut" {...prepaintMarker(hydrated, { plan: "not-pro" })}>
             <span className="font-medium text-ink">On the free plan.</span> Its days run longer than
             the five guided minutes a day, so each spreads over a few calendar days and the whole
-            program takes about {freeWeeks} weeks. <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link>{" "}
-            ({PRO_PRICE_ONCE}) removes the cap{hasRangeTest(program) ? "; the range test is always free" : ""}.
+            program takes about {freeWeeks} weeks{hasRangeTest(program) ? "; the range test is always free" : ""}.{" "}
+            <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link> removes the cap{" "}
+            <ProPriceLabel before="(" after=")." />
           </p>
         )}
         <div className="mt-5 flex flex-wrap items-center gap-2">

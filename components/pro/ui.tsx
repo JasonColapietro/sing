@@ -1,6 +1,30 @@
 import type { ReactNode } from "react";
 import { LinkButton } from "@/components/ui";
-import { formatPrice, PRICING } from "@/lib/pro-shared";
+import {
+  ASK_GO_PRO,
+  ASK_READ_EVERY_CHAPTER,
+  ASK_UNLOCK_LIBRARY,
+  ASK_UNLOCK_PRO_PACKS,
+  ASK_UNLOCK_PRO_SONGBOOK,
+  ASK_UNLOCK_WITH_PRO,
+  proAsk,
+} from "./price";
+import { ProAskLabel, ProTerms } from "./price-label";
+
+export {
+  ASK_GO_PRO,
+  ASK_READ_EVERY_CHAPTER,
+  ASK_UNLOCK_LIBRARY,
+  ASK_UNLOCK_PRO_PACKS,
+  ASK_UNLOCK_PRO_SONGBOOK,
+  ASK_UNLOCK_WITH_PRO,
+  PRO_PRICE_MONTHLY,
+  PRO_PRICE_ONCE,
+  goProNudge,
+  proAsk,
+  proPrice,
+} from "./price";
+export { ProAskLabel, ProPriceLabel, ProTerms, useProAsk, useProPrice } from "./price-label";
 
 /**
  * Shared Pro visual language: gold console-tape labels, one quiet gold
@@ -54,14 +78,17 @@ export function LockGlyph({ size = 13 }: { size?: number }) {
 export function UpgradeCard({
   title,
   body,
-  cta = `Go Pro: ${formatPrice(PRICING.lifetime.amount)} once`,
+  ask = ASK_GO_PRO,
   context,
   className = "",
 }: {
   title: string;
   body: string;
-  /** The price lives on the button, once; the line beside it states the terms. */
-  cta?: string;
+  /**
+   * The button's words; the price is added (proAsk), once, and is the
+   * monthly entry while its signups are open. The line beside it states the terms.
+   */
+  ask?: string;
   /** Mono tape-label context, e.g. "Coach" or "Take 4 of 3". */
   context: string;
   className?: string;
@@ -86,34 +113,42 @@ export function UpgradeCard({
       <p className="mt-1.5 max-w-xl text-sm text-mut">{body}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <LinkButton href="/pro#buy" variant="violet" size="sm">
-          {cta}
+          <ProAskLabel ask={ask} />
         </LinkButton>
-        <span className="text-sm text-dim">Lifetime access · Never renews</span>
+        <span className="text-sm text-dim">
+          <ProTerms closed="Lifetime access · Never renews" />
+        </span>
       </div>
     </div>
   );
 }
 
-/** The one priced label every gate's buy link carries. Read from PRICING, never typed. */
-export const PRO_PRICE_ONCE = `${formatPrice(PRICING.lifetime.amount)} once`;
 /** Where every gate sends a purchase: the buy card on /pro, never Stripe directly. */
 export const PRO_BUY_HREF = "/pro#buy";
-/** The default call to action of a locked surface. */
-export const UNLOCK_WITH_PRO = `Unlock with Pro: ${PRO_PRICE_ONCE}`;
 /*
- * One purchase vocabulary. A gate says "Unlock <thing>: {price} once", naming
- * what is locked right there; a quiet inline nudge says GO_PRO; the marketing
+ * One purchase vocabulary. A gate says "Unlock <thing>", naming what is
+ * locked right there; a quiet inline nudge says "Go Pro"; the marketing
  * pages' own buttons say "Get lifetime Pro". Nothing says "See what Pro
- * includes: {price}": a label that reads as a tour and prices like a purchase.
+ * includes" with a price: a label that reads as a tour and prices like a
+ * purchase. Each ask carries its price (components/pro/price.ts proAsk): the
+ * monthly entry while its signups are open, else lifetime. The constants below
+ * are the lifetime state, which the prerendered HTML and every reader without
+ * the clock (tests, server pages, LLM text) get; on a button use ProAskLabel
+ * with the ask's words, which picks the state on the client without moving
+ * anything.
  */
+/** The default call to action of a locked surface. */
+export const UNLOCK_WITH_PRO = proAsk(ASK_UNLOCK_WITH_PRO, false);
 /** The locked pro warmup packs on /warmups. */
-export const UNLOCK_PRO_PACKS = `Unlock the pro packs: ${PRO_PRICE_ONCE}`;
+export const UNLOCK_PRO_PACKS = proAsk(ASK_UNLOCK_PRO_PACKS, false);
 /** The Pro songbook, on the songbook and on a Pro song's page. */
-export const UNLOCK_PRO_SONGBOOK = `Unlock the Pro songbook: ${PRO_PRICE_ONCE}`;
-/** A locked chapter of either book, and each book's front page. */
-export const UNLOCK_LIBRARY = `Unlock all five PDFs: ${PRO_PRICE_ONCE}`;
-/** The quiet text link of an inline nudge. */
-export const GO_PRO = `Go Pro: ${PRO_PRICE_ONCE}`;
+export const UNLOCK_PRO_SONGBOOK = proAsk(ASK_UNLOCK_PRO_SONGBOOK, false);
+/** Each book's PDFs, where the library itself is what is sold. */
+export const UNLOCK_LIBRARY = proAsk(ASK_UNLOCK_LIBRARY, false);
+/** A locked chapter of either book: the reader came to read it. */
+export const UNLOCK_CHAPTERS = proAsk(ASK_READ_EVERY_CHAPTER, false);
+/** The quiet text link of an inline nudge (goProNudge while monthly is open). */
+export const GO_PRO = proAsk(ASK_GO_PRO, false);
 
 /**
  * A locked Pro preview: real content shown faded under a gradient, then one
@@ -125,7 +160,7 @@ export function LockedPanel({
   label,
   gives,
   children,
-  cta = UNLOCK_WITH_PRO,
+  ask = ASK_UNLOCK_WITH_PRO,
   className = "",
   sample = false,
 }: {
@@ -134,8 +169,8 @@ export function LockedPanel({
   /** One sentence: what this panel is for the singer, at this point. */
   gives: string;
   children: ReactNode;
-  /** Must carry the price (PRO_PRICE_ONCE) when overridden. */
-  cta?: string;
+  /** The button's words; the price is added (proAsk). */
+  ask?: string;
   className?: string;
   /**
    * The preview is a labelled sample drawing, not the singer's own data.
@@ -179,7 +214,7 @@ export function LockedPanel({
             Pro preview
           </span>
           <LinkButton href={PRO_BUY_HREF} variant="violet" size="sm">
-            {cta}
+            <ProAskLabel ask={ask} />
           </LinkButton>
         </div>
       </div>

@@ -230,9 +230,11 @@ export const PRO_FAQ: Array<{
     id: "refund",
     q: "What if Pro isn't right for me?",
     // Suede's published policy, in its own terms: a full refund within 90
-    // days, no fees, by email. No "no questions asked": the policy asks for
-    // purchase details.
-    a: `Suede offers a full refund within ${MONEY_BACK_DAYS} days of purchase, with no fees. Email ${SUPPORT_EMAIL} with your purchase details, such as your Stripe receipt. A refunded lifetime purchase ends Pro access, and a monthly plan can be cancelled any time. The free studio stays yours either way.`,
+    // days, no return fees, by email. No "no questions asked": the policy asks
+    // for purchase details. Monthly is covered too: suedeai.org/refund-policy
+    // lets a subscriber "request refunds of paid billing periods within the
+    // 90-day money-back window", and the monthly Stripe page names the policy.
+    a: `Suede offers a full refund within ${MONEY_BACK_DAYS} days of purchase, with no return fees. Email ${SUPPORT_EMAIL} with your purchase details, such as your Stripe receipt. A refunded lifetime purchase ends Pro access. A monthly plan can be cancelled any time, and its paid months fall under the same ${MONEY_BACK_DAYS}-day policy. The free studio stays yours either way.`,
   },
 ];
 

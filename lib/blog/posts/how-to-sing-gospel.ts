@@ -101,7 +101,7 @@ Practice about 30 minutes a day, five or six days a week. Keep one full rest day
 | Day 1 | [Morning routine](/warmups?routine=morning) | Range test, pick keys for two songs | Gentle cool-down |
 | Day 2 | Straw or lip trill sirens | Drill 1 triplet ladder, slow | Record one verse |
 | Day 3 | [Agility routine](/warmups?routine=agility) | Drill 2 blue third lean, Drill 3 run into the word | Cool-down |
-| Day 4 | [Belt prep](/warmups?routine=belt-prep) | Sing a chorus in chest and mix, build across three repeats | Cool-down |
+| Day 4 | [Belt prep pack (Pro)](/warmups?routine=belt-prep) | Sing a chorus in chest and mix, build across three repeats | Cool-down |
 | Day 5 | Morning routine | Hold a harmony part against a recording | Record and listen |
 | Day 6 | Agility routine | Vamp practice: loop four bars, 10 different answers | Cool-down |
 | Day 7 | Rest | Listen to a full live gospel service or album | None |

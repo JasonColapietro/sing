@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button, Card, LinkButton, ProgressBar, SectionLabel } from "@/components/ui";
-import { PRO_BUY_HREF, PRO_PRICE_ONCE, ProChip, UNLOCK_WITH_PRO } from "@/components/pro/ui";
+import { ASK_UNLOCK_WITH_PRO, PRO_BUY_HREF, ProAskLabel, ProChip, useProPrice } from "@/components/pro/ui";
 import { useIsPro, useProReady } from "@/lib/pro";
 import { FREE_DAILY_SEC, useFreeCap } from "@/lib/free-cap";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
@@ -41,8 +41,11 @@ const shortDay = (d: string) =>
 import { saveProgramProgress } from "./store";
 import type { ActiveProgram } from "./use-program";
 
-/** An unlock button's label: priced, so the wall names the one payment before the click. */
-const UNLOCK_LABEL = UNLOCK_WITH_PRO;
+/**
+ * An unlock button's label: priced, so the wall names the payment before the
+ * click (the monthly entry while its signups are open, else lifetime).
+ */
+const UNLOCK_LABEL = <ProAskLabel ask={ASK_UNLOCK_WITH_PRO} />;
 
 /** "Week 1 was free" / "weeks 1–2 were free", for the free week's end. */
 function freeWeeksWere(capital: boolean): string {
@@ -423,6 +426,7 @@ export function ProgramTodayCard({
 }) {
   const isPro = useIsPro();
   const cap = useFreeCap();
+  const proPrice = useProPrice();
   const { program, progress, today, view, itemsDone, stepsDone, stepsWaived, countsFrom, readings } = active;
   const total = program.days.length;
   const day = program.days[view.index];
@@ -558,7 +562,7 @@ export function ProgramTodayCard({
                         Recovery week asks for none, since a tired voice is
                         not one to measure (components/practice/program-day.ts
                         recoveryWeekOf). */}
-                    <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link> ({PRO_PRICE_ONCE}) removes the cap
+                    <Link href={PRO_BUY_HREF} prefetch={false} className="underline">Pro</Link> ({proPrice}) removes the cap
                     {day.items.some((i) => i.kind === "range") ? "; the range test is always free" : ""}.
                   </p>
                 )}
@@ -709,7 +713,7 @@ export function ProgramEntryCard({ active }: { active: ActiveProgram | null }) {
               {/* Priced and violet, like the wall in the program's own view
                   (UNLOCK_LABEL): the same moment, the same offer. */}
               <LinkButton href={PRO_BUY_HREF}>
-                {`Unlock day ${view.index + 1} with Pro: ${PRO_PRICE_ONCE}`}
+                <ProAskLabel ask={`Unlock day ${view.index + 1} with Pro`} />
               </LinkButton>
               <a
                 href={calendarHref}

@@ -3,13 +3,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useIsPro, useProReady } from "@/lib/pro";
-import { PRICING, formatPrice } from "@/lib/pro-shared";
 import { useMonthlySignupOpen } from "./use-monthly-signup";
 import { prepaintMarker, useHydrated } from "@/components/prepaint";
 import { proMomentSeen } from "@/lib/pro-signal";
 import { useProgress } from "@/lib/progress";
 import { MAX_SESSIONS } from "@/lib/progress-shape";
-import { GO_PRO, PRO_BUY_HREF, ProChip, UpgradeCard } from "./ui";
+import { goProNudge, PRO_BUY_HREF, ProChip, UpgradeCard } from "./ui";
 
 /**
  * Renders children only for free users. Wrap every conversion surface
@@ -157,7 +156,7 @@ export function ProInlineNudge({ children }: { children: string }) {
         prefetch={false}
         className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
-        {monthlyOpen ? `See Pro plans from ${formatPrice(PRICING.monthly.amount)}/month` : GO_PRO}
+        {goProNudge(monthlyOpen)}
       </Link>
     </p>
   );

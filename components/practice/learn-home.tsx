@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { todayPracticeSec, type ProgressState } from "@/lib/progress";
 import { Button, Card, Pill, SectionLabel, pricingLinkPrefetch } from "@/components/ui";
-import { MicAlert } from "@/components/mic-alert";
+import { MicAlert, MicBlockedReload } from "@/components/mic-alert";
 import { starsForScore, type Stars } from "./results-screen";
 import { RETIRED_TITLES, titlesFor } from "@/components/warmups/exercises";
 
@@ -398,11 +398,17 @@ export function ContinueCard({
             disabled={Boolean(unavailableReason)} aria-describedby={unavailableReason ? unavailableId : undefined}>
             {startLabel ?? (micReady ? "Start" : "Enable mic and start")}
           </Button>
+          {/* A blocked mic: the reload sits under the start button, which
+              stays as it is (a dismissed prompt can still ask again), and the
+              message follows straight after, not under the chips and ring. */}
+          <MicBlockedReload error={error} className="order-2 mt-3 w-full sm:order-none sm:mt-0 sm:w-auto" />
+          {error && (
+            <MicAlert message={error} className="order-2 mt-3 text-sm text-rec sm:order-none sm:mt-0 sm:max-w-xs sm:text-right" />
+          )}
           {unavailableReason && <p id={unavailableId} className="order-2 mt-2 max-w-xs text-sm text-mut sm:order-none sm:mt-0 sm:text-right">{unavailableReason}</p>}
           {children && <div className="order-3 mt-3 sm:order-none sm:mt-0">{children}</div>}
         </div>
       </div>
-      {error && <MicAlert message={error} className="mt-4 text-sm text-rec" />}
     </Card>
   );
 }
@@ -492,6 +498,7 @@ export function PathList({
                 {item.error && (
                   <MicAlert message={item.error} className="px-4 pb-3 text-sm text-rec" />
                 )}
+                <MicBlockedReload error={item.error} className="mx-4 mb-3" />
               </li>
             ))}
           </ul>

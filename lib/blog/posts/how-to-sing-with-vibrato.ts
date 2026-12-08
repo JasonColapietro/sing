@@ -311,8 +311,8 @@ export const howToSingWithVibrato: BlogPost = {
     { href: "https://studio.suedeai.ai", label: "Suede Studio", blurb: "Generate a slow backing track with stems to practice vibrato on long phrase ends." },
   ],
   cta: {
-    href: "/studio",
-    label: "Watch your vibrato in the studio",
-    pitch: "Hold a note and see the 8-second pitch trace show whether it is straight, an even ripple, or a wobble.",
+    href: "/warmups?routine=vibrato",
+    label: "Start the Vibrato warmup",
+    pitch: "Long, easy holds with a reading after each one: how fast and how wide your pitch wobbled.",
   },
 };

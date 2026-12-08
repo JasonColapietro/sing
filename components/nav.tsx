@@ -117,8 +117,10 @@ function menuRoom(label: string, blurb: string, also?: string[]): MenuRoom {
  * left a returning singer's plan out of the menu altogether. So Warmups drops
  * /programs from its `also`, and only the Programs tile is current there.
  *
- * "Your practice" comes last so Progress stays the sheet's last link, which
- * the drawer's focus wrap in e2e/navigation.mjs relies on.
+ * "Your practice" comes second, straight after Practice: a returning singer
+ * opens the menu for their plan and their progress, and last it sat below
+ * the fold of a 375x667 phone, under a group boundary that made the sheet
+ * look finished. The Pro card follows it (MENU_PRO_AFTER), then reading.
  */
 export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
   {
@@ -134,6 +136,14 @@ export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
     ],
   },
   {
+    id: "yours",
+    label: "Your practice",
+    rooms: [
+      { href: "/programs", label: "Programs", blurb: "Plans from 1 to 12 weeks." },
+      menuRoom("Progress", "XP, streaks, your next session."),
+    ],
+  },
+  {
     id: "explore",
     label: "Read and explore",
     rooms: [
@@ -142,15 +152,23 @@ export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
       menuRoom("Tools", "Metronome, keyboard, drone."),
     ],
   },
-  {
-    id: "yours",
-    label: "Your practice",
-    rooms: [
-      { href: "/programs", label: "Programs", blurb: "Plans from 1 to 12 weeks." },
-      menuRoom("Progress", "XP, streaks, your next session."),
-    ],
-  },
 ];
+
+/** The menu group the Suede Pro card follows: after the singer's own rooms, before reading. */
+export const MENU_PRO_AFTER = "yours";
+
+/**
+ * The phone header pill's room name. Read from the menu's rooms, not the
+ * header tabs: the header keeps /programs under Warmups, but the pill opens
+ * the menu, where Programs is its own tile and the one marked current.
+ */
+export function menuLabelFor(pathname: string): string {
+  return (
+    MENU_GROUPS.flatMap((g) => g.rooms).find((r) => isActiveLink(r, pathname))?.label ??
+    LINKS.find((l) => isActiveLink(l, pathname))?.label ??
+    "Menu"
+  );
+}
 
 function MenuIcon() {
   return (
@@ -300,8 +318,7 @@ export default function Nav() {
   const drawerRef = useRef<HTMLDivElement>(null);
   useModalFocus(menuOpen, drawerRef);
 
-  const currentLabel =
-    LINKS.find((l) => isActiveLink(l, pathname))?.label ?? "Menu";
+  const currentLabel = menuLabelFor(pathname);
 
   // Close the mobile menu on navigation. Adjusted during render (guarded by
   // prevPathname) rather than in an effect, per
@@ -414,7 +431,7 @@ export default function Nav() {
                 labelled groups. Each tile's name is the room's name alone, as
                 in the header; its line is the description. */}
             <nav aria-label="Main" className="px-4 pb-8">
-              {MENU_GROUPS.map((g, i) => (
+              {MENU_GROUPS.map((g) => (
                 <div key={g.id}>
                   <div role="group" aria-labelledby={`menu-group-${g.id}`}>
                     <h2
@@ -452,13 +469,13 @@ export default function Nav() {
                       })}
                     </div>
                   </div>
-                  {/* After the Practice group: a singer opening the menu is
-                      looking for a room first, and the card follows the
-                      rooms it adds to. It also has a pill in the phone
-                      header. A free singer's card is a purchase ask, so it
-                      opens the buy card; an owner's manages the plan from
-                      the top of /pro. */}
-                  {i === 0 && (
+                  {/* After the Practice and Your practice groups: a singer
+                      opening the menu is looking for a room or their plan
+                      first, and the card follows the rooms it adds to. It
+                      also has a pill in the phone header. A free singer's
+                      card is a purchase ask, so it opens the buy card; an
+                      owner's manages the plan from the top of /pro. */}
+                  {g.id === MENU_PRO_AFTER && (
                     <Link
                       href={proActive ? "/pro" : "/pro#buy"}
                       prefetch={false}
