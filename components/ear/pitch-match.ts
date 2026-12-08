@@ -58,7 +58,7 @@ export function pitchMatchMissMessage(
     return `The note was ${targetLabel}. Find it, then hold it steady for ${holdSeconds} seconds before the timer runs out.`;
   }
   if (Math.abs(last.cents) <= tolerance) {
-    return `You found ${targetLabel}, but the hold broke before ${holdSeconds} seconds. Once the needle centres, keep the note steady until the bar fills.`;
+    return `You found ${targetLabel}, but the hold broke before ${holdSeconds} seconds. Once the needle settles in the middle, keep the note steady until the bar fills.`;
   }
   const distance = describeOffset(last.cents, tolerance, ABOVE_BELOW);
   // Under a semitone away, the nearest note name is often the target itself,
@@ -67,5 +67,5 @@ export function pitchMatchMissMessage(
     Math.abs(last.cents) < 100
       ? `You were ${distance}`
       : `You were around ${pitchMatchNoteLabel(last.midi, octaveAgnostic)}, ${distance}`;
-  return `${where}. The note was ${targetLabel}: press Hear again, hum it, then slide ${slideWord(last.cents)} until the needle centres.`;
+  return `${where}. The note was ${targetLabel}: press Hear again, hum it, then slide ${slideWord(last.cents)} until the needle settles in the middle.`;
 }

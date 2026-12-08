@@ -6,6 +6,7 @@ import {
   VOICE_TYPES,
   classifyVoice,
   crossFamilyAlternative,
+  isNarrowRange,
   midiToLabel,
   voiceFitLabel,
   type VoiceType,
@@ -213,6 +214,29 @@ function altBandsCopy(voice: VoiceType, alt: VoiceType): string {
   return `Your range fits the ${voice.label.toLowerCase()} and ${alt.label.toLowerCase()} bands about equally well, and a range test alone can't tell them apart: ${lower.label.toLowerCase()} is a male voice category and ${higher.label.toLowerCase()} a female one, and their notes overlap. Go with the one that describes your voice, and treat it as an estimate, not a box. ${FALSETTO_NOTE}`;
 }
 
+/**
+ * The voice-type note for a range too narrow to type a voice from
+ * (isNarrowRange in lib/audio/notes.ts): the result says "Too early to tell"
+ * and names the closest bands only as where the notes fell. A first test is
+ * often narrower than the voice, and the advice is book ch.8's for a reading
+ * that looks wrong: warm up, then test again on another day.
+ */
+export function narrowRangeCopy(semis: number, voice: VoiceType, alt: VoiceType | null): string {
+  const [lower, higher] = alt && alt.lowMidi < voice.lowMidi ? [alt, voice] : [voice, alt];
+  const closest = higher
+    ? `For now your notes sit closest to the ${lower.label.toLowerCase()} and ${higher.label.toLowerCase()} bands, one usually male and one usually female.`
+    : `For now your notes sit closest to the ${voice.label.toLowerCase()} band.`;
+  return `A ${semis}-semitone span fits several voice types, low and high. A first test is often narrower than your real range, because a careful or cold voice stops early. ${closest} Warm up for a few days, then take the test again on another day, and the estimate will mean more.`;
+}
+
+/** The share card's voice line: the same hedge as the result screen. */
+export function shareVoiceLine(lowMidi: number, highMidi: number): string {
+  const semis = highMidi - lowMidi;
+  return isNarrowRange(lowMidi, highMidi)
+    ? `Voice type: too early to tell · ${semis} semitones`
+    : `Closest fit: ${voiceFitLabel(lowMidi, highMidi)} · ${semis} semitones · ${describeSpan(semis)}`;
+}
+
 /** "basses", "tenors", "mezzo-sopranos". */
 export function voicePlural(label: string): string {
   const lower = label.toLowerCase();
@@ -415,9 +439,9 @@ function renderCardDataUrl(lowMidi: number, highMidi: number): string | null {
 
   // Voice type + span. This is the copy of the result that leaves the site,
   // so it carries the same "closest fit" hedge as the page: a voice type from
-  // one range test is an estimate, not a classification.
-  const semis = highMidi - lowMidi;
-  const voiceLine = `Closest fit: ${voiceFitLabel(lowMidi, highMidi)} · ${semis} semitones · ${describeSpan(semis)}`;
+  // one range test is an estimate, not a classification, and a narrow first
+  // test says it is too early to tell, as the page does.
+  const voiceLine = shareVoiceLine(lowMidi, highMidi);
   ctx.fillStyle = MUT;
   let lineSize = 30;
   ctx.font = `500 ${lineSize}px ${mono}`;
@@ -524,6 +548,8 @@ export function ResultView({
     () => crossFamilyAlternative(lowMidi, highMidi),
     [lowMidi, highMidi],
   );
+  /** Too narrow to type a voice from: no single label headlines the result. */
+  const narrow = isNarrowRange(lowMidi, highMidi);
 
   const [workLow, workHigh] = workingRange(lowMidi, highMidi);
   const trimmed = workLow - lowMidi;
@@ -618,11 +644,13 @@ export function ResultView({
             <Stat label="Span" value={describeSpan(semis)} tone="ink" />
             <Stat
               label="Voice type"
-              value={voice.label}
+              value={narrow ? "Too early to tell" : voice.label}
               sub={
-                altVoice
-                  ? `Or ${altVoice.label}, an estimate`
-                  : "Closest fit, an estimate"
+                narrow
+                  ? "From a first, narrow test"
+                  : altVoice
+                    ? `Or ${altVoice.label}, an estimate`
+                    : "Closest fit, an estimate"
               }
               tone="cool"
             />
@@ -694,29 +722,6 @@ export function ResultView({
         </Card>
       )}
 
-      {/* Save summary */}
-      {save && (
-        <Card className="border-ok/30">
-          <div className="flex flex-wrap items-center gap-3">
-            <Pill tone="ok">Saved to your progress</Pill>
-            <span className="tabular font-mono text-sm text-ok-ink">
-              +{save.xpGained} XP
-            </span>
-          </div>
-          {save.newAchievements.length > 0 && (
-            <ul className="mt-4 space-y-2">
-              {save.newAchievements.map((a) => (
-                <li key={a.id} className="flex items-center gap-3 text-sm">
-                  <span aria-hidden="true">{a.icon}</span>
-                  <span className="font-medium">{a.title}</span>
-                  <span className="text-mut">{a.desc}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
-
       {/* The result used to end at the number. Two edges and a voice-type
           label are a diagnosis with no prescription, so this is the one card
           that says what to go and do with them. */}
@@ -728,31 +733,10 @@ export function ResultView({
             {midiToLabel(workLow)}–{midiToLabel(workHigh)}
           </span>
         </h2>
-        {/* The test asks for the furthest clear notes, falsetto included, and
-            never for comfort, so the middle band is a guess and says so: a
-            baritone whose top was falsetto would otherwise be told to put
-            his songs up there. Warmups start in the band rather than stay in
-            it: the octave siren this card recommends from 21 semitones roots
-            in the band but glides above it, and for a span under four
-            semitones the "middle" is all of it, which is still not a measured
-            comfortable band. */}
-        <p className="mt-2 max-w-2xl text-sm text-mut">
-          {midiToLabel(lowMidi)} and {midiToLabel(highMidi)} are the furthest
-          clear notes you reached today, and a note you can only just reach is
-          not a note you can hold a phrase on.{" "}
-          {midiToLabel(workLow)}–{midiToLabel(workHigh)} is {middleIs}: a
-          starting guess at where you sing comfortably, not a measurement of
-          it. If your top notes were falsetto, the top of that guess may sit
-          above your comfortable band. Find the band by ear in the{" "}
-          <Link
-            href="/studio"
-            className="text-violet-ink underline decoration-violet/50 underline-offset-2 hover:decoration-violet"
-          >
-            pitch studio
-          </Link>
-          , then start warmups there and keep songs inside it.
-        </p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {/* The warmup and its button first, under the heading: the
+            explanation below runs to nine lines on a phone, and used to sit
+            between the result and its next step. */}
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-line bg-panel2/60 p-4">
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
               Warm up
@@ -791,6 +775,30 @@ export function ResultView({
             </div>
           </div>
         </div>
+        {/* The test asks for the furthest clear notes, falsetto included, and
+            never for comfort, so the middle band is a guess and says so: a
+            baritone whose top was falsetto would otherwise be told to put
+            his songs up there. Warmups start in the band rather than stay in
+            it: the octave siren this card recommends from 21 semitones roots
+            in the band but glides above it, and for a span under four
+            semitones the "middle" is all of it, which is still not a measured
+            comfortable band. */}
+        <p className="mt-4 max-w-2xl text-sm text-mut">
+          {midiToLabel(lowMidi)} and {midiToLabel(highMidi)} are the furthest
+          clear notes you reached today, and a note you can only just reach is
+          not a note you can hold a phrase on.{" "}
+          {midiToLabel(workLow)}–{midiToLabel(workHigh)} is {middleIs}: a
+          starting guess at where you sing comfortably, not a measurement of
+          it. If your top notes were falsetto, the top of that guess may sit
+          above your comfortable band. Find the band by ear in the{" "}
+          <Link
+            href="/studio"
+            className="text-violet-ink underline decoration-violet/50 underline-offset-2 hover:decoration-violet"
+          >
+            pitch studio
+          </Link>
+          , then start warmups there and keep songs inside it.
+        </p>
         {/* Both cards lead into capped practice; say so before the click
             rather than at the paywall. */}
         {proReady && !isPro && (
@@ -802,28 +810,72 @@ export function ResultView({
         )}
       </Card>
 
+      {/* Save summary. After the next step, not before it: on a phone it
+          pushed "Start this warmup" about a screen and a half down. */}
+      {save && (
+        <Card className="border-ok/30">
+          <div className="flex flex-wrap items-center gap-3">
+            <Pill tone="ok">Saved to your progress</Pill>
+            <span className="tabular font-mono text-sm text-ok-ink">
+              +{save.xpGained} XP
+            </span>
+          </div>
+          {save.newAchievements.length > 0 && (
+            <ul className="mt-4 space-y-2">
+              {save.newAchievements.map((a) => (
+                <li key={a.id} className="flex items-center gap-3 text-sm">
+                  <span aria-hidden="true">{a.icon}</span>
+                  <span className="font-medium">{a.title}</span>
+                  <span className="text-mut">{a.desc}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+
       {/* Voice type chart */}
       <Card>
         <SectionLabel>Voice type</SectionLabel>
-        <h2 className="mt-3 text-xl">
-          Closest fit: <span className="text-violet-ink">{voice.label}</span>
-          {altVoice && (
-            <>
-              {" "}
-              or <span className="text-violet-ink">{altVoice.label}</span>
-            </>
-          )}
-        </h2>
+        {narrow ? (
+          <h2 className="mt-3 text-xl">
+            <span className="text-violet-ink">Too early to tell</span>
+          </h2>
+        ) : (
+          <h2 className="mt-3 text-xl">
+            Closest fit: <span className="text-violet-ink">{voice.label}</span>
+            {altVoice && (
+              <>
+                {" "}
+                or <span className="text-violet-ink">{altVoice.label}</span>
+              </>
+            )}
+          </h2>
+        )}
         <p className="mt-2 max-w-2xl text-sm text-mut">
-          {altVoice
-            ? altBandsCopy(voice, altVoice)
-            : singleBandCopy(voice, lowMidi)}
+          {narrow
+            ? narrowRangeCopy(semis, voice, altVoice)
+            : altVoice
+              ? altBandsCopy(voice, altVoice)
+              : singleBandCopy(voice, lowMidi)}
         </p>
         {/* The classification used to end here. Every label the classifier can
             produce has a page of singers behind it, so it should be the next
             click rather than the last word. */}
         <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
-          {(altVoice ? [voice, altVoice] : [voice]).map((v) => (
+          {/* A narrow result with one close band does not send the singer to
+              that one category as if it were theirs: the whole library. */}
+          {narrow && !altVoice && (
+            <Link
+              href="/singers"
+              prefetch={false}
+              className="inline-flex items-center gap-1.5 text-sm text-violet-ink underline decoration-violet/40 underline-offset-4 hover:decoration-violet"
+            >
+              Browse singers by voice type
+              <span aria-hidden>→</span>
+            </Link>
+          )}
+          {(altVoice ? [voice, altVoice] : narrow ? [] : [voice]).map((v) => (
             <Link
               key={v.id}
               href={`/singers/voice-type/${voiceTypeSlug(v.label)}`}

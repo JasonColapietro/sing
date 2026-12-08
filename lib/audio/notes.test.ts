@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   CLOSE_CENTS,
   IN_TUNE_CENTS,
+  NARROW_RANGE_SEMIS,
   classifyVoice,
   crossFamilyAlternative,
+  isNarrowRange,
   labelToMidi,
   tuneZone,
   voiceFitLabel,
@@ -82,5 +84,35 @@ describe("voiceFitLabel", () => {
   it("names both bands, best fit first, when range alone cannot split them", () => {
     expect(voiceFitLabel(m("F3"), m("C5"))).toBe("Tenor or Contralto");
     expect(voiceFitLabel(m("A2"), m("A5"))).toBe("Contralto or Tenor");
+  });
+});
+
+describe("a narrow first range", () => {
+  it("is under an octave and a quarter", () => {
+    expect(NARROW_RANGE_SEMIS).toBe(15);
+    expect(isNarrowRange(m("F3"), m("D4"))).toBe(true);
+    expect(isNarrowRange(m("C3"), m("D4"))).toBe(true);
+    expect(isNarrowRange(m("C3"), m("D#4"))).toBe(false);
+  });
+
+  it("never names one band for F3–D4, a careful first test in chest voice", () => {
+    // It scores Baritone 8.75 against Contralto 5.25, outside the usual
+    // margin, and used to read "Baritone" alone.
+    expect(classifyVoice(m("F3"), m("D4")).label).toBe("Baritone");
+    expect(crossFamilyAlternative(m("F3"), m("D4"))?.label).toBe("Contralto");
+    expect(voiceFitLabel(m("F3"), m("D4"))).toBe("Baritone or Contralto");
+  });
+
+  it("names a band from the other side only when it holds the whole span", () => {
+    // E2–F3: no female band reaches down to E2.
+    expect(crossFamilyAlternative(m("E2"), m("F3"))).toBeNull();
+    expect(voiceFitLabel(m("E2"), m("F3"))).toBe("Bass");
+    // C4–A4 sits in tenor and the female bands alike.
+    expect(voiceFitLabel(m("C4"), m("A4"))).toBe("Contralto or Tenor");
+  });
+
+  it("leaves wider ranges to the score margin", () => {
+    // G3–D5 is 19 semitones: one band, as before.
+    expect(crossFamilyAlternative(m("G3"), m("D5"))).toBeNull();
   });
 });

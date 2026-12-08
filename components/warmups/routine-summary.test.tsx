@@ -239,3 +239,48 @@ describe("a routine the free minutes stopped", () => {
     expect(html).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Keep practicing today with Pro, \$79 once<\/a>/);
   });
 });
+
+describe("a low routine result", () => {
+  const low: RoutineSummaryData = {
+    routine,
+    steps: routine.steps.map((s) => sung(s.exerciseId, 13)),
+    completed: true,
+  };
+
+  it("says what a low score usually means and what to do, above the Pro pitch", () => {
+    const html = render(low).replace(/<!-- -->/g, "");
+    expect(html).toContain("What a low score usually means");
+    expect(html).toContain("press Reference and hum its first note");
+    expect(html).toMatch(/<a[^>]*href="\/ear-training"[^>]*>Pitch match in ear training<\/a>/);
+    expect(html.indexOf("What a low score usually means")).toBeLessThan(html.indexOf("full daily plan"));
+    // The practice button stays.
+    expect(html).toContain(">Practice<");
+  });
+
+  it("keeps the note to low scores, and off a capped run, where ear training is closed too", () => {
+    expect(render(allSung)).not.toContain("What a low score usually means");
+    expect(render(low, true)).not.toContain("What a low score usually means");
+  });
+});
+
+describe("the routine's lean", () => {
+  const leaning = (centsSec: number): RoutineSummaryData => ({
+    routine,
+    steps: routine.steps.map((s) => {
+      const step = sung(s.exerciseId, 70);
+      const rep = { ...step.results[0], lean: { sec: 3, centsSec } };
+      return { ...step, results: [rep], best: rep };
+    }),
+    completed: true,
+  });
+
+  it("names a lean across every step's in-tune singing", () => {
+    const html = render(leaning(-45)).replace(/<!-- -->/g, "");
+    expect(html).toContain("You sat about 15 cents under the notes on average. Think slightly higher.");
+    expect(render(leaning(45)).replace(/<!-- -->/g, "")).toContain("15 cents over the notes on average. Think slightly lower.");
+  });
+
+  it("says nothing about a lean too small to act on", () => {
+    expect(render(leaning(-9))).not.toContain("You sat about");
+  });
+});

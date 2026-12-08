@@ -105,6 +105,10 @@ describe("trickiest notes", () => {
     const silentNight = songBySlug("silent-night")!;
     const ratios = silentNight.notes.map((n) => (n.lyric.toLowerCase().startsWith("night") ? 0 : 1));
     const hardest = hardestNotes(silentNight.notes, ratios);
+    // Both "night," on E4 (lines 1 and 2) merge into one entry.
+    const e4 = hardest.filter((n) => n.midi === 64 && n.lyric === "night,");
+    expect(e4).toHaveLength(1);
+    expect(e4[0].repeats).toBe(2);
     const keys = hardest.map((n) => `${n.midi}|${n.lyric}`);
     expect(new Set(keys).size).toBe(keys.length);
   });

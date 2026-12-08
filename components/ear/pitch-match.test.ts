@@ -29,10 +29,10 @@ describe("Pitch match's words for where the singer is", () => {
 
   it("tells a miss where the singer was and which way to go", () => {
     expect(pitchMatchMissMessage("D#", { midi: A4, cents: 600 }, 50, true, 1.5)).toBe(
-      "You were around A, 6 semitones above. The note was D#: press Hear again, hum it, then slide down until the needle centres.",
+      "You were around A, 6 semitones above. The note was D#: press Hear again, hum it, then slide down until the needle settles in the middle.",
     );
     expect(pitchMatchMissMessage("D#", { midi: D_SHARP_4 - 0.7, cents: -70 }, 50, true, 1.5)).toBe(
-      "You were 70 cents below. The note was D#: press Hear again, hum it, then slide up until the needle centres.",
+      "You were 70 cents below. The note was D#: press Hear again, hum it, then slide up until the needle settles in the middle.",
     );
   });
 

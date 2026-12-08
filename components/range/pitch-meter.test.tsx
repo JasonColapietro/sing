@@ -316,3 +316,42 @@ describe("closing a pitch meter run", () => {
     expect(begin).toContain("setSilentStop(false);");
   });
 });
+
+describe("the pitch meter's verdict and summary", () => {
+  it("names where held notes sat, once enough was held", () => {
+    const flat = renderToStaticMarkup(<LastRun low={60} high={60} lastLog={null} tendency={-26} />);
+    expect(flat).toContain("You have held C4 so far.");
+    expect(flat).toContain("You sat about 25 cents under the note on average. Think slightly higher as you hold.");
+    const sharp = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={14} />);
+    expect(sharp).toContain("You sat about 15 cents over the note on average. Think slightly lower as you hold.");
+    const centred = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={-4} />);
+    expect(centred).toContain("Centered on the note");
+    // Too little held to say: nothing, rather than a guess.
+    const none = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={null} />);
+    expect(none).not.toContain("cents");
+    expect(none).not.toContain("Centered");
+    // Not after a silent run, whose card is about the mic.
+    const silent = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={-26} silent />);
+    expect(silent).not.toContain("under the note");
+  });
+
+  it("grades the live verdict on the centred pitch and keeps the needle live", () => {
+    const src = readFileSync(new URL("./pitch-meter.tsx", import.meta.url), "utf8");
+    expect(src).toContain("const centre = on ? (frame.centre ?? null) : null;");
+    expect(src).toContain("const color = on ? tuneColor(cents) : undefined;");
+    expect(src).toContain("${tuneWord(cents)}");
+    expect(src).not.toContain("tuneWord(on.cents)");
+    expect(src).toContain("Math.min(50, liveCents)");
+    expect(src).toContain("{VIBRATO_NOTE}");
+    // The tendency adds up held notes since the meter opened, and Reset clears it.
+    expect(src).toContain("addTendency(tendencyRef.current, f.centre ?? null, dt);");
+    const reset = src.slice(src.indexOf("const reset = () =>"), src.indexOf("if (!listening) {\n    return ("));
+    expect(reset).toContain("tendencyRef.current = createTendency();");
+  });
+
+  it("shows the pitch meter's own figure under its gate, not the range test's", () => {
+    const html = renderToStaticMarkup(<PitchMeter onTryRange={() => {}} />);
+    expect(html).toContain("What the pitch meter draws for you");
+    expect(html).not.toContain("What the range test draws for you");
+  });
+});

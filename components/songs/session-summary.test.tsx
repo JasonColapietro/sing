@@ -262,6 +262,35 @@ describe("a song run the mic heard nothing of", () => {
     expect(state.proResult).toEqual([false, true]);
   });
 
+  it("says a run sat flat, by about how much, under the score", () => {
+    const centring = { signedSum: -30 * 200, frames: 200, under: 200, over: 0 };
+    const html = render({ ...data(52), centring });
+    expect(html).toContain("You sat about 30 cents under the notes on average. Think slightly higher.");
+    // A centred run, and a run with no tally, say nothing about direction.
+    expect(render({ ...data(52), centring: { signedSum: 0, frames: 200, under: 100, over: 100 } })).not.toContain("You sat about");
+    expect(render(data(52))).not.toContain("You sat about");
+  });
+
+  it("lists a repeated trickiest note once with its count, and loops its phrase on request", () => {
+    const silentNight = songBySlug("silent-night")!;
+    const hardest = [{ index: 3, midi: 64, lyric: "night,", ratio: 0, repeats: 2 }];
+    const plain = render({ ...data(40), song: silentNight, hardest });
+    expect(plain.match(/E4 · \u201cnight,\u201d/g)).toHaveLength(1);
+    expect(plain).toContain("×2");
+    // Without a restart that can carry the loop, the note is listed only.
+    expect(plain).not.toContain("Loop this phrase");
+    const withLoop = renderToStaticMarkup(
+      <SessionSummary
+        data={{ ...data(40), song: silentNight, hardest }}
+        onAgain={() => {}}
+        onLibrary={() => {}}
+        onLoopPhrase={() => {}}
+      />,
+    );
+    expect(withLoop).toContain("Loop this phrase");
+    expect(withLoop).toContain('aria-label="Loop this phrase: E4 · \u201cnight,\u201d"');
+  });
+
   it("still grades a heard run that scored 0", () => {
     const html = render({ ...data(0), hardest: [{ index: 0, midi: 67, lyric: "Home", ratio: 0 }] });
     expect(html).not.toContain("No sound picked up");

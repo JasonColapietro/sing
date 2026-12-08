@@ -211,12 +211,34 @@ const LOWER_BANDS: ReadonlySet<string> = new Set(["bass", "baritone", "tenor"]);
 const ALTERNATIVE_MARGIN = 3;
 
 /**
+ * Under this many semitones (an octave and a quarter) a range is too narrow
+ * to type a voice from. A nervous or cold first test often stops there: F3–D4,
+ * a woman singing carefully in chest voice, fits the baritone band best by
+ * the scores and the contralto band about as well, and the result used to
+ * headline "Baritone". Below it the result screen says it is too early to
+ * tell, and crossFamilyAlternative names a band from the other set whenever
+ * one holds the whole span, so every "Closest fit" line names both.
+ */
+export const NARROW_RANGE_SEMIS = 15;
+
+/** Whether a measured range is too narrow to type a voice from (NARROW_RANGE_SEMIS). */
+export function isNarrowRange(lowMidi: number, highMidi: number): boolean {
+  return highMidi - lowMidi < NARROW_RANGE_SEMIS;
+}
+
+/**
  * A near-equal fit from the other set of bands, or null.
  *
  * Range alone cannot separate them: a woman singing F3–C5 fits the tenor band
  * exactly as well as the contralto one, and a man whose falsetto takes him to
  * A5 edges into contralto. A single label there is a guess presented as a
  * result, so the result names both and lets the singer choose.
+ *
+ * A narrow range (isNarrowRange) sits inside bands on both sides more often
+ * than not, and its scores say more about where the few notes fell than
+ * about the voice, so there any band from the other set that holds the whole
+ * span counts, however the scores fall. One that does not (E2–F3 holds no
+ * female band) still needs the score margin.
  */
 export function crossFamilyAlternative(
   lowMidi: number,
@@ -225,7 +247,14 @@ export function crossFamilyAlternative(
   const ranked = rankVoiceTypes(lowMidi, highMidi);
   const best = ranked[0];
   const lower = LOWER_BANDS.has(best.type.id);
-  const other = ranked.find((r) => LOWER_BANDS.has(r.type.id) !== lower);
+  const others = ranked.filter((r) => LOWER_BANDS.has(r.type.id) !== lower);
+  if (isNarrowRange(lowMidi, highMidi)) {
+    const holds = others.find(
+      (r) => r.type.lowMidi <= lowMidi && r.type.highMidi >= highMidi,
+    );
+    if (holds) return holds.type;
+  }
+  const other = others[0];
   return other && best.score - other.score <= ALTERNATIVE_MARGIN
     ? other.type
     : null;

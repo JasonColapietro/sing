@@ -33,12 +33,26 @@ function arc(a: number, b: number, r: number): string {
 
 const TICKS = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50];
 
-export function CentsGauge({ cents }: { cents: number | null }) {
+export function CentsGauge({
+  cents,
+  verdictCents = cents,
+}: {
+  /** Where the needle points: this frame's offset. */
+  cents: number | null;
+  /**
+   * What the dial's accessible name reads: the held note's averaged offset
+   * (lib/audio/centred-pitch), the same verdict the tuner prints, so vibrato
+   * does not change it on every swing. Defaults to `cents`.
+   */
+  verdictCents?: number | null;
+}) {
   const active = cents !== null;
   const angle = active ? Math.max(-50, Math.min(50, cents)) : 0;
-  const label = active
-    ? `${cents > 0 ? "+" : ""}${cents} cents${Math.abs(cents) <= 15 ? ", in tune" : cents > 0 ? " sharp" : " flat"}`
-    : "No note detected";
+  const said = verdictCents ?? cents;
+  const label =
+    said !== null
+      ? `${said > 0 ? "+" : ""}${said} cents${Math.abs(said) <= 15 ? ", in tune" : said > 0 ? " sharp" : " flat"}`
+      : "No note detected";
 
   return (
     <svg

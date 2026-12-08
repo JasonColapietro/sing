@@ -8,6 +8,9 @@ import { midiToLabel } from "@/lib/audio/notes";
 import { Card, Pill, SectionLabel } from "@/components/ui";
 import { PRO_BUY_HREF, PRO_PRICE_ONCE, ProChip, ProLockTag, UNLOCK_PRO_PACKS } from "@/components/pro/ui";
 import { NotPro } from "@/components/pro/gate";
+import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
+import { ReservedLabel } from "@/components/practice/free-cap";
+import { formatPrice, PRICING } from "@/lib/pro-shared";
 import { MicAlert } from "@/components/mic-alert";
 import {
   PathList,

@@ -5,11 +5,11 @@ import { createPracticeClock } from "@/lib/practice-clock";
 import type { LogResult } from "@/lib/progress";
 import { emptyTargetStats } from "./target-practice";
 
-const mic = vi.hoisted(() => ({ listening: true }));
+const mic = vi.hoisted(() => ({ listening: true, frame: null as Record<string, unknown> | null }));
 
 vi.mock("@/lib/audio/use-pitch", () => ({
   usePitch: () => ({
-    frame: { freq: null, note: null, volume: 0, clarity: 0, t: 0 },
+    frame: mic.frame ?? { freq: null, note: null, volume: 0, clarity: 0, t: 0 },
     latest: { current: { freq: null, note: null, volume: 0, clarity: 0, t: 0 } },
     listening: mic.listening,
     error: null,
@@ -238,5 +238,34 @@ describe("the studio's Stop card", () => {
     now += 20_000;
     expect(finishStudioSession(session, log)?.log).toBe(LOGGED);
     expect(log).toHaveBeenCalledWith({ type: "pitch", durationSec: 50, detail: "Studio session" });
+  });
+});
+
+describe("the studio tuner's verdict", () => {
+  it("reads the held note's centred pitch, not the frame's vibrato swing", () => {
+    // A vibrato peak: this frame is 40 cents sharp of A3, but the last 350 ms
+    // on A3 average dead on it.
+    mic.frame = {
+      freq: 225.2,
+      note: { midi: 57, name: "A", octave: 3, cents: 40, freq: 225.2, label: "A3" },
+      centre: { midi: 57, label: "A3", cents: 0, live: 40, settled: true },
+      volume: 0.1,
+      clarity: 0.95,
+      t: 1000,
+    };
+    try {
+      const html = renderToStaticMarkup(<StudioClient />);
+      expect(html).toContain("In tune");
+      expect(html).not.toContain("A little sharp");
+      expect(html).toContain("0 cents");
+      expect(html).not.toContain("+40 cents");
+      // The needle stays live, on the frame's swing.
+      expect(html).toContain("rotate(40deg)");
+      // The dial's name reads the verdict.
+      expect(html).toContain("Cents dial: 0 cents, in tune");
+      expect(html).toContain("With vibrato, the reading follows the center of the wobble.");
+    } finally {
+      mic.frame = null;
+    }
   });
 });

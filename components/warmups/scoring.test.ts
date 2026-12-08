@@ -71,6 +71,26 @@ describe("createRepScorer", () => {
     expect(scorer.result(52)!.score).toBe(100);
   });
 
+  it("keeps which side of the note the in-tune singing sat on, which the score drops", () => {
+    const { segs } = buildSegments(fiveNote, 52, 1);
+    const flat = createRepScorer(segs);
+    feedThroughout(flat, segs, -0.2);
+    const sharp = createRepScorer(segs);
+    feedThroughout(sharp, segs, 0.2);
+    // Both score 100: the score has no direction.
+    expect(flat.result(52)!.score).toBe(sharp.result(52)!.score);
+    const lean = (r: ReturnType<typeof flat.result>) => r!.lean!.centsSec / r!.lean!.sec;
+    expect(lean(flat.result(52))).toBeCloseTo(-20, 0);
+    expect(lean(sharp.result(52))).toBeCloseTo(20, 0);
+  });
+
+  it("leaves a wrong note out of the lean: a miss is not a lean", () => {
+    const { segs } = buildSegments(fiveNote, 52, 1);
+    const scorer = createRepScorer(segs);
+    feedThroughout(scorer, segs, -3);
+    expect(scorer.result(52)!.lean!.sec).toBe(0);
+  });
+
   it("returns null for a rep of pure silence — nobody sang", () => {
     const { segs, totalSec } = buildSegments(fiveNote, 52, 1);
     const scorer = createRepScorer(segs);

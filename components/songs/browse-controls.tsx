@@ -209,6 +209,9 @@ function Chip({
   disabled?: boolean;
   title?: string;
 }) {
+  // The button is the 44px tap target; the pill inside keeps its compact
+  // look, so a row of chips reads as before while a thumb can still hit one.
+  // The focus ring is drawn on the pill, where the eye already is.
   return (
     <button
       type="button"
@@ -216,14 +219,18 @@ function Chip({
       disabled={disabled}
       title={title}
       onClick={onClick}
-      className={cn(
-        "shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-        active
-          ? "border-violet bg-violet/15 text-violet-ink"
-          : "border-line text-mut hover:border-line2 hover:text-ink",
-      )}
+      className="group inline-flex min-h-11 shrink-0 items-center rounded-full focus-visible:outline-none disabled:cursor-not-allowed"
     >
-      {label}
+      <span
+        className={cn(
+          "whitespace-nowrap rounded-full border px-3 py-1 text-xs transition-colors group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-rec group-disabled:opacity-40",
+          active
+            ? "border-violet bg-violet/15 text-violet-ink"
+            : "border-line text-mut group-hover:border-line2 group-hover:text-ink",
+        )}
+      >
+        {label}
+      </span>
     </button>
   );
 }
@@ -245,12 +252,14 @@ function ChipRow({ label, children }: { label: string; children: ReactNode }) {
         {label}
       </div>
       {/* A scroller clips what overflows it, the chips' focus ring included
-          (2px outside a 2px offset). The 4px padding holds the ring inside
-          it, and the negative margins keep the chips where they were. */}
+          (2px outside a 2px offset). The ring is drawn on the pill inside
+          each chip's 44px tap target, which leaves room above and below; the
+          4px side padding holds it at the ends, and the negative margins
+          keep the chips where they were. */}
       <div
         role="group"
         aria-label={label}
-        className="no-scrollbar -mx-1 mt-0.5 -mb-0.5 flex gap-1.5 overflow-x-auto p-1"
+        className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1"
       >
         {children}
       </div>

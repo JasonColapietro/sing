@@ -23,10 +23,12 @@ import {
   ResultView,
   SHORT_TOP_NOTE,
   comparisonSingerFromSlug,
+  narrowRangeCopy,
   rankFamousVoices,
   returnSongHref,
   returnSongSlugFromSearch,
   sampleHistory,
+  shareVoiceLine,
   singleBandCopy,
   songCountCopy,
   voicePlural,
@@ -545,5 +547,81 @@ describe("range chart sample", () => {
         expect(high - low - (entry.highMidi - entry.lowMidi)).toBeLessThanOrEqual(2);
       }
     }
+  });
+});
+
+describe("range result for a narrow first test", () => {
+  const render = (lowMidi: number, highMidi: number, save?: { xpGained: number; newAchievements: never[] }) =>
+    renderToStaticMarkup(
+      createElement(ResultView, { lowMidi, highMidi, save, onRetake: () => {} }),
+    );
+
+  it("does not headline one voice type from F3–D4", () => {
+    const html = render(53, 62);
+    expect(html).toContain("Too early to tell");
+    expect(html).toContain("From a first, narrow test");
+    expect(html).not.toContain("Closest fit, an estimate");
+    expect(html).not.toContain("Closest fit: <span");
+    expect(html).toContain("A 9-semitone span fits several voice types, low and high.");
+    expect(html).toContain("A first test is often narrower than your real range");
+    expect(html).toContain("baritone and contralto bands, one usually male and one usually female");
+    expect(html).toContain("Warm up for a few days, then take the test again on another day");
+    // Both close bands, never one as if it were the answer.
+    expect(html).toContain("See the baritones in the library");
+    expect(html).toContain("See the contraltos in the library");
+    // The wide-range caveats are about a typed result, and do not apply.
+    expect(html).not.toContain("describe full voice");
+    expect(html).not.toContain("can&#x27;t tell them apart");
+  });
+
+  it("sends a narrow result with one close band to the whole library", () => {
+    // E2–F3: only the bass band is close, and no female band holds E2.
+    const html = render(40, 53);
+    expect(html).toContain("Too early to tell");
+    expect(html).toContain("closest to the bass band.");
+    expect(html).not.toContain('href="/singers/voice-type/');
+    expect(html).toContain('href="/singers"');
+    expect(html).toContain("Browse singers by voice type");
+  });
+
+  it("starts at fifteen semitones", () => {
+    expect(render(48, 62)).toContain("Too early to tell");
+    expect(render(48, 63)).not.toContain("Too early to tell");
+    expect(narrowRangeCopy(14, VOICE_TYPES[2], null)).toContain("A 14-semitone span");
+  });
+
+  it("says the same on the share card", () => {
+    expect(shareVoiceLine(53, 62)).toBe("Voice type: too early to tell · 9 semitones");
+    expect(shareVoiceLine(48, 72)).toBe("Closest fit: Tenor · 24 semitones · 2 octaves");
+  });
+});
+
+describe("range result order on a phone", () => {
+  const render = () =>
+    renderToStaticMarkup(
+      createElement(ResultView, {
+        lowMidi: 48,
+        highMidi: 72,
+        save: { xpGained: 40, newAchievements: [] },
+        onRetake: () => {},
+      }),
+    );
+
+  it("puts the next practice step before the saved-progress card", () => {
+    const html = render();
+    const warmup = html.indexOf("Start this warmup");
+    const saved = html.indexOf("Saved to your progress");
+    expect(warmup).toBeGreaterThan(0);
+    expect(saved).toBeGreaterThan(0);
+    expect(warmup).toBeLessThan(saved);
+  });
+
+  it("puts the warmup button right under the heading, before the long explanation", () => {
+    const html = render();
+    const heading = html.indexOf("Start in the middle:");
+    const warmup = html.indexOf("Start this warmup");
+    const explanation = html.indexOf("furthest clear notes you reached today");
+    expect(heading).toBeLessThan(warmup);
+    expect(warmup).toBeLessThan(explanation);
   });
 });
