@@ -533,9 +533,11 @@ export function MicGate({
         privacy: "text-dim",
         alert: "text-rec",
       };
-  // A blocked permission fails again at once, so the action becomes a reload.
+  // Try again re-asks after a dismissed prompt; once the site is blocked it
+  // fails at once, so a reload (the only thing that re-reads the setting)
+  // sits beside it.
   const blocked = isMicBlocked(error);
-  const retryLabel = blocked ? MIC_BLOCKED_ACTION : error ? "Try again" : enableLabel;
+  const retryLabel = error ? "Try again" : enableLabel;
   const body = (
     <>
       <div className={cn("mx-auto flex h-14 w-14 items-center justify-center rounded-full border", t.badge)}>
@@ -548,17 +550,31 @@ export function MicGate({
         {session ? (
           <button
             type="button"
-            onClick={blocked ? () => reloadAfterAllowing() : onEnable}
+            onClick={onEnable}
             disabled={disabled}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-transparent bg-[var(--s-ok)] px-5 py-2 text-sm text-[oklch(0.16_0.03_155)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--s-amber)] disabled:opacity-40"
           >
             {retryLabel}
           </button>
         ) : (
-          <Button variant="rec" size="lg" onClick={blocked ? () => reloadAfterAllowing() : onEnable} disabled={disabled}>
+          <Button variant="rec" size="lg" onClick={onEnable} disabled={disabled}>
             {retryLabel}
           </Button>
         )}
+        {blocked &&
+          (session ? (
+            <button
+              type="button"
+              onClick={() => reloadAfterAllowing()}
+              className="inline-flex min-h-11 items-center rounded-full border border-[var(--s-line2)] px-5 py-2 text-sm text-[var(--s-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--s-amber)]"
+            >
+              {MIC_BLOCKED_ACTION}
+            </button>
+          ) : (
+            <Button variant="outline" size="lg" onClick={() => reloadAfterAllowing()}>
+              {MIC_BLOCKED_ACTION}
+            </Button>
+          ))}
         {secondary}
       </div>
       {error && (

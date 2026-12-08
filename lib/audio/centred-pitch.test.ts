@@ -117,6 +117,29 @@ describe("centred pitch verdict", () => {
     }
   });
 
+  it("does not start the window over while the note stays the same", () => {
+    // A wide vibrato around a note sung about 55 cents off carries the
+    // smoothed pitch toward NOTE_SWITCH_CENTS. The window may only start over
+    // when the note named changes, or `settled` would keep dropping on a
+    // steady hold. (It holds because the smoothed pitch only moves toward
+    // the frame's own, so it can cross the line only on a frame that is
+    // itself past it and so rounds to another note.)
+    let unchangedResets = 0;
+    for (const offset of [-55, -50, 50, 55]) {
+      for (const depth of [40, 60, 80]) {
+        for (const rateHz of [3, 4, 5.5]) {
+          const frames = hold(4000, (t) => voiceAt(60, t, { offset, depth, rateHz }));
+          for (let i = 1; i < frames.length; i++) {
+            const a = frames[i - 1].centre;
+            const b = frames[i].centre;
+            if (a?.settled && b && !b.settled && b.midi === a.midi) unchangedResets++;
+          }
+        }
+      }
+    }
+    expect(unchangedResets).toBe(0);
+  });
+
   it("holds through detector jitter on top of vibrato", () => {
     let seed = 7;
     const noise = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648 - 0.5) * 20;

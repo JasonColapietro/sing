@@ -21,7 +21,14 @@ import {
   type Difficulty,
 } from "./lib";
 import { GRACE_MS } from "./note-catcher";
-import { pitchMatchLiveLine, pitchMatchMissMessage, type LastSung } from "./pitch-match";
+import {
+  lastSungFrom,
+  pitchMatchLiveLine,
+  pitchMatchMissMessage,
+  recordSungFrame,
+  type LastSung,
+  type SungFrame,
+} from "./pitch-match";
 import {
   GameShell,
   RoundFeedback,
@@ -185,9 +192,11 @@ export function PitchMatchGame({
   /** The sung pitch behind liveCents, for naming the note the singer is on. */
   const [liveMidi, setLiveMidi] = useState<number | null>(null);
   /**
-   * The round's last voiced frame, so a miss can say where the singer was and
-   * which way to go. The live value goes null on the silence before time runs
-   * out, which is why this is kept apart from it.
+   * Where the singer was at the end of the round (the median of their last
+   * LAST_SUNG_WINDOW_MS of singing, not one frame that may be a breath's
+   * crack), so a miss can say where they were and which way to go. The live
+   * value goes null on the silence before time runs out, which is why this
+   * is kept apart from it.
    */
   const [lastSung, setLastSung] = useState<LastSung | null>(null);
   const [playClock, restartClock] = useActiveStart(session.results.length);
@@ -257,7 +266,7 @@ export function PitchMatchGame({
     let elapsed = 0;
     let hold = NO_HOLD;
     let settled = false;
-    let last: LastSung | null = null;
+    const sung: SungFrame[] = [];
 
     const tick = () => {
       const now = performance.now();
@@ -277,7 +286,7 @@ export function PitchMatchGame({
         session.markHeard();
         midi = freqToMidiFloat(f.freq);
         cents = centsToTarget(midi, target, octaveAgnostic);
-        last = { midi, cents };
+        recordSungFrame(sung, { t: elapsed, midi, cents });
       }
       // No fresh voiced frame is a frame out of the band: a short one is
       // forgiven inside GRACE_MS, a real stop starts the hold again.
@@ -297,7 +306,7 @@ export function PitchMatchGame({
       if (elapsed >= WINDOW_MS) {
         settled = true;
         setCorrect(false);
-        setLastSung(last);
+        setLastSung(lastSungFrom(sung));
         setPhase("result");
         session.record(false);
         return;
@@ -437,7 +446,10 @@ export function PitchMatchGame({
           {/* Visible, not only in the needle's label: past ±60 cents the
               needle pins at its edge, and the singer needs the note they are
               on and the way to move. Not live: it changes every frame. */}
-          <p className="min-h-5 font-mono text-sm text-[var(--s-ink)]">
+          {/* Two lines reserved: a long line ("You: C#4 · 12 semitones
+              above, slide down") wraps on a 375px phone, and a one-line
+              reserve moved the hold bar below it as the words changed. */}
+          <p className="min-h-10 font-mono text-sm text-[var(--s-ink)]">
             {liveCents !== null && liveMidi !== null
               ? pitchMatchLiveLine(liveMidi, liveCents, tolerance, octaveAgnostic)
               : ""}

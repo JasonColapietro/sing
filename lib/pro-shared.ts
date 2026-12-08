@@ -232,7 +232,7 @@ export const PRO_FAQ: Array<{
     // Suede's published policy, in its own terms: a full refund within 90
     // days, no fees, by email. No "no questions asked": the policy asks for
     // purchase details.
-    a: `Suede offers a full refund within ${MONEY_BACK_DAYS} days of your purchase, with no fees. Email ${SUPPORT_EMAIL} with your Stripe receipt. A refund ends Pro access, and the free studio stays yours.`,
+    a: `Suede offers a full refund within ${MONEY_BACK_DAYS} days of purchase, with no fees. Email ${SUPPORT_EMAIL} with your purchase details, such as your Stripe receipt. A refunded lifetime purchase ends Pro access, and a monthly plan can be cancelled any time. The free studio stays yours either way.`,
   },
 ];
 

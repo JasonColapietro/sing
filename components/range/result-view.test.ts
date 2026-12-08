@@ -559,7 +559,7 @@ describe("range result for a narrow first test", () => {
   it("does not headline one voice type from F3–D4", () => {
     const html = render(53, 62);
     expect(html).toContain("Too early to tell");
-    expect(html).toContain("From a first, narrow test");
+    expect(html).toContain("From a narrow test");
     expect(html).not.toContain("Closest fit, an estimate");
     expect(html).not.toContain("Closest fit: <span");
     expect(html).toContain("A 9-semitone span fits several voice types, low and high.");

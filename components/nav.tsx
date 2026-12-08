@@ -419,11 +419,11 @@ export default function Nav() {
                   <div role="group" aria-labelledby={`menu-group-${g.id}`}>
                     <h2
                       id={`menu-group-${g.id}`}
-                      className="mb-2 mt-5 font-mono text-label uppercase tracking-[0.14em] text-dim"
+                      className="mb-1.5 mt-4 font-mono text-label uppercase tracking-[0.14em] text-dim"
                     >
                       {g.label}
                     </h2>
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-2">
                       {g.rooms.map((l) => {
                         const active = isActiveLink(l, pathname);
                         const blurbId = `menu-blurb-${l.href.slice(1)}`;
@@ -435,7 +435,7 @@ export default function Nav() {
                             onClick={() => setMenuOpen(false)}
                             aria-current={ariaCurrentFor(l, pathname)}
                             aria-describedby={blurbId}
-                            className={`flex min-h-11 flex-col rounded-2xl border px-3.5 py-3 transition-colors ${
+                            className={`flex min-h-11 flex-col rounded-2xl border px-3 py-2 transition-colors ${
                               active
                                 ? "border-violet bg-panel2"
                                 : "border-line bg-panel hover:border-line2 hover:bg-panel2"
@@ -444,7 +444,7 @@ export default function Nav() {
                             <span className={`text-base ${active ? "text-violet-ink" : "text-ink"}`}>{l.label}</span>
                             {/* Out of the name, so the tile is called what the
                                 header tab is; aria-describedby still reads it. */}
-                            <span id={blurbId} aria-hidden="true" className="mt-1 text-sm leading-snug text-mut">
+                            <span id={blurbId} aria-hidden="true" className="mt-0.5 text-xs leading-snug text-mut">
                               {l.blurb}
                             </span>
                           </Link>
@@ -463,7 +463,7 @@ export default function Nav() {
                       href={proActive ? "/pro" : "/pro#buy"}
                       prefetch={false}
                       onClick={() => setMenuOpen(false)}
-                      className="relative mt-5 block overflow-hidden rounded-2xl border border-violet/50 bg-panel px-4 py-4 transition-colors hover:border-violet"
+                      className="relative mt-4 block overflow-hidden rounded-2xl border border-violet/50 bg-panel px-4 py-3 transition-colors hover:border-violet"
                     >
                       <span
                         aria-hidden
@@ -475,7 +475,7 @@ export default function Nav() {
                           Suede Pro
                         </span>
                       </span>
-                      <span className="mt-1 block text-sm text-mut">
+                      <span className="mt-0.5 block text-xs text-mut">
                         {proActive
                           ? "Pro is active · manage your plan"
                           : "The coach's full plan, on top of the free studio"}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { VocalRange } from "@/lib/progress";
-import { midiToLabel, voiceFitLabel } from "@/lib/audio/notes";
+import { isNarrowRange, midiToLabel, voiceFitLabel } from "@/lib/audio/notes";
 import { Card, EmptyState, LinkButton, Pill } from "@/components/ui";
 import { rangeTestHref } from "@/lib/site";
 import { recoveryRangeLine } from "@/components/practice/program-range-note";
@@ -154,7 +154,11 @@ export function VoiceCard({
             it, never a classification. Worked out from the notes rather than
             the stored label, which names one band where the result screen
             names two when the other set of bands fits about as well. */}
-        <Pill tone="violet">Closest fit: {voiceFitLabel(range.lowMidi, range.highMidi)}</Pill>
+        <Pill tone="violet">
+          {isNarrowRange(range.lowMidi, range.highMidi)
+            ? "Voice type: too early to tell"
+            : `Closest fit: ${voiceFitLabel(range.lowMidi, range.highMidi)}`}
+        </Pill>
       </div>
       <div className="tabular mt-3 font-mono text-2xl text-ink">
         {midiToLabel(range.lowMidi)}

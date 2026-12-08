@@ -59,14 +59,15 @@ export function SongsMicGate({
           <h2 className="text-lg sm:text-xl">{heading}</h2>
           {/* Buttons straight after the heading: with the explanation first, "Enable microphone" sat behind a 375×667 phone's tab bar. */}
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button
-              variant="rec"
-              size="md"
-              className={GATE_BUTTON}
-              onClick={isMicBlocked(error) ? () => reloadAfterAllowing() : onEnable}
-            >
-              <IconMic /> {isMicBlocked(error) ? MIC_BLOCKED_ACTION : error ? "Try again" : "Enable microphone"}
+            <Button variant="rec" size="md" className={GATE_BUTTON} onClick={onEnable}>
+              <IconMic /> {error ? "Try again" : "Enable microphone"}
             </Button>
+            {/* Try again re-asks after a dismissed prompt; a blocked site needs a fresh page. */}
+            {isMicBlocked(error) && (
+              <Button variant="outline" size="md" className={GATE_BUTTON} onClick={() => reloadAfterAllowing()}>
+                {MIC_BLOCKED_ACTION}
+              </Button>
+            )}
             <Button variant="outline" size="md" className={GATE_BUTTON} onClick={onListen}>
               <IconHeadphones /> {deepLinked ? "Continue without a mic" : "Pick a song first"}
             </Button>

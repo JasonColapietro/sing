@@ -266,6 +266,18 @@ export function crossFamilyAlternative(
  * names a singer's voice type uses this, so the saved-result card and the
  * share image never say less than the result screen did.
  */
+/**
+ * The voice-type words every surface shows for a saved range: "too early to
+ * tell" for a narrow test (isNarrowRange), the closest fit otherwise. The
+ * result screen, the saved-range line, /progress and the range-history chart
+ * all read this, so one test never gets two verdicts.
+ */
+export function voiceFitPhrase(lowMidi: number, highMidi: number): string {
+  return isNarrowRange(lowMidi, highMidi)
+    ? "too early to tell"
+    : `closest fit ${voiceFitLabel(lowMidi, highMidi)}`;
+}
+
 export function voiceFitLabel(lowMidi: number, highMidi: number): string {
   const best = classifyVoice(lowMidi, highMidi);
   const alt = crossFamilyAlternative(lowMidi, highMidi);

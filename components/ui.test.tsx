@@ -25,10 +25,11 @@ describe("MicGate retry action", () => {
       <MicGate title="Sing" description="Mic" onEnable={() => {}} error={error} tone={tone} />,
     );
 
-  it.each(["page", "session"] as const)("offers a reload, not a retry, once the mic is blocked (%s)", (tone) => {
+  it.each(["page", "session"] as const)("adds a reload beside Try again once the mic is blocked (%s)", (tone) => {
     const html = gate(MIC_BLOCKED_MESSAGE, tone);
     expect(html).toContain(MIC_BLOCKED_ACTION);
-    expect(html).not.toContain("Try again");
+    // A dismissed prompt reports the same error, and there Try again re-asks.
+    expect(html).toContain("Try again");
   });
 
   it("keeps Try again for any other mic failure", () => {

@@ -145,7 +145,7 @@ describe("POST /api/checkout", () => {
     await checkout("monthly");
     const params = stripe.createSession.mock.calls[0][0];
     expect(params.custom_text.submit.message).toBe(
-      '$4.99 a month until you cancel. Cancel any time with "Manage or cancel" on sing.suedeai.ai/pro.',
+      '$4.99 a month until you cancel. Cancel any time with "Manage or cancel" on sing.suedeai.ai/pro. 90-day money-back policy: [terms](https://suedeai.ai/terms#money-back-policy).',
     );
     expect(params.custom_text.after_submit.message).toContain("Save that key");
   });

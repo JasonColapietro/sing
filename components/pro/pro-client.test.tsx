@@ -576,7 +576,7 @@ describe("Pro sales copy on the page", () => {
     );
     const refund = PRO_FAQ.find((item) => item.id === "refund")!;
     expect(refund.a).toBe(
-      `Suede offers a full refund within 90 days of your purchase, with no fees. Email ${SUPPORT_EMAIL} with your Stripe receipt. A refund ends Pro access, and the free studio stays yours.`,
+      `Suede offers a full refund within 90 days of purchase, with no fees. Email ${SUPPORT_EMAIL} with your purchase details, such as your Stripe receipt. A refunded lifetime purchase ends Pro access, and a monthly plan can be cancelled any time. The free studio stays yours either way.`,
     );
     // A pass holder buys lifetime from the same controls, and sees it too.
     proState.current = state({ active: true, plan: "monthly", status: "trialing", subscriptionId: "sub_pass" });

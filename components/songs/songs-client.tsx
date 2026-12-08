@@ -215,9 +215,17 @@ export function SongsClient() {
 
   /**
    * `again`: a restart from the summary, which keeps how the last run was set
-   * up. `autoStart`: open into the count-in. Resolves true when the run started.
+   * up. `autoStart`: open into the count-in. `commit`: state changes that
+   * belong to this start only (a phrase loop's setup and mode), made in the
+   * same update as the view change so the player opens with them, and never
+   * made when the start fails. Resolves true when the run started.
    */
-  async function startSong(song: Song, again = false, autoStart = false): Promise<boolean> {
+  async function startSong(
+    song: Song,
+    again = false,
+    autoStart = false,
+    commit?: () => void,
+  ): Promise<boolean> {
     // Song practice is guided practice: the free day's five minutes apply.
     if (cap.capped) {
       showCapWall();
@@ -250,6 +258,7 @@ export function SongsClient() {
       if (!current()) return false;
     }
     if (!again) setSetup(null);
+    commit?.();
     setActiveSong(song);
     setSummary(null);
     replaceTake(undefined);
@@ -481,10 +490,14 @@ export function SongsClient() {
                     showCapWall();
                     return;
                   }
-                  setSetup({ ...setup, loop });
-                  setMode("rehearsal");
-                  setPass((p) => (p === "listen" ? "guided" : p));
-                  void startSong(summary.song, true, true);
+                  // Only once the run starts: a start that fails (the mic
+                  // could not reopen, a request left behind) must not leave
+                  // the loop and mode behind for the next "Sing again".
+                  void startSong(summary.song, true, true, () => {
+                    setSetup({ ...setup, loop });
+                    setMode("rehearsal");
+                    setPass((p) => (p === "listen" ? "guided" : p));
+                  });
                 }
               : undefined
           }

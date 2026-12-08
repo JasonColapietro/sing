@@ -1,6 +1,6 @@
 "use client";
 
-import { midiToLabel, voiceFitLabel } from "@/lib/audio/notes";
+import { midiToLabel, voiceFitPhrase } from "@/lib/audio/notes";
 import {
   noteReports,
   overallAccuracy,
@@ -291,7 +291,7 @@ export function RangeHistoryChart({
             <g key={`${point.testedAt}-${i}`}>
               {/* One string, as on the accuracy bars: split children render empty. */}
               <title>
-                {`${dateLabel(point.testedAt)}: ${midiToLabel(point.lowMidi)}–${midiToLabel(point.highMidi)} (${point.semitones} semitones, closest fit ${voiceFitLabel(point.lowMidi, point.highMidi)})`}
+                {`${dateLabel(point.testedAt)}: ${midiToLabel(point.lowMidi)}–${midiToLabel(point.highMidi)} (${point.semitones} semitones, ${voiceFitPhrase(point.lowMidi, point.highMidi)})`}
               </title>
               <rect
                 x={padL + i * slot}

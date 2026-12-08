@@ -647,7 +647,7 @@ export function ResultView({
               value={narrow ? "Too early to tell" : voice.label}
               sub={
                 narrow
-                  ? "From a first, narrow test"
+                  ? "From a narrow test"
                   : altVoice
                     ? `Or ${altVoice.label}, an estimate`
                     : "Closest fit, an estimate"

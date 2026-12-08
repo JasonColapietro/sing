@@ -64,7 +64,7 @@ function checkoutCustomText(plan: CheckoutPlan) {
       }
     : {
         submit: {
-          message: `${formatPrice(PRICING.monthly.amount)} a month until you cancel. Cancel any time with "Manage or cancel" on ${proPage}.`,
+          message: `${formatPrice(PRICING.monthly.amount)} a month until you cancel. Cancel any time with "Manage or cancel" on ${proPage}. ${MONEY_BACK_DAYS}-day money-back policy: [terms](${MONEY_BACK_POLICY_URL}).`,
         },
         after_submit: afterSubmit,
       };
