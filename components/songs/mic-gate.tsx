@@ -3,7 +3,7 @@
 import { Button, Card, PageShell } from "@/components/ui";
 import { ProWhisper } from "@/components/pro/gate";
 import { AudioSetup } from "@/components/audio/audio-setup";
-import { MicAlert } from "@/components/mic-alert";
+import { MicAlert, MIC_BLOCKED_ACTION, isMicBlocked, reloadAfterAllowing } from "@/components/mic-alert";
 import { FigureFrame, PianoRollFigure } from "@/components/figures";
 import { FREE_DAILY_MINUTES, FREE_DAILY_SEC } from "@/lib/practice-limits";
 import { CapWall } from "@/components/practice/free-cap";
@@ -59,8 +59,13 @@ export function SongsMicGate({
           <h2 className="text-lg sm:text-xl">{heading}</h2>
           {/* Buttons straight after the heading: with the explanation first, "Enable microphone" sat behind a 375×667 phone's tab bar. */}
           <div className="mt-4 flex flex-wrap gap-3">
-            <Button variant="rec" size="md" className={GATE_BUTTON} onClick={onEnable}>
-              <IconMic /> {error ? "Try again" : "Enable microphone"}
+            <Button
+              variant="rec"
+              size="md"
+              className={GATE_BUTTON}
+              onClick={isMicBlocked(error) ? () => reloadAfterAllowing() : onEnable}
+            >
+              <IconMic /> {isMicBlocked(error) ? MIC_BLOCKED_ACTION : error ? "Try again" : "Enable microphone"}
             </Button>
             <Button variant="outline" size="md" className={GATE_BUTTON} onClick={onListen}>
               <IconHeadphones /> {deepLinked ? "Continue without a mic" : "Pick a song first"}

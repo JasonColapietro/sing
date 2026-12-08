@@ -105,7 +105,7 @@ try {
             await activate(page, trigger, input);
             await drawer.waitFor();
             nav = drawer.getByRole("navigation", { name: "Main", exact: true });
-            assert.equal(await nav.getByRole("link").count(), 10);
+            assert.equal(await nav.getByRole("link").count(), 12);
           }
           await activate(page, nav.getByRole("link", { name, exact: true }), input);
           await page.waitForURL(`${base}${target}`);

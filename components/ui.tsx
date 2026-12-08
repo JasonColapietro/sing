@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { MouseEventHandler, ReactNode, Ref } from "react";
 
-import { MicAlert } from "@/components/mic-alert";
+import { MicAlert, MIC_BLOCKED_ACTION, isMicBlocked, reloadAfterAllowing } from "@/components/mic-alert";
 import { IconMic } from "@/components/icons";
 
 function cn(...parts: Array<string | false | null | undefined>) {
@@ -533,6 +533,9 @@ export function MicGate({
         privacy: "text-dim",
         alert: "text-rec",
       };
+  // A blocked permission fails again at once, so the action becomes a reload.
+  const blocked = isMicBlocked(error);
+  const retryLabel = blocked ? MIC_BLOCKED_ACTION : error ? "Try again" : enableLabel;
   const body = (
     <>
       <div className={cn("mx-auto flex h-14 w-14 items-center justify-center rounded-full border", t.badge)}>
@@ -545,15 +548,15 @@ export function MicGate({
         {session ? (
           <button
             type="button"
-            onClick={onEnable}
+            onClick={blocked ? () => reloadAfterAllowing() : onEnable}
             disabled={disabled}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-transparent bg-[var(--s-ok)] px-5 py-2 text-sm text-[oklch(0.16_0.03_155)] transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--s-amber)] disabled:opacity-40"
           >
-            {error ? "Try again" : enableLabel}
+            {retryLabel}
           </button>
         ) : (
-          <Button variant="rec" size="lg" onClick={onEnable} disabled={disabled}>
-            {error ? "Try again" : enableLabel}
+          <Button variant="rec" size="lg" onClick={blocked ? () => reloadAfterAllowing() : onEnable} disabled={disabled}>
+            {retryLabel}
           </Button>
         )}
         {secondary}
