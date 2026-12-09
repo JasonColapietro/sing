@@ -23,6 +23,7 @@ import { SessionSummary } from "./session-summary";
 import { RoutineRunner, type RoutineSummaryData } from "./routine-runner";
 import { RoutineSummary } from "./routine-summary";
 import { PathSection, RoutineGrid, RoutineMeta, routineStats } from "./routine-home";
+import { PRO_PACKS_ANCHOR } from "@/lib/pro-inventory";
 import { recentWarmupResults, routineReason, routineSeconds, routineStartingTempo, recommendRoutine, routineById, stepExercise, type Routine } from "./routines";
 import type { SessionSummaryData } from "./lib";
 import { DailyThreeCard, DailyThreeCardPlaceholder } from "./daily-three-card";
@@ -474,6 +475,37 @@ export function WarmupsClient() {
       cancelAnimationFrame(inner);
     };
   }, [deepLinkWaiting]);
+
+  // A link to a Pro pack this visitor cannot open (a guide's "See the Belt
+  // prep pack", a program's week-2 day) lands on that pack's locked card,
+  // which says what the pack is and what unlocks it, instead of being ignored
+  // and leaving them on the room's first card, a different routine. Waits for
+  // the entitlement, so a Pro member's link still starts the pack, and moves
+  // only once per visit, two frames after paint like the gate's scroll above.
+  const lockedLinkId =
+    homeView && proReady && !isPro && deepLinkRoutine?.pro && !pendingDeepLinkEx
+      ? deepLinkRoutine.id
+      : null;
+  const [lockedLinkShown, setLockedLinkShown] = useState<string | null>(null);
+  useEffect(() => {
+    if (!lockedLinkId || lockedLinkShown === lockedLinkId) return;
+    const routine = routineById(lockedLinkId);
+    if (!routine) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        const { card, link } = lockedPackTarget(document, routine);
+        if (!revealInFolds(card)) return;
+        card?.scrollIntoView({ block: "start" });
+        link?.focus({ preventScroll: true });
+        setLockedLinkShown(lockedLinkId);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [lockedLinkId, lockedLinkShown]);
 
   // Out of a session, an open microphone closes after a short idle wait
   // (useIdleMicRelease). It used to stay open on the summary and the list for
@@ -943,4 +975,22 @@ export function revealInFolds(target: FoldNode | null): boolean {
     if (el.tagName === "DETAILS" && !el.open) el.open = true;
   }
   return true;
+}
+
+type FindNodes = Pick<Document, "querySelector" | "getElementById">;
+
+/**
+ * Where a link to a locked Pro pack lands: the pack's own card, found by its
+ * link's name (lockedPackLabel starts with the pack's name and a colon), and
+ * that link, to focus. Falls back to the first Pro pack's anchor, the top of
+ * the packs, if the card is not on the page.
+ */
+export function lockedPackTarget(
+  doc: FindNodes,
+  routine: Routine,
+): { card: HTMLElement | null; link: HTMLElement | null } {
+  const name = routine.name.replace(/["\\]/g, "\\$&");
+  const link = doc.querySelector<HTMLElement>(`a[aria-label^="${name}:"]`);
+  if (link) return { card: link.parentElement ?? link, link };
+  return { card: doc.getElementById(PRO_PACKS_ANCHOR), link: null };
 }

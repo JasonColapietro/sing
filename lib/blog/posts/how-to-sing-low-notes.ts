@@ -315,7 +315,7 @@ export const howToSingLowNotes: BlogPost = {
   ],
   cta: {
     href: "/studio",
-    label: "Practise low notes in the studio",
+    label: "Practice low notes in the studio",
     pitch: "Sing your low holds with live pitch feedback and watch the cents readout tell you when a note starts to sag.",
   },
 };

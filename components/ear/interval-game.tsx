@@ -16,6 +16,7 @@ import {
   AnswerButton,
   GameShell,
   RoundFeedback,
+  KeyHint,
   ShellButton,
   StepDone,
   useActiveStart,
@@ -118,7 +119,13 @@ export function IntervalGame({
   }
 
   return (
-    <GameShell game="interval" difficulty={difficulty} session={session} onExit={onExit}>
+    <GameShell
+      game="interval"
+      difficulty={difficulty}
+      session={session}
+      onExit={onExit}
+      showingResult={answered !== null}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[var(--s-mut)]">
           {harmonic
@@ -127,7 +134,7 @@ export function IntervalGame({
         </p>
         <ShellButton onClick={play}>
           Hear again
-          <span className="font-mono text-xs text-[var(--s-dim)]" aria-hidden="true">R</span>
+          <KeyHint>R</KeyHint>
         </ShellButton>
       </div>
 
@@ -154,7 +161,7 @@ export function IntervalGame({
               className="items-center justify-between gap-2 py-3 text-left text-sm"
             >
               <span>{INTERVAL_NAMES[semi]}</span>
-              <kbd className="rounded border border-[var(--s-line)] px-1.5 font-mono text-[11px] opacity-70">
+              <kbd className="rounded border border-[var(--s-line)] px-1.5 pointer-coarse:hidden font-mono text-[11px] opacity-70">
                 {SHORTCUT_KEYS[i]}
               </kbd>
             </AnswerButton>
@@ -174,9 +181,7 @@ export function IntervalGame({
           />
           <ShellButton tone="primary" onClick={next}>
             Next round
-            <span className="font-mono text-xs opacity-70" aria-hidden="true">
-              Enter
-            </span>
+            <KeyHint tone="primary">Enter</KeyHint>
           </ShellButton>
         </div>
       )}

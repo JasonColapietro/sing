@@ -215,7 +215,12 @@ console.log("\n/warmups — switching between path, continue card and gate sourc
       const inContinueCard = r.count === 1 && await page.locator(ALERT).evaluate((el) =>
         // A fresh visitor's card is titled "Start here"; a returning one's
         // "Continue your path" (components/warmups/warmups-client.tsx).
-        /Continue your path|Start here/.test(el.parentElement?.textContent ?? ""));
+        // The message sits in the card's action column, beside the start
+        // button and its reload, so look up to the card itself (three
+        // levels), never as far as the path list below it.
+        !el.closest("li") &&
+        [el.parentElement, el.parentElement?.parentElement, el.parentElement?.parentElement?.parentElement]
+          .some((n) => /Continue your path|Start here/.test(n?.textContent ?? "")));
       check("continue-card refusal stays in the card, not its matching path row", inContinueCard);
     }
   }

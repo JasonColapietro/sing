@@ -1,4 +1,4 @@
-import { freqToMidiFloat, midiToLabel } from "./notes";
+import { freqToMidiFloat, midiToFreq, midiToLabel } from "./notes";
 
 /**
  * How much recent pitch the verdict averages, in ms. A healthy vibrato swings
@@ -52,6 +52,27 @@ export interface CentredPitch {
 }
 
 type Sample = { t: number; m: number };
+
+/**
+ * The triangle-weighted mean of `samples` (time in ms, any value: a midi
+ * float, or cents) over the CENTRE_WINDOW_MS ending at `t`. A triangular
+ * weight cancels a vibrato whose cycle does not fit the window a whole
+ * number of times (a box-weighted mean of a 4.5 Hz vibrato over 350 ms keeps
+ * a fifth of its width; this keeps about a sixteenth), with the same lag as
+ * a plain mean. Samples older than the window are expected to be trimmed by
+ * the caller; NaN for no samples.
+ */
+export function centreMean(samples: readonly Sample[], t: number): number {
+  let sum = 0;
+  let weights = 0;
+  for (const sample of samples) {
+    const age = t - sample.t;
+    const w = Math.min(age, CENTRE_WINDOW_MS - age) + 1;
+    sum += sample.m * w;
+    weights += w;
+  }
+  return weights > 0 ? sum / weights : Number.NaN;
+}
 
 export interface CentreTracker {
   /** Recent voiced frames on the held note: time (ms) and midi float. */
@@ -121,28 +142,71 @@ export function trackCentre(
   while (tracker.samples.length > 1 && t - tracker.samples[0].t > CENTRE_WINDOW_MS) {
     tracker.samples.shift();
   }
-  // A triangular weight across the window: it cancels a vibrato whose cycle
-  // does not fit the window a whole number of times (a box-weighted mean of
-  // a 4.5 Hz vibrato over 350 ms keeps a fifth of its width; this keeps
-  // about a sixteenth), with the same lag as a plain mean.
-  let sum = 0;
-  let weights = 0;
-  for (const sample of tracker.samples) {
-    const age = t - sample.t;
-    const w = Math.min(age, CENTRE_WINDOW_MS - age) + 1;
-    sum += sample.m * w;
-    weights += w;
-  }
   const midi = tracker.note;
   const result: CentredPitch = {
     midi,
     label: midiToLabel(midi),
-    cents: Math.round((sum / weights - midi) * 100),
+    cents: Math.round((centreMean(tracker.samples, t) - midi) * 100),
     live: Math.round((m - midi) * 100),
     settled: t - tracker.since >= CENTRE_WINDOW_MS,
   };
   tracker.last = result;
   return result;
+}
+
+/**
+ * The frequency of the centred verdict, so a readout that prints hertz beside
+ * the centred cents shows the same pitch: the live frame's hertz swing with a
+ * vibrato while the cents hold still (218.2 Hz beside "0 cents" for an
+ * in-tune A3 with vibrato).
+ */
+export function centredFreq(centre: Pick<CentredPitch, "midi" | "cents">): number {
+  return midiToFreq(centre.midi + centre.cents / 100);
+}
+
+/**
+ * The same centring for an offset the caller measures against its own target
+ * (a warmup's guide note, a song's written note), for a readout or a lean
+ * that should follow the centre of a vibrato rather than each swing of it.
+ * `key` names the target: a new one starts the window over, as does a gap
+ * in the voice longer than SILENCE_RESET_MS.
+ */
+export interface OffsetCentre {
+  key: number | string | null;
+  samples: Sample[];
+  /** When the current target's window started. */
+  since: number;
+  lastVoiced: number | null;
+}
+
+export function createOffsetCentre(): OffsetCentre {
+  return { key: null, samples: [], since: 0, lastVoiced: null };
+}
+
+/**
+ * Read one frame's offset (`cents` from the target named `key`, null when
+ * unvoiced) at `t` ms. Returns the centred offset and how long this target
+ * has been sung (`sungMs`), or null for an unvoiced frame.
+ */
+export function trackOffset(
+  centre: OffsetCentre,
+  key: number | string,
+  t: number,
+  cents: number | null,
+): { cents: number; sungMs: number } | null {
+  if (cents === null || !Number.isFinite(cents)) return null;
+  const gap = centre.lastVoiced === null ? Infinity : t - centre.lastVoiced;
+  centre.lastVoiced = t;
+  if (key !== centre.key || gap > SILENCE_RESET_MS) {
+    centre.key = key;
+    centre.samples = [];
+    centre.since = t;
+  }
+  centre.samples.push({ t, m: cents });
+  while (centre.samples.length > 1 && t - centre.samples[0].t > CENTRE_WINDOW_MS) {
+    centre.samples.shift();
+  }
+  return { cents: centreMean(centre.samples, t), sungMs: t - centre.since };
 }
 
 /**
@@ -156,16 +220,30 @@ export const TENDENCY_MIN_MS = 2000;
 /** A mean offset under this many cents is centred, not a tendency. */
 export const TENDENCY_CENTS = 10;
 
+/**
+ * How far, in cents, held notes may wander around their own centre before the
+ * stopped meter says so. Measured on the centred pitch, so a vibrato (which
+ * the centring cancels to a few cents) never reaches it; a slow drift of the
+ * held pitch, which the centring follows, does.
+ */
+export const TENDENCY_WANDER_CENTS = 15;
+
 /** Signed cents on held notes, weighted by time: where a singer tends to sit. */
 export interface Tendency {
   /** Sum of cents × ms over settled frames. */
   weighted: number;
   /** Settled ms counted. */
   ms: number;
+  /**
+   * The same per held note (by midi): the spread is measured around each
+   * note's own centre, so a singer flat on one note and sharp on the next is
+   * not called unsteady, and the line can say "the note" or "the notes".
+   */
+  notes: Record<number, { weighted: number; sq: number; ms: number }>;
 }
 
 export function createTendency(): Tendency {
-  return { weighted: 0, ms: 0 };
+  return { weighted: 0, ms: 0, notes: {} };
 }
 
 /**
@@ -177,6 +255,46 @@ export function addTendency(tendency: Tendency, centre: CentredPitch | null, dtM
   if (!centre || !centre.settled || !(dtMs > 0)) return;
   tendency.weighted += centre.cents * dtMs;
   tendency.ms += dtMs;
+  const note = (tendency.notes[centre.midi] ??= { weighted: 0, sq: 0, ms: 0 });
+  note.weighted += centre.cents * dtMs;
+  note.sq += centre.cents * centre.cents * dtMs;
+  note.ms += dtMs;
+}
+
+/**
+ * How far, in cents, the centred pitch wandered around each held note's own
+ * mean: the time-weighted standard deviation pooled across the notes.
+ */
+export function tendencySpread(tendency: Tendency): number {
+  let ms = 0;
+  let within = 0;
+  for (const n of Object.values(tendency.notes)) {
+    if (!(n.ms > 0)) continue;
+    within += n.sq - (n.weighted * n.weighted) / n.ms;
+    ms += n.ms;
+  }
+  return ms > 0 ? Math.sqrt(Math.max(0, within / ms)) : 0;
+}
+
+/** Where held notes sat and how steadily, for tendencyLine. */
+export interface TendencyReading {
+  /** Mean signed cents on held notes. */
+  cents: number;
+  /** tendencySpread, in cents. */
+  spread: number;
+  /** How many different notes were held. */
+  notes: number;
+}
+
+/** The stopped meter's reading, or null under TENDENCY_MIN_MS of held notes. */
+export function tendencyReading(tendency: Tendency): TendencyReading | null {
+  const cents = tendencyCents(tendency);
+  if (cents === null) return null;
+  return {
+    cents,
+    spread: tendencySpread(tendency),
+    notes: Math.max(1, Object.keys(tendency.notes ?? {}).length),
+  };
 }
 
 /** Mean signed cents on held notes, or null under TENDENCY_MIN_MS of them. */
@@ -188,15 +306,29 @@ export function tendencyCents(tendency: Tendency): number | null {
  * One encouraging line on where held notes sat, or null when too little was
  * held to say. Worded as the warmup and song summaries word theirs
  * (components/warmups/lib.ts leanLine, components/songs/lib.ts), so the rooms
- * agree.
+ * agree. A bare number is a mean on one note with no spread known; a reading
+ * (tendencyReading) also says when the held pitch wandered, since a mean can
+ * sit on the note while the voice drifts well either side of it.
  */
-export function tendencyLine(meanCents: number | null): string | null {
-  if (meanCents === null || !Number.isFinite(meanCents)) return null;
+export function tendencyLine(reading: number | TendencyReading | null | undefined): string | null {
+  if (reading === null || reading === undefined) return null;
+  const { cents: meanCents, spread, notes } =
+    typeof reading === "number" ? { cents: reading, spread: 0, notes: 1 } : reading;
+  if (!Number.isFinite(meanCents)) return null;
+  const many = notes > 1;
+  const note = many ? "the notes" : "the note";
+  const it = many ? "them" : "it";
+  const sd = Math.round(spread);
+  const wandered = spread > TENDENCY_WANDER_CENTS;
   if (Math.abs(meanCents) < TENDENCY_CENTS) {
-    return "Centered on the note: your held notes averaged within 10 cents of it.";
+    return wandered
+      ? `You averaged close to ${note}, but wandered about ±${sd} cents around ${it}. Keep the breath steady and the vowel still as you hold.`
+      : `Centered on ${note}: you averaged within 10 cents of ${it}.`;
   }
   const n = Math.round(Math.abs(meanCents));
-  return meanCents < 0
-    ? `You sat about ${n} cents under the note on average. Think slightly higher.`
-    : `You sat about ${n} cents over the note on average. Think slightly lower.`;
+  const side = meanCents < 0 ? "under" : "over";
+  const think = meanCents < 0 ? "Think slightly higher" : "Think slightly lower";
+  return wandered
+    ? `You sat about ${n} cents ${side} ${note} on average, and wandered about ±${sd} cents around that. ${think}, and keep the breath steady as you hold.`
+    : `You sat about ${n} cents ${side} ${note} on average. ${think}.`;
 }

@@ -25,7 +25,8 @@ import {
   VIBRATO_NOTE,
   addTendency,
   createTendency,
-  tendencyCents,
+  tendencyReading,
+  type TendencyReading,
   tendencyLine,
 } from "@/lib/audio/centred-pitch";
 import { freshInputHint, HINT_AFTER_MS, meterInputHint, nextInputHint } from "./pitch-meter-hint";
@@ -411,7 +412,7 @@ export function LastRun({
    * choir director's "you sit flat" names and no reading on the live meter
    * adds up to.
    */
-  tendency?: number | null;
+  tendency?: number | TendencyReading | null;
 }) {
   const tendencyText = silent ? null : tendencyLine(tendency);
   return (
@@ -496,7 +497,7 @@ export function PitchMeter({
    * like the notes themselves. Read into `tendency` as the mic stops.
    */
   const tendencyRef = useRef(createTendency());
-  const [tendency, setTendency] = useState<number | null>(null);
+  const [tendency, setTendency] = useState<TendencyReading | null>(null);
   const heldRef = useRef<{ midi: number | null; ms: number; lastT: number }>({
     midi: null,
     ms: 0,
@@ -556,7 +557,7 @@ export function PitchMeter({
       window.removeEventListener("pageshow", onVisibility);
       // The mic stopped (or the meter is going away): close the stretch.
       flushLog();
-      setTendency(tendencyCents(tendencyRef.current));
+      setTendency(tendencyReading(tendencyRef.current));
     };
   }, [listening, practiceClock, flushLog]);
 

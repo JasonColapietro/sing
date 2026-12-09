@@ -9,6 +9,8 @@ import type {
 } from "./types";
 import type { Achievement, SessionLog, VocalRange } from "@/lib/progress";
 import { SILENCE_RMS } from "@/lib/audio/pitch";
+import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
+import { trackOffset, type OffsetCentre } from "@/lib/audio/centred-pitch";
 import {
   UNPITCHED_HINT,
   meterInputHint,
@@ -559,8 +561,9 @@ export function phraseLoopRange(song: Song, noteIndex: number): LoopRange | null
 //
 // The score keeps no direction (any frame within TOLERANCE_CENTS is a hit),
 // so a run sung a steady 30 cents flat scored the same as one in tune and
-// nothing said so. This tally keeps the signed offset of the in-tolerance
-// frames only: a wrong note or an octave slip is not a tendency.
+// nothing said so. This tally keeps the signed offset of the frames within
+// LEAN_WINDOW_CENTS of the note (addLeanFrame): a wrong note or an octave
+// slip is not a tendency.
 // ---------------------------------------------------------------------------
 
 /**
@@ -572,7 +575,7 @@ export function phraseLoopRange(song: Song, noteIndex: number): LoopRange | null
 export interface CentringTally {
   /** Sum of cents × seconds. */
   signedSum: number;
-  /** In-tolerance seconds counted. */
+  /** Seconds counted. */
   seconds: number;
   /** Seconds under the note. */
   under: number;
@@ -591,17 +594,62 @@ export function emptyCentring(): CentringTally {
 export const CENTRING_MAX_DT_SEC = 0.12;
 
 /**
- * Add one in-tolerance frame that stood for `dtSec` seconds (capped at
- * CENTRING_MAX_DT_SEC). Mutates and returns the tally (it runs per frame).
+ * Add one frame that stood for `dtSec` seconds (capped at
+ * CENTRING_MAX_DT_SEC). `sideCents` decides which side of the note the frame
+ * counts on, and defaults to the frame's own cents; addLeanFrame passes the
+ * vibrato-averaged offset, so a flat voice with vibrato is not counted as
+ * over the note on every upswing. Mutates and returns the tally (it runs per
+ * frame).
  */
-export function addCentring(tally: CentringTally, cents: number, dtSec: number): CentringTally {
+export function addCentring(
+  tally: CentringTally,
+  cents: number,
+  dtSec: number,
+  sideCents: number = cents,
+): CentringTally {
   if (!(dtSec > 0) || !Number.isFinite(cents)) return tally;
   const dt = Math.min(dtSec, CENTRING_MAX_DT_SEC);
   tally.signedSum += cents * dt;
   tally.seconds += dt;
-  if (cents < 0) tally.under += dt;
-  else if (cents > 0) tally.over += dt;
+  if (sideCents < 0) tally.under += dt;
+  else if (sideCents > 0) tally.over += dt;
   return tally;
+}
+
+/**
+ * How far off a frame may be and still count toward the lean. Wider than the
+ * score's window, as in the warmups (LEAN_WINDOW_CENTS in
+ * components/warmups/scoring.ts): a flat singer's vibrato swings past -50 on
+ * every cycle, and cutting those frames off pulled the mean toward 0 (a
+ * -15 cent voice with ±45 cent vibrato read no line, where the pitch meter
+ * read "14 under"). Further off than this is a miss, not a lean.
+ */
+export const LEAN_WINDOW_CENTS = 100;
+
+/**
+ * The start of each note left out of the lean, in ms: a scoop into the note,
+ * or the previous note still arriving, is not where the voice sits.
+ */
+export const LEAN_ONSET_MS = 150;
+
+/**
+ * Count one scored frame of note `noteIndex` toward the run's lean: its own
+ * cents for the mean, and its vibrato-averaged offset (trackOffset) for the
+ * side. `tMs` is the run's clock in ms. Frames past LEAN_WINDOW_CENTS and the
+ * first LEAN_ONSET_MS of each note are left out.
+ */
+export function addLeanFrame(
+  tally: CentringTally,
+  centre: OffsetCentre,
+  noteIndex: number,
+  tMs: number,
+  cents: number,
+  dtSec: number,
+): void {
+  if (!Number.isFinite(cents) || Math.abs(cents) > LEAN_WINDOW_CENTS) return;
+  const centred = trackOffset(centre, noteIndex, tMs, cents);
+  if (!centred || centred.sungMs < LEAN_ONSET_MS) return;
+  addCentring(tally, cents, dtSec, centred.cents);
 }
 
 /** A mean offset smaller than this is centred enough to say nothing. */
@@ -917,6 +965,29 @@ export interface SessionSummaryData {
   /** Derived performance-mode totals; 0 for a rehearsal. */
   points: number;
   topMultiplier: number;
+  /**
+   * A rehearsal that ended itself at a loop line because the run had used up
+   * the free minutes left when it started (rehearsalCapReached).
+   */
+  capStopped?: boolean;
+}
+
+/** Why a rehearsal ended itself at the cap (SongPlayer, capStopped). */
+export const SONG_CAP_STOPPED_LINE = `The song stopped at the end of that loop because it used today's ${FREE_DAILY_MINUTES} free minutes. Everything you sang up to there is saved.`;
+/** The same stop after a listen pass, where nothing was sung. */
+export const SONG_CAP_STOPPED_LISTEN_LINE = `The song stopped at the end of that loop because it used today's ${FREE_DAILY_MINUTES} free minutes. Your practice time is saved.`;
+
+/**
+ * Whether a rehearsal has used up today's free minutes, asked as a loop
+ * closes. A rehearsal loops until the singer ends it, so a free singer who
+ * started with a minute left would otherwise sing on without limit; the cap
+ * rule is never mid-loop. `leftSec` is what was left when the run started
+ * (Infinity on Pro) and `awakeSec` the time the run would log now
+ * (finalize's durationSec).
+ */
+export function rehearsalCapReached(leftSec: number, awakeSec: number): boolean {
+  if (!Number.isFinite(leftSec)) return false;
+  return Math.max(1, Math.round(awakeSec)) >= leftSec;
 }
 
 // ---------------------------------------------------------------------------

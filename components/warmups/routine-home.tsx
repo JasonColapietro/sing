@@ -6,11 +6,10 @@ import type { ProgressState } from "@/lib/progress";
 import { useIsPro } from "@/lib/pro";
 import { midiToLabel } from "@/lib/audio/notes";
 import { Card, Pill, SectionLabel } from "@/components/ui";
-import { PRO_BUY_HREF, PRO_PRICE_ONCE, ProChip, ProLockTag, UNLOCK_PRO_PACKS } from "@/components/pro/ui";
+import { ASK_UNLOCK_PRO_PACKS, PRO_BUY_HREF, ProChip, ProLockTag, proAsk, proPrice } from "@/components/pro/ui";
 import { NotPro } from "@/components/pro/gate";
 import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
 import { ReservedLabel } from "@/components/practice/free-cap";
-import { formatPrice, PRICING } from "@/lib/pro-shared";
 import { MicAlert } from "@/components/mic-alert";
 import {
   PathList,
@@ -125,6 +124,9 @@ export function RoutineGrid({
 }) {
   const isPro = useIsPro();
   const unavailableId = useId();
+  // The locked cards' names state the same price as the packs' line above
+  // them. A name is not drawn, so its change after hydration moves nothing.
+  const monthlyOpen = useMonthlySignupOpen(false);
 
   const card = (routine: Routine) => {
     const locked = routine.pro && !isPro;
@@ -164,7 +166,7 @@ export function RoutineGrid({
           <Link
             href={PRO_BUY_HREF}
             prefetch={false}
-            aria-label={lockedPackLabel(routine)}
+            aria-label={lockedPackLabel(routine, monthlyOpen)}
             className="flex-1 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-ink"
           >
             {body}
@@ -199,16 +201,19 @@ export function RoutineGrid({
   );
 }
 
-/** A locked pack card's accessible name: the pack, what unlocks it, the price. */
-export function lockedPackLabel(routine: Routine): string {
-  return `${routine.name}: unlocks with Pro, ${PRO_PRICE_ONCE}`;
+/**
+ * A locked pack card's accessible name: the pack, what unlocks it, the price
+ * (the monthly entry while its signups are open, else lifetime). It starts
+ * with "<pack name>: unlocks with Pro" in either state, which the room's
+ * deep link to a locked pack looks the card up by (warmups-client).
+ */
+export function lockedPackLabel(routine: Routine, monthlyOpen = false): string {
+  return `${routine.name}: unlocks with Pro, ${proPrice(monthlyOpen)}`;
 }
-
-const UNLOCK_PRO_PACKS_MONTHLY = `Unlock the pro packs from ${formatPrice(PRICING.monthly.amount)}/month`;
 
 /** The packs' priced link: from the monthly price while it is on sale, else lifetime. */
 export function packsLabel(monthlyOpen: boolean): string {
-  return monthlyOpen ? UNLOCK_PRO_PACKS_MONTHLY : UNLOCK_PRO_PACKS;
+  return proAsk(ASK_UNLOCK_PRO_PACKS, monthlyOpen);
 }
 
 /**

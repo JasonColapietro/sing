@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import Link from "next/link";
 import { ProCrescendoNudge } from "@/components/pro/gate";
 import { CappedAgainNote } from "@/components/practice/free-cap";
 import { MicAlert } from "@/components/mic-alert";
@@ -14,9 +13,9 @@ import { emitProResult } from "@/lib/pro-signal";
 import type { RoutineSummaryData } from "./routine-runner";
 import { routineMinutes, stepExercise, warmInStep } from "./routines";
 import { leanLine, pitchLean } from "./lib";
+import { LOW_SCORE, LowScoreNote } from "./low-score-note";
 
-/** Under this average a routine's result gets a coaching note, not only a score. */
-export const LOW_SCORE = 40;
+export { LOW_SCORE };
 
 /**
  * One row per step. Steps before a `?step=` link's were not part of this run.
@@ -194,26 +193,7 @@ export function RoutineSummary({
           back tomorrow. Not at the cap, where the ear room it points to is
           closed until midnight too. */}
       {!capped && score !== null && score < LOW_SCORE && (
-        <div className="mb-3 space-y-2 rounded-2xl bg-panel p-4 text-sm text-mut sm:p-5">
-          <p className="font-medium text-ink">What a low score usually means</p>
-          <p>
-            Most often the voice was on a different note from the guide, not
-            that it was badly sung. When an exercise starts, press Reference
-            and hum its first note until it matches, then sing.
-          </p>
-          <p>
-            If finding the note still feels like guessing, a couple of minutes
-            of{" "}
-            <Link
-              href="/ear-training"
-              className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
-            >
-              Pitch match in ear training
-            </Link>{" "}
-            trains exactly that.
-          </p>
-          {lean && <p>{lean}</p>}
-        </div>
+        <LowScoreNote className="mb-3">{lean && <p>{lean}</p>}</LowScoreNote>
       )}
       {/* The lean on its own when the score needs no coaching note. */}
       {lean && (capped || score === null || score >= LOW_SCORE) && (

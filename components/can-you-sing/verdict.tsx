@@ -11,7 +11,7 @@ import { useProgress } from "@/lib/progress";
 import { songFirstPractice } from "@/lib/song-first-practice";
 import { rangeTestHref } from "@/lib/site";
 import { FreeOnly } from "@/components/pro/gate";
-import { PRO_BUY_HREF, UNLOCK_WITH_PRO } from "@/components/pro/ui";
+import { ASK_UNLOCK_WITH_PRO, PRO_BUY_HREF, ProAskLabel } from "@/components/pro/ui";
 import { prepaintMarker, useHydrated } from "@/components/prepaint";
 import { Card, LinkButton, SectionLabel, jumpInPage } from "@/components/ui";
 
@@ -253,7 +253,7 @@ export function CanYouSingVerdict({ song }: { song: PopSong }) {
               <p className="mt-2 text-xs text-mut">{practice.pro}</p>
               <div className="mt-3">
                 <LinkButton href={PRO_BUY_HREF} variant="outline" size="sm">
-                  {UNLOCK_WITH_PRO}
+                  <ProAskLabel ask={ASK_UNLOCK_WITH_PRO} />
                 </LinkButton>
               </div>
             </div>

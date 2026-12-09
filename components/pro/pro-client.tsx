@@ -40,6 +40,7 @@ import {
   type CheckoutPlan,
 } from "@/lib/pro-shared";
 import { SITE_URL } from "@/lib/site";
+import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { SUPPORT_EMAIL } from "@/lib/organization";
 import {
   BOOKS,
@@ -69,6 +70,15 @@ const BUY_ANSWER_IDS = ["price", "refund", "stays-free", "devices"];
  */
 const OWNER_ANSWER_IDS = ["voice-uploaded", "devices", "sync"];
 
+/**
+ * What Pro is, in one sentence, for a phone, where the hero's price buttons
+ * come before the paragraph that says it. Every clause is a claim /pro
+ * already makes: no daily limit on guided practice (PLAN_ROWS), the coach's
+ * full daily plan (PRO_PERKS "coach"), and both books and the three
+ * workbooks as PDFs to keep (PRO_FAQ "included").
+ */
+export const PHONE_LEDE = `Pro removes the ${FREE_DAILY_MINUTES}-minute daily limit on guided practice, lays out the coach's full daily plan, and adds two books and three workbooks to keep.`;
+
 const lifetimePrice = formatPrice(PRICING.lifetime.amount);
 const monthlyPrice = formatPrice(PRICING.monthly.amount);
 const monthlyLabel = `Subscribe for ${monthlyPrice}/month`;
@@ -89,13 +99,16 @@ const lifetimeComparison = lifetimeMonths === null
  * A mailto: address for the buyer's own email. The local part and domain are
  * escaped separately so the "@" survives as itself (some mail apps leave a
  * %40 undecoded), while "?", "&" or "," inside the stored address can never
- * add a header or a second recipient.
+ * add a header or a second recipient. "+" stays literal too (RFC 6068 allows
+ * it in an address): an app that leaves %40 undecoded would send a
+ * plus-addressed key to "jane%2Bsing@…".
  */
 export function mailtoRecipient(email: string | null | undefined): string {
   const address = email?.trim() ?? "";
   const at = address.lastIndexOf("@");
   if (at <= 0 || at === address.length - 1) return "";
-  return `${encodeURIComponent(address.slice(0, at))}@${encodeURIComponent(address.slice(at + 1))}`;
+  const part = (text: string) => encodeURIComponent(text).replace(/%2B/gi, "+");
+  return `${part(address.slice(0, at))}@${part(address.slice(at + 1))}`;
 }
 
 /**
@@ -300,6 +313,22 @@ function longDate(iso: string | null): string | null {
 }
 
 /**
+ * Suede's published 90-day money-back policy, as a link inside a sentence.
+ * Kept on one line, so it never breaks between "90-day" and "money-back".
+ */
+function MoneyBackLink() {
+  return (
+    <a
+      href={MONEY_BACK_POLICY_URL}
+      rel="noopener"
+      className="whitespace-nowrap text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+    >
+      {MONEY_BACK_DAYS}-day money-back policy
+    </a>
+  );
+}
+
+/**
  * The key a Pro owner uses to unlock access in another browser. With the
  * buyer's email (the entitlement carries the one given at checkout), "Email it
  * to myself" opens a message already addressed to them.
@@ -323,14 +352,21 @@ function ProKeyRow({ proKey, email }: { proKey: string; email?: string | null })
         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-dim">
           Your Pro key
         </span>
+        {/* A full-size tap target: with "Email it to myself" below, the only
+            ways to keep the one credential a purchase gives. "Copied" is
+            announced (the live region below); the button's own name stays
+            "Copy" so it is not read twice. */}
         <button
           type="button"
           onClick={copy}
-          className="font-mono text-[10px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+          className="inline-flex min-h-11 min-w-11 items-center justify-end text-sm text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
         >
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? "Pro key copied" : ""}
+      </span>
       {/* The whole key, wrapped, and one tap selects it: when the clipboard
           is blocked this is the only way to copy it, and a truncated key
           cannot be copied by hand. */}
@@ -345,7 +381,7 @@ function ProKeyRow({ proKey, email }: { proKey: string; email?: string | null })
       {/* A mailto link: the singer's own mail app, nothing sent anywhere. */}
       <a
         href={`mailto:${mailtoRecipient(email)}?subject=${encodeURIComponent("My Suede Pro key")}&body=${encodeURIComponent(`${proKey}\n\nUnlock at ${SITE_URL}/pro#restore`)}`}
-        className="mt-2 inline-block font-mono text-[10px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+        className="mt-1 inline-flex min-h-11 items-center text-sm text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         Email it to myself
       </a>
@@ -515,10 +551,14 @@ function RestorePanel({ onUnlocked }: { onUnlocked: () => void }) {
   );
 }
 
-function MemberBooks() {
+function MemberBooks({ lifetime = false }: { lifetime?: boolean }) {
   return (
     <div className="mt-5">
-      <p className="text-sm text-mut">Your library is ready. Keep all five PDFs, even after your membership ends.</p>
+      <p className="text-sm text-mut">
+        {lifetime
+          ? "Your library is ready. All five PDFs are yours to keep."
+          : "Your library is ready. Keep all five PDFs, even after your membership ends."}
+      </p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         {BOOKS.map(({ href, title }) => (
           <LinkButton key={href} href={href} prefetch={false} variant="outline" size="md">
@@ -545,6 +585,7 @@ export function WelcomePanel({
   proKey,
   email = null,
   periodEnd,
+  lifetime = false,
 }: {
   /** The dedicated book page already presents the download and library link. */
   showBooks?: boolean;
@@ -554,6 +595,8 @@ export function WelcomePanel({
   email?: string | null;
   /** The pass's end date, already formatted for reading. */
   periodEnd: string | null;
+  /** A lifetime buyer's library never ends, so it is not told "after your membership ends". */
+  lifetime?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   // The button that unlocked Pro unmounts with its form, which drops keyboard
@@ -585,7 +628,7 @@ export function WelcomePanel({
             pro warmup packs, and no daily limit on guided practice. Keep your
             Pro key for the next browser.
           </p>
-          {showBooks && <MemberBooks />}
+          {showBooks && <MemberBooks lifetime={lifetime} />}
           {/* The key the singer just pasted, so it can follow the books. */}
           {proKey && <ProKeyRow proKey={proKey} email={email} />}
         </>
@@ -616,7 +659,7 @@ export function WelcomePanel({
               See your dashboard
             </LinkButton>
           </div>
-          {showBooks && <MemberBooks />}
+          {showBooks && <MemberBooks lifetime={lifetime} />}
         </>
       )}
     </div>
@@ -1025,17 +1068,6 @@ export function ProClient({
       <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-dim">
         Secure checkout by Stripe
         <span className="mx-1.5 text-line2">·</span>
-        {/* Suede's published refund policy, beside every lifetime button: a
-            free singer, a pass holder and a subscriber whose plan is ending
-            all buy here. The FAQ under the card says how to ask. */}
-        <a
-          href={MONEY_BACK_POLICY_URL}
-          rel="noopener"
-          className="underline decoration-line2 underline-offset-4 hover:text-ink"
-        >
-          {MONEY_BACK_DAYS}-day money-back policy
-        </a>
-        <span className="mx-1.5 text-line2">·</span>
         {pro.active ? (
           "Your Pro key unlocks other browsers"
         ) : (
@@ -1052,14 +1084,23 @@ export function ProClient({
           </a>
         )}
       </p>
-      {/* The two questions a buyer still has at the button, answered once here. */}
-      {!pro.active && (
-        <p className="mt-2 text-center text-xs text-mut">
-          Pro opens here the moment you pay, and your Pro key opens it in a
-          browser on your phone or another computer. Recordings never leave
-          your device.
-        </p>
-      )}
+      {/* The questions a buyer still has at the button, answered once here,
+          in readable sentence case: when Pro opens, where, and what if it is
+          not right for them. Suede's published refund policy sits beside
+          every lifetime button (a free singer, a pass holder and a subscriber
+          whose plan is ending all buy here); the FAQ under the card says how
+          to ask. */}
+      <p className="mt-2 text-center text-xs text-mut">
+        {!pro.active && (
+          <>
+            Pro opens here the moment you pay, and your Pro key opens it in a
+            browser on your phone or another computer. Recordings never leave
+            your device.{" "}
+          </>
+        )}
+        Not right for you? Suede&apos;s{" "}
+        <MoneyBackLink /> gives a full refund.
+      </p>
     </>
   );
 
@@ -1165,6 +1206,14 @@ export function ProClient({
                 {/* On a phone the buttons come straight after the headline;
                     nothing in the paragraph is focusable, so tab order holds. */}
                 <div className="flex flex-col">
+                  {/* Phones only: the buttons come straight after the
+                      headline there (the paragraph below drops under them),
+                      so one sentence says what Pro is before the price does.
+                      Each clause is in the "included" answer and the plan
+                      table (lib/pro-shared.ts, lib/pro.ts PLAN_ROWS). */}
+                  <p className="mt-4 max-w-xl text-base text-mut sm:hidden">
+                    {PHONE_LEDE}
+                  </p>
                   {/* "Charts", never "keeps": free stores the same record; Pro is
                       the view across it. Free already draws the weekly score
                       trend and shows the first two coach steps
@@ -1274,7 +1323,7 @@ export function ProClient({
       <section id="plans" className="scroll-mt-20 border-t border-line bg-panel/40">
         <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
           {welcome ? (
-            <WelcomePanel showBooks={!book} how={welcome} proKey={pro.proKey} email={pro.email} periodEnd={periodEnd} />
+            <WelcomePanel showBooks={!book} how={welcome} proKey={pro.proKey} email={pro.email} periodEnd={periodEnd} lifetime={pro.plan === "lifetime"} />
           ) : !book && (
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -1391,7 +1440,7 @@ export function ProClient({
                         ? "No subscription. No renewal. Yours for life."
                         : "Manage or cancel it below."}
                   </p>
-                  {!welcome && !book && <MemberBooks />}
+                  {!welcome && !book && <MemberBooks lifetime={pro.plan === "lifetime"} />}
                 </>
               ) : (
                 <div id="monthly" className="scroll-mt-24">
@@ -1765,12 +1814,18 @@ export function ProClient({
               {checkout.message}
             </p>
           )}
-          <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+          {/* The last word before the buttons is the reassurance a reader who
+              got this far is weighing: the terms of the plan beside them and
+              the money-back policy. The holiday deadline is not repeated
+              here: the hero, the buy card and the price answer say it. */}
+          <p className="mx-auto mt-5 max-w-xl text-sm text-mut">
             {showPurchaseOptions && (
               <>
                 {showMonthly
-                  ? <>{onPass && "If you subscribe during your free pass, billing starts now. "}{monthlyTerms}</>
+                  ? <>{onPass && "If you subscribe during your free pass, billing starts now. "}Monthly renews until you cancel</>
                   : <>One payment<span className="mx-2 text-line2">·</span>Never renews</>}
+                <span className="mx-2 text-line2">·</span>
+                <MoneyBackLink />
                 <span className="mx-2 text-line2">·</span>
               </>
             )}

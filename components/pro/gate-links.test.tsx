@@ -24,6 +24,7 @@ import { AtlasCta } from "@/components/atlas/cta";
 import { AtlasChapterReader } from "@/components/atlas/reader";
 import { BookCta } from "@/components/book/cta";
 import { ChapterReader } from "@/components/book/reader";
+import { BookUnlockLink } from "@/components/book/unlock-link";
 import { CoachCard, lockedStepsLine } from "@/components/progress/coach";
 import { ATLAS_CONTENTS } from "@/lib/atlas-data";
 import { BOOK_CONTENTS } from "@/lib/book-data";
@@ -40,6 +41,8 @@ import {
   LockedPanel,
   PRO_BUY_HREF,
   PRO_PRICE_ONCE,
+  proAsk,
+  UNLOCK_CHAPTERS,
   UNLOCK_LIBRARY,
   UNLOCK_PRO_PACKS,
   UNLOCK_PRO_SONGBOOK,
@@ -111,15 +114,20 @@ describe("purchase asks on locked surfaces", () => {
     expect(UNLOCK_PRO_PACKS).toBe(`Unlock the pro packs: ${PRICE} once`);
     expect(UNLOCK_PRO_SONGBOOK).toBe(`Unlock the Pro songbook: ${PRICE} once`);
     expect(UNLOCK_LIBRARY).toBe(`Unlock all five PDFs: ${PRICE} once`);
+    expect(UNLOCK_CHAPTERS).toBe(`Read every chapter: ${PRICE} once`);
     expect(GO_PRO).toBe(`Go Pro: ${PRICE} once`);
     // The buy links only: a locked chapter also carries the owner's way back in (/pro#restore).
     const label = (el: ReactElement) =>
       proLinks(renderToStaticMarkup(el)).filter((l) => l.href === PRO_BUY_HREF).map((l) => l.text);
-    expect(label(<ChapterReader chapter={lockedBookChapter} />)).toEqual([UNLOCK_LIBRARY]);
-    expect(label(<AtlasChapterReader chapter={lockedAtlasChapter} />)).toEqual([UNLOCK_LIBRARY]);
+    // A chapter gate names what the reader came for: the chapter, not the
+    // PDFs (the line above the button already says the PDFs are theirs).
+    expect(label(<ChapterReader chapter={lockedBookChapter} />)).toEqual([UNLOCK_CHAPTERS]);
+    expect(label(<AtlasChapterReader chapter={lockedAtlasChapter} />)).toEqual([UNLOCK_CHAPTERS]);
     // Were "See what Pro includes, $79 once": a tour's label with a price on it.
-    expect(label(<BookCta />)).toEqual([UNLOCK_LIBRARY]);
-    expect(label(<AtlasCta />)).toEqual([UNLOCK_LIBRARY]);
+    expect(label(<BookCta />)).toEqual([UNLOCK_CHAPTERS]);
+    expect(label(<AtlasCta />)).toEqual([UNLOCK_CHAPTERS]);
+    // The PDFs' own label, where the library is the thing sold.
+    expect(label(<BookUnlockLink sells="library" />)).toEqual([UNLOCK_LIBRARY]);
     expect(label(<ProInlineNudge>Pro charts your range tests over time</ProInlineNudge>)).toEqual([GO_PRO]);
   });
 
@@ -129,11 +137,52 @@ describe("purchase asks on locked surfaces", () => {
       const html = renderToStaticMarkup(<ProInlineNudge>Analyze your next take</ProInlineNudge>);
       expect(proLinks(html)).toEqual([{
         href: PRO_BUY_HREF,
-        text: `See Pro plans from ${formatPrice(PRICING.monthly.amount)}/month`,
+        text: `See Pro plans, from ${formatPrice(PRICING.monthly.amount)}/month`,
       }]);
     } finally {
       open.mockRestore();
     }
+  });
+
+  it("prices every ask from the monthly plan while its signups are open, and lifetime otherwise", () => {
+    const MONTHLY = `from ${formatPrice(PRICING.monthly.amount)}/month`;
+    expect(proAsk("Unlock with Pro", false)).toBe(UNLOCK_WITH_PRO);
+    expect(proAsk("Unlock with Pro", true)).toBe(`Unlock with Pro, ${MONTHLY}`);
+    const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
+    try {
+      const card = renderToStaticMarkup(<UpgradeCard title="Your full report" body="Every note." context="Coach" />);
+      expect(proLinks(card)).toEqual([{ href: PRO_BUY_HREF, text: `Go Pro, ${MONTHLY}` }]);
+      // "Never renews" is lifetime's alone.
+      expect(card).not.toContain("Never renews");
+      expect(card).toContain("Monthly or lifetime · Voice stays on device");
+      const panel = renderToStaticMarkup(
+        <LockedPanel label="Accuracy by note" gives="Every note you've sung.">
+          <p>chart</p>
+        </LockedPanel>,
+      );
+      expect(proLinks(panel)).toEqual([{ href: PRO_BUY_HREF, text: `Unlock with Pro, ${MONTHLY}` }]);
+      // The lifetime label is reserved in the same box, so the swap moves nothing.
+      expect(panel).toContain(`data-reserve="${UNLOCK_WITH_PRO}"`);
+      const coach = proLinks(renderToStaticMarkup(<CoachCard state={DEFAULT_PROGRESS} />));
+      expect(coach).toEqual([{ href: PRO_BUY_HREF, text: `See Pro plans, ${MONTHLY}` }]);
+      for (const surface of SURFACES) {
+        for (const link of proLinks(renderToStaticMarkup(surface[1]))) {
+          if (link.href === "/pro#restore" || surface[2] === "none") continue;
+          expect(link.text, surface[0]).toContain(MONTHLY);
+          expect(link.text, surface[0]).not.toContain(PRO_PRICE_ONCE);
+        }
+      }
+    } finally {
+      open.mockRestore();
+    }
+  });
+
+  it("asks for the monthly price in the one-time result modal while it is open", () => {
+    // The modal opens only on a result signal in a browser, so its words are read from the source.
+    const src = readFileSync(join(__dirname, "moments.tsx"), "utf8");
+    expect(src).toContain("{proAsk(ASK_GO_PRO, monthlyOpen)}");
+    expect(src).toContain('proTerms(monthlyOpen, "Never renews · Voice stays on device")');
+    expect(src).not.toMatch(/PRICING\.lifetime/);
   });
 
   it.each(SURFACES)("%s: goes to the buy card, with the price", (_name, el, priced, count) => {
@@ -158,7 +207,7 @@ describe("purchase asks on locked surfaces", () => {
     const hidden = html.slice(html.indexOf('aria-hidden="true"'), html.indexOf("The pitch line of each take"));
     expect(hidden).toContain("Sample takes");
     expect(html).toMatch(/<p[^>]*>The pitch line of each take, and two takes overlaid\.<\/p>/);
-    expect(html).toContain(`>${UNLOCK_WITH_PRO}</a>`);
+    expect(proLinks(html)).toEqual([{ href: PRO_BUY_HREF, text: UNLOCK_WITH_PRO }]);
   });
 
   it("names the coach's locked steps by their numbers, counted from the plan itself", () => {
@@ -225,7 +274,7 @@ describe("the pages a locked song or chapter is read on", () => {
   // The songbook's own ask (UNLOCK_PRO_SONGBOOK, app/songs) has nothing to
   // render against while PRO_SONGS is empty; its wording is pinned above.
 
-  it("offers all five PDFs on monthly Pro from each book and chapter", async () => {
+  it("offers every chapter on monthly Pro from each book and chapter", async () => {
     const { default: BookChapter } = await import("@/app/book/[slug]/page");
     const { default: AtlasChapter } = await import("@/app/atlas/[slug]/page");
     const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
@@ -239,7 +288,9 @@ describe("the pages a locked song or chapter is read on", () => {
         await AtlasChapter({ params: Promise.resolve({ slug: ATLAS_CONTENTS.find((c) => c.free)!.slug }) }),
       ]) {
         const html = renderToStaticMarkup(el);
-        expect(buyLabels(html)).toEqual([`Unlock all five PDFs from ${formatPrice(PRICING.monthly.amount)}/month`]);
+        expect(buyLabels(html)).toEqual([`Read every chapter, from ${formatPrice(PRICING.monthly.amount)}/month`]);
+        // The lifetime label it may swap from is reserved in place, not read.
+        expect(html).toContain(`data-reserve="${UNLOCK_CHAPTERS}"`);
         expect(html).toContain("Every Pro plan includes");
         expect(html).toContain("three workbooks");
       }
@@ -255,7 +306,7 @@ describe("the pages a locked song or chapter is read on", () => {
       renderToStaticMarkup(await BookChapter({ params: Promise.resolve({ slug: lockedBookChapter.slug }) })),
       renderToStaticMarkup(await AtlasChapter({ params: Promise.resolve({ slug: lockedAtlasChapter.slug }) })),
     ]) {
-      expect(buyLabels(html)).toEqual([UNLOCK_LIBRARY]);
+      expect(buyLabels(html)).toEqual([UNLOCK_CHAPTERS]);
       expect(html).not.toContain('href="/pro"');
     }
   });
@@ -290,6 +341,11 @@ describe("gate sources", () => {
   /** File, and how many bare /pro links it may keep (each one explained). */
   const FILES: Array<[file: string, bareAllowed: number]> = [
     ["components/pro/ui.tsx", 0],
+    ["components/pro/price.ts", 0],
+    ["components/pro/price-label.tsx", 0],
+    // The modal's route check (never over /pro itself); its button goes to /pro#buy.
+    ["components/pro/moments.tsx", 1],
+    ["components/programs/programs-client.tsx", 0],
     ["components/pro/gate.tsx", 0],
     ["components/warmups/routine-home.tsx", 0],
     ["components/programs/today-card.tsx", 0],

@@ -52,13 +52,21 @@ describe("the empty progress page", () => {
     expect(running).not.toContain("bg-rec");
   });
 
-  it("puts a running program's card ahead of the empty state on a fresh record", () => {
+  it("puts a running program's card first, ahead of the empty state and of a returning singer's numbers", () => {
     const src = readFileSync(fileURLToPath(new URL("./progress-client.tsx", import.meta.url)), "utf8");
-    const card = src.indexOf("{isFresh && activeProgram && !programPaywalled && <ProgramEntryCard");
+    const card = src.indexOf("{activeProgram && !programPaywalled && <ProgramEntryCard");
     const fresh = src.indexOf("{isFresh && <FreshStart programRunning=");
+    const week = src.indexOf("<SectionLabel>This week so far</SectionLabel>");
+    const overview = src.indexOf('<section aria-label="Overview">');
     expect(card).toBeGreaterThan(-1);
     expect(fresh).toBeGreaterThan(card);
-    expect(src).toContain("{!isFresh && activeProgram && !programPaywalled && <ProgramEntryCard");
+    // A returning singer's "Open today's plan" was about two phone screens
+    // down, under the week's numbers and the four stat cards.
+    expect(week).toBeGreaterThan(card);
+    expect(overview).toBeGreaterThan(card);
+    // Drawn once: the paywalled card keeps its own place after the coach.
+    expect(src.match(/<ProgramEntryCard/g)).toHaveLength(2);
+    expect(src).toContain("{activeProgram && programPaywalled && <ProgramEntryCard");
   });
 
   it("points a singer with a backup file to the import, below the start buttons", () => {

@@ -6,7 +6,8 @@ import { useIsPro, useProReady } from "@/lib/pro";
 import { useFreeCap } from "@/lib/free-cap";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { Card } from "@/components/ui";
-import { GO_PRO, LockGlyph, PRO_BUY_HREF, ProChip } from "@/components/pro/ui";
+import { goProNudge, LockGlyph, PRO_BUY_HREF, ProChip } from "@/components/pro/ui";
+import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
 import { useProSlot } from "@/components/pro/slot";
 import { midiToLabel } from "@/lib/audio/notes";
 import { aggregateNotes, overallAccuracy, weakNotes } from "@/lib/analytics";
@@ -372,6 +373,9 @@ function LockedStepsAsk({ first, count }: { first: number; count: number }) {
   // Entitlement is read from this browser, so until it is known the ask does
   // not compete for the slot; the line itself is drawn with the locked rows.
   const holds = useProSlot(1, useProReady());
+  // The same words as every inline nudge (ProInlineNudge): both plans while
+  // monthly signups are open, else the lifetime price.
+  const monthlyOpen = useMonthlySignupOpen(false);
   return (
     <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 pl-9 text-sm text-mut">
       {holds && <ProChip />}
@@ -381,7 +385,7 @@ function LockedStepsAsk({ first, count }: { first: number; count: number }) {
         prefetch={false}
         className="inline-flex min-h-11 items-center text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
-        {GO_PRO}
+        {goProNudge(monthlyOpen)}
       </Link>
     </p>
   );

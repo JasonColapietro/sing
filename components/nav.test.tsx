@@ -20,7 +20,7 @@ vi.mock("@/lib/progress", async (importOriginal) => {
   };
 });
 
-import Nav, { LINKS, MENU_GROUPS, ariaCurrentFor, streakChipState } from "./nav";
+import Nav, { LINKS, MENU_GROUPS, MENU_PRO_AFTER, ariaCurrentFor, menuLabelFor, streakChipState } from "./nav";
 import { ROOMS } from "./discover/room-rail";
 import { localDay, type ProgressState } from "@/lib/progress";
 
@@ -220,12 +220,21 @@ describe("Clerk stays out of the shared client bundle", () => {
 describe("the phone menu's groups", () => {
   const rooms = MENU_GROUPS.flatMap((g) => g.rooms);
 
-  it("groups the rooms as Practice, Read and explore, then Your practice", () => {
+  it("groups the rooms as Practice, Your practice, then Read and explore", () => {
+    // Your practice second, so a returning singer's Programs and Progress are
+    // on a 375x667 phone's first screen of the sheet, not below its fold.
     expect(MENU_GROUPS.map((g) => [g.label, g.rooms.map((r) => r.label)])).toEqual([
       ["Practice", ["Studio", "Range", "Warmups", "Songs", "Ear", "Breath"]],
-      ["Read and explore", ["Learn", "Singers", "Tools"]],
       ["Your practice", ["Programs", "Progress"]],
+      ["Read and explore", ["Learn", "Singers", "Tools"]],
     ]);
+  });
+
+  it("puts the Suede Pro card after Your practice, before the reading rooms", () => {
+    expect(MENU_PRO_AFTER).toBe("yours");
+    expect(MENU_GROUPS.findIndex((g) => g.id === MENU_PRO_AFTER)).toBe(1);
+    const src = readFileSync(join(ROOT, "components/nav.tsx"), "utf8");
+    expect(src).toMatch(/\{g\.id === MENU_PRO_AFTER && \(\s*<Link\s+href=\{proActive \? "\/pro" : "\/pro#buy"\}/);
   });
 
   it("offers every header tab once, under the tab's own name and address, plus Programs", () => {
@@ -239,8 +248,8 @@ describe("the phone menu's groups", () => {
     expect(rooms.map((r) => r.href).filter((h) => !LINKS.some((l) => l.href === h))).toEqual(["/programs"]);
   });
 
-  it("ends on Progress, the link the drawer's focus wrap lands on", () => {
-    expect(rooms.at(-1)?.label).toBe("Progress");
+  it("ends on Tools, the link the drawer's focus wrap lands on (e2e/navigation.mjs)", () => {
+    expect(rooms.at(-1)?.label).toBe("Tools");
   });
 
   it("gives every tile a few words, short enough for two lines of a half-width phone tile", () => {
@@ -261,6 +270,18 @@ describe("the phone menu's groups", () => {
     }
     // The header keeps Programs under Warmups.
     expect(ariaCurrentFor(LINKS.find((l) => l.href === "/warmups")!, "/programs")).toBe("location");
+  });
+
+  it("names the phone header pill for the menu tile that is current", () => {
+    // The pill opens the menu, which marks Programs current there; it said "Warmups".
+    expect(menuLabelFor("/programs")).toBe("Programs");
+    expect(menuLabelFor("/programs/mix-4w")).toBe("Programs");
+    expect(menuLabelFor("/warmups")).toBe("Warmups");
+    expect(menuLabelFor("/progress")).toBe("Progress");
+    expect(menuLabelFor("/recorder")).toBe("Tools");
+    expect(menuLabelFor("/guides/how-to-sing-high-notes")).toBe("Learn");
+    expect(menuLabelFor("/about")).toBe("Menu");
+    for (const l of LINKS) expect(menuLabelFor(l.href), l.href).toBe(l.label);
   });
 
   it("names each tile by its room and describes it with its line", () => {

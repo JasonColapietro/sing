@@ -330,6 +330,12 @@ describe("the pitch meter's verdict and summary", () => {
     const none = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={null} />);
     expect(none).not.toContain("cents");
     expect(none).not.toContain("Centered");
+    // A wandering hold is named as one, even when its average sat on the note.
+    const wander = renderToStaticMarkup(
+      <LastRun low={60} high={60} lastLog={null} tendency={{ cents: 2, spread: 28, notes: 1 }} />,
+    );
+    expect(wander).toContain("wandered about ±28 cents around it");
+    expect(wander).not.toContain("Centered");
     // Not after a silent run, whose card is about the mic.
     const silent = renderToStaticMarkup(<LastRun low={60} high={62} lastLog={null} tendency={-26} silent />);
     expect(silent).not.toContain("under the note");

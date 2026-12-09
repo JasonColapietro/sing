@@ -29,7 +29,7 @@ import { firstFit, MAX_DESCRIPTION, MAX_TITLE } from "@/lib/meta-fit";
 import { withCanonicalOpenGraph } from "@/lib/og";
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
-import { PRO_BUY_HREF, UNLOCK_PRO_SONGBOOK } from "@/components/pro/ui";
+import { ASK_UNLOCK_PRO_SONGBOOK, PRO_BUY_HREF, ProAskLabel } from "@/components/pro/ui";
 import { pageRobots } from "@/lib/robots-meta";
 import { SITE_URL, rangeTestHref } from "@/lib/site";
 import { freeLessonsUsingSong } from "@/lib/lesson-readings";
@@ -375,7 +375,7 @@ export default async function SongPage({
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <LinkButton href={PRO_BUY_HREF} size="md">
-                {UNLOCK_PRO_SONGBOOK}
+                <ProAskLabel ask={ASK_UNLOCK_PRO_SONGBOOK} />
               </LinkButton>
               <LinkButton href="/songs" variant="outline" size="md">
                 Sing the free songbook

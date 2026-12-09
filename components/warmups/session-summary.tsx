@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useMemo } from "react";
 import { ALL_EXERCISES, EXERCISES } from "./exercises";
 import { useIsPro } from "@/lib/pro";
 import { useProgress } from "@/lib/progress";
@@ -28,9 +28,74 @@ import { ShareableResult } from "@/components/songs/result-card";
 import { SITE_URL } from "@/lib/site";
 import { TOLERANCE_CENTS } from "./scoring";
 import { MODE_LABELS, useWarmupPrefs } from "./prefs";
-import { leanLine, pitchLean, sungReps, type GuideHeard, type SessionSummaryData } from "./lib";
+import {
+  leanLine,
+  pitchLean,
+  sungReps,
+  type GuideHeard,
+  type RepResult,
+  type SessionSummaryData,
+} from "./lib";
+import { LOW_SCORE, LowScoreNote } from "./low-score-note";
 import { CAPPED_REASON } from "@/components/practice/use-capped-start";
 import { CAP_BENEFIT, CAP_HEADING, CapActions } from "@/components/practice/free-cap";
+
+/**
+ * The weakest note's average miss in the live readout's words (centsReadout
+ * in exercise-player.tsx): cents under a semitone, whole semitones from one
+ * up. "About 400.2 cents off" beside a readout that had said "4 semitones
+ * high" read as two different instruments.
+ */
+export function offOnAverage(cents: number): string {
+  const abs = Math.abs(cents);
+  if (Math.round(abs) < 100) return `about ${Math.round(abs)} cents off on average`;
+  const st = Math.round(abs / 100);
+  return `about ${st} ${st === 1 ? "semitone" : "semitones"} off on average`;
+}
+
+/**
+ * offOnAverage with a direction, from signed cents (negative is under the
+ * note): "about 4 semitones high on average", "about 40 cents under on
+ * average". Semitones say high or low as the live readout does.
+ */
+export function offWithDirection(signedCents: number): string {
+  const abs = Math.abs(signedCents);
+  if (Math.round(abs) < 100) {
+    return `about ${Math.round(abs)} cents ${signedCents < 0 ? "under" : "over"} on average`;
+  }
+  const st = Math.round(abs / 100);
+  return `about ${st} ${st === 1 ? "semitone" : "semitones"} ${signedCents < 0 ? "low" : "high"} on average`;
+}
+
+/**
+ * The mean signed cents of the sung reps' notes, all of them or those on
+ * `midi`, or null when unmeasured. Null too when the frames did not sit
+ * mostly on one side (under 60% of their absolute mean): a note that swung
+ * both ways has no direction worth naming.
+ */
+export function signedMeanCents(reps: readonly RepResult[], midi?: number): number | null {
+  let signed = 0;
+  let abs = 0;
+  let frames = 0;
+  for (const r of reps) {
+    for (const n of r.notes ?? []) {
+      if (midi !== undefined && n.midi !== midi) continue;
+      if (n.centsSignedSum === undefined || !n.centsFrames) continue;
+      signed += n.centsSignedSum;
+      abs += n.centsSum ?? 0;
+      frames += n.centsFrames;
+    }
+  }
+  if (frames === 0 || abs === 0) return null;
+  if (Math.abs(signed) < 0.6 * abs) return null;
+  return signed / frames;
+}
+
+/**
+ * The average miss, in cents, across the sung reps at which the whole ladder
+ * reads as sung on a different note rather than sung loosely: a semitone.
+ */
+export const AWAY_FROM_GUIDE_CENTS = 100;
 
 /** Why an endless walk ended itself at the cap (ExercisePlayer, capStopped). */
 export const CAP_STOPPED_LINE =
@@ -145,7 +210,6 @@ export function SessionSummary({
   // only the fallback for a summary built without that.
   const { guidePct } = useWarmupPrefs();
   const heard: GuideHeard = data.guide ?? (guidePct > 0 ? "on" : "off");
-  const cappedId = useId();
   // A completed result: the one-time Pro moment (components/pro/moments.tsx)
   // listens for this and decides for itself whether to open. Sent when the
   // singer leaves this summary, not as it appears: it sits in the page, so a
@@ -177,13 +241,21 @@ export function SessionSummary({
     const sung = sungReps(results);
     if (sung.length === 0) return null;
     const tallies = tallyFromScores(sung.flatMap((r) => r.notes ?? []));
+    const weakest = weakNotes(tallies, { limit: 1 }).find((n) => n.accuracy < 100) ?? null;
     return {
       sung,
       // Null when no single note got enough scored time to judge — a short
       // or heavily skipped session says nothing about any one note.
       // A note held for all of its scored time is not shaky, even if it
       // was the least steady of a clean session.
-      weakest: weakNotes(tallies, { limit: 1 }).find((n) => n.accuracy < 100) ?? null,
+      weakest,
+      // Which way the weakest note sat, when it sat one way.
+      weakestSigned: weakest ? signedMeanCents(sung, weakest.midi) : null,
+      // A whole ladder a semitone or more from the guide on average was
+      // sung on a different note, not sung slowly enough.
+      away:
+        sung.reduce((a, r) => a + r.avgCentsErr, 0) / sung.length >= AWAY_FROM_GUIDE_CENTS,
+      signed: signedMeanCents(sung),
       broke: ladderBreakAlongWalk(results, ex.ladder === "down"),
       roots: sung.map((r) => r.root),
       // Which side of the notes the in-tune singing sat on, when it leans.
@@ -235,7 +307,9 @@ export function SessionSummary({
           <Stat
             label="Best rep"
             value={best ? `${best.score}%` : "—"}
-            sub={best ? midiToLabel(best.root) : undefined}
+            // The rep's root, said as one: beside "F3 was the shakiest note"
+            // (a sung pitch) a bare "F3" read as both the best and the worst.
+            sub={best ? `on root ${midiToLabel(best.root)}` : undefined}
             tone="cool"
           />
           <Stat
@@ -255,6 +329,11 @@ export function SessionSummary({
             </span>
             <span className="sr-only">{starRatingLabel(stars, PRACTICE_STAR_MAX)}</span>
           </div>
+        )}
+        {/* Why it ended without End: said with the score, so a low number
+            is never the only thing on the first screen. */}
+        {data.capStopped && (
+          <p className="mt-4 max-w-md text-sm text-ink">{CAP_STOPPED_LINE}</p>
         )}
 
         <div className="mt-6 space-y-2">
@@ -291,6 +370,33 @@ export function SessionSummary({
         </div>
       </Card>
 
+      {/* A low score says what it most likely means and what to do about it,
+          as the routine results do, ahead of any offer. Not at the cap,
+          where the ear room it points to is closed until midnight too. */}
+      {!capped && diagnosis && avgScore < LOW_SCORE && <LowScoreNote />}
+
+      {capped && (
+        // Straight under the score, not after the whole page: why the
+        // session ended (or why it cannot run again today), with the same
+        // ways forward as every room's cap wall (CapActions). Placed last, it
+        // sat more than two phone screens down, under a disabled button.
+        <Card className="border-violet/40">
+          <SectionLabel>Free practice</SectionLabel>
+          <h3 className="mt-3 text-lg">{CAP_HEADING}</h3>
+          <p className="mt-1.5 max-w-md text-sm text-mut">{CAPPED_REASON}</p>
+          <p className="mt-2 max-w-md text-sm text-mut">{CAP_BENEFIT}</p>
+          <CapActions className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" />
+          <div className="mt-3 flex flex-wrap gap-3 border-t border-line pt-3">
+            <Button variant="ghost" onClick={onLibrary}>
+              Back to library
+            </Button>
+            <LinkButton href="/analyze" variant="ghost">
+              See your tone
+            </LinkButton>
+          </div>
+        </Card>
+      )}
+
       {diagnosis && (
         <Card>
           <SectionLabel>What that means</SectionLabel>
@@ -319,11 +425,24 @@ export function SessionSummary({
               // above it. The score has no direction (it keeps absolute
               // cents), so this names the average; a lean, when there is
               // one, is its own line below.
-              <>
-                No single root came apart. Your average across the whole
-                ladder stayed under {HELD_FLOOR}% instead, so this one is worth
-                repeating slower rather than chasing one note.
-              </>
+              diagnosis.away ? (
+                // Slowing down does not help a voice on another note: a
+                // steady 4 semitones above the guide used to be told to
+                // repeat the ladder slower.
+                <>
+                  No single root came apart: the whole ladder sat away from
+                  the guide
+                  {diagnosis.signed !== null ? `, ${offWithDirection(diagnosis.signed)}` : ""}.
+                  That usually means the voice settled on a different note,
+                  not that it was badly sung.
+                </>
+              ) : (
+                <>
+                  No single root came apart. Your average across the whole
+                  ladder stayed under {HELD_FLOOR}% instead, so this one is worth
+                  repeating slower rather than chasing one note.
+                </>
+              )
             )}
             {diagnosis.weakest && (
               <>
@@ -332,25 +451,25 @@ export function SessionSummary({
                 was the shakiest note in the session: within{" "}
                 {TOLERANCE_CENTS} cents of the target for{" "}
                 {diagnosis.weakest.accuracy}% of its scored time
-                {diagnosis.weakest.cents !== null
-                  ? `, about ${diagnosis.weakest.cents} cents off on average`
-                  : ""}
+                {diagnosis.weakestSigned !== null
+                  ? `, ${offWithDirection(diagnosis.weakestSigned)}`
+                  : diagnosis.weakest.cents !== null
+                    ? `, ${offOnAverage(diagnosis.weakest.cents)}`
+                    : ""}
                 .
               </>
             )}
           </p>
           {diagnosis.lean && <p className="mt-2 max-w-xl text-sm text-ink">{diagnosis.lean}</p>}
-          <div className="mt-5">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNext(ex.id)}
-              disabled={capped}
-              aria-describedby={capped ? cappedId : undefined}
-            >
-              Run this ladder again
-            </Button>
-          </div>
+          {/* Capped, the run cannot start today: the cap card above says
+              so and offers what can, so no dead button sits here. */}
+          {!capped && (
+            <div className="mt-5">
+              <Button variant="outline" size="sm" onClick={() => onNext(ex.id)}>
+                Run this ladder again
+              </Button>
+            </div>
+          )}
         </Card>
       )}
 
@@ -409,7 +528,7 @@ export function SessionSummary({
         )}
       </Card>
 
-      {/* At the cap the note under the buttons is this screen's one ask. */}
+      {/* At the cap the cap card under the score is this screen's one ask. */}
       {!capped && (
       <div>
         <ProCrescendoNudge
@@ -421,29 +540,7 @@ export function SessionSummary({
       </div>
       )}
 
-      {capped ? (
-        // The same ways forward as every room's cap wall (CapActions): the
-        // runs this summary would start are closed until midnight, so a
-        // disabled "Available tomorrow" was the loudest thing on the page.
-        <Card className="border-violet/40">
-          <SectionLabel>Free practice</SectionLabel>
-          <h3 className="mt-3 text-lg">{CAP_HEADING}</h3>
-          <p id={cappedId} className="mt-1.5 max-w-md text-sm text-mut">
-            {data.capStopped ? `${CAP_STOPPED_LINE} ` : ""}
-            {CAPPED_REASON}
-          </p>
-          <p className="mt-2 max-w-md text-sm text-mut">{CAP_BENEFIT}</p>
-          <CapActions className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center" />
-          <div className="mt-3 flex flex-wrap gap-3 border-t border-line pt-3">
-            <Button variant="ghost" onClick={onLibrary}>
-              Back to library
-            </Button>
-            <LinkButton href="/analyze" variant="ghost">
-              See your tone
-            </LinkButton>
-          </div>
-        </Card>
-      ) : (
+      {!capped && (
       <Card>
         {nextDaily ? (
           <>

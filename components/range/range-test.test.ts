@@ -154,9 +154,18 @@ describe("a mic refusal from the intro", () => {
     expect(savedAlert).toBeLessThan(start);
     // The how-to card's alert covers its own button, and any refusal with no
     // saved card on screen.
-    expect(intro.slice(start)).toMatch(
-      /\{\(micFrom === "intro" \|\|\s*savedRange\.lowMidi === undefined \|\|\s*savedRange\.highMidi === undefined\) &&\s*introAlert\}/,
+    expect(src).toMatch(
+      /const introFromStart =\s*micFrom === "intro" \|\|\s*savedRange\.lowMidi === undefined \|\|\s*savedRange\.highMidi === undefined;/,
     );
+    expect(intro.slice(start)).toContain("{introFromStart && introAlert}");
+    // A blocked mic gets its reload beside whichever button asked: the start
+    // button stays as it is, since a dismissed prompt can still ask again.
+    const startReload = intro.indexOf("{introFromStart && <MicBlockedReload error={error} />}");
+    expect(startReload).toBeGreaterThan(start);
+    expect(startReload).toBeLessThan(intro.indexOf("{introFromStart && introAlert}"));
+    const savedReload = intro.indexOf('{micFrom === "saved" && <MicBlockedReload error={error} size="md" />}');
+    expect(savedReload).toBeGreaterThan(retake);
+    expect(savedReload).toBeLessThan(savedAlert);
     // One alert element, rendered in one place at a time.
     // Two intro/result alerts, plus the mid-test "microphone stopped" line.
     expect(src.match(/<MicAlert/g)).toHaveLength(3);

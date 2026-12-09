@@ -120,7 +120,10 @@ try {
           await drawer.waitFor();
           await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "dialog");
           await page.keyboard.press("Shift+Tab");
-          assert.equal(await drawer.getByRole("link", { name: "Progress", exact: true }).evaluate((el) => el === document.activeElement), true);
+          // The sheet's last link, Tools (components/nav.tsx MENU_GROUPS).
+          const lastLink = drawer.getByRole("link").last();
+          assert.equal(await lastLink.getAttribute("href"), "/tools");
+          assert.equal(await lastLink.evaluate((el) => el === document.activeElement), true);
           await page.keyboard.press("Tab");
           assert.equal(await drawer.getByRole("link").first().evaluate((el) => el === document.activeElement), true);
           await page.keyboard.press("Escape");

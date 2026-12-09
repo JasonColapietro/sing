@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_PROGRESS, type ProgressState, type SessionLog } from "@/lib/progress-shape";
 import { localDay } from "@/lib/progress";
 import { songBySlug } from "./data";
-import type { SessionSummaryData } from "./lib";
+import { SONG_CAP_STOPPED_LINE, type SessionSummaryData } from "./lib";
 
 const state = vi.hoisted(() => ({
   progress: null as ProgressState | null,
@@ -19,6 +21,7 @@ vi.mock("@/lib/use-pro-result-on-leave", () => ({
   useProResultOnLeave: (active: boolean) => {
     state.proResult.push(active);
   },
+  leaveIntoRun: (_mark: { current: boolean }, start: () => unknown) => start(),
 }));
 
 import { SessionSummary } from "./session-summary";
@@ -297,5 +300,47 @@ describe("a song run the mic heard nothing of", () => {
     expect(html).toContain("Trickiest notes");
     expect(html).toContain("Grade");
     expect(html).toContain("Saved to your progress");
+  });
+});
+
+describe("a rehearsal the free cap ended", () => {
+  const esc = (t: string) => t.replace(/'/g, "&#x27;");
+
+  it("says why it stopped with the score, and puts the cap wall straight under it", () => {
+    const html = renderToStaticMarkup(
+      <SessionSummary
+        data={{ ...data(64), capStopped: true }}
+        onAgain={() => {}}
+        onLibrary={() => {}}
+        againUnavailable="Free practice is used for today."
+        capWall={<div id="free-cap">cap wall</div>}
+      />,
+    );
+    const line = html.indexOf(esc(SONG_CAP_STOPPED_LINE));
+    const wall = html.indexOf('id="free-cap"');
+    expect(line).toBeGreaterThan(html.indexOf("Score"));
+    expect(wall).toBeGreaterThan(line);
+    // Before the personal best, the share card and the saved card.
+    expect(wall).toBeLessThan(html.indexOf("Personal best"));
+    expect(wall).toBeLessThan(html.indexOf("Saved to your progress"));
+  });
+
+  it("says nothing of the cap for a run the singer ended", () => {
+    expect(render(data(64))).not.toContain(esc(SONG_CAP_STOPPED_LINE));
+  });
+});
+
+describe("leaving the summary straight into another run", () => {
+  const src = readFileSync(join(__dirname, "session-summary.tsx"), "utf8");
+
+  it("marks every start so the one-time Pro moment never opens over the run", () => {
+    // Sing again, Next, Loop this phrase and Enable microphone each go
+    // through startRun (leaveIntoRun); none calls its handler bare.
+    expect(src).toContain("const startRun = (start: () => RunStart) => leaveIntoRun(intoRun, start);");
+    for (const handler of ["onAgain", "onNext", "onEnableMic"]) {
+      expect(src).not.toContain(`onClick={${handler}}`);
+      expect(src).toContain(`onClick={() => startRun(${handler})}`);
+    }
+    expect(src).toContain("onClick={() => startRun(() => onLoopPhrase(loop))}");
   });
 });

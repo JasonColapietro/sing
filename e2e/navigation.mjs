@@ -140,7 +140,11 @@ try {
         await drawer.waitFor();
         await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "dialog");
         await page.keyboard.press("Shift+Tab");
-        assert.equal(await drawer.getByRole("link", { name: "Progress", exact: true }).evaluate((el) => el === document.activeElement), true, "Shift+Tab wraps to the last drawer link");
+        // The sheet's last link: Tools, closing "Read and explore", since
+        // "Your practice" moved up under Practice (components/nav.tsx MENU_GROUPS).
+        const lastLink = drawer.getByRole("link").last();
+        assert.equal(await lastLink.getAttribute("href"), "/tools", "the sheet ends on Tools");
+        assert.equal(await lastLink.evaluate((el) => el === document.activeElement), true, "Shift+Tab wraps to the last drawer link");
         await page.keyboard.press("Tab");
         assert.equal(await drawer.getByRole("link").first().evaluate((el) => el === document.activeElement), true, "Tab wraps to the first drawer link");
         await page.keyboard.press("Escape");

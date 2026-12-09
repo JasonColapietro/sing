@@ -259,6 +259,10 @@ describe("the studio tuner's verdict", () => {
       expect(html).not.toContain("A little sharp");
       expect(html).toContain("0 cents");
       expect(html).not.toContain("+40 cents");
+      // The hertz are the centred pitch's too (A3 = 220 Hz), not the
+      // frame's 225.2.
+      expect(html).toContain("220.0 Hz");
+      expect(html).not.toContain("225.2 Hz");
       // The needle stays live, on the frame's swing.
       expect(html).toContain("rotate(40deg)");
       // The dial's name reads the verdict.

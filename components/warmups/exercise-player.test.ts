@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { CENTRE_WINDOW_MS, createOffsetCentre, type OffsetCentre } from "@/lib/audio/centred-pitch";
 import {
+  READOUT_SETTLE_MS,
+  centredReadoutCents,
   centsReadout,
   isScorableFrame,
   walkCapReached,
@@ -495,5 +498,50 @@ describe("the player's wiring", () => {
   it("measures the readout against the note, never the voice against itself", () => {
     expect(source).not.toMatch(/\?\?\s*liveMidiFloat\)/);
     expect(source).toContain("const readout = centsReadout(currentCents);");
+    // Centred against the guide's own note, per rep and segment.
+    expect(source).toMatch(/centredReadoutCents\(\s*readoutCentreRef\.current,\s*`\$\{repIndexRef\.current\}:\$\{segmentIndexAt\(segsRef\.current, drawSec\)\}`/);
+  });
+});
+
+describe("the player's control strip on desktop", () => {
+  it("starts clear of the folded Light / Dark / AI tab, so Reference is never under it", () => {
+    const src = readFileSync(join(__dirname, "exercise-player.tsx"), "utf8");
+    // The tab folds over the bottom-left corner from 641px up, 54px in.
+    expect(src).toMatch(/<div className="flex items-center gap-2 sm:pl-12">\s*<SessionButton\s+label="Reference"/);
+  });
+});
+
+describe("the live readout centred on the note", () => {
+  /** Frames at 60 Hz on one note, `cents(t)` off a reference of 57, from t0 ms. */
+  function sing(centre: OffsetCentre, key: string, t0: number, ms: number, cents: (t: number) => number) {
+    const out: (number | null)[] = [];
+    for (let t = t0; t < t0 + ms; t += 1000 / 60) {
+      out.push(centredReadoutCents(centre, key, t, 57 + cents(t) / 100, 57));
+    }
+    return out;
+  }
+
+  it("reads an in-tune ±35 cent vibrato near 0, not -20 to +43", () => {
+    const readings = sing(createOffsetCentre(), "0:0", 0, 1500, (t) => 35 * Math.sin(2 * Math.PI * 5.5 * (t / 1000)));
+    const settled = readings.slice(Math.ceil((CENTRE_WINDOW_MS * 60) / 1000));
+    expect(settled.every((c) => c !== null && Math.abs(c) <= 6)).toBe(true);
+  });
+
+  it("shows a dash for the first moment of each note, then the offset", () => {
+    const centre = createOffsetCentre();
+    const first = sing(centre, "0:0", 0, 600, () => 400);
+    expect(first[0]).toBeNull();
+    expect(first[Math.floor((READOUT_SETTLE_MS * 60) / 1000) - 1]).toBeNull();
+    expect(first[first.length - 1]).toBe(400);
+    // A new note starts over, with no carry from the last one.
+    const next = sing(centre, "0:1", 600, 300, () => -30);
+    expect(next[0]).toBeNull();
+    expect(next[next.length - 1]).toBe(-30);
+  });
+
+  it("is a dash with no voice or between notes", () => {
+    const centre = createOffsetCentre();
+    expect(centredReadoutCents(centre, "0:0", 0, null, 57)).toBeNull();
+    expect(centredReadoutCents(centre, "0:-1", 0, 57, null)).toBeNull();
   });
 });

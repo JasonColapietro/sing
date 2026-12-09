@@ -28,6 +28,7 @@ import {
 import { NoteCatcherCanvas, type CatcherView } from "./note-catcher-canvas";
 import {
   GameShell,
+  KeyHint,
   ShellButton,
   StepDone,
   useEarSession,
@@ -392,9 +393,7 @@ export function NoteCatcherGame({
           </ShellButton>
           <ShellButton onClick={togglePause}>
             {phase === "paused" ? "Resume" : "Pause"}
-            <span className="font-mono text-xs text-[var(--s-dim)]" aria-hidden="true">
-              Space
-            </span>
+            <KeyHint>Space</KeyHint>
           </ShellButton>
         </div>
       </div>

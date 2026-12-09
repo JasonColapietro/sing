@@ -15,6 +15,7 @@ import { freqToMidiFloat } from "@/lib/audio/notes";
 import { playTone, clickAt, createToneGroup, type ToneGroup } from "@/lib/audio/synth";
 import { audioNow, getAudioContext } from "@/lib/audio/context";
 import { liveLags } from "@/lib/audio/latency";
+import { createOffsetCentre } from "@/lib/audio/centred-pitch";
 import { logSession, type VocalRange } from "@/lib/progress";
 import { tallyFromScores } from "@/lib/analytics";
 import { Button, Card, Pill, ProgressBar, SectionLabel } from "@/components/ui";
@@ -51,7 +52,7 @@ import {
   createPendingRequest,
   defaultOctaveAgnostic,
   emptyTally,
-  addCentring,
+  addLeanFrame,
   emptyCentring,
   loopScoreTone,
   type CentringTally,
@@ -84,6 +85,7 @@ import {
   isWholeSongRange,
   reachedBeats,
   reachedNothing,
+  rehearsalCapReached,
   runHearing,
   SONG_HINT_FLOOR,
   songInputHint,
@@ -226,6 +228,7 @@ export function SongPlayer({
   onExit,
   onTake,
   allowance,
+  capLeftSec = Number.POSITIVE_INFINITY,
   setup,
   autoStart = false,
 }: {
@@ -247,9 +250,18 @@ export function SongPlayer({
   onTake?: (take: TakeState | undefined) => void;
   /**
    * The free minutes left today, drawn directly above the transport row, so
-   * the scroll that brings Play into view on every start brings it too.
+   * the scroll that brings Play into view on every start brings it too. As a
+   * function it is handed the whole seconds the run under way has used, so
+   * the line counts down while the singer sings instead of standing still.
    */
-  allowance?: ReactNode;
+  allowance?: ReactNode | ((spentSec: number) => ReactNode);
+  /**
+   * Today's free seconds as they stood when the player opened (Infinity on
+   * Pro). Nothing logs until a run ends, so a rehearsal, which loops until
+   * the singer stops, checks it at each loop line and ends itself there once
+   * the run has used it up (rehearsalCapReached).
+   */
+  capLeftSec?: number;
   /**
    * How the last run of this song was set up, for a restart from its summary
    * ("Sing again"): read once, as the player opens. Ignored for another song.
@@ -399,6 +411,8 @@ export function SongPlayer({
   const centsFramesRef = useRef<number[]>([]);
   /** Signed cents of the run's in-tolerance frames, for the summary's flat or sharp line. */
   const centringRef = useRef<CentringTally>(emptyCentring());
+  /** The vibrato-averaged offset on the note being sung, for the lean's side. */
+  const leanCentreRef = useRef(createOffsetCentre());
   /**
    * Why a scored run hears nothing, said while it runs: the shared too-quiet
    * and no-sound hints (components/range/pitch-meter-hint), on the song rule
@@ -456,6 +470,13 @@ export function SongPlayer({
   const sessionStartRef = useRef(0);
   /** Seconds actually played and watched: capped frame deltas (lib/audio/frame-clock), so hidden tabs and pauses earn no XP. */
   const awakeSecRef = useRef(0);
+  /** awakeSecRef in whole seconds, as last drawn by the allowance line. */
+  const [spentSec, setSpentSec] = useState(0);
+  const spentShownRef = useRef(0);
+  const capLeftRef = useRef(capLeftSec);
+  useEffect(() => {
+    capLeftRef.current = capLeftSec;
+  }, [capLeftSec]);
   const sessionTransposeRef = useRef(0);
   const sessionTempoRef = useRef<Tempo>(1);
   /**
@@ -711,7 +732,7 @@ export function SongPlayer({
    * possible. A performance that played out has nothing unsung, and its last
    * notes, still inside the pitch lag, are judged here.
    */
-  function finalize(stopped = false) {
+  function finalize(stopped = false, opts: { capStopped?: boolean } = {}) {
     if (finishedRef.current) return;
     finishedRef.current = true;
     stopLoops();
@@ -867,6 +888,7 @@ export function SongPlayer({
       mastered: isMastered(passRef.current, modeRef.current, overallScore, masteryEligibleRef.current, minScoredTempoRef.current),
       points: pointsRef.current,
       topMultiplier: topMultiplierRef.current,
+      ...(opts.capStopped ? { capStopped: true } : {}),
     }, setupNow);
   }
 
@@ -897,6 +919,11 @@ export function SongPlayer({
     const dt = Math.min(0.12, lastTickRef.current ? (now - lastTickRef.current) / 1000 : 0);
     lastTickRef.current = now;
     awakeSecRef.current += dt;
+    const spentWhole = Math.floor(awakeSecRef.current);
+    if (spentWhole !== spentShownRef.current) {
+      spentShownRef.current = spentWhole;
+      setSpentSec(spentWhole);
+    }
 
     const loops = loopsRef.current;
     const spanBeats = spanBeatsRef.current;
@@ -973,12 +1000,29 @@ export function SongPlayer({
       scoredLoop >= 0 ? spanStartRef.current + (scoredElapsed - scoredLoop * spanBeats) : -Infinity;
     if (scoredLoop >= 0) {
       const key = scoredCycle * loops + scoredLoop;
-      if (key !== scoredLoopKeyRef.current) {
+      const closing = key !== scoredLoopKeyRef.current;
+      if (closing) {
         closeLoop(elapsedGlobal);
         scoredLoopKeyRef.current = key;
       }
       // The key counts the passes before this one: every one of them whole.
       scoredAtRef.current = { wholePasses: key, beat: scoredBeat };
+      // A rehearsal on the free plan ends itself at the loop line where the
+      // run has used up today's free minutes, scored like End practice
+      // there. A performance is one bounded take and plays out. A run the
+      // mic has heard nothing of logs nothing and spends no minutes.
+      if (
+        closing &&
+        modeRef.current !== "performance" &&
+        rehearsalCapReached(capLeftRef.current, awakeSecRef.current) &&
+        !(
+          scoringRef.current &&
+          runHearing(centsFramesRef.current, judgedCount(tallyRef.current)) === "silent"
+        )
+      ) {
+        finalize(true, { capStopped: true });
+        return;
+      }
     }
 
     const label = sectionAtBeat(song, beatInSong)?.label ?? null;
@@ -1019,8 +1063,17 @@ export function SongPlayer({
             : foldedCents(midiFloat, target, false);
           centsSumRef.current[idx] = (centsSumRef.current[idx] ?? 0) + Math.abs(cents);
           centsFramesRef.current[idx] = (centsFramesRef.current[idx] ?? 0) + 1;
+          // The lean reads a wider window than the score, past each note's
+          // onset, with its side taken from the vibrato's centre.
+          addLeanFrame(
+            centringRef.current,
+            leanCentreRef.current,
+            idx,
+            awakeSecRef.current * 1000,
+            cents,
+            dt,
+          );
           if (Math.abs(cents) <= TOLERANCE_CENTS) {
-            addCentring(centringRef.current, cents, dt);
             hitSecRef.current[idx] = (hitSecRef.current[idx] ?? 0) + dt;
             const shift = scoredOctaveShift(
               midiFloat,
@@ -1144,6 +1197,7 @@ export function SongPlayer({
     centsSumRef.current = notes.map(() => 0);
     centsFramesRef.current = notes.map(() => 0);
     centringRef.current = emptyCentring();
+    leanCentreRef.current = createOffsetCentre();
     inputHintRef.current = freshInputHint();
     inputHintShownRef.current = null;
     setInputHint(null);
@@ -1207,6 +1261,8 @@ export function SongPlayer({
     lastTickRef.current = 0;
     sessionStartRef.current = performance.now();
     awakeSecRef.current = 0;
+    spentShownRef.current = 0;
+    setSpentSec(0);
 
     const LEAD = 0.15;
     const countInStart = audioNow() + LEAD;
@@ -1722,7 +1778,7 @@ export function SongPlayer({
       </Card>
 
       <Card>
-        {allowance}
+        {typeof allowance === "function" ? allowance(spentSec) : allowance}
         {/* Anchor for SongsClient, which brings this row into view on every
             start. The bottom scroll margin clears the phone's fixed tab bar. */}
         <div

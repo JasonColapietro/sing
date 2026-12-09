@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { earSessionSeconds } from "./session";
+import { earSessionSeconds, shownRound } from "./session";
 import { EAR_GAME_SECONDS } from "./routines";
 import { createActiveTimer } from "@/components/practice/active-clock";
 
@@ -106,5 +106,51 @@ describe("where the ear games' play time comes from", () => {
     expect(src).toContain("activeElapsedMs(clockRef.current, performance.now()) / 1000");
     expect(src).toContain("trackActivity(document,");
     expect(src).not.toMatch(/performance\.now\(\) - t0Ref/);
+  });
+});
+
+describe("the round an ear game's top bar names", () => {
+  const after = (n: number) => ({
+    results: Array.from({ length: n }, () => false),
+    round: Math.min(n + 1, 10),
+  });
+
+  it("is the round just played while its result is up, and the next one after Next", () => {
+    // Round 1 was missed: its result is on screen, so the bar still says 1.
+    expect(shownRound(after(1), true)).toBe(1);
+    expect(shownRound(after(1), false)).toBe(2);
+    expect(shownRound(after(9), true)).toBe(9);
+  });
+
+  it("is round 1 before anything is played", () => {
+    expect(shownRound(after(0), false)).toBe(1);
+    expect(shownRound(after(0), true)).toBe(1);
+  });
+
+  it("is passed by every game with a result between rounds", () => {
+    for (const [file, shown] of [
+      ["pitch-match-game.tsx", 'showingResult={phase === "result"}'],
+      ["melody-echo-game.tsx", 'showingResult={phase === "result"}'],
+      ["interval-game.tsx", "showingResult={answered !== null}"],
+      ["higher-lower-game.tsx", "showingResult={answered !== null}"],
+    ]) {
+      const src = readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
+      expect(src, file).toContain(shown);
+    }
+  });
+});
+
+describe("keyboard hints in the ear games", () => {
+  const games = ["pitch-match", "melody-echo", "interval", "higher-lower", "note-catcher"];
+
+  it("are hidden where the main pointer is a finger", () => {
+    const shell = readFileSync(new URL("./session.tsx", import.meta.url), "utf8");
+    expect(shell).toMatch(/function KeyHint[\s\S]*?pointer-coarse:hidden/);
+    for (const g of games) {
+      const src = readFileSync(new URL(`./${g}-game.tsx`, import.meta.url), "utf8");
+      // No bare hint span left: every "R", "Enter" and "Space" is a KeyHint.
+      expect(src, g).not.toMatch(/aria-hidden="true">\s*(R|Enter|Space)\s*</);
+      for (const kbd of src.match(/<kbd [^>]*>/g) ?? []) expect(kbd, g).toContain("pointer-coarse:hidden");
+    }
   });
 });

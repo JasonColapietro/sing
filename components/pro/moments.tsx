@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
-import { ProChip } from "./ui";
+import { ASK_GO_PRO, proAsk, proTerms, ProChip } from "./ui";
+import { useMonthlySignupOpen } from "./use-monthly-signup";
 import { getProState, subscribePro } from "@/lib/pro";
-import { formatPrice, PRICING } from "@/lib/pro-shared";
 import { getState as getProgressState } from "@/lib/progress";
 import { PRO_MOMENT_SEEN_KEY as SEEN_KEY, subscribeProResult } from "@/lib/pro-signal";
 import { useModalFocus } from "@/lib/use-modal-focus";
@@ -20,6 +20,9 @@ export default function ProMoments() {
   const router = useRouter();
   const pathname = usePathname();
   const [show, setShow] = useState(false);
+  // The button leads with the monthly entry while its signups are open, as
+  // the buy card it lands on does (components/pro/price.ts).
+  const monthlyOpen = useMonthlySignupOpen(false);
   // Browser Back can bring an already-open result modal from /range here.
   // Clear that pending impression without marking it seen, so it can still
   // be offered after a later completed practice on an eligible route.
@@ -254,16 +257,23 @@ export default function ProMoments() {
         </ul>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Button variant="violet" size="md" onClick={goPro}>
-            {`Go Pro: ${formatPrice(PRICING.lifetime.amount)} once`}
+            {proAsk(ASK_GO_PRO, monthlyOpen)}
           </Button>
           <Button variant="ghost" size="md" onClick={dismiss}>
             Not now
           </Button>
         </div>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-          Never renews
-          <span className="mx-2 text-line2">·</span>
-          Voice stays on device
+          {/* "Never renews" is lifetime's alone: while monthly leads the
+              button, the line says both plans are on offer. */}
+          {proTerms(monthlyOpen, "Never renews · Voice stays on device")
+            .split(" · ")
+            .map((part, i) => (
+              <Fragment key={part}>
+                {i > 0 && <span className="mx-2 text-line2">·</span>}
+                {part}
+              </Fragment>
+            ))}
         </p>
       </div>
     </div>

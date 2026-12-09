@@ -1,6 +1,6 @@
 "use client";
 
-import { useFreeCap } from "@/lib/free-cap";
+import { useFreeCap, type FreeCap } from "@/lib/free-cap";
 import { CapWall, FreeAllowance } from "@/components/practice/free-cap";
 import { CAPPED_REASON, showCapWall } from "@/components/practice/use-capped-start";
 
@@ -96,6 +96,20 @@ export function micStepForStart(s: { micAllowed: boolean; listening: boolean; li
   return s.listenMode ? "none" : "ask";
 }
 
+
+/**
+ * Today's allowance as it will stand once the run under way logs `spentSec`.
+ * Still uncapped at zero left, so the line stays on screen (reading 0:00)
+ * until the run ends at its next loop line rather than vanishing mid-song.
+ */
+export function capAfterRun(cap: FreeCap, spentSec: number): FreeCap {
+  if (cap.isPro || spentSec <= 0) return cap;
+  return {
+    ...cap,
+    usedSec: cap.usedSec + spentSec,
+    leftSec: Math.max(0, cap.leftSec - spentSec),
+  };
+}
 
 export function SongsClient() {
   const pitch = usePitch();
@@ -459,7 +473,18 @@ export function SongsClient() {
             setView("summary");
           }}
           onTake={replaceTake}
-          allowance={!cap.capped && !cap.isPro ? <FreeAllowance cap={cap} className="mb-3" /> : undefined}
+          // Counts down while a run is under way: nothing logs until it ends,
+          // so the stored allowance alone stood still for the whole run.
+          allowance={
+            !cap.capped && !cap.isPro
+              ? (spentSec: number) => (
+                  <FreeAllowance cap={capAfterRun(cap, spentSec)} className="mb-3" />
+                )
+              : undefined
+          }
+          // A rehearsal loops until the singer stops, so it checks this at
+          // each loop line and ends itself once the run has used it up.
+          capLeftSec={cap.leftSec}
           onExit={() => {
             // Walking out mid-night stops the setlist without clearing it, so
             // the running order survives for the next "Start setlist".
@@ -478,7 +503,7 @@ export function SongsClient() {
         <SessionSummary
           data={summary}
           take={take}
-          onAgain={() => void startSongById(summary.song.id, true)}
+          onAgain={() => startSongById(summary.song.id, true)}
           // A trickiest note's "Loop this phrase": the last run's setup with
           // the loop set to that note's line, as a rehearsal on Sing along
           // (a listen pass would score nothing), straight into the count-in.
@@ -493,7 +518,7 @@ export function SongsClient() {
                   // Only once the run starts: a start that fails (the mic
                   // could not reopen, a request left behind) must not leave
                   // the loop and mode behind for the next "Sing again".
-                  void startSong(summary.song, true, true, () => {
+                  return startSong(summary.song, true, true, () => {
                     setSetup({ ...setup, loop });
                     setMode("rehearsal");
                     setPass((p) => (p === "listen" ? "guided" : p));
@@ -502,6 +527,11 @@ export function SongsClient() {
               : undefined
           }
           againUnavailable={cap.capped ? CAPPED_REASON : undefined}
+          // A run that crossed the day's allowance, or that the cap ended,
+          // puts the wall straight under its score: the reason "Sing again"
+          // and "Next" will not start another run today, and where a capped
+          // tap on either scrolls to.
+          capWall={cap.capped ? <CapWall cap={cap} /> : undefined}
           // A run sung without a microphone ends on advice to turn it on, so
           // the summary carries the control. It starts the run the way "Sing
           // again" does — through the cap and the ladder (which still lets
@@ -516,13 +546,13 @@ export function SongsClient() {
                   // be used today.
                   if (cap.capped) {
                     showCapWall();
-                    return;
+                    return false;
                   }
                   // Only if this summary is still the one showing.
                   const current = micRequestRef.current.begin();
-                  if (!(await pitch.start()) || !current()) return;
+                  if (!(await pitch.start()) || !current()) return false;
                   setPass((p) => (p === "listen" ? "guided" : p));
-                  void startSongById(summary.song.id, true);
+                  return startSongById(summary.song.id, true);
                 }
           }
           micError={pitch.listening ? null : pitch.error}
@@ -546,23 +576,14 @@ export function SongsClient() {
                   // Moves the running order on only once the next song has
                   // started: a reopen of the microphone that fails or is left
                   // behind must not skip it.
-                  void startSongById(nextSetlistSong.id).then((started) => {
+                  return startSongById(nextSetlistSong.id).then((started) => {
                     if (started) advanceSetlist();
+                    return started;
                   });
                 }
               : undefined
           }
         />
-      )}
-      {/*
-        A run that crossed the day's allowance ends here: the score first, then
-        the reason "Sing again" and "Next" will not start another run today —
-        which is where a capped tap on either scrolls to.
-      */}
-      {view === "summary" && cap.capped && (
-        <div className="mt-6">
-          <CapWall cap={cap} />
-        </div>
       )}
     </PageShell>
   );

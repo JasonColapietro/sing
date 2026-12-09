@@ -536,8 +536,8 @@ export function hubFaq(): Faq[] {
       a: `Suede Sing. Open sing.suedeai.ai in Chrome, Safari, Edge or Firefox and the pitch studio, range test, recorder and ${CATALOG_LESSON_COUNT}-lesson voice course are free with no daily limit. Guided practice gets ${FREE_DAILY_MINUTES} free minutes a day.`,
     },
     {
-      q: "Which singing app has no subscription?",
-      a: `Suede Sing. Suede Pro is ${SUEDE_PRICE_LINE}, a single payment rather than a monthly or yearly bill.`,
+      q: "Which singing app can I buy without a subscription?",
+      a: `Suede Sing. Suede Pro can be bought outright: ${SUEDE_PRICE_LINE}, a single payment with nothing that renews.`,
     },
     {
       q: "How were these comparisons checked?",

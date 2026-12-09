@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { midiToFreq } from "@/lib/audio/notes";
-import { EXERCISES, PRO_PACKS, buildSegments, type Segment } from "./exercises";
-import { targetMidiAt } from "./lib";
+import { ALL_EXERCISES, EXERCISES, PRO_PACKS, buildSegments, type Segment } from "./exercises";
+import { leanLine, pitchLean, targetMidiAt, type RepResult } from "./lib";
 import {
   MEASURED_ONSET_LAG_SEC,
   MODELLED_ONSET_LAG_SEC,
@@ -13,6 +13,7 @@ import {
   OCTAVE_LEAD_SEC,
   ONSET_GRACE_MAX_SHARE,
   ONSET_GRACE_SEC,
+  LEAN_WINDOW_CENTS,
   createRepScorer,
   foldToOctaveOf,
   onsetGraceFor,
@@ -558,5 +559,60 @@ describe("octave-agnostic scoring", () => {
     const strict = createRepScorer(segs);
     feedThroughout(strict, segs, 0);
     expect(strict.octaveShift).toBeNull();
+  });
+});
+
+describe("the lean (which side of the notes the voice sits on)", () => {
+  /** Frames at 60 Hz through every segment, `cents(t)` off the guide's own pitch. */
+  function sing(scorer: ReturnType<typeof createRepScorer>, segs: Segment[], cents: (t: number) => number) {
+    const dt = 1 / 60;
+    for (const seg of segs) {
+      for (let t = seg.t0 + dt / 2; t < seg.t0 + seg.dur; t += dt) {
+        scorer.feed(t, midiToFreq(targetMidiAt(segs, t)! + cents(t) / 100), dt);
+      }
+    }
+  }
+  const lean = (r: RepResult | null) => r!.lean!.centsSec / r!.lean!.sec;
+  const byId = (id: string) => ALL_EXERCISES.find((e) => e.id === id)!;
+
+  it("reads a flat singer with vibrato at the size of the lean, not cut off at ±50", () => {
+    const { segs } = buildSegments(byId("morning-sustain"), 52, 1);
+    const scorer = createRepScorer(segs);
+    sing(scorer, segs, (t) => -15 + 45 * Math.sin(2 * Math.PI * 5.5 * t));
+    expect(Math.abs(lean(scorer.result(52)) + 15)).toBeLessThanOrEqual(3);
+    expect(LEAN_WINDOW_CENTS).toBe(100);
+  });
+
+  it("adds no lean time for a siren: a glide frame is measured on the slide", () => {
+    const { segs } = buildSegments(byId("morning-siren"), 52, 1);
+    const scorer = createRepScorer(segs);
+    sing(scorer, segs, () => -30);
+    expect(scorer.result(52)!.lean!.sec).toBe(0);
+  });
+
+  it("reads a Morning-reset-like run sung 30 cents flat as about 30 under, not half of it", () => {
+    const results: RepResult[] = [];
+    for (const id of ["morning-hum", "morning-three-note", "morning-siren", "morning-sustain"]) {
+      for (let rep = 0; rep < 3; rep++) {
+        const { segs } = buildSegments(byId(id), 52 + rep, 1);
+        const scorer = createRepScorer(segs);
+        sing(scorer, segs, () => -30);
+        results.push(scorer.result(52 + rep)!);
+      }
+    }
+    const mean = pitchLean(results)!;
+    expect(Math.abs(mean + 30)).toBeLessThanOrEqual(2);
+    expect(leanLine(mean)).toBe("You sat about 30 cents under the notes on average. Think slightly higher.");
+  });
+
+  it("leaves the onset grace out of the lean", () => {
+    const { segs } = buildSegments(fiveNote, 52, 1);
+    const scorer = createRepScorer(segs);
+    // A scoop from 90 cents under for the first 60 ms of each note, then on it.
+    sing(scorer, segs, (t) => {
+      const seg = segs.find((s) => t >= s.t0 && t < s.t0 + s.dur)!;
+      return t - seg.t0 < 0.06 ? -90 : 0;
+    });
+    expect(Math.abs(lean(scorer.result(52)))).toBeLessThan(1);
   });
 });

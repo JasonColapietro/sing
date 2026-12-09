@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePitch } from "@/lib/audio/use-pitch";
 import { tuneZone } from "@/lib/audio/notes";
-import { VIBRATO_NOTE } from "@/lib/audio/centred-pitch";
+import { VIBRATO_NOTE, centredFreq } from "@/lib/audio/centred-pitch";
 import { logSession, type LogResult } from "@/lib/progress";
 import { useFlushOnExit } from "@/lib/use-flush-on-exit";
 import { focusIfDropped } from "@/lib/audio/mic-focus";
@@ -429,6 +429,10 @@ export function StudioClient() {
   const noteLabel = centre?.label ?? note?.label;
   const cents = centre ? centre.cents : (note?.cents ?? 0);
   const liveCents = centre ? centre.live : cents;
+  // The hertz beside those cents come from the same centred pitch: the live
+  // frame's swing with a vibrato, and printed beside centred cents they
+  // disagreed (218.2 Hz beside "0 cents" for an in-tune A3).
+  const hz = centre ? centredFreq(centre) : frame.freq;
   // The same zones as the pitch meter on /range. These cents are measured to
   // the held note, within about ±50: anything not in tune used to read as a
   // red "Sharp" while target practice, scoring to ±50 against its own
@@ -552,8 +556,8 @@ export function StudioClient() {
                   {note ? noteLabel : "--"}
                 </div>
                 <div className="tabular mt-2 font-mono text-sm text-mut">
-                  {frame.freq !== null
-                    ? `${frame.freq.toFixed(1)} Hz`
+                  {hz !== null
+                    ? `${hz.toFixed(1)} Hz`
                     : "listening"}
                   {" · "}
                   {note

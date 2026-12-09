@@ -299,7 +299,7 @@ export const howToBeltWithoutStraining: BlogPost = {
   ],
   cta: {
     href: "/warmups?routine=belt-prep",
-    label: "Start Belt prep",
+    label: "See the Belt prep pack",
     pitch: "A Suede Pro pack of speech-level calls that build to chest-voice holds, scored for pitch so you can hear when a belt starts to push.",
   },
 };

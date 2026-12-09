@@ -8,8 +8,13 @@ import {
   createTendency,
   resetCentreTracker,
   tendencyCents,
+  TENDENCY_WANDER_CENTS,
+  createOffsetCentre,
   tendencyLine,
+  tendencyReading,
+  tendencySpread,
   trackCentre,
+  trackOffset,
   type CentredPitch,
 } from "./centred-pitch";
 import { midiToFreq, tuneZone } from "./notes";
@@ -203,7 +208,7 @@ describe("held-note tendency", () => {
     const mean = tendencyOf((t) => voiceAt(57, t, { depth: 60 }), 4000);
     expect(Math.abs(mean!)).toBeLessThan(5);
     expect(tendencyLine(mean)).toBe(
-      "Centered on the note: your held notes averaged within 10 cents of it.",
+      "Centered on the note: you averaged within 10 cents of it.",
     );
   });
 
@@ -215,5 +220,83 @@ describe("held-note tendency", () => {
     }
     expect(tendencyCents(tendency)).toBeNull();
     expect(tendencyLine(null)).toBeNull();
+  });
+});
+
+describe("how steadily held notes sat", () => {
+  function readingOf(freqAt: (t: number) => number | null, durationMs: number) {
+    const tendency = createTendency();
+    for (const f of hold(durationMs, freqAt)) addTendency(tendency, f.centre, DT);
+    return { tendency, reading: tendencyReading(tendency) };
+  }
+
+  it("names a slow wander that averages on the note", () => {
+    // ±40 cents at 0.25 Hz around A3: Flat, In tune and Sharp in turn.
+    const { reading } = readingOf((t) => voiceAt(57, t, { depth: 40, rateHz: 0.25 }), 8000);
+    expect(Math.abs(reading!.cents)).toBeLessThan(10);
+    expect(reading!.spread).toBeGreaterThan(TENDENCY_WANDER_CENTS);
+    expect(tendencyLine(reading)).toBe(
+      `You averaged close to the note, but wandered about ±${Math.round(reading!.spread)} cents around it. Keep the breath steady and the vowel still as you hold.`,
+    );
+    expect(Math.round(reading!.spread)).toBeGreaterThanOrEqual(25);
+  });
+
+  it("does not call a normal vibrato a wander", () => {
+    for (const [depth, rateHz] of [
+      [35, 5],
+      [60, 5.5],
+      [45, 6],
+    ]) {
+      const { reading } = readingOf((t) => voiceAt(57, t, { depth, rateHz }), 4000);
+      expect(reading!.spread, `±${depth} at ${rateHz} Hz`).toBeLessThan(TENDENCY_WANDER_CENTS);
+      expect(tendencyLine(reading)).toBe("Centered on the note: you averaged within 10 cents of it.");
+    }
+  });
+
+  it("keeps a flat line plain for a flat singer with vibrato", () => {
+    const { reading } = readingOf((t) => voiceAt(57, t, { offset: -30, depth: 60 }), 4000);
+    expect(tendencyLine(reading)).toBe(
+      "You sat about 30 cents under the note on average. Think slightly higher.",
+    );
+  });
+
+  it("measures the spread around each note, and says the notes when there were several", () => {
+    // Two notes, one held steadily 12 cents sharp and one 12 cents flat: a
+    // mean of 0 and no wander, not a ±12 wobble.
+    const tracker = createCentreTracker();
+    const tendency = createTendency();
+    for (const f of hold(3000, (t) => voiceAt(57, t, { offset: 12 }), tracker, 1000)) {
+      addTendency(tendency, f.centre, DT);
+    }
+    for (const f of hold(3000, (t) => voiceAt(62, t, { offset: -12 }), tracker, 5000)) {
+      addTendency(tendency, f.centre, DT);
+    }
+    expect(tendencySpread(tendency)).toBeLessThan(2);
+    const reading = tendencyReading(tendency)!;
+    expect(reading.notes).toBe(2);
+    expect(tendencyLine(reading)).toBe("Centered on the notes: you averaged within 10 cents of them.");
+    expect(tendencyLine({ cents: -20, spread: 4, notes: 3 })).toBe(
+      "You sat about 20 cents under the notes on average. Think slightly higher.",
+    );
+    expect(tendencyLine({ cents: 22, spread: 24, notes: 1 })).toBe(
+      "You sat about 22 cents over the note on average, and wandered about ±24 cents around that. Think slightly lower, and keep the breath steady as you hold.",
+    );
+  });
+});
+
+describe("an offset centred against the caller's own target", () => {
+  it("follows the centre of a vibrato and starts over on a new target", () => {
+    const centre = createOffsetCentre();
+    let last: { cents: number; sungMs: number } | null = null;
+    for (let t = 0; t < 1000; t += DT) {
+      last = trackOffset(centre, 0, t, -15 + 45 * Math.sin(2 * Math.PI * 5.5 * (t / 1000)));
+    }
+    expect(Math.abs(last!.cents + 15)).toBeLessThan(5);
+    expect(last!.sungMs).toBeGreaterThan(900);
+    const next = trackOffset(centre, 1, 1000, 30);
+    expect(next).toEqual({ cents: 30, sungMs: 0 });
+    // Unvoiced frames read null; a gap past SILENCE_RESET_MS starts over.
+    expect(trackOffset(centre, 1, 1020, null)).toBeNull();
+    expect(trackOffset(centre, 1, 1000 + SILENCE_RESET_MS + 50, -10)).toEqual({ cents: -10, sungMs: 0 });
   });
 });

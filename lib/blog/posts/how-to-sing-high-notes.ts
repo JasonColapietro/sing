@@ -296,8 +296,8 @@ export const howToSingHighNotes: BlogPost = {
     { href: "https://studio.suedeai.ai", label: "Suede Studio", blurb: "Generate a backing track with stems in a key that suits your top notes." },
   ],
   cta: {
-    href: "/studio",
-    label: "Practice high notes in the studio",
-    pitch: "Sing your top notes with live pitch feedback and see in cents whether they hold steady or drift.",
+    href: "/warmups?routine=high-notes",
+    label: "Start the High notes warmup",
+    pitch: "Lip trills and sirens past the octave, scored as you sing and kept inside your measured range. About four minutes, free.",
   },
 };

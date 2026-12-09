@@ -346,8 +346,21 @@ describe("famous-voice comparison", () => {
     );
     expect(html).toContain("Closest reported range to yours:");
     expect(html).not.toContain("overlaps most with");
-    // The (Nst) column is overlap, not the sort key, so the order is explained.
+    // The "N st" column is overlap, not the sort key, so the order is explained.
     expect(html).toContain("combined span that");
+  });
+
+  it("shows overlap as semitones shared, never a count that reads as a place", () => {
+    const html = renderToStaticMarkup(
+      createElement(ResultView, { lowMidi: 48, highMidi: 72, onRetake: () => {} }),
+    );
+    // "(31st)" read as 31st place.
+    expect(html).not.toMatch(/\(\d+st\)/);
+    expect(html).not.toMatch(/\d(st|nd|rd|th)\b/);
+    const counts = [...html.matchAll(/<span aria-hidden="true">(\d+) st<span class="hidden sm:inline"> shared<\/span><\/span><span class="sr-only">(\d+) semitones shared<\/span>/g)];
+    expect(counts.length).toBeGreaterThan(0);
+    for (const m of counts) expect(m[1]).toBe(m[2]);
+    expect(html).toContain("st = semitones shared with your range");
   });
 });
 
@@ -572,6 +585,26 @@ describe("range result for a narrow first test", () => {
     // The wide-range caveats are about a typed result, and do not apply.
     expect(html).not.toContain("describe full voice");
     expect(html).not.toContain("can&#x27;t tell them apart");
+  });
+
+  it("names no single closest singer from a narrow test", () => {
+    const html = render(53, 62);
+    const card = html.slice(html.indexOf(">Famous company<"));
+    expect(card).not.toContain("Closest reported range to yours");
+    expect(card).toContain("Singers whose reported ranges hold all of yours");
+    expect(card).toContain("A wider test will narrow this down.");
+    // Every listed singer's reported range holds F3–D4, low to high, and none
+    // is highlighted as the answer.
+    const rows = rankFamousVoices(53, 62).filter((f) => f.lowMidi <= 53 && f.highMidi >= 62);
+    expect(rows.length).toBeGreaterThan(1);
+    const order = rows
+      .slice()
+      .sort((a, b) => a.lowMidi - b.lowMidi || a.highMidi - b.highMidi)
+      .map((f) => card.indexOf(`>${f.name}<`));
+    expect(order.every((at) => at > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(card).not.toContain("bg-cool/50");
+    expect(card).not.toMatch(/text-violet-ink">Johnny Cash</);
   });
 
   it("sends a narrow result with one close band to the whole library", () => {

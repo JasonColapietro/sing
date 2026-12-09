@@ -33,6 +33,7 @@ import {
   GameShell,
   RoundFeedback,
   ShellBar,
+  KeyHint,
   ShellButton,
   StepDone,
   useActiveStart,
@@ -192,13 +193,15 @@ export function PitchMatchGame({
   /** The sung pitch behind liveCents, for naming the note the singer is on. */
   const [liveMidi, setLiveMidi] = useState<number | null>(null);
   /**
-   * Where the singer was at the end of the round (the median of their last
-   * LAST_SUNG_WINDOW_MS of singing, not one frame that may be a breath's
-   * crack), so a miss can say where they were and which way to go. The live
+   * Where the singer was at the end of the round (the latest note they held
+   * steadily, lastSungFrom, not the sag or crack of the release), so a miss
+   * can say where they were and which way to go. The live
    * value goes null on the silence before time runs out, which is why this
    * is kept apart from it.
    */
   const [lastSung, setLastSung] = useState<LastSung | null>(null);
+  /** The missed round's longest hold inside the band, in ms. */
+  const [bestHoldMs, setBestHoldMs] = useState(0);
   const [playClock, restartClock] = useActiveStart(session.results.length);
   const rafRef = useRef(0);
   const timerRef = useRef(0);
@@ -221,6 +224,7 @@ export function PitchMatchGame({
       setLiveCents(null);
       setLiveMidi(null);
       setLastSung(null);
+      setBestHoldMs(0);
       const end = playTone(t, { dur: 1.3, gain: 0.25 });
       timerRef.current = window.setTimeout(() => {
         if (phaseRef.current === "listen") setPhase("sing");
@@ -265,6 +269,9 @@ export function PitchMatchGame({
     // them counts. See lib/audio/frame-clock.
     let elapsed = 0;
     let hold = NO_HOLD;
+    // The longest hold inside the band this round: a miss after a found note
+    // says so, whatever the release did (pitchMatchMissMessage).
+    let bestHold = 0;
     let settled = false;
     const sung: SungFrame[] = [];
 
@@ -291,6 +298,7 @@ export function PitchMatchGame({
       // No fresh voiced frame is a frame out of the band: a short one is
       // forgiven inside GRACE_MS, a real stop starts the hold again.
       hold = advanceHold(hold, dt, cents !== null && Math.abs(cents) <= tolerance, GRACE_MS);
+      bestHold = Math.max(bestHold, hold.held);
       setLiveCents(cents);
       setLiveMidi(midi);
       setHeldMs(hold.held);
@@ -307,6 +315,7 @@ export function PitchMatchGame({
         settled = true;
         setCorrect(false);
         setLastSung(lastSungFrom(sung));
+        setBestHoldMs(bestHold);
         setPhase("result");
         session.record(false);
         return;
@@ -369,7 +378,13 @@ export function PitchMatchGame({
   // game opens is the one they play on.
   if (!listening) {
     return (
-      <GameShell game="pitch-match" difficulty={difficulty} session={session} onExit={onExit}>
+      <GameShell
+        game="pitch-match"
+        difficulty={difficulty}
+        session={session}
+        onExit={onExit}
+        showingResult={phase === "result"}
+      >
         <MicGate
           tone="session"
           audioSetup={<SessionAudioSetup />}
@@ -390,7 +405,13 @@ export function PitchMatchGame({
       : "—";
 
   return (
-    <GameShell game="pitch-match" difficulty={difficulty} session={session} onExit={onExit}>
+    <GameShell
+      game="pitch-match"
+      difficulty={difficulty}
+      session={session}
+      onExit={onExit}
+      showingResult={phase === "result"}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--s-dim)]">
@@ -416,7 +437,7 @@ export function PitchMatchGame({
           onClick={() => target !== null && playTone(target, { dur: 1.1, gain: 0.25 })}
         >
           Hear again
-          <span className="font-mono text-xs text-[var(--s-dim)]" aria-hidden="true">R</span>
+          <KeyHint>R</KeyHint>
         </ShellButton>
       </div>
 
@@ -477,12 +498,13 @@ export function PitchMatchGame({
                     tolerance,
                     octaveAgnostic,
                     HOLD_MS / 1000,
+                    bestHoldMs,
                   )
             }
           />
           <ShellButton tone="primary" onClick={next}>
             Next round
-            <span className="font-mono text-xs opacity-70" aria-hidden="true">Enter</span>
+            <KeyHint tone="primary">Enter</KeyHint>
           </ShellButton>
         </div>
       )}

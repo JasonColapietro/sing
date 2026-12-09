@@ -14,6 +14,16 @@ import {
 export const TOLERANCE_CENTS = 50;
 
 /**
+ * How far off a frame may be and still count toward the lean (which side of
+ * the notes the voice sits on). Wider than the score's window: a flat singer
+ * with vibrato swings past -50 on every cycle, and cutting those frames off
+ * pulled the mean toward 0 (a -15 cent voice with ±45 cent vibrato read no
+ * lean at all). A frame further off than this is a different note, a miss,
+ * not a lean. The score's window is untouched.
+ */
+export const LEAN_WINDOW_CENTS = 100;
+
+/**
  * When either octave counts, how many whole octaves either side of the written
  * pattern a rep is tried in. Two covers a higher voice singing the nominal
  * ladder an octave up and a tracker reading a low voice an octave out, with
@@ -181,10 +191,15 @@ interface OctaveTally {
   /** In-tolerance seconds past the onset grace, per segment. */
   hit: number[];
   centsSum: number[];
+  /** Signed cents per segment, for the summary's direction (in-session only). */
+  centsSigned: number[];
   centsFrames: number[];
   centsTotal: number;
   frames: number;
-  /** In-tolerance seconds, and their time-weighted signed cents (RepResult.lean). */
+  /**
+   * Seconds of held-note singing within LEAN_WINDOW_CENTS, and their
+   * time-weighted signed cents (RepResult.lean).
+   */
   leanSec: number;
   leanCentsSec: number;
 }
@@ -207,6 +222,7 @@ export function createRepScorer(
     shift,
     hit: segs.map(() => 0),
     centsSum: segs.map(() => 0),
+    centsSigned: segs.map(() => 0),
     centsFrames: segs.map(() => 0),
     centsTotal: 0,
     frames: 0,
@@ -248,6 +264,11 @@ export function createRepScorer(
       // arriving through the input chain.
       const idx = segmentIndexAt(segs, patternSec);
       const inGrace = idx >= 0 && patternSec - segs[idx].t0 < grace[idx];
+      // A glide frame is measured against the nearest pitch its ramp passes
+      // through (referenceMidiAt), so it is 0 cents whenever the voice is
+      // anywhere on the slide: it says nothing about a lean, and counting
+      // it halved the lean of a routine with a siren in it.
+      const leanable = idx >= 0 && !inGrace && segs[idx].startMidi === segs[idx].endMidi;
       const raw = freqToMidiFloat(freq);
       let counted = false;
       for (const t of tallies) {
@@ -261,14 +282,16 @@ export function createRepScorer(
         counted = true;
         t.centsTotal += Math.abs(cents);
         t.frames += 1;
-        // The direction, from in-tune frames only: a wrong note is a miss,
-        // not a lean.
-        if (inTune) {
+        // The direction, from held notes sung within LEAN_WINDOW_CENTS, past
+        // the onset grace: a wrong note is a miss, not a lean, and a scoop
+        // into the note is the previous one still arriving.
+        if (leanable && Math.abs(cents) <= LEAN_WINDOW_CENTS) {
           t.leanSec += dt;
           t.leanCentsSec += cents * dt;
         }
         if (idx >= 0) {
           t.centsSum[idx] += Math.abs(cents);
+          t.centsSigned[idx] += cents;
           t.centsFrames[idx] += 1;
           if (inTune && !inGrace) t.hit[idx] += dt;
         }
@@ -309,6 +332,7 @@ export function createRepScorer(
         notes: segs.flatMap((seg, i) => {
           const hitSec = credited(b, i);
           const centsSumSeg = b.centsSum[i] ?? 0;
+          const centsSignedSeg = b.centsSigned[i] ?? 0;
           const centsFrames = b.centsFrames[i] ?? 0;
           // A glide sweeps between two pitches, so credit each endpoint
           // with half the segment rather than pinning it to one note.
@@ -324,6 +348,7 @@ export function createRepScorer(
             hitSec: hitSec * share,
             possibleSec: possible[i] * share,
             centsSum: centsSumSeg * share,
+            centsSignedSum: centsSignedSeg * share,
             centsFrames: Math.round(centsFrames * share),
           }));
         }),

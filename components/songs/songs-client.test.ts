@@ -16,7 +16,7 @@ vi.mock("@/lib/pro", () => ({
 
 import { SONGS, songBySlug } from "./data";
 import { bandForSong, bandOpen } from "./lib";
-import { entitled } from "./songs-client";
+import { capAfterRun, entitled } from "./songs-client";
 
 describe("deep-link entitlement", () => {
   beforeEach(() => {
@@ -52,5 +52,23 @@ describe("micStepForStart", () => {
     expect(micStepForStart({ micAllowed: false, listening: false, listenMode: true })).toBe("none");
     expect(micStepForStart({ micAllowed: true, listening: false, listenMode: false })).toBe("reopen");
     expect(micStepForStart({ micAllowed: true, listening: true, listenMode: false })).toBe("none");
+  });
+});
+
+describe("the allowance line while a run is under way", () => {
+  const cap = { isPro: false, usedSec: 280, leftSec: 20, capped: false, capSec: 300 };
+
+  it("counts down by the seconds the run has used", () => {
+    expect(capAfterRun(cap, 0)).toBe(cap);
+    expect(capAfterRun(cap, 8)).toEqual({ ...cap, usedSec: 288, leftSec: 12 });
+  });
+
+  it("stays on screen at 0:00 until the run ends at its loop line", () => {
+    expect(capAfterRun(cap, 45)).toEqual({ ...cap, usedSec: 325, leftSec: 0, capped: false });
+  });
+
+  it("leaves Pro alone", () => {
+    const pro = { ...cap, isPro: true, leftSec: Number.POSITIVE_INFINITY };
+    expect(capAfterRun(pro, 45)).toBe(pro);
   });
 });

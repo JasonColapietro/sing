@@ -81,6 +81,19 @@ describe("free-plan notes a Pro singer never sees", () => {
     expect(paintedFor(pace, { plan: "pro" })).not.toContain("On the free plan.</span>");
   });
 
+  it("end on the price, with the label it may become after hydration reserved in place", async () => {
+    // The prerender prints the lifetime price; while monthly signups are open
+    // the client swaps in the monthly one. The swap is reserved (ReservedLabel)
+    // at the end of each sentence, so neither note reflows.
+    const reserved = /<span class="inline-grid"><span[^>]*>\(\$79 once\)\.<\/span><span aria-hidden="true" data-reserve="\(from \$4\.99\/month\)\."/;
+    const trial = (await view("measured-voice-12w")).replace(/<!-- -->/g, "");
+    expect(trial).toMatch(/onward needs <a[^>]*href="\/pro#buy"[^>]*>Pro<\/a> <span class="inline-grid">/);
+    expect(trial).toMatch(reserved);
+    const pace = (await view("foundations-2w")).replace(/<!-- -->/g, "");
+    expect(pace).toMatch(/; the range test is always free\. <a[^>]*href="\/pro#buy"[^>]*>Pro<\/a> removes the cap <span class="inline-grid">/);
+    expect(pace).toMatch(reserved);
+  });
+
   it("are said once on the list, in its lede, rather than on every card", () => {
     const list = renderToStaticMarkup(<ProgramsListPage />);
     expect(list).toContain("on the free plan guided practice is five minutes a day");
