@@ -1866,7 +1866,8 @@ export function SongPlayer({
             song={song}
             loopRange={drilled}
             onLoopRange={setLoopRange}
-            drillLoops={SECTION_DRILL_LOOPS}
+            // Rehearsal repeats a loop until paused; only Performance counts to 4.
+            drillLoops={mode === "rehearsal" ? null : SECTION_DRILL_LOOPS}
           />
         </div>
       </Card>

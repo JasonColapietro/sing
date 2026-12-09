@@ -40,6 +40,9 @@ import { LOW_SCORE, LowScoreNote } from "./low-score-note";
 import { CAPPED_REASON } from "@/components/practice/use-capped-start";
 import { CAP_BENEFIT, CAP_HEADING, CapActions } from "@/components/practice/free-cap";
 
+/** A note inside the tolerance for at least this share of its scored time is never named the shakiest. */
+const SHAKY_BELOW = 95;
+
 /**
  * The weakest note's average miss in the live readout's words (centsReadout
  * in exercise-player.tsx): cents under a semitone, whole semitones from one
@@ -241,13 +244,16 @@ export function SessionSummary({
     const sung = sungReps(results);
     if (sung.length === 0) return null;
     const tallies = tallyFromScores(sung.flatMap((r) => r.notes ?? []));
-    const weakest = weakNotes(tallies, { limit: 1 }).find((n) => n.accuracy < 100) ?? null;
+    const weakest =
+      weakNotes(tallies, { limit: 1 }).find((n) => n.accuracy < SHAKY_BELOW) ?? null;
     return {
       sung,
       // Null when no single note got enough scored time to judge — a short
       // or heavily skipped session says nothing about any one note.
-      // A note held for all of its scored time is not shaky, even if it
-      // was the least steady of a clean session.
+      // A note held for nearly all of its scored time is not shaky, even if
+      // it was the least steady of a clean session. An in-tune vibrato
+      // centred on the note holds 95%+ and still averages ~17 cents from it,
+      // which the line below would have called the shakiest note.
       weakest,
       // Which way the weakest note sat, when it sat one way.
       weakestSigned: weakest ? signedMeanCents(sung, weakest.midi) : null,

@@ -163,7 +163,8 @@ export function Mixer({
   loopRange: LoopRange | null;
   onLoopRange: (range: LoopRange | null) => void;
   /** How many times a looped span repeats, for the helper line. */
-  drillLoops: number;
+  /** Loops a drilled span runs for; null when it repeats until paused (Rehearsal). */
+  drillLoops: number | null;
 }) {
   const guideId = useId();
   const tempoId = useId();
@@ -332,7 +333,8 @@ function LoopControls({
   sections: SongSection[];
   loopRange: LoopRange | null;
   onLoopRange: (range: LoopRange | null) => void;
-  drillLoops: number;
+  /** Loops a drilled span runs for; null when it repeats until paused (Rehearsal). */
+  drillLoops: number | null;
   controlsEnabled: boolean;
 }) {
   const startId = useId();
@@ -440,7 +442,9 @@ function LoopControls({
       <p className="mt-2 text-xs text-mut">
         {loopRange === null
           ? "Singing the whole song. Move the handles, or pick a section, to loop just that span."
-          : `Looping ${describeLoopRange(song, loopRange)} ${drillLoops}×: only those notes are played and scored.`}
+          : drillLoops === null
+            ? `Looping ${describeLoopRange(song, loopRange)} on repeat until you pause: only those notes are played and scored.`
+            : `Looping ${describeLoopRange(song, loopRange)} ${drillLoops}×: only those notes are played and scored.`}
       </p>
     </div>
   );
