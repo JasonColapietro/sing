@@ -182,8 +182,15 @@ export function SongsClient() {
   // heading opened above the screen and "Sing again" under the tab bar. Open
   // it at the top, score first. A capped "Sing again" keeps the view as
   // "summary", so this never fights showCapWall.
+  // The page title: the summary's focus target here, and the mic gate's below.
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  // "End practice" leaves with the player, so keyboard focus fell to <body>
+  // as the summary arrived. Its title ("Practice summary") takes it instead,
+  // only when it was dropped, as the warmup summary's does.
   useEffect(() => {
-    if (view === "summary") window.scrollTo({ top: 0 });
+    if (view !== "summary") return;
+    window.scrollTo({ top: 0 });
+    focusIfDropped(titleRef.current);
   }, [view]);
 
   // The summary's "Enable microphone and sing again" waits on a permission
@@ -306,7 +313,7 @@ export function SongsClient() {
   // moves to what replaced them instead, only if it was dropped (see
   // focusIfDropped): the player's Play on a song link, otherwise the page's
   // title, from which Tab reaches the library's first control.
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  // Declared above, beside the summary's focus effect.
   const mic: MicAsk = {
     gated,
     headerAsk: !gated && view === "library" && !micOn && !cap.capped,

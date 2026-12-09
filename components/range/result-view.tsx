@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { focusIfDropped } from "@/lib/audio/mic-focus";
 import {
   VOICE_TYPES,
   classifyVoice,
@@ -636,10 +637,21 @@ export function ResultView({
     a.click();
   };
 
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    focusIfDropped(headingRef.current);
+  }, []);
+
   return (
     <div className="space-y-6">
       {/* Big readout */}
       <Card>
+        {/* "I can't go higher" leaves with the stage it was on, so keyboard
+            and screen-reader focus fell to <body> as the result arrived. This
+            heading takes it instead, only when it was dropped. */}
+        <h2 ref={headingRef} tabIndex={-1} className="sr-only">
+          Your range: {midiToLabel(lowMidi)} to {midiToLabel(highMidi)}
+        </h2>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <SectionLabel>Your range</SectionLabel>

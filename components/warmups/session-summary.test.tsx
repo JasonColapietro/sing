@@ -334,6 +334,18 @@ describe("what the summary says the score measured", () => {
     expect(html).not.toContain("shakiest note");
   });
 
+  it("names no shakiest note for an in-tune vibrato that held 97% of its time", () => {
+    // A vibrato centred on the note swings ~17 cents either side of it: held
+    // nearly all the time, yet averaging 17 cents away. That is not shaky.
+    const notes = [{ midi: 51, hitSec: 1.94, possibleSec: 2, centsSum: 17 * 60, centsFrames: 60 }];
+    const wobble = { ...rep, score: 97, notes };
+    const html = render(
+      { ex, results: [wobble], avgScore: 97, best: wobble, xpGained: 20, newAchievements: [], mode: "sing-along" },
+      { daily: false },
+    );
+    expect(html).not.toContain("shakiest note");
+  });
+
   it("sells Pro's per-note chart as a chart, not a view over time", () => {
     // Pro's 'Accuracy by note' is one tally across every kept session, one
     // bar per note with no time axis (components/progress/pro-charts.tsx).
