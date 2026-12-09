@@ -7,6 +7,7 @@ import {
   isPlanOnSale,
   MONTHLY_SIGNUP_END,
   PRICING,
+  proHeadline,
   type CheckoutPlan,
 } from "@/lib/pro-shared";
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
@@ -22,7 +23,10 @@ export const dynamic = "force-dynamic";
 export const metadata = withCanonicalOpenGraph({
   keywords: routeKeywords("/pro"),
   title: PRO_TITLE,
-  description: "See Suede Pro membership options for an online vocal coach, personalized daily singing lessons, per-note feedback and five downloadable books and workbooks.",
+  // Under the 155-character budget (lib/meta-fit.ts), so it reaches search
+  // whole, with the price. True all year: it names lifetime only, never the
+  // holiday monthly offer, which a cached snippet would outlive.
+  description: `Online vocal coach on top of the free studio: the full daily plan, per-note accuracy, take pitch analysis and two books. ${proHeadline()}.`,
   alternates: { canonical: `${SITE_URL}/pro` },
   // Declared, with no `images`: the helper then leaves the sitewide card out
   // and Next attaches the route's own opengraph-image.tsx beside this file

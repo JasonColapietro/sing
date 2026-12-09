@@ -28,6 +28,13 @@ describe("the browse card's chip rows", () => {
     expect(html).toContain('class="grid grid-cols-1 gap-3 sm:grid-cols-2"');
   });
 
+  it("give every chip a 44px tap target, the quick chips included", () => {
+    const chips = [...html.matchAll(/<button type="button" aria-pressed="[^"]*"[^>]*class="([^"]*)"/g)];
+    expect(chips.length).toBeGreaterThan(2);
+    for (const [, cls] of chips) expect(cls).toContain("min-h-11");
+    expect(html).toMatch(/aria-pressed="false" disabled=""[^>]*>[^<]*<span[^>]*>Fits my range<\/span>/);
+  });
+
   it("let each row shrink to its track, so the row itself scrolls", () => {
     const rows = [...html.matchAll(/<div( class="[^"]*")?><div class="font-mono[^"]*">[^<]+<\/div><div role="group"/g)];
     expect(rows.length).toBeGreaterThanOrEqual(4);

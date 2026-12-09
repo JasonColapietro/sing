@@ -56,7 +56,7 @@ Practice five or six days a week, 20 minutes a day. Retest your range and record
 - **Weeks 7–9: registers and tone.** Work the register break with sirens, lip trills and light head-voice exercises, then begin blending toward [mixed voice](/guides/how-to-find-your-mixed-voice). Fix the biggest tone issue on your recordings.
 - **Weeks 10–12: songs and expression.** Learn two songs in your key. Apply breath points, clean onsets and vowel choices. Record both at the end of week 12 and compare them with your week-3 recording.
 
-If you would rather have each day scheduled for you, the [programs](/programs) lay out multi-week plans, and the [free voice lessons](/learn/voice) teach the same skills as a guided course.
+If you would rather have each day scheduled for you, [The Measured Voice program](/programs?program=measured-voice-12w) runs a 12-week plan, four sessions a week, with range tests at the start, middle and end. It is part of Suede Pro, and its first week uses free exercises. The [free voice lessons](/learn/voice) teach the same skills as a guided course, and the other [programs](/programs) cover shorter goals.
 
 ## The 20-minute daily session
 

@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import { SUPPORT_EMAIL } from "@/lib/organization";
-import { isCheckoutPlan, isPlanOnSale, LIFETIME_OFFER } from "@/lib/pro-shared";
+import {
+  formatPrice,
+  isCheckoutPlan,
+  isPlanOnSale,
+  LIFETIME_OFFER,
+  MONEY_BACK_DAYS,
+  MONEY_BACK_POLICY_URL,
+  PRICING,
+  type CheckoutPlan,
+} from "@/lib/pro-shared";
+import { SITE_URL } from "@/lib/site";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   getStripe,
@@ -28,6 +38,36 @@ function noStore<T extends Response>(response: T): T {
 /** NextResponse.json, marked private and no-store. */
 function json(body: unknown, init?: ResponseInit) {
   return noStore(NextResponse.json(body, init));
+}
+
+/**
+ * The lines Stripe prints by the pay button (`submit`) and under it
+ * (`after_submit`). Stripe's page otherwise shows only "Suede Pro" and a
+ * price, and a product with that name and no terms reads like a hidden
+ * subscription; these restate what /pro said. Prices come from PRICING, never
+ * typed. Stripe renders Markdown links here and allows 1,200 characters per
+ * message (route.test.ts holds both under that). Not exported: a route
+ * module may export only its handlers and route config.
+ */
+function checkoutCustomText(plan: CheckoutPlan) {
+  const proPage = `${new URL(SITE_URL).host}/pro`;
+  const afterSubmit = {
+    message:
+      "You'll return to Suede Sing, where Pro unlocks and your Pro key appears. Save that key: it unlocks Pro in any other browser.",
+  };
+  return plan === "lifetime"
+    ? {
+        submit: {
+          message: `One payment of ${formatPrice(PRICING.lifetime.amount)} for lifetime Suede Pro. Nothing renews. ${MONEY_BACK_DAYS}-day money-back policy: [terms](${MONEY_BACK_POLICY_URL}).`,
+        },
+        after_submit: afterSubmit,
+      }
+    : {
+        submit: {
+          message: `${formatPrice(PRICING.monthly.amount)} a month until you cancel. Cancel any time with "Manage or cancel" on ${proPage}. ${MONEY_BACK_DAYS}-day money-back policy: [terms](${MONEY_BACK_POLICY_URL}).`,
+        },
+        after_submit: afterSubmit,
+      };
 }
 
 /**
@@ -78,12 +118,20 @@ export async function POST(request: Request) {
     const common = {
       line_items: [{ price: priceId, quantity: 1 }],
       // This app confirms purchases synchronously after Checkout returns and
-      // has no async-payment webhook. Restrict the session to cards so a bank
-      // payment cannot settle later after the browser discarded its handle.
+      // has no async-payment webhook, so this asks for cards only, to keep a
+      // bank payment from settling later after the browser discarded its
+      // handle. It no longer limits the live page to plain card entry: live
+      // Checkout (December 2026) also shows Apple Pay and Link, and Link
+      // offers Klarna and crypto as funding sources. Owner check, behaviour
+      // unchanged here: buy once in test mode with each Link source, and turn
+      // off any that returns "processing" (Dashboard > Settings > Payment
+      // methods > Link). A processing payment is resolved only by the id
+      // parked in the buying browser; no webhook grants Pro.
       payment_method_types: ["card" as const],
       success_url: `${origin}/pro?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/pro?checkout=cancelled`,
       billing_address_collection: "auto" as const,
+      custom_text: checkoutCustomText(plan),
       metadata,
     };
     const session = await getStripe().checkout.sessions.create(

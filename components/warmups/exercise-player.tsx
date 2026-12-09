@@ -18,6 +18,7 @@ import { liveLags } from "@/lib/audio/latency";
 import { logSession, type VocalRange, type WarmupMode } from "@/lib/progress";
 import { tallyFromScores } from "@/lib/analytics";
 import { createPracticeClock } from "@/lib/practice-clock";
+import { useFreeCap } from "@/lib/free-cap";
 import {
   IconChevron,
   IconMetronome,
@@ -106,6 +107,46 @@ export function practicedDurationSec(
     1,
     Math.round(((lastScoredAt ?? sessionStart) - sessionStart) / 1000),
   );
+}
+
+/**
+ * Whether the endless walk has used up today's free minutes at a rep boundary:
+ * `leftSec` is what was left when the exercise started (Infinity on Pro), and
+ * the practice billed so far is what finalize would log now. The walk never
+ * ends on its own, so a free singer who starts it with a minute left would
+ * otherwise sing on without limit; the cap rule (lib/free-cap.ts) is never
+ * mid-rep, so it is asked only as a rep closes.
+ */
+export function walkCapReached(leftSec: number, lastScoredActiveMs: number | null): boolean {
+  if (!Number.isFinite(leftSec)) return false;
+  if (lastScoredActiveMs === null) return false;
+  return practicedDurationSec(0, lastScoredActiveMs) >= leftSec;
+}
+
+/**
+ * The live "how far off" readout. Null cents (no voice, or the cursor between
+ * two notes, where there is nothing to be off from) is a dash, never 0, which
+ * reads as perfect. Under a semitone it is cents; from a semitone up it is
+ * whole semitones and the way to move, since "+411" means nothing at arm's
+ * length.
+ */
+export function centsReadout(cents: number | null): {
+  label: string;
+  value: string;
+  unit: string;
+  hint: string | null;
+} {
+  if (cents === null) return { label: "Cents off", value: "—", unit: "", hint: null };
+  if (Math.abs(cents) < 100) {
+    return { label: "Cents off", value: `${cents > 0 ? "+" : ""}${cents}`, unit: "¢", hint: null };
+  }
+  const st = Math.round(Math.abs(cents) / 100);
+  return {
+    label: "Off by",
+    value: String(st),
+    unit: `${st === 1 ? "semitone" : "semitones"} ${cents > 0 ? "high" : "low"}`,
+    hint: cents > 0 ? "Sing lower" : "Sing higher",
+  };
 }
 
 /**
@@ -318,6 +359,13 @@ export function ExercisePlayer({
   const lagsRef = useRef({ pitchLag: 0, outputLag: 0, scoreLag: 0 });
   const unsungRepsRef = useRef(0);
   const lastScoredActiveMsRef = useRef<number | null>(null);
+  // Today's free seconds as they stood when the exercise opened: nothing logs
+  // until it ends, so the live value is that, or Infinity once Pro arrives.
+  const cap = useFreeCap();
+  const capLeftRef = useRef(cap.leftSec);
+  useEffect(() => {
+    capLeftRef.current = cap.leftSec;
+  }, [cap.leftSec]);
   const [practiceClock] = useState(() => createPracticeClock());
   const lastTickRef = useRef(0);
   const rafRef = useRef(0);
@@ -333,7 +381,7 @@ export function ExercisePlayer({
     guidePctRef.current = guidePct;
     clickRef.current = click;
   }, [mode, guidePct, click]);
-  function finalize(finalResults: RepResult[]) {
+  function finalize(finalResults: RepResult[], opts: { capStopped?: boolean } = {}) {
     const avgScore = repAvgScore(finalResults);
     const best = bestRep(finalResults);
     const durationSec = practicedDurationSec(0, lastScoredActiveMsRef.current);
@@ -360,6 +408,7 @@ export function ExercisePlayer({
       newAchievements: log.newAchievements,
       mode: modeRef.current,
       ...(guide ? { guide } : {}),
+      ...(opts.capStopped ? { capStopped: true } : {}),
     });
   }
 
@@ -487,6 +536,15 @@ export function ExercisePlayer({
           }),
         );
       }
+    }
+    // The endless walk on the free plan ends itself once the reps sung so far
+    // use up today's free minutes, at this rep boundary, never mid-rep. A
+    // bounded run is sized before it starts (a routine checks between steps).
+    if (!bounded && walkCapReached(capLeftRef.current, lastScoredActiveMsRef.current)) {
+      finishedRef.current = true;
+      groupRef.current?.cancel();
+      finalize(resultsRef.current, { capStopped: true });
+      return;
     }
     // A bounded step ends itself: the routine, not the singer, decides when
     // this exercise is done. At least one rep was sung to get here.
@@ -736,14 +794,15 @@ export function ExercisePlayer({
   // Measured the way the scorer measures it: a glide against its ramp window,
   // not one instant of the ramp, so an eased siren that scores well does not
   // read hundreds of cents off on the way.
-  const currentCents =
+  // Between two notes there is no reference, and the readout says so: the
+  // live pitch measured against itself used to read 0, "perfect", there.
+  const referenceMidi =
     singing && liveMidiFloat !== null
-      ? Math.round(
-          (liveMidiFloat -
-            (referenceMidiAt(segs, Math.min(cursorSec ?? 0, totalSec), liveMidiFloat) ??
-              liveMidiFloat)) *
-            100,
-        )
+      ? referenceMidiAt(segs, Math.min(cursorSec ?? 0, totalSec), liveMidiFloat)
+      : null;
+  const currentCents =
+    referenceMidi !== null && liveMidiFloat !== null
+      ? Math.round((liveMidiFloat - referenceMidi) * 100)
       : null;
 
   // Everything both views read, derived once. The session view is a different
@@ -755,8 +814,7 @@ export function ExercisePlayer({
   const repLabel = bounds
     ? `Rep ${Math.min(results.length + 1, bounds.reps)} of ${bounds.reps}`
     : `Rep ${repIndex + 1}`;
-  const centsText =
-    currentCents === null ? "—" : `${currentCents > 0 ? "+" : ""}${currentCents}`;
+  const readout = centsReadout(currentCents);
   const stageWord = singing ? "Sing" : stage === "teach" ? "Listen" : "Breathe";
   // Only beside a sung rep: a skip or a silent window has no hold to read.
   const vibratoReading =
@@ -976,10 +1034,19 @@ export function ExercisePlayer({
         <div className="shrink-0 text-right">
           {singing ? (
             <>
-              <div className={panelLabel}>Cents off</div>
+              <div className={panelLabel}>{readout.label}</div>
               <div className="tabular mt-1 font-mono text-[clamp(1.5rem,3.5vw,2rem)] leading-none text-[var(--s-ink)]">
-                {centsText} <span className="text-[var(--s-dim)]">¢</span>
+                {readout.value}
+                {readout.unit && (
+                  <>
+                    {" "}
+                    <span className="text-sm text-[var(--s-dim)] sm:text-base">{readout.unit}</span>
+                  </>
+                )}
               </div>
+              {readout.hint && (
+                <div className="mt-1 text-sm text-[var(--s-mut)]">{readout.hint}</div>
+              )}
             </>
           ) : lastOutcome === "silent" ? (
             <SessionPill tone="dim">No sound picked up</SessionPill>

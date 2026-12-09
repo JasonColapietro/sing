@@ -22,6 +22,7 @@ import {
   PRO_PROGRAM_COUNT,
 } from "@/lib/pro-inventory";
 import { IDLE_GRACE_MS } from "@/components/practice/active-clock";
+import { CURRENT_RELEASE, CURRENT_RELEASE_DATE } from "@/lib/release";
 
 /**
  * Accounts were built in v2 but are not open on every deployment
@@ -30,9 +31,9 @@ import { IDLE_GRACE_MS } from "@/components/practice/active-clock";
  */
 const ACCOUNTS_OPEN = accountsReady();
 
-const TITLE = "Suede Sing Changelog: What's New in 4.3";
-/** The day 4.3 shipped: the record head's <time> and the page's dateModified. */
-export const RELEASE_DATE = "2026-11-10";
+const TITLE = `Suede Sing Changelog: What's New in ${CURRENT_RELEASE}`;
+/** The day the current release shipped: the record head's <time> and the page's dateModified. */
+export const RELEASE_DATE = CURRENT_RELEASE_DATE;
 const DESCRIPTION =
   "Suede Sing changelog for 4.3: five new Pro warmup packs, five skill programs from belt to longer phrases, five book chapters and a bigger glossary.";
 
@@ -336,7 +337,7 @@ const LOG: Array<{
 }> = [
   {
     month: "November 2026",
-    entries: [{ day: "10", note: "Suede Sing 4.3." }],
+    entries: [{ day: "10", note: `Suede Sing ${CURRENT_RELEASE}.` }],
   },
   {
     month: "October 2026",
@@ -555,7 +556,7 @@ export default function ChangelogPage() {
       kicker="Changelog"
       title={
         <>
-          Suede Sing changelog: everything new in <em>4.3</em>
+          Suede Sing changelog: everything new in <em>{CURRENT_RELEASE}</em>
         </>
       }
       subtitle="Suede Sing 4.3 adds five Pro warmup packs, five skill programs built on them, five chapters of The Measured Voice and a glossary twice the size. Below it: 4.2's calmer room pages and clearer Pro page, and the releases before it."
@@ -572,7 +573,7 @@ export default function ChangelogPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cool to-transparent"
         />
         <V2TraceGlyph className="shrink-0 text-cool" />
-        <span className="text-ink">4.3</span>
+        <span className="text-ink">{CURRENT_RELEASE}</span>
         {/* Each item carries the dot before it and never breaks inside, so a
             wrap cannot leave a dot alone at the end of a line. */}
         <span className="flex items-center gap-x-3 whitespace-nowrap">

@@ -20,7 +20,8 @@ vi.mock("@/lib/progress", async (importOriginal) => {
   };
 });
 
-import Nav, { LINKS, streakChipState } from "./nav";
+import Nav, { LINKS, MENU_GROUPS, ariaCurrentFor, streakChipState } from "./nav";
+import { ROOMS } from "./discover/room-rail";
 import { localDay, type ProgressState } from "@/lib/progress";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -179,6 +180,12 @@ describe("the header progress pill", () => {
   it("shows the level alone to a fresh visitor", () => {
     expect(shown(pill())).toBe("LV 1");
   });
+
+  it("spells out the level in a tooltip, so a new visitor is not left with a bare LV 1", () => {
+    const html = renderToStaticMarkup(<Nav />).replace(/<nav aria-label="Main".*?<\/nav>/g, "");
+    const tag = html.match(/<a\b[^>]*href="\/progress"[^>]*>/)?.[0] ?? "";
+    expect(tag).toContain('title="Level 1, 0 XP.');
+  });
 });
 
 /**
@@ -202,5 +209,64 @@ describe("Clerk stays out of the shared client bundle", () => {
   ])("%s has no static Clerk import", (file) => {
     const source = readFileSync(new URL(file, import.meta.url), "utf8");
     expect(source).not.toMatch(/^import[^;]*from\s+["']@clerk\/nextjs["']/m);
+  });
+});
+
+/**
+ * The phone menu: the header's rooms with the header's names, in labelled
+ * groups with a line each, plus Programs. The sheet renders only once
+ * opened, so its data is checked here and its taps in e2e/navigation.mjs.
+ */
+describe("the phone menu's groups", () => {
+  const rooms = MENU_GROUPS.flatMap((g) => g.rooms);
+
+  it("groups the rooms as Practice, Read and explore, then Your practice", () => {
+    expect(MENU_GROUPS.map((g) => [g.label, g.rooms.map((r) => r.label)])).toEqual([
+      ["Practice", ["Studio", "Range", "Warmups", "Songs", "Ear", "Breath"]],
+      ["Read and explore", ["Learn", "Singers", "Tools"]],
+      ["Your practice", ["Programs", "Progress"]],
+    ]);
+  });
+
+  it("offers every header tab once, under the tab's own name and address, plus Programs", () => {
+    for (const l of LINKS) {
+      const r = rooms.filter((x) => x.href === l.href);
+      expect(r, l.href).toHaveLength(1);
+      expect(r[0].label).toBe(l.label);
+      expect(r[0].target).toBe(l.target);
+      expect(r[0].prefetch).toBe(l.prefetch);
+    }
+    expect(rooms.map((r) => r.href).filter((h) => !LINKS.some((l) => l.href === h))).toEqual(["/programs"]);
+  });
+
+  it("ends on Progress, the link the drawer's focus wrap lands on", () => {
+    expect(rooms.at(-1)?.label).toBe("Progress");
+  });
+
+  it("gives every tile a few words, short enough for two lines of a half-width phone tile", () => {
+    for (const r of rooms) {
+      expect(r.blurb.length, r.href).toBeGreaterThan(15);
+      expect(r.blurb.length, r.href).toBeLessThanOrEqual(32);
+      expect(r.blurb, r.href).toMatch(/\.$/);
+      expect(r.blurb, r.href).not.toMatch(/\u2014/);
+    }
+    // Every room the tiles describe is a room the site's room rail knows, or Programs.
+    for (const r of rooms) expect(ROOMS.some((x) => x.href === r.href) || ["/learn", "/programs"].includes(r.href), r.href).toBe(true);
+  });
+
+  it("marks only the Programs tile current inside a program", () => {
+    for (const path of ["/programs", "/programs/measured-voice-12w"]) {
+      const current = rooms.filter((r) => ariaCurrentFor(r, path));
+      expect(current.map((r) => r.label), path).toEqual(["Programs"]);
+    }
+    // The header keeps Programs under Warmups.
+    expect(ariaCurrentFor(LINKS.find((l) => l.href === "/warmups")!, "/programs")).toBe("location");
+  });
+
+  it("names each tile by its room and describes it with its line", () => {
+    const src = readFileSync(join(ROOT, "components/nav.tsx"), "utf8");
+    expect(src).toMatch(/aria-describedby=\{blurbId\}/);
+    expect(src).toMatch(/<span id=\{blurbId\} aria-hidden="true"/);
+    expect(src).toMatch(/role="group" aria-labelledby=\{`menu-group-\$\{g\.id\}`\}/);
   });
 });

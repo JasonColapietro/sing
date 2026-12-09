@@ -58,8 +58,12 @@ e2e`, plus `e2e:mobile`, `e2e:pitch`, `e2e:vibrato`, `e2e:programs` and
 ## Payments (Suede Pro)
 
 Pro is sold at Early Access pricing: a $79 lifetime purchase. The $4.99
-monthly subscription is sold out (shown as such on /pro; existing subscribers
-keep renewing, the portal and cancellation). `STRIPE_SECRET_KEY` decides which Stripe account and mode
+monthly subscription is closed except for a holiday signup window,
+December 2 to 31, 2026 (Eastern), set by `MONTHLY_SIGNUP_START`/`END` in
+`lib/pro-shared.ts`; every price label follows that window and reverts on its
+own. Outside it /pro shows monthly as closed, and existing subscribers keep
+renewing, the portal and cancellation. Suede's 90-day money-back policy
+(suedeai.ai/terms#money-back-policy) is shown on /pro and in Checkout. `STRIPE_SECRET_KEY` decides which Stripe account and mode
 the app talks to; see [Going live](#going-live) for where production points.
 Locally: `vercel link && vercel env pull`.
 

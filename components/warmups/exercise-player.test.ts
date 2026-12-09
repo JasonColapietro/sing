@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  centsReadout,
   isScorableFrame,
+  walkCapReached,
   ladderHeightPct,
   practicedDurationSec,
   repAscending,
@@ -438,5 +442,58 @@ describe("what the singer heard of the guide during the scored reps", () => {
   it("keeps the same trace when a frame adds nothing", () => {
     const on = rep([true]);
     expect(traceGuide(on, true)).toBe(on);
+  });
+});
+
+describe("the live readout", () => {
+  it("shows a dash, never 0, when there is no note to be off from", () => {
+    expect(centsReadout(null)).toEqual({ label: "Cents off", value: "—", unit: "", hint: null });
+    expect(centsReadout(0).value).toBe("0");
+  });
+
+  it("keeps cents under a semitone", () => {
+    expect(centsReadout(12)).toEqual({ label: "Cents off", value: "+12", unit: "¢", hint: null });
+    expect(centsReadout(-99)).toEqual({ label: "Cents off", value: "-99", unit: "¢", hint: null });
+  });
+
+  it("reads a big miss as semitones and the way to move", () => {
+    expect(centsReadout(411)).toEqual({ label: "Off by", value: "4", unit: "semitones high", hint: "Sing lower" });
+    expect(centsReadout(-100)).toEqual({ label: "Off by", value: "1", unit: "semitone low", hint: "Sing higher" });
+    expect(centsReadout(-600).hint).toBe("Sing higher");
+  });
+});
+
+describe("the endless walk at the free cap", () => {
+  it("ends once the reps sung so far use up what was left when it started", () => {
+    expect(walkCapReached(30, 29_000)).toBe(false);
+    expect(walkCapReached(30, 30_000)).toBe(true);
+    expect(walkCapReached(30, 107_000)).toBe(true);
+  });
+
+  it("never ends a Pro walk, or one where nothing has been sung yet", () => {
+    expect(walkCapReached(Number.POSITIVE_INFINITY, 10_000_000)).toBe(false);
+    expect(walkCapReached(30, null)).toBe(false);
+  });
+
+  it("bills what finalize would log, so the summary that follows is the capped one", () => {
+    // practicedDurationSec rounds to whole seconds; the check reads the same.
+    expect(walkCapReached(30, 29_600)).toBe(practicedDurationSec(0, 29_600) >= 30);
+  });
+});
+
+describe("the player's wiring", () => {
+  // The loop runs on rAF and the audio clock, which a unit test has not got,
+  // so the two call sites are read from the source.
+  const source = readFileSync(join(__dirname, "exercise-player.tsx"), "utf8");
+
+  it("asks the cap as each rep closes, on the endless walk only, and ends into the capped summary", () => {
+    const close = source.slice(source.indexOf("function closeRep()"), source.indexOf("// The one loop."));
+    expect(close).toContain("if (!bounded && walkCapReached(capLeftRef.current, lastScoredActiveMsRef.current)) {");
+    expect(close).toContain("finalize(resultsRef.current, { capStopped: true });");
+  });
+
+  it("measures the readout against the note, never the voice against itself", () => {
+    expect(source).not.toMatch(/\?\?\s*liveMidiFloat\)/);
+    expect(source).toContain("const readout = centsReadout(currentCents);");
   });
 });

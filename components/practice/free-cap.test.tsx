@@ -7,6 +7,14 @@ import type { FreeCap } from "@/lib/free-cap";
 const pro = vi.hoisted(() => ({ active: false }));
 const stored = vi.hoisted(() => ({ progress: null as ProgressState | null }));
 const hydration = vi.hoisted(() => ({ done: false }));
+const monthly = vi.hoisted(() => ({ open: false }));
+
+vi.mock("@/components/pro/use-monthly-signup", () => ({
+  // The server snapshot is "closed" (useMonthlySignupOpen(false)), so the
+  // prerendered wall always has the lifetime label; the hydrated one reads
+  // the clock.
+  useMonthlySignupOpen: (initial: boolean) => (hydration.done ? monthly.open : initial),
+}));
 
 vi.mock("@/components/prepaint", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/components/prepaint")>(),
@@ -26,7 +34,7 @@ vi.mock("@/lib/progress", async (importOriginal) => {
   };
 });
 
-import { CapWall, FreeAllowance } from "./free-cap";
+import { CapActions, CapWall, CappedAgainNote, FreeAllowance, goProLabel } from "./free-cap";
 import { paintedFor, staticText, wordsPainted } from "@/components/prepaint.testing";
 import { StreakChip, useGoalDoneSec } from "./learn-home";
 
@@ -52,6 +60,7 @@ beforeEach(() => {
   pro.active = false;
   stored.progress = null;
   hydration.done = false;
+  monthly.open = false;
 });
 
 /** The wall a capped singer reads once the room has hydrated. */
@@ -151,6 +160,58 @@ describe("the free-practice wall", () => {
       .replace(' data-prepaint-plan="capped"', "")
       .replace(/<script>[\s\S]*?<\/script>/g, "");
     expect(ids(prepainted)).toBe(ids(wall(capped, "mb-6").replace(/<script>[\s\S]*?<\/script>/g, "")));
+  });
+});
+
+describe("the wall's price while monthly signups are open", () => {
+  it("leads with the monthly entry while it is on sale, and goes back to lifetime by itself", () => {
+    expect(goProLabel(true)).toBe("Keep practicing today with Pro, from $4.99/month");
+    expect(goProLabel(false)).toBe("Keep practicing today with Pro: $79 once");
+    monthly.open = true;
+    const open = wall().replace(/<!-- -->/g, "");
+    expect(open).toMatch(/href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Keep practicing today with Pro, from \$4\.99\/month<\/span>/);
+    monthly.open = false;
+    expect(wall()).toMatch(/href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Keep practicing today with Pro: \$79 once<\/span>/);
+  });
+
+  it("reserves the other label's box, so the swap after hydration moves nothing", () => {
+    // Prerendered: the lifetime label, with the monthly one laid out beside
+    // it, invisible. Hydrated in the window: the monthly label, with the
+    // lifetime one reserved. Either way the button is sized for the longer.
+    const server = renderToStaticMarkup(<CapWall cap={capped} />);
+    expect(server).toContain('data-prepaint-text="Keep practicing today with Pro: $79 once"');
+    expect(server).toMatch(/<span aria-hidden="true" data-reserve="Keep practicing today with Pro, from \$4\.99\/month" class="invisible col-start-1 row-start-1 before:content-\[attr\(data-reserve\)\]"><\/span>/);
+    monthly.open = true;
+    expect(wall()).toContain('data-reserve="Keep practicing today with Pro: $79 once"');
+    // The reserve is never text, so a reader of the static HTML meets one label.
+    expect(staticText(server)).toBe("");
+  });
+
+  it("prices the results note the same way", () => {
+    hydration.done = true;
+    expect(renderToStaticMarkup(<CappedAgainNote />)).toContain(">Keep practicing today with Pro, $79 once</a>");
+    monthly.open = true;
+    expect(renderToStaticMarkup(<CappedAgainNote />)).toContain(">Keep practicing today with Pro, from $4.99/month</a>");
+  });
+});
+
+describe("the cap's ways forward", () => {
+  it("are the buy button, the free studio and the restore link, in that order, on every paper surface", () => {
+    const html = renderToStaticMarkup(<CapActions className="x" />);
+    const buy = html.indexOf('href="/pro#buy"');
+    const studio = html.indexOf('href="/studio"');
+    const restore = html.indexOf('href="/pro#restore"');
+    expect(buy).toBeGreaterThan(-1);
+    expect(studio).toBeGreaterThan(buy);
+    expect(restore).toBeGreaterThan(studio);
+    expect(html).toContain("Open the free studio");
+    expect(html).toContain("Already have Pro? Unlock it in this browser");
+  });
+
+  it("says on the wall what the button buys, as the cap slide does", () => {
+    expect(wall()).toContain(
+      "Pro has no daily limit, and adds every step of the coach&#x27;s plan, the pro warmup packs and both books.",
+    );
   });
 });
 

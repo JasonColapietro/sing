@@ -10,7 +10,7 @@ import { usePitch } from "@/lib/audio/use-pitch";
 import { useIdleMicRelease } from "@/lib/audio/use-idle-mic-release";
 import { localDay, useProgress } from "@/lib/progress";
 import { Button, Card, PageShell } from "@/components/ui";
-import { MicAlert } from "@/components/mic-alert";
+import { MicAlert, MIC_BLOCKED_ACTION, isMicBlocked, reloadAfterAllowing } from "@/components/mic-alert";
 import { AudioSetup } from "@/components/audio/audio-setup";
 import { FigureFrame } from "@/components/figures/frame";
 import { LaneFigure } from "./lane-figure";
@@ -583,9 +583,17 @@ export function WarmupsClient() {
             button a screen and a half down competed with it. A deep link
             brings the singer here to press this one, so then it keeps the
             rust. */}
-        <Button variant={deepLinkPending ? "rec" : "outline"} size="lg" onClick={startFromGate}>
-          <IconMic /> {deepLinkPending ? "Enable mic and start" : "Enable microphone"}
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button variant={deepLinkPending ? "rec" : "outline"} size="lg" onClick={startFromGate}>
+            <IconMic /> {deepLinkPending ? "Enable mic and start" : "Enable microphone"}
+          </Button>
+          {/* Enable re-asks after a dismissed prompt; a blocked site needs a fresh page. */}
+          {isMicBlocked(pitch.error) && errorAt.kind === "gate" && (
+            <Button variant="outline" size="lg" onClick={() => reloadAfterAllowing()}>
+              {MIC_BLOCKED_ACTION}
+            </Button>
+          )}
+        </div>
       </div>
       {pitch.error && errorAt.kind === "gate" && (
         <MicAlert

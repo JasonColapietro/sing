@@ -156,6 +156,14 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
           <p className="mt-2 text-[1.0625rem] leading-[1.7] text-ink">{post.answer}</p>
         </div>
 
+        {/* The room the short answer points to, before the long read: the
+            same CTA the end card carries, so a reader who has what they
+            came for is one tap from practicing it. */}
+        <div data-guide-cta="top" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <LinkButton href={post.cta.href}>{post.cta.label}</LinkButton>
+          <p className="min-w-0 flex-1 basis-56 text-sm leading-relaxed text-mut">{post.cta.pitch}</p>
+        </div>
+
         <ArticleBody post={post} />
 
         <section aria-labelledby="faq-heading" className="mt-12">

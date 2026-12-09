@@ -6,7 +6,9 @@ import Home from "@/app/page";
 import BookPage from "@/app/book/page";
 import AtlasPage from "@/app/atlas/page";
 import { SITE_URL } from "@/lib/site";
-import ProPage from "./page";
+import { fitDescription, MAX_DESCRIPTION } from "@/lib/meta-fit";
+import { formatPrice, PRICING } from "@/lib/pro-shared";
+import ProPage, { metadata } from "./page";
 
 function jsonLdFrom(html: string) {
   const match = html.match(
@@ -128,7 +130,34 @@ describe("/pro Early Access offers", () => {
   });
 });
 
+describe("/pro meta description", () => {
+  const description = String(metadata.description ?? "");
+
+  it("reaches search whole, with the lifetime price", () => {
+    // The old one was 163 characters, and fitDescription cut it to a sentence
+    // with no price and no "lifetime".
+    expect(description.length).toBeLessThanOrEqual(MAX_DESCRIPTION);
+    expect(fitDescription(description)).toBe(description);
+    expect(description).toMatch(/^Online vocal coach/);
+    expect(description).toContain(`${formatPrice(PRICING.lifetime.amount)} once for lifetime access.`);
+  });
+
+  it("stays true all year: no monthly offer, which a cached snippet would outlive", () => {
+    expect(description).not.toMatch(/month|\$4\.99|holiday|december/i);
+  });
+});
+
 describe("/pro structured data references", () => {
+  it("marks up the money-back answer exactly as the page shows it", () => {
+    const html = renderToStaticMarkup(<ProPage />);
+    const faq = jsonLdFrom(html)["@graph"].find((node) => node["@type"] === "FAQPage") as {
+      mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>;
+    };
+    const refund = faq.mainEntity.find((q) => q.name === "What if Pro isn't right for me?");
+    expect(refund?.acceptedAnswer.text).toMatch(/^Suede offers a full refund within 90 days/);
+    expect(html.replaceAll("&#x27;", "'")).toContain(refund?.acceptedAnswer.text);
+  });
+
   it("includes the homepage's accurate free offer on its free app node", () => {
     const home = jsonLdFrom(renderToStaticMarkup(<Home />));
     const pro = jsonLdFrom(renderToStaticMarkup(<ProPage />));

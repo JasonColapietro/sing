@@ -22,6 +22,14 @@ import {
 } from "./lib";
 import { GRACE_MS } from "./note-catcher";
 import {
+  lastSungFrom,
+  pitchMatchLiveLine,
+  pitchMatchMissMessage,
+  recordSungFrame,
+  type LastSung,
+  type SungFrame,
+} from "./pitch-match";
+import {
   GameShell,
   RoundFeedback,
   ShellBar,
@@ -181,6 +189,16 @@ export function PitchMatchGame({
   const [heldMs, setHeldMs] = useState(0);
   const [leftMs, setLeftMs] = useState(WINDOW_MS);
   const [liveCents, setLiveCents] = useState<number | null>(null);
+  /** The sung pitch behind liveCents, for naming the note the singer is on. */
+  const [liveMidi, setLiveMidi] = useState<number | null>(null);
+  /**
+   * Where the singer was at the end of the round (the median of their last
+   * LAST_SUNG_WINDOW_MS of singing, not one frame that may be a breath's
+   * crack), so a miss can say where they were and which way to go. The live
+   * value goes null on the silence before time runs out, which is why this
+   * is kept apart from it.
+   */
+  const [lastSung, setLastSung] = useState<LastSung | null>(null);
   const [playClock, restartClock] = useActiveStart(session.results.length);
   const rafRef = useRef(0);
   const timerRef = useRef(0);
@@ -201,6 +219,8 @@ export function PitchMatchGame({
       setHeldMs(0);
       setLeftMs(WINDOW_MS);
       setLiveCents(null);
+      setLiveMidi(null);
+      setLastSung(null);
       const end = playTone(t, { dur: 1.3, gain: 0.25 });
       timerRef.current = window.setTimeout(() => {
         if (phaseRef.current === "listen") setPhase("sing");
@@ -246,6 +266,7 @@ export function PitchMatchGame({
     let elapsed = 0;
     let hold = NO_HOLD;
     let settled = false;
+    const sung: SungFrame[] = [];
 
     const tick = () => {
       const now = performance.now();
@@ -255,6 +276,7 @@ export function PitchMatchGame({
 
       const f = latest.current;
       let cents: number | null = null;
+      let midi: number | null = null;
       // A suspended loop leaves the last frame before the tab was hidden
       // sitting in the ref looking current. Without this check the first frame
       // back re-credits a note that stopped sounding minutes ago — and pairs it
@@ -262,12 +284,15 @@ export function PitchMatchGame({
       // outright and scored the round correct for someone who sang nothing.
       if (f.freq !== null && isFrameFresh(f.t, now)) {
         session.markHeard();
-        cents = centsToTarget(freqToMidiFloat(f.freq), target, octaveAgnostic);
+        midi = freqToMidiFloat(f.freq);
+        cents = centsToTarget(midi, target, octaveAgnostic);
+        recordSungFrame(sung, { t: elapsed, midi, cents });
       }
       // No fresh voiced frame is a frame out of the band: a short one is
       // forgiven inside GRACE_MS, a real stop starts the hold again.
       hold = advanceHold(hold, dt, cents !== null && Math.abs(cents) <= tolerance, GRACE_MS);
       setLiveCents(cents);
+      setLiveMidi(midi);
       setHeldMs(hold.held);
       setLeftMs(Math.max(0, WINDOW_MS - elapsed));
 
@@ -281,6 +306,7 @@ export function PitchMatchGame({
       if (elapsed >= WINDOW_MS) {
         settled = true;
         setCorrect(false);
+        setLastSung(lastSungFrom(sung));
         setPhase("result");
         session.record(false);
         return;
@@ -417,6 +443,17 @@ export function PitchMatchGame({
 
       {phase === "sing" && (
         <div className="mt-4 space-y-2">
+          {/* Visible, not only in the needle's label: past ±60 cents the
+              needle pins at its edge, and the singer needs the note they are
+              on and the way to move. Not live: it changes every frame. */}
+          {/* Two lines reserved: a long line ("You: C#4 · 12 semitones
+              above, slide down") wraps on a 375px phone, and a one-line
+              reserve moved the hold bar below it as the words changed. */}
+          <p className="min-h-10 font-mono text-sm text-[var(--s-ink)]">
+            {liveCents !== null && liveMidi !== null
+              ? pitchMatchLiveLine(liveMidi, liveCents, tolerance, octaveAgnostic)
+              : ""}
+          </p>
           <div className="flex items-center justify-between font-mono text-xs text-[var(--s-mut)]">
             <span>Held {(heldMs / 1000).toFixed(1)}s / {(HOLD_MS / 1000).toFixed(1)}s</span>
             <span className="tabular">{Math.ceil(leftMs / 1000)}s left</span>
@@ -432,9 +469,15 @@ export function PitchMatchGame({
             message={
               correct
                 ? `You locked onto ${targetLabel}.`
-                : // A miss is now also a note found but never held: say what
-                  // a match takes, not only that the timer ran out.
-                  `The note was ${targetLabel}. Find it, then hold it steady for ${HOLD_MS / 1000} seconds before the timer runs out.`
+                : // A miss says where the singer was and which way to go, and
+                  // a note found but never held says what a match takes.
+                  pitchMatchMissMessage(
+                    targetLabel,
+                    lastSung,
+                    tolerance,
+                    octaveAgnostic,
+                    HOLD_MS / 1000,
+                  )
             }
           />
           <ShellButton tone="primary" onClick={next}>

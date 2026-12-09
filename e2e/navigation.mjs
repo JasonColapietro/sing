@@ -99,7 +99,7 @@ try {
           const drawer = page.getByRole("dialog", { name: "Navigation menu" });
           await drawer.waitFor();
           nav = drawer.getByRole("navigation", { name: "Main", exact: true });
-          assert.equal(await nav.getByRole("link").count(), 10, "drawer exposes all ten destinations");
+          assert.equal(await nav.getByRole("link").count(), 12, "drawer exposes all eleven rooms and the Pro card");
         }
         await clickTo(page, nav.getByRole("link", { name, exact: true }), `${width < SM ? "drawer" : "header"} ${name}`, path, width, hash, search);
         if (width < SM) {

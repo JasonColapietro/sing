@@ -15,12 +15,19 @@ import { createPracticeClock } from "@/lib/practice-clock";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { useFlushOnExit } from "@/lib/use-flush-on-exit";
 import { Button, Card, LinkButton, MicGate, SectionLabel } from "@/components/ui";
-import { FigureFrame, RangeFigure } from "@/components/figures";
+import { FigureFrame, TraceFigure } from "@/components/figures";
 import { AudioSetup } from "@/components/audio/audio-setup";
 import { LevelMeter } from "@/components/studio/level-meter";
 import { recoveryRangeNote, staleRangeProgramNote } from "@/components/practice/program-range-note";
 import type { ProgramRangeLink } from "@/components/practice/program-range-probe";
 import { focusIfDropped } from "@/lib/audio/mic-focus";
+import {
+  VIBRATO_NOTE,
+  addTendency,
+  createTendency,
+  tendencyCents,
+  tendencyLine,
+} from "@/lib/audio/centred-pitch";
 import { freshInputHint, HINT_AFTER_MS, meterInputHint, nextInputHint } from "./pitch-meter-hint";
 import { retryWhenOnline } from "./retry-when-online";
 import { AMBER, COOL, DIM, INK, OK, PANEL, REC } from "@/lib/chart-colors";
@@ -369,6 +376,7 @@ export function LastRun({
   silent = false,
   silentAgain = false,
   onOpenAudio,
+  tendency = null,
 }: {
   low: number;
   high: number;
@@ -397,7 +405,15 @@ export function LastRun({
   silentAgain?: boolean;
   /** Opens the Audio panel below the gate; offered with SILENT_AGAIN. */
   onOpenAudio?: () => void;
+  /**
+   * Mean signed cents on the notes held (lib/audio/centred-pitch), or null
+   * when too little was held to say: where the singer tends to sit, which a
+   * choir director's "you sit flat" names and no reading on the live meter
+   * adds up to.
+   */
+  tendency?: number | null;
 }) {
+  const tendencyText = silent ? null : tendencyLine(tendency);
   return (
     <Card className="mb-4">
       <SectionLabel>Held so far</SectionLabel>
@@ -415,6 +431,7 @@ export function LastRun({
             ? `+${lastLog.xpGained} XP, saved to your progress.`
             : `Not saved yet: the meter saves once you have sung ${MIN_LOG_SEC} seconds in all, and singing again adds to that time.`}
       </p>
+      {tendencyText && <p className="mt-2 text-sm text-ink">{tendencyText}</p>}
       {silent && silentAgain && onOpenAudio && (
         <div className="mt-3">
           <Button onClick={onOpenAudio}>Open the audio setup</Button>
@@ -474,6 +491,12 @@ export function PitchMeter({
   const [lastLog, setLastLog] = useState<LogResult | null>(null);
   const lowRef = useRef<number | null>(null);
   const highRef = useRef<number | null>(null);
+  /**
+   * Where held notes sat, signed, since the meter opened or was last Reset,
+   * like the notes themselves. Read into `tendency` as the mic stops.
+   */
+  const tendencyRef = useRef(createTendency());
+  const [tendency, setTendency] = useState<number | null>(null);
   const heldRef = useRef<{ midi: number | null; ms: number; lastT: number }>({
     midi: null,
     ms: 0,
@@ -533,6 +556,7 @@ export function PitchMeter({
       window.removeEventListener("pageshow", onVisibility);
       // The mic stopped (or the meter is going away): close the stretch.
       flushLog();
+      setTendency(tendencyCents(tendencyRef.current));
     };
   }, [listening, practiceClock, flushLog]);
 
@@ -567,7 +591,10 @@ export function PitchMeter({
       held.lastT = now;
       if (f && voiced(f) && f.note) {
         heardMsRef.current += dt;
-        const m = f.note.midi;
+        addTendency(tendencyRef.current, f.centre ?? null, dt);
+        // The held note, not this frame's nearest: a wide vibrato's peaks
+        // cross into the semitones either side, and restarted the hold.
+        const m = f.centre?.midi ?? f.note.midi;
         if (held.midi === m) held.ms += dt;
         else {
           held.midi = m;
@@ -669,7 +696,9 @@ export function PitchMeter({
       // The head: where your voice is right now, colored by tuning.
       if (midiF !== null && f?.note) {
         const y = yFor(midiF);
-        const color = tuneColor(f.note.cents);
+        // The verdict's colour, from the centred cents, so the head does not
+        // flash amber on every vibrato swing; its position stays live.
+        const color = tuneColor(f.centre?.cents ?? f.note.cents);
         ctx.fillStyle = color;
         ctx.shadowColor = color;
         ctx.shadowBlur = 0;
@@ -753,6 +782,8 @@ export function PitchMeter({
     lowRef.current = null;
     highRef.current = null;
     pointsRef.current = [];
+    tendencyRef.current = createTendency();
+    setTendency(null);
   };
 
   if (!listening) {
@@ -775,6 +806,7 @@ export function PitchMeter({
             silent={silentStop}
             silentAgain={silentAgain}
             onOpenAudio={openAudio}
+            tendency={tendency}
           />
         )}
         {/* A silent run is never saved: say so, rather than drop the singer
@@ -824,8 +856,8 @@ export function PitchMeter({
         </div>
         {/* Below the gate so the start button and any mic error stay on a phone's first screen after a #start link. */}
         {low === null && (
-          <FigureFrame className="mx-auto mt-8 max-w-2xl" caption="What the range test draws for you">
-            <RangeFigure />
+          <FigureFrame className="mx-auto mt-8 max-w-2xl" caption="What the pitch meter draws for you">
+            <TraceFigure />
           </FigureFrame>
         )}
       </div>
@@ -833,8 +865,16 @@ export function PitchMeter({
   }
 
   const on = voiced(frame) && frame.note ? frame.note : null;
-  const cents = on ? Math.round(on.cents) : 0;
-  const color = on ? tuneColor(on.cents) : undefined;
+  // The verdict (the note name, its colour, the word and the cents number)
+  // comes from the last 350 ms on this note (lib/audio/centred-pitch), so a
+  // healthy vibrato reads as the note it is centred on. Graded frame by
+  // frame, an in-tune ±35 cent vibrato read "In tune" half the time. The
+  // needle stays on this frame's pitch.
+  const centre = on ? (frame.centre ?? null) : null;
+  const noteLabel = centre?.label ?? on?.label;
+  const cents = centre ? centre.cents : on ? Math.round(on.cents) : 0;
+  const liveCents = centre ? centre.live : cents;
+  const color = on ? tuneColor(cents) : undefined;
   const explored =
     low !== null && high !== null && high - low >= SUGGEST_RANGE_SEMIS;
   const saved =
@@ -862,7 +902,7 @@ export function PitchMeter({
               style={{ color: color ?? "var(--color-dim)" }}
               aria-live="off"
             >
-              {on ? on.label : "—"}
+              {on ? noteLabel : "—"}
             </div>
           </div>
           <div className="text-right">
@@ -870,7 +910,7 @@ export function PitchMeter({
               {on && frame.freq ? `${frame.freq.toFixed(1)} Hz` : "—"}
             </div>
             <div className="mt-1 text-sm font-bold" style={{ color: color ?? "var(--color-dim)" }}>
-              {on ? `${cents > 0 ? "+" : ""}${cents}¢ · ${tuneWord(on.cents)}` : "Sing a note"}
+              {on ? `${cents > 0 ? "+" : ""}${cents}¢ · ${tuneWord(cents)}` : "Sing a note"}
             </div>
           </div>
         </div>
@@ -883,7 +923,7 @@ export function PitchMeter({
             {on && (
               <div
                 className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-bg transition-[left] duration-75"
-                style={{ left: `${50 + Math.max(-50, Math.min(50, cents))}%`, background: color }}
+                style={{ left: `${50 + Math.max(-50, Math.min(50, liveCents))}%`, background: color }}
               />
             )}
           </div>
@@ -892,6 +932,7 @@ export function PitchMeter({
             <span>Sharp</span>
           </div>
         </div>
+        <p className="px-5 pt-1 text-xs text-dim sm:px-6">{VIBRATO_NOTE}</p>
 
         {/* What the mic hears, and why the note reads "—" when it cannot
             measure: the range test's too-quiet hint, shared. */}
@@ -906,7 +947,7 @@ export function PitchMeter({
           ref={canvasRef}
           className="mt-3 block h-[clamp(260px,46vh,440px)] w-full"
           role="img"
-          aria-label={on ? `Live pitch: ${on.label}` : "Live pitch lane"}
+          aria-label={on ? `Live pitch: ${noteLabel}` : "Live pitch lane"}
         />
       </div>
 

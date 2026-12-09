@@ -9,7 +9,12 @@ import { boxSeconds, type BreathDrillResult } from "./routines";
 
 type Mode = "setup" | "running";
 
-const PHASES = ["Inhale", "Hold", "Exhale", "Hold"] as const;
+/**
+ * The fourth side is a rest, not a second hold: after the exhale the lungs are
+ * near empty, and a held breath there teaches the throat lock singers are
+ * trained out of. Resting with the throat open keeps the same count.
+ */
+const PHASES = ["Inhale", "Hold", "Exhale", "Rest"] as const;
 const LENGTHS = [1, 3, 5] as const;
 type Minutes = (typeof LENGTHS)[number];
 
@@ -32,7 +37,7 @@ function dotPos(phaseIdx: number, p: number): { x: number; y: number } {
       return { x: X0 + (X1 - X0) * p, y: Y0 };
     case 2: // exhale — down the right edge
       return { x: X1, y: Y0 + (Y1 - Y0) * p };
-    default: // hold — back along the bottom
+    default: // rest — back along the bottom
       return { x: X1 - (X1 - X0) * p, y: Y1 };
   }
 }
@@ -299,8 +304,9 @@ export function BoxBreathing({
             dot="var(--s-voice)"
           />
           <p className="max-w-sm text-sm text-[var(--s-mut)]">
-            Breathe around the square: inhale, hold, exhale, hold, with equal
-            counts on every side. No microphone needed.
+            Breathe around the square: inhale, hold with the ribs and throat
+            open, exhale, then rest before the next breath, with equal counts
+            on every side. No microphone needed.
           </p>
           <div className="w-full max-w-sm space-y-5 text-left">
             <div>

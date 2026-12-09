@@ -32,7 +32,7 @@ vi.mock("@/lib/progress", async (importOriginal) => {
   };
 });
 
-import { SessionSummary, ladderBreakAlongWalk } from "./session-summary";
+import { CAP_STOPPED_LINE, SessionSummary, ladderBreakAlongWalk } from "./session-summary";
 
 const plan = planDailyThree({ sessions: [], day: "2026-09-03" });
 const noop = () => {};
@@ -82,15 +82,34 @@ describe("the single-exercise summary after one of today's three", () => {
     expect(html).not.toContain("Sing it");
   });
 
-  it("never offers a start that does nothing once the free minutes are used", () => {
+  it("ends on the cap wall's ways forward once the free minutes are used, not a dead button", () => {
     const html = render(summaryFor(first), { capped: true });
-    expect(html).toContain("Available tomorrow");
+    expect(html).not.toContain("Available tomorrow");
     expect(html).not.toContain("Sing it");
+    expect(html).not.toContain("Next exercise");
+    expect(html).toContain("That&#x27;s today&#x27;s 5 free minutes");
     expect(html).toContain("Free practice is used for today.");
-    // The next pick, and running this ladder again, are both disabled.
-    expect(html.match(/<button[^>]*disabled=""/g)?.length).toBe(2);
-    // The way out names the limit just reached, as every other room's cap note does.
-    expect(html).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Pro has no daily limit<\/a>/);
+    expect(html).toContain("Pro has no daily limit, and adds every step");
+    // Only running this ladder again is disabled, and it says why.
+    expect(html.match(/<button[^>]*disabled=""/g)?.length).toBe(1);
+    const why = /<button[^>]*disabled=""[^>]*aria-describedby="([^"]+)"/.exec(html)?.[1];
+    expect(html).toContain(`id="${why}"`);
+    // The same set as every cap wall: the priced buy button first, then the
+    // free studio, then the restore link.
+    const buy = html.search(/<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Keep practicing today with Pro: \$79 once<\/span>/);
+    const studio = html.indexOf('href="/studio"');
+    const restore = html.indexOf('href="/pro#restore"');
+    expect(buy).toBeGreaterThan(-1);
+    expect(studio).toBeGreaterThan(buy);
+    expect(restore).toBeGreaterThan(studio);
+    // The library is still one tap away.
+    expect(html).toContain("Back to library");
+  });
+
+  it("says when the walk stopped itself at the cap", () => {
+    const html = render({ ...summaryFor(first), capStopped: true }, { capped: true });
+    expect(html).toContain(CAP_STOPPED_LINE.replace(/'/g, "&#x27;"));
+    expect(render(summaryFor(first), { capped: true })).not.toContain("The exercise stopped");
   });
 
   it("keeps the catalogue's next exercise for one outside today's three", () => {
@@ -277,5 +296,32 @@ describe("what the summary says the score measured", () => {
       expect(src, file).toContain("Pro adds the full daily coach plan, a per-note accuracy chart and no daily limit.");
       expect(src, file).not.toMatch(/accuracy over time|accuracy trends?/);
     }
+  });
+});
+
+describe("the lean line", () => {
+  const ex = EXERCISES[0];
+  const rep = (centsSec: number, sec = 3) => ({ root: 50, score: 80, avgCentsErr: 15, skipped: false, lean: { sec, centsSec } });
+  const data = (results: ReturnType<typeof rep>[]): SessionSummaryData => ({
+    ex,
+    results,
+    avgScore: 80,
+    best: results[0],
+    xpGained: 10,
+    newAchievements: [],
+    mode: "sing-along",
+  });
+
+  it("says which side of the notes the singer sat on, and which way to think", () => {
+    // Two reps, 6 s in tune, averaging 18 cents under.
+    const html = render(data([rep(-54), rep(-54)]), { daily: false }).replace(/<!-- -->/g, "");
+    expect(html).toContain("You sat about 18 cents under the notes on average. Think slightly higher.");
+    const sharp = render(data([rep(36), rep(36)]), { daily: false }).replace(/<!-- -->/g, "");
+    expect(sharp).toContain("You sat about 12 cents over the notes on average. Think slightly lower.");
+  });
+
+  it("stays quiet for a small lean or too little singing to judge", () => {
+    expect(render(data([rep(-15), rep(-15)]), { daily: false })).not.toContain("You sat about");
+    expect(render(data([rep(-60, 1.5)]), { daily: false })).not.toContain("You sat about");
   });
 });

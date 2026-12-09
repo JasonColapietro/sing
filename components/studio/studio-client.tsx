@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePitch } from "@/lib/audio/use-pitch";
 import { tuneZone } from "@/lib/audio/notes";
+import { VIBRATO_NOTE } from "@/lib/audio/centred-pitch";
 import { logSession, type LogResult } from "@/lib/progress";
 import { useFlushOnExit } from "@/lib/use-flush-on-exit";
 import { focusIfDropped } from "@/lib/audio/mic-focus";
@@ -420,11 +421,19 @@ export function StudioClient() {
   }, [listening]);
 
   const note = frame.note;
+  // The verdict (note name, pill, cents number) is the pitch meter's: the
+  // last 350 ms on this note, averaged (lib/audio/centred-pitch), so a healthy
+  // vibrato reads as the note it is centred on rather than flickering amber.
+  // The needle stays on this frame's pitch.
+  const centre = note ? (frame.centre ?? null) : null;
+  const noteLabel = centre?.label ?? note?.label;
+  const cents = centre ? centre.cents : (note?.cents ?? 0);
+  const liveCents = centre ? centre.live : cents;
   // The same zones as the pitch meter on /range. These cents are measured to
-  // the nearest note, so they never pass ±50: anything not in tune used to
-  // read as a red "Sharp" while target practice, scoring to ±50 against its
-  // own target, showed the same note green.
-  const zone = note ? tuneZone(note.cents) : null;
+  // the held note, within about ±50: anything not in tune used to read as a
+  // red "Sharp" while target practice, scoring to ±50 against its own
+  // target, showed the same note green.
+  const zone = note ? tuneZone(cents) : null;
   const inTune = zone === "in-tune";
 
   return (
@@ -528,10 +537,10 @@ export function StudioClient() {
                     <Pill tone="ok">In tune</Pill>
                   ) : zone === "close" ? (
                     <Pill tone="violet">
-                      {note.cents > 0 ? "A little sharp" : "A little flat"}
+                      {cents > 0 ? "A little sharp" : "A little flat"}
                     </Pill>
                   ) : (
-                    <Pill tone="rec">{note.cents > 0 ? "Sharp" : "Flat"}</Pill>
+                    <Pill tone="rec">{cents > 0 ? "Sharp" : "Flat"}</Pill>
                   ))}
               </div>
               <div className="mt-4 text-center">
@@ -540,7 +549,7 @@ export function StudioClient() {
                     note ? (inTune ? "text-ok-ink" : "text-ink") : "text-dim"
                   }`}
                 >
-                  {note ? note.label : "--"}
+                  {note ? noteLabel : "--"}
                 </div>
                 <div className="tabular mt-2 font-mono text-sm text-mut">
                   {frame.freq !== null
@@ -548,11 +557,12 @@ export function StudioClient() {
                     : "listening"}
                   {" · "}
                   {note
-                    ? `${note.cents > 0 ? "+" : ""}${note.cents} cents`
+                    ? `${cents > 0 ? "+" : ""}${cents} cents`
                     : "no note"}
                 </div>
               </div>
-              <CentsGauge cents={note ? note.cents : null} />
+              <CentsGauge cents={note ? liveCents : null} verdictCents={note ? cents : null} />
+              <p className="mt-1 text-center text-xs text-dim">{VIBRATO_NOTE}</p>
               <div className="mt-5">
                 <LevelMeter volume={frame.volume} />
               </div>

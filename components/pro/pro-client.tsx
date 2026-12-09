@@ -32,6 +32,9 @@ import {
   formatPrice,
   getProFaq,
   isPlanOnSale,
+  lifetimeMonthsEquivalent,
+  MONEY_BACK_DAYS,
+  MONEY_BACK_POLICY_URL,
   PORTAL_RETURN_PARAM,
   PRICING,
   type CheckoutPlan,
@@ -53,11 +56,12 @@ import { useMonthlySignupOpen } from "./use-monthly-signup";
 
 /**
  * The purchase objections this repo can answer, under the buy card: the
- * available prices, what stays free, and how Pro reaches a
- * second browser. Each is a shared FAQ entry, question and answer word for word
- * (picked by id, never by retyping the question), so nothing new is claimed.
+ * available prices, what happens if Pro isn't right (Suede's money-back
+ * policy), what stays free, and how Pro reaches a second browser. Each is a
+ * shared FAQ entry, question and answer word for word (picked by id, never by
+ * retyping the question), so nothing new is claimed.
  */
-const BUY_ANSWER_IDS = ["price", "stays-free", "devices"];
+const BUY_ANSWER_IDS = ["price", "refund", "stays-free", "devices"];
 /**
  * An owner's questions: how Pro works for them, with none of the purchase
  * ones (the price, what stays free, whether Pro is needed, what an upgrade
@@ -68,7 +72,31 @@ const OWNER_ANSWER_IDS = ["voice-uploaded", "devices", "sync"];
 const lifetimePrice = formatPrice(PRICING.lifetime.amount);
 const monthlyPrice = formatPrice(PRICING.monthly.amount);
 const monthlyLabel = `Subscribe for ${monthlyPrice}/month`;
-const monthlyTerms = "Renews monthly until you cancel. Join through December 31, 2026 (Eastern time).";
+// The holiday window's real deadline (MONTHLY_SIGNUP_END in lib/pro-shared.ts
+// is midnight Eastern as January 1 begins), then the renewal terms.
+const monthlyTerms = "Holiday offer: monthly signups end December 31, 2026 (Eastern time). Renews monthly until you cancel.";
+/**
+ * The lifetime price weighed in months of the monthly plan, shown only while
+ * monthly is on sale beside it. Computed, never typed, and absent when the
+ * prices would make "less than" untrue (lifetimeMonthsEquivalent).
+ */
+const lifetimeMonths = lifetimeMonthsEquivalent();
+const lifetimeComparison = lifetimeMonths === null
+  ? null
+  : `Less than ${lifetimeMonths} months of the monthly plan, and yours for good.`;
+
+/**
+ * A mailto: address for the buyer's own email. The local part and domain are
+ * escaped separately so the "@" survives as itself (some mail apps leave a
+ * %40 undecoded), while "?", "&" or "," inside the stored address can never
+ * add a header or a second recipient.
+ */
+export function mailtoRecipient(email: string | null | undefined): string {
+  const address = email?.trim() ?? "";
+  const at = address.lastIndexOf("@");
+  if (at <= 0 || at === address.length - 1) return "";
+  return `${encodeURIComponent(address.slice(0, at))}@${encodeURIComponent(address.slice(at + 1))}`;
+}
 
 /**
  * Numbers first, feature names second.
@@ -271,8 +299,12 @@ function longDate(iso: string | null): string | null {
   });
 }
 
-/** The key a Pro owner uses to unlock access in another browser. */
-function ProKeyRow({ proKey }: { proKey: string }) {
+/**
+ * The key a Pro owner uses to unlock access in another browser. With the
+ * buyer's email (the entitlement carries the one given at checkout), "Email it
+ * to myself" opens a message already addressed to them.
+ */
+function ProKeyRow({ proKey, email }: { proKey: string; email?: string | null }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -312,7 +344,7 @@ function ProKeyRow({ proKey }: { proKey: string }) {
       </p>
       {/* A mailto link: the singer's own mail app, nothing sent anywhere. */}
       <a
-        href={`mailto:?subject=${encodeURIComponent("My Suede Pro key")}&body=${encodeURIComponent(`${proKey}\n\nUnlock at ${SITE_URL}/pro#restore`)}`}
+        href={`mailto:${mailtoRecipient(email)}?subject=${encodeURIComponent("My Suede Pro key")}&body=${encodeURIComponent(`${proKey}\n\nUnlock at ${SITE_URL}/pro#restore`)}`}
         className="mt-2 inline-block font-mono text-[10px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
       >
         Email it to myself
@@ -511,12 +543,15 @@ export function WelcomePanel({
   showBooks = true,
   how,
   proKey,
+  email = null,
   periodEnd,
 }: {
   /** The dedicated book page already presents the download and library link. */
   showBooks?: boolean;
   how: Welcome;
   proKey: string | null;
+  /** The buyer's email, when the entitlement carries one: the key's mailto goes to it. */
+  email?: string | null;
   /** The pass's end date, already formatted for reading. */
   periodEnd: string | null;
 }) {
@@ -552,7 +587,7 @@ export function WelcomePanel({
           </p>
           {showBooks && <MemberBooks />}
           {/* The key the singer just pasted, so it can follow the books. */}
-          {proKey && <ProKeyRow proKey={proKey} />}
+          {proKey && <ProKeyRow proKey={proKey} email={email} />}
         </>
       ) : (
         <>
@@ -572,7 +607,7 @@ export function WelcomePanel({
               before the next-step buttons. Below them, on a 375x667 phone,
               the save line sat under the tab bar while "Sing your first pro
               warmup" led away from the only credential for the purchase. */}
-          {proKey && <ProKeyRow proKey={proKey} />}
+          {proKey && <ProKeyRow proKey={proKey} email={email} />}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <LinkButton href={PRO_PACKS_HREF} variant="violet" size="md">
               Sing your first pro warmup
@@ -990,6 +1025,17 @@ export function ProClient({
       <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-dim">
         Secure checkout by Stripe
         <span className="mx-1.5 text-line2">·</span>
+        {/* Suede's published refund policy, beside every lifetime button: a
+            free singer, a pass holder and a subscriber whose plan is ending
+            all buy here. The FAQ under the card says how to ask. */}
+        <a
+          href={MONEY_BACK_POLICY_URL}
+          rel="noopener"
+          className="underline decoration-line2 underline-offset-4 hover:text-ink"
+        >
+          {MONEY_BACK_DAYS}-day money-back policy
+        </a>
+        <span className="mx-1.5 text-line2">·</span>
         {pro.active ? (
           "Your Pro key unlocks other browsers"
         ) : (
@@ -1228,7 +1274,7 @@ export function ProClient({
       <section id="plans" className="scroll-mt-20 border-t border-line bg-panel/40">
         <div className="mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-12">
           {welcome ? (
-            <WelcomePanel showBooks={!book} how={welcome} proKey={pro.proKey} periodEnd={periodEnd} />
+            <WelcomePanel showBooks={!book} how={welcome} proKey={pro.proKey} email={pro.email} periodEnd={periodEnd} />
           ) : !book && (
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
@@ -1362,6 +1408,11 @@ export function ProClient({
                     <span className="text-sm text-mut">one time</span>
                   </div>
                   <p className="mt-1.5 text-sm text-mut">One payment. Lifetime Pro. No renewal.</p>
+                  {/* Only beside the monthly price it compares against; it
+                      leaves with the monthly offer on January 1. */}
+                  {showMonthly && lifetimeComparison && (
+                    <p className="mt-1 text-sm text-mut">{lifetimeComparison}</p>
+                  )}
                 </div>
               )}
               {/* The button sits under the price and above the list: every
@@ -1436,6 +1487,19 @@ export function ProClient({
                             ? "Opening Stripe…"
                             : "Manage or cancel"}
                         </Button>
+                        {/* A renewing subscriber's way to lifetime, which
+                            otherwise appears only once the plan is set to
+                            end and a fresh check says so
+                            (offersLifetimeBeforeLapse): that offer needs an
+                            active status, so not while a payment is failing. */}
+                        {pro.status === "active" && !pro.cancelAtPeriodEnd && (
+                          <p className="text-center text-xs text-dim">
+                            Prefer lifetime? Set your plan to end in Manage or
+                            cancel, then come back to this page. Lifetime Pro
+                            is {lifetimePrice} once, and your {pro.plan === "annual" ? "annual" : "monthly"} plan
+                            won&apos;t charge again.
+                          </p>
+                        )}
                         {portal.kind === "error" && (
                           <p role="alert" className="text-center text-xs text-rec">
                             {portal.message}
@@ -1444,7 +1508,7 @@ export function ProClient({
                       </>
                     )}
                     {pro.proKey && !justUpgraded && (
-                      <ProKeyRow proKey={pro.proKey} />
+                      <ProKeyRow proKey={pro.proKey} email={pro.email} />
                     )}
                   </div>
                 </div>

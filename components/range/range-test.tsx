@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePitch } from "@/lib/audio/use-pitch";
-import { midiToLabel, voiceFitLabel } from "@/lib/audio/notes";
+import { isNarrowRange, midiToLabel, voiceFitLabel } from "@/lib/audio/notes";
 import { playTone } from "@/lib/audio/synth";
 import {
   logSession,
@@ -465,8 +465,11 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
                       {/* Worked out from the notes, not the stored label: a
                           label saved before the two-band rule would name one
                           band where the result screen names both. */}
-                      Closest fit:{" "}
-                      {voiceFitLabel(savedRange.lowMidi, savedRange.highMidi)}
+                      {/* A narrow saved range says what its result screen
+                          says (isNarrowRange): too early to tell. */}
+                      {isNarrowRange(savedRange.lowMidi, savedRange.highMidi)
+                        ? "Voice type: too early to tell"
+                        : `Closest fit: ${voiceFitLabel(savedRange.lowMidi, savedRange.highMidi)}`}
                       {savedRange.testedAt &&
                         ` · tested ${new Date(savedRange.testedAt).toLocaleDateString()}`}
                     </p>

@@ -97,6 +97,61 @@ export function ariaCurrentFor(
   return pathname === l.href ? "page" : "location";
 }
 
+/** A room in the phone menu: a header tab, plus one line on what it is. */
+type MenuRoom = (typeof LINKS)[number] & { blurb: string };
+
+/** A header tab, found by its label, with the phone menu's line under it. */
+function menuRoom(label: string, blurb: string, also?: string[]): MenuRoom {
+  const link = LINKS.find((l) => l.label === label)!;
+  return { ...link, ...(also ? { also } : {}), blurb };
+}
+
+/**
+ * The phone menu: the same rooms as the header tabs, with the same names, in
+ * three labelled groups, each with a few words on what it is (a short form
+ * of the room rail's line in components/discover/room-rail.tsx, so it fits
+ * two lines of a half-width tile on a 390px phone). The header row has no
+ * room for any of that and stays as it is.
+ *
+ * Programs gets its own tile here: in the header it lives under Warmups, which
+ * left a returning singer's plan out of the menu altogether. So Warmups drops
+ * /programs from its `also`, and only the Programs tile is current there.
+ *
+ * "Your practice" comes last so Progress stays the sheet's last link, which
+ * the drawer's focus wrap in e2e/navigation.mjs relies on.
+ */
+export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
+  {
+    id: "practice",
+    label: "Practice",
+    rooms: [
+      menuRoom("Studio", "Live note, cents and a trace."),
+      menuRoom("Range", "Your lowest and highest notes."),
+      menuRoom("Warmups", "Routines scored as you sing.", []),
+      menuRoom("Songs", "Melodies to sing, with a score."),
+      menuRoom("Ear", "Interval and melody games."),
+      menuRoom("Breath", "Timed breathing and sustain."),
+    ],
+  },
+  {
+    id: "explore",
+    label: "Read and explore",
+    rooms: [
+      menuRoom("Learn", "Lessons, books and guides."),
+      menuRoom("Singers", "Famous ranges beside yours."),
+      menuRoom("Tools", "Metronome, keyboard, drone."),
+    ],
+  },
+  {
+    id: "yours",
+    label: "Your practice",
+    rooms: [
+      { href: "/programs", label: "Programs", blurb: "Plans from 1 to 12 weeks." },
+      menuRoom("Progress", "XP, streaks, your next session."),
+    ],
+  },
+];
+
 function MenuIcon() {
   return (
     <svg
@@ -323,35 +378,6 @@ export default function Nav() {
               </button>
             </div>
 
-            {/* Keep Pro above the room list so it remains easy to find after
-                opening the drawer. It also has a pill in the phone header. */}
-            <div className="px-4 pt-4">
-              {/* A free singer's card is a purchase ask, so it opens the buy
-                  card; an owner's manages the plan from the top of /pro. */}
-              <Link
-                href={proActive ? "/pro" : "/pro#buy"}
-                prefetch={false}
-                onClick={() => setMenuOpen(false)}
-                className="relative block overflow-hidden rounded-2xl border border-violet/50 bg-panel px-4 py-4 transition-colors hover:border-violet"
-              >
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet to-transparent"
-                />
-                <span className="flex items-center gap-2">
-                  <ProChip />
-                  <span className="text-base font-extrabold">
-                    Suede Pro
-                  </span>
-                </span>
-                <span className="mt-1 block text-sm text-mut">
-                  {proActive
-                    ? "Pro is active · manage your plan"
-                    : "The coach's full plan, on top of the free studio"}
-                </span>
-              </Link>
-            </div>
-
             <div className="flex items-center gap-2 px-4 pt-4 font-mono text-xs text-dim">
               <span className="text-violet-ink">LV {lvl.level}</span>
               <span>·</span>
@@ -384,29 +410,80 @@ export default function Nav() {
               />
             )}
 
-            <nav
-              aria-label="Main"
-              className="mt-4 grid grid-cols-2 gap-2.5 px-4 pb-8"
-            >
-              {LINKS.map((l) => {
-                const active = isActiveLink(l, pathname);
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.target ?? l.href}
-                    prefetch={l.prefetch}
-                    onClick={() => setMenuOpen(false)}
-                    aria-current={ariaCurrentFor(l, pathname)}
-                    className={`rounded-2xl border px-4 py-4 text-base transition-colors ${
-                      active
-                        ? "border-violet bg-panel2 text-violet-ink"
-                        : "border-line bg-panel text-ink hover:border-line2 hover:bg-panel2"
-                    }`}
-                  >
-                    {l.label}
-                  </Link>
-                );
-              })}
+            {/* One landmark, named as the header row is, with the rooms in
+                labelled groups. Each tile's name is the room's name alone, as
+                in the header; its line is the description. */}
+            <nav aria-label="Main" className="px-4 pb-8">
+              {MENU_GROUPS.map((g, i) => (
+                <div key={g.id}>
+                  <div role="group" aria-labelledby={`menu-group-${g.id}`}>
+                    <h2
+                      id={`menu-group-${g.id}`}
+                      className="mb-1.5 mt-4 font-mono text-label uppercase tracking-[0.14em] text-dim"
+                    >
+                      {g.label}
+                    </h2>
+                    <div className="grid grid-cols-2 gap-2">
+                      {g.rooms.map((l) => {
+                        const active = isActiveLink(l, pathname);
+                        const blurbId = `menu-blurb-${l.href.slice(1)}`;
+                        return (
+                          <Link
+                            key={l.href}
+                            href={l.target ?? l.href}
+                            prefetch={l.prefetch}
+                            onClick={() => setMenuOpen(false)}
+                            aria-current={ariaCurrentFor(l, pathname)}
+                            aria-describedby={blurbId}
+                            className={`flex min-h-11 flex-col rounded-2xl border px-3 py-2 transition-colors ${
+                              active
+                                ? "border-violet bg-panel2"
+                                : "border-line bg-panel hover:border-line2 hover:bg-panel2"
+                            }`}
+                          >
+                            <span className={`text-base ${active ? "text-violet-ink" : "text-ink"}`}>{l.label}</span>
+                            {/* Out of the name, so the tile is called what the
+                                header tab is; aria-describedby still reads it. */}
+                            <span id={blurbId} aria-hidden="true" className="mt-0.5 text-xs leading-snug text-mut">
+                              {l.blurb}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  {/* After the Practice group: a singer opening the menu is
+                      looking for a room first, and the card follows the
+                      rooms it adds to. It also has a pill in the phone
+                      header. A free singer's card is a purchase ask, so it
+                      opens the buy card; an owner's manages the plan from
+                      the top of /pro. */}
+                  {i === 0 && (
+                    <Link
+                      href={proActive ? "/pro" : "/pro#buy"}
+                      prefetch={false}
+                      onClick={() => setMenuOpen(false)}
+                      className="relative mt-4 block overflow-hidden rounded-2xl border border-violet/50 bg-panel px-4 py-3 transition-colors hover:border-violet"
+                    >
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet to-transparent"
+                      />
+                      <span className="flex items-center gap-2">
+                        <ProChip />
+                        <span className="text-base font-extrabold">
+                          Suede Pro
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block text-xs text-mut">
+                        {proActive
+                          ? "Pro is active · manage your plan"
+                          : "The coach's full plan, on top of the free studio"}
+                      </span>
+                    </Link>
+                  )}
+                </div>
+              ))}
             </nav>
           </div>
         </div>,
@@ -521,8 +598,13 @@ export default function Nav() {
               beside it (see below). The XP count and the at-risk words are in the
               drawer and on /progress, and the sentence below is what a screen
               reader hears. */}
+          {/* "LV 1" alone meant nothing to a first-time visitor, and hiding
+              it until the first XP would shift the tab row once the stored
+              record loads. The tooltip spells it out instead; a screen
+              reader already hears "Level 1, 0 XP". */}
           <Link
             href="/progress"
+            title={`Level ${lvl.level}, ${p.xp} XP. Practice earns XP; open Progress for your streak and next session.`}
             className="hidden min-h-11 shrink-0 items-center gap-2 rounded-full border border-line px-3 py-1.5 font-mono text-xs transition-colors hover:border-line2 hover:bg-panel2 sm:flex"
           >
             {/* Heard as "Level 6, 1230 XP": "LV" read as two letters, and

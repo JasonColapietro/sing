@@ -13,6 +13,13 @@ vi.mock("@/lib/pro", async (importOriginal) => ({
   useIsPro: () => false,
 }));
 
+/**
+ * The packs' priced link as the server renders it: the lifetime label, with
+ * the monthly label it can swap to reserved in place (ReservedLabel).
+ */
+const PACKS_LINK =
+  /<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock the pro packs: \$79 once<\/span><span aria-hidden="true" data-reserve="Unlock the pro packs from \$4\.99\/month"[^>]*><\/span><\/span><\/a>/g;
+
 const reason = "Free practice is used for today. It resets at midnight.";
 const noop = () => {};
 
@@ -50,7 +57,7 @@ describe("warmup starts after the daily allowance", () => {
     // identical asks, all of them painted for a Pro owner until hydration.
     // Now the price is one line above the packs and each card is a link.
     expect(html).not.toContain('href="/pro"');
-    expect(html.match(/<a[^>]*href="\/pro#buy"[^>]*>Unlock the pro packs: \$79 once<\/a>/g)).toHaveLength(1);
+    expect(html.match(PACKS_LINK)).toHaveLength(1);
     expect(html.match(/href="\/pro#buy"/g)).toHaveLength(PRO_ROUTINES.length + 1);
   });
 
@@ -95,7 +102,7 @@ describe("the locked pro packs on /warmups", () => {
     const priced = [...html.matchAll(/\$\d+/g)];
     const ask = html.match(/<p[^>]*data-prepaint-plan="not-pro"[^>]*>.*?<\/p>/)?.[0] ?? "";
     expect(ask).toContain(`The ${PRO_ROUTINES.length} packs below open with Pro.`);
-    expect(ask).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Unlock the pro packs: \$79 once<\/a>/);
+    expect(ask).toMatch(new RegExp(PACKS_LINK.source));
     const outside = html.replace(ask, "").replace(/aria-label="[^"]*"/g, "");
     expect(priced.length).toBeGreaterThan(0);
     expect(outside).not.toMatch(/\$\d/);
@@ -140,5 +147,21 @@ describe("the Pro packs anchor /pro sends buyers to", () => {
     // The first heading after the anchor is the first Pro pack's.
     const nextHeading = html.slice(anchorAt).match(/<h3[^>]*>([^<]*)<\/h3>/);
     expect(nextHeading?.[1]).toBe(PRO_ROUTINES[0].name);
+  });
+});
+
+describe("the packs' price while monthly signups are open", () => {
+  it("leads with the monthly price and reserves the lifetime label's box", async () => {
+    vi.resetModules();
+    vi.doMock("@/components/pro/use-monthly-signup", () => ({ useMonthlySignupOpen: () => true }));
+    const { RoutineGrid: Grid } = await import("./routine-home");
+    const html = renderToStaticMarkup(
+      <Grid progress={DEFAULT_PROGRESS} onStart={noop} error={null} errorRoutineId={null} />,
+    );
+    expect(html).toMatch(
+      /<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock the pro packs from \$4\.99\/month<\/span><span aria-hidden="true" data-reserve="Unlock the pro packs: \$79 once"/,
+    );
+    vi.doUnmock("@/components/pro/use-monthly-signup");
+    vi.resetModules();
   });
 });

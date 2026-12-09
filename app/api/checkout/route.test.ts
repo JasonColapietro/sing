@@ -126,6 +126,44 @@ describe("POST /api/checkout", () => {
     );
   });
 
+  it("states the lifetime terms on Stripe's page: one payment, no renewal, the money-back policy and the Pro key", async () => {
+    await checkout("lifetime");
+    const params = stripe.createSession.mock.calls[0][0];
+    expect(params.custom_text).toEqual({
+      submit: {
+        message:
+          "One payment of $79 for lifetime Suede Pro. Nothing renews. 90-day money-back policy: [terms](https://suedeai.ai/terms#money-back-policy).",
+      },
+      after_submit: {
+        message:
+          "You'll return to Suede Sing, where Pro unlocks and your Pro key appears. Save that key: it unlocks Pro in any other browser.",
+      },
+    });
+  });
+
+  it("states the monthly renewal and where to cancel on Stripe's page", async () => {
+    await checkout("monthly");
+    const params = stripe.createSession.mock.calls[0][0];
+    expect(params.custom_text.submit.message).toBe(
+      '$4.99 a month until you cancel. Cancel any time with "Manage or cancel" on sing.suedeai.ai/pro. 90-day money-back policy: [terms](https://suedeai.ai/terms#money-back-policy).',
+    );
+    expect(params.custom_text.after_submit.message).toContain("Save that key");
+  });
+
+  it("derives the Stripe-page prices from PRICING and stays within Stripe's 1,200 characters", async () => {
+    const { PRICING, formatPrice } = await import("@/lib/pro-shared");
+    for (const plan of ["lifetime", "monthly"] as const) {
+      stripe.createSession.mockClear();
+      await checkout(plan);
+      const text = stripe.createSession.mock.calls[0][0].custom_text;
+      expect(text.submit.message).toContain(formatPrice(PRICING[plan].amount));
+      for (const part of Object.values(text) as Array<{ message: string }>) {
+        expect(part.message.length).toBeLessThanOrEqual(1200);
+        expect(part.message).not.toContain("\u2014");
+      }
+    }
+  });
+
   it("rejects unknown plans without touching Stripe", async () => {
     const response = await checkout("weekly");
     const body = (await response.json()) as { error?: string };

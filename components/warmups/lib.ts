@@ -84,6 +84,15 @@ export interface RepResult {
    * both of its endpoints, since the singer had to land each one.
    */
   notes?: NoteScore[];
+  /**
+   * Which side of the notes the voice sat on, from the in-tolerance frames
+   * only (a wrong note says nothing about a lean): seconds of in-tune singing
+   * and the time-weighted sum of their signed cents (negative is under the
+   * note). The score keeps absolute cents; this is the direction it drops.
+   * In-session only: the logged session keeps the per-note tally, so nothing
+   * stored (contracts/suede-progress.json) changes shape.
+   */
+  lean?: { sec: number; centsSec: number };
 }
 
 /**
@@ -103,6 +112,40 @@ export function repAvgScore(results: RepResult[]): number {
   const sung = sungReps(results);
   if (sung.length === 0) return 0;
   return Math.round(sung.reduce((a, r) => a + r.score, 0) / sung.length);
+}
+
+/** Seconds of in-tune singing a lean needs before it is named. */
+export const LEAN_MIN_SEC = 4;
+/** The smallest average lean worth a word, in cents. */
+export const LEAN_MIN_CENTS = 10;
+
+/**
+ * The average signed cents across the sung reps' in-tune singing, or null
+ * when there is too little of it to say (LEAN_MIN_SEC).
+ */
+export function pitchLean(results: readonly RepResult[]): number | null {
+  let sec = 0;
+  let centsSec = 0;
+  for (const r of results) {
+    if (r.skipped || !r.lean) continue;
+    sec += r.lean.sec;
+    centsSec += r.lean.centsSec;
+  }
+  if (sec < LEAN_MIN_SEC) return null;
+  return centsSec / sec;
+}
+
+/**
+ * One line on which way the singer leans, when the lean is big enough to act
+ * on: "You sat about 15 cents under the notes on average. Think slightly
+ * higher." Null under LEAN_MIN_CENTS or without enough singing to judge.
+ */
+export function leanLine(meanCents: number | null): string | null {
+  if (meanCents === null || Math.abs(meanCents) < LEAN_MIN_CENTS) return null;
+  const n = Math.round(Math.abs(meanCents));
+  return meanCents < 0
+    ? `You sat about ${n} cents under the notes on average. Think slightly higher.`
+    : `You sat about ${n} cents over the notes on average. Think slightly lower.`;
 }
 
 /** Highest-scoring sung rep, or null when nothing was sung. */
@@ -127,6 +170,11 @@ export interface SessionSummaryData {
    * then reads the slider as it stands.
    */
   guide?: GuideHeard;
+  /**
+   * The endless walk ended itself at a rep boundary because today's free
+   * minutes ran out (ExercisePlayer), not because the singer pressed End.
+   */
+  capStopped?: boolean;
 }
 
 /* ------------------------------------------------------------ the guide */

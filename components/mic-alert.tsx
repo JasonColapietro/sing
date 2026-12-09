@@ -2,6 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
+// The blocked state's words and action, for the gates that render this alert:
+// once the browser remembers a Block, their "Try again" should become
+// MIC_BLOCKED_ACTION and call reloadAfterAllowing (lib/audio/mic-blocked.ts).
+export { MIC_BLOCKED_ACTION, MIC_BLOCKED_MESSAGE, isMicBlocked, reloadAfterAllowing } from "@/lib/audio/mic-blocked";
+
 /** Gap left between the message and the top of the phone tab bar. */
 const TAB_BAR_CLEARANCE = 8;
 
