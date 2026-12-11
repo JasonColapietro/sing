@@ -42,7 +42,7 @@ const noProgramOnServer = () => false;
 
 /**
  * Ten tabs, not fourteen: Recorder and Analyze fold into Tools, Programs into
- * Warmups, and Learn is the front door for the two books, glossary and
+ * Warmups, and Learn is the front door for the books, glossary and
  * training guides. The absorbed rooms keep their pages (each ranks for its own
  * queries and is linked from its host tab and the footer) — `also` keeps the
  * host tab lit while you're inside one, so the header never claims you are

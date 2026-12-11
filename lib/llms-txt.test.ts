@@ -41,7 +41,8 @@ import {
 } from "./llms-txt";
 import { ORG_NAME } from "./organization";
 import { FREE_DAILY_MINUTES } from "./practice-limits";
-import { PRICING, formatPrice } from "./pro-shared";
+import { MONTHLY_SIGNUP_END, PRICING, formatPrice } from "./pro-shared";
+import { LIBRARY_LINE } from "./pro-inventory";
 import { FREE_WEEKS, PROGRAMS } from "./programs";
 import { MAX_RANGE_HISTORY } from "./progress-shape";
 import { SONGS } from "@/components/songs/data";
@@ -514,12 +515,34 @@ describe("/llms.txt free and Pro boundary", () => {
   });
 
   it("quotes the price the pricing page renders, with a pointer to it", () => {
-    expect(proPriceLine()).toContain(formatPrice(PRICING.monthly.amount));
-    expect(proPriceLine()).toContain(formatPrice(PRICING.lifetime.amount));
-    expect(proPriceLine()).toContain("$4.99 a month for signups through December 31, 2026 (Eastern time)");
-    expect(proPriceLine()).toContain("renew at that rate until canceled");
-    expect(llms).toContain(proPriceLine());
+    const during = Date.parse("2026-12-31T23:00:00-05:00");
+    expect(proPriceLine(during)).toContain(formatPrice(PRICING.monthly.amount));
+    expect(proPriceLine(during)).toContain(formatPrice(PRICING.lifetime.amount));
+    expect(proPriceLine(during)).toContain("$4.99 a month for signups through December 31, 2026 (Eastern time)");
+    expect(proPriceLine(during)).toContain("renew at that rate until canceled");
+    expect(buildLlmsTxt(during)).toContain(proPriceLine(during));
     expect(llms).toContain(`Check ${SING_HOME}/pro before quoting a price`);
+  });
+
+  it("drops the holiday offer once signups close at midnight Eastern on January 1, 2027", () => {
+    const after = Date.parse("2027-01-01T00:00:00-05:00");
+    expect(after).toBe(MONTHLY_SIGNUP_END);
+    const line = proPriceLine(after);
+    expect(line).toContain(`${formatPrice(PRICING.lifetime.amount)} once for lifetime access`);
+    expect(line).not.toMatch(/\$4\.99|December 31/);
+    const file = buildLlmsTxt(after);
+    expect(file).not.toMatch(/December 31, 2026|\$4\.99 a month/);
+    expect(buildLlmsFullTxt(after)).not.toMatch(/December 31, 2026/);
+    // The file revalidates hourly, so a cached copy follows within the hour.
+    for (const route of ["llms.txt", "llms-full.txt"]) {
+      const src = readFileSync(new URL(`../app/${route}/route.ts`, import.meta.url), "utf8");
+      expect(src, route).toMatch(/export const revalidate = 3600;/);
+    }
+  });
+
+  it("sells the five-PDF library, never just two books", () => {
+    expect(llms).toContain(LIBRARY_LINE);
+    expect(llms).not.toMatch(/the two books included|both books in full with PDFs/);
   });
 
   /**

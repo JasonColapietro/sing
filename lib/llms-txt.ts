@@ -69,6 +69,7 @@ import {
   ROW_KEYS,
   ROW_LABELS,
   SUEDE_FACTS,
+  suedePriceFact,
   alternativesPath,
   competitorPriceText,
   listJoin as listJoinNames,
@@ -388,8 +389,8 @@ function guideSection(): string {
   }).join("\n\n");
 }
 
-function comparisonSection(): string {
-  const suede = ROW_KEYS.map((k) => `- ${ROW_LABELS[k]}: ${SUEDE_FACTS[k]}`);
+function comparisonSection(now: number): string {
+  const suede = ROW_KEYS.map((k) => `- ${ROW_LABELS[k]}: ${k === "price" ? suedePriceFact(now) : SUEDE_FACTS[k]}`);
   const apps = COMPETITORS.map((c) =>
     [
       `### ${c.name}`,
@@ -501,7 +502,7 @@ ${courseSection()}
 
 ## Singing app comparisons
 
-${comparisonSection()}
+${comparisonSection(now)}
 
 ## Books
 

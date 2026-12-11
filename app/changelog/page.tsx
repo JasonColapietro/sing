@@ -6,7 +6,7 @@ import { ProChip } from "@/components/pro/ui";
 import { NotPro } from "@/components/pro/gate";
 import V2TraceGlyph from "@/components/v2-glyph";
 import { SINGERS } from "@/lib/singers";
-import { formatPrice, PRICING, proHeadlineLong } from "@/lib/pro-shared";
+import { formatPrice, MONTHLY_PRICE_LABEL, PRICING, proHeadlineLong } from "@/lib/pro-shared";
 import { SITE_URL, rangeTestHref } from "@/lib/site";
 import { routeKeywords } from "@/lib/keywords";
 import { webPageJsonLd } from "@/lib/page-jsonld";
@@ -14,6 +14,7 @@ import { accountsReady } from "@/lib/accounts";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import {
   BOOKS,
+  LIBRARY_LINE,
   FREE_PROGRAM_COUNT,
   GLOSSARY_COUNT,
   PRO_EXERCISES,
@@ -338,6 +339,19 @@ const LOG: Array<{
   {
     month: "December 2026",
     entries: [
+      // Fleet pass 6, still 4.3: what a singer sees change, newest first.
+      {
+        day: "11",
+        note: `Every Pro price now reads one way, ${MONTHLY_PRICE_LABEL} or ${formatPrice(PRICING.lifetime.amount)} once, and the monthly price says it renews until you cancel. Every Pro page now names the whole library: ${LIBRARY_LINE}.`,
+      },
+      {
+        day: "11",
+        note: "The homepage is shorter on a phone: one Pro section with one price, the how-it-works steps as a plain list, no repeated answers, and a real Suede Voice screenshot in the app band.",
+      },
+      {
+        day: "11",
+        note: "On a phone the footer folds every link column into a tap-to-open heading, and tables such as Free vs Pro stack into one card per row instead of scrolling sideways.",
+      },
       {
         // The signup window is MONTHLY_SIGNUP_START..END in lib/pro-shared.ts;
         // page.test.tsx checks this note's last day against it. A dated log
@@ -706,7 +720,7 @@ export default function ChangelogPage() {
           <ProChip />
           <h2 className="mt-3 text-2xl sm:text-3xl">{proHeadlineLong()}</h2>
           <p className="mt-3 max-w-prose text-mut">
-            Guided practice with no daily clock, both books in full, the pro
+            Guided practice with no daily clock, {LIBRARY_LINE}, the pro
             warmup packs, pitch analysis on every take, your range history, and
             cloud sync. v2 grew the free studio; Pro is what keeps it free.
           </p>

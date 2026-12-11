@@ -10,6 +10,7 @@ import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
 import { useProgress } from "@/lib/progress";
 import { liveStreak } from "@/components/account/save-state";
 import { SESSION_FOCUS, SessionButton, SessionShell } from "./session-shell";
+import { ROUTINE_LABELS } from "./step-intro";
 
 const CAP_MIN = Math.round(FREE_DAILY_SEC / 60);
 
@@ -226,7 +227,8 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
       title="Free practice done for today"
       progress={100}
       onClose={onExit}
-      closeLabel="Back"
+      // Every slide in a routine closes with the same words (ROUTINE_LABELS).
+      closeLabel={ROUTINE_LABELS.exit}
       bottom={
         <div className="flex items-center justify-center gap-3">
           <Link
@@ -236,7 +238,7 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
           >
             {label}
           </Link>
-          <SessionButton label="Back" onClick={onExit}>
+          <SessionButton label={ROUTINE_LABELS.exit} onClick={onExit}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M19 12H5m7-7-7 7 7 7" />
             </svg>
