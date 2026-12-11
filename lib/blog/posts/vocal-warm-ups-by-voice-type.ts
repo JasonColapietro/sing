@@ -2,7 +2,7 @@ import type { BlogPost } from "../types";
 
 const body = `## Vocal warm-ups by voice type: what actually changes
 
-Every voice type warms up with the same core exercises: lip trills, hums, sirens, five-note scales and arpeggios. What changes from soprano to bass is where you start, how high and low you go, which register break you spend time on, and what each voice tends to neglect. This guide gives a 10-minute warm-up structure that works for everyone, then the starting notes, turnaround points and focus for each voice type, with a follow-along video for each.
+This guide gives a 10-minute warm-up structure that works for everyone, then the starting notes, turnaround points and focus for each voice type, with a follow-along video for each.
 
 If you do not know your voice type yet, take the [vocal range test](/range?mode=range#start) first and compare your result with the [vocal range by voice type](/atlas/vocal-range-by-voice-type) chart. Use your measured range, not a label, to set your warm-up.
 

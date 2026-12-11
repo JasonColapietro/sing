@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing opera: the short answer
-
-To sing opera, you build a voice that carries over an orchestra without a microphone and without strain. That comes from five habits working together: a comfortably low, stable larynx, an open and spacious throat, a ringing resonance that the ear picks out over the band, smooth legato that joins every note to the next, and pure vowels, usually Italian ones, held steady while the pitch moves. You practice those habits slowly on scales and short Italian songs, check them on a recording, and work with a classical teacher once the basics feel easy.
-
-You do not need a huge voice to start. This guide covers what makes the operatic sound, how voices are sorted into types, five starter drills with reps and timings, the songs beginners actually start with, a two-week plan, the mistakes that hold people back, and how to track your progress with the tools on this site.
+const body = `You do not need a huge voice to start. This guide covers what makes the operatic sound, how voices are sorted into types, five starter drills with reps and timings, the songs beginners actually start with, a two-week plan, the mistakes that hold people back, and how to track your progress with the tools on this site.
 
 ## What makes a voice sound operatic
 
@@ -184,7 +180,7 @@ export const howToSingOpera: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-29",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Technique",
   answer,
   body,

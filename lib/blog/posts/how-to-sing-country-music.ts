@@ -1,8 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing country music: the short version
-
-If you want to know how to sing country music, start with the words. Country is storytelling set to a tune, and the voice that sells it sounds like a person talking to you, only on pitch. Most of the style comes from five habits you can practice one at a time: speech-like delivery in a comfortable key, a measured dose of twang for brightness, honest vowels, a small vocabulary of ornaments (the cry, the break, the scoop and the fall), and a chest-dominant mix that stays easy when the chorus lifts.
+const body = `If you want to know how to sing country music, start with the words. Country is storytelling set to a tune, and the voice that sells it sounds like a person talking to you, only on pitch. Most of the style comes from five habits you can practice one at a time: speech-like delivery in a comfortable key, a measured dose of twang for brightness, honest vowels, a small vocabulary of ornaments (the cry, the break, the scoop and the fall), and a chest-dominant mix that stays easy when the chorus lifts.
 
 None of it needs a huge range. Country melodies tend to sit close to speaking pitch for long stretches, which makes the genre one of the most singable for ordinary voices. The hard part is control: keeping twang bright without squeezing, landing every word while you slur the vowels a little, and saving the big notes for the moment the story earns them.
 

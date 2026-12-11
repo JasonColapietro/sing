@@ -171,6 +171,35 @@ describe("blog posts", () => {
     }
   });
 
+  it("prints the short answer once: no body section restates it under a label heading", () => {
+    const words = (t: string) => new Set(t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3));
+    for (const post of POSTS) {
+      for (const line of post.body.split("\n")) {
+        expect(line, post.slug).not.toMatch(/^##+ .*(short (answer|version)|in one paragraph)/i);
+      }
+      const first = post.body.split("\n").map((l) => l.trim()).find((l) => l && !/^(#|\||::|-|>|\d+\.)/.test(l)) ?? "";
+      const a = words(post.answer);
+      const b = words(first);
+      const shared = [...a].filter((w) => b.has(w)).length / a.size;
+      expect(shared, `${post.slug} first paragraph repeats the answer box`).toBeLessThan(0.5);
+    }
+  });
+
+  it("shows every HowTo step's text on the page and renders numbered lists as <ol>", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { default: Page } = await import("@/app/guides/[slug]/page");
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/'/g, "&#x27;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    for (const post of POSTS) {
+      const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ slug: post.slug }) }));
+      for (const step of post.howTo?.steps ?? []) expect(html, `${post.slug}: ${step.name}`).toContain(esc(step.text));
+      if (post.body.split("\n").some((l) => /^\d+\.\s/.test(l))) {
+        expect(html, post.slug).toMatch(/<ol\b/);
+        expect(html, post.slug).not.toMatch(/<p[^>]*>1\. [^<]*\s2\. /);
+      }
+      expect(html, post.slug).not.toContain("i.ytimg.com");
+    }
+  });
+
   it("points the self-teaching guide's 12-week plan at the 12-week program", () => {
     const post = POSTS.find((p) => p.slug === "how-to-teach-yourself-to-sing")!;
     expect(post.body).toContain("](/programs?program=measured-voice-12w)");

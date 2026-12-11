@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Voice shaking when singing: the short answer
-
-A voice that shakes when you sing is usually reacting to one of four things: adrenaline from nerves, an uneven flow of air, vocal folds that are not closing firmly enough, or tension in the jaw, tongue and neck that fights the note. Most shaking calms down when you sing with a clear tone at a comfortable volume, keep the breath steady instead of holding or pushing it, release the jaw and tongue, and train held notes with straw and hum exercises until steadiness becomes the default. If your voice also trembles when you speak, or the shake persists for weeks whatever you do, see a laryngologist, because a persistent tremor can be a sign of a voice disorder.
-
-The good news is that most shaky singing is a coordination problem, not a talent problem. The voice is a balance of air pressure and fold closure, and a shake is what you hear when that balance keeps tipping back and forth. This guide helps you work out which kind of shake you have, then gives you drills to steady it.
+const body = `The good news is that most shaky singing is a coordination problem, not a talent problem. The voice is a balance of air pressure and fold closure, and a shake is what you hear when that balance keeps tipping back and forth. This guide helps you work out which kind of shake you have, then gives you drills to steady it.
 
 ## Shaking, wobble, vibrato and tremor: tell them apart
 

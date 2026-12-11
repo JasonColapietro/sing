@@ -137,7 +137,7 @@ describe("purchase asks on locked surfaces", () => {
       const html = renderToStaticMarkup(<ProInlineNudge>Analyze your next take</ProInlineNudge>);
       expect(proLinks(html)).toEqual([{
         href: PRO_BUY_HREF,
-        text: `See Pro plans, from ${formatPrice(PRICING.monthly.amount)}/month`,
+        text: `See Pro plans: ${formatPrice(PRICING.monthly.amount)}/month`,
       }]);
     } finally {
       open.mockRestore();
@@ -145,13 +145,13 @@ describe("purchase asks on locked surfaces", () => {
   });
 
   it("prices every ask from the monthly plan while its signups are open, and lifetime otherwise", () => {
-    const MONTHLY = `from ${formatPrice(PRICING.monthly.amount)}/month`;
+    const MONTHLY = `${formatPrice(PRICING.monthly.amount)}/month`;
     expect(proAsk("Unlock with Pro", false)).toBe(UNLOCK_WITH_PRO);
-    expect(proAsk("Unlock with Pro", true)).toBe(`Unlock with Pro, ${MONTHLY}`);
+    expect(proAsk("Unlock with Pro", true)).toBe(`Unlock with Pro: ${MONTHLY}`);
     const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
     try {
       const card = renderToStaticMarkup(<UpgradeCard title="Your full report" body="Every note." context="Coach" />);
-      expect(proLinks(card)).toEqual([{ href: PRO_BUY_HREF, text: `Go Pro, ${MONTHLY}` }]);
+      expect(proLinks(card)).toEqual([{ href: PRO_BUY_HREF, text: `Go Pro: ${MONTHLY}` }]);
       // "Never renews" is lifetime's alone.
       expect(card).not.toContain("Never renews");
       expect(card).toContain("Monthly or lifetime · Voice stays on device");
@@ -160,11 +160,11 @@ describe("purchase asks on locked surfaces", () => {
           <p>chart</p>
         </LockedPanel>,
       );
-      expect(proLinks(panel)).toEqual([{ href: PRO_BUY_HREF, text: `Unlock with Pro, ${MONTHLY}` }]);
+      expect(proLinks(panel)).toEqual([{ href: PRO_BUY_HREF, text: `Unlock with Pro: ${MONTHLY}` }]);
       // The lifetime label is reserved in the same box, so the swap moves nothing.
       expect(panel).toContain(`data-reserve="${UNLOCK_WITH_PRO}"`);
       const coach = proLinks(renderToStaticMarkup(<CoachCard state={DEFAULT_PROGRESS} />));
-      expect(coach).toEqual([{ href: PRO_BUY_HREF, text: `See Pro plans, ${MONTHLY}` }]);
+      expect(coach).toEqual([{ href: PRO_BUY_HREF, text: `See Pro plans: ${MONTHLY}` }]);
       for (const surface of SURFACES) {
         for (const link of proLinks(renderToStaticMarkup(surface[1]))) {
           if (link.href === "/pro#restore" || surface[2] === "none") continue;
@@ -288,11 +288,11 @@ describe("the pages a locked song or chapter is read on", () => {
         await AtlasChapter({ params: Promise.resolve({ slug: ATLAS_CONTENTS.find((c) => c.free)!.slug }) }),
       ]) {
         const html = renderToStaticMarkup(el);
-        expect(buyLabels(html)).toEqual([`Read every chapter, from ${formatPrice(PRICING.monthly.amount)}/month`]);
+        expect(buyLabels(html)).toEqual([`Read every chapter: ${formatPrice(PRICING.monthly.amount)}/month`]);
         // The lifetime label it may swap from is reserved in place, not read.
         expect(html).toContain(`data-reserve="${UNLOCK_CHAPTERS}"`);
         expect(html).toContain("Every Pro plan includes");
-        expect(html).toContain("three workbooks");
+        expect(html).toMatch(/three (practice )?workbooks/);
       }
     } finally {
       open.mockRestore();
@@ -319,9 +319,10 @@ describe("the mid-session cap slide", () => {
   const slide = source.slice(source.indexOf("export function CapSlide"), source.indexOf("export function CappedAgainNote"));
 
   it("says what Pro adds, once, with one priced buy link", () => {
-    expect(slide.replace(/\s+/g, " ")).toContain(
-      "Pro has no daily limit, and adds every step of the coach&apos;s plan, the pro warmup packs and both books.",
-    );
+    // One sentence, CAP_BENEFIT, shared with the wall: the library from the
+    // inventory, never a retyped "both books".
+    expect(slide).toContain("{CAP_BENEFIT}");
+    expect(slide).not.toMatch(/both books/);
     expect(slide.match(/href=\{PRO_BUY_HREF\}/g)).toHaveLength(1);
     expect(slide).toContain("goProLabel(useMonthlySignupOpen(false))");
     expect(source).toContain('const PRO_BUY_HREF = "/pro#buy";');

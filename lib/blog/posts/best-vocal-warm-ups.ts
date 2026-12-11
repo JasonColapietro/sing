@@ -2,8 +2,6 @@ import type { BlogPost } from "../types";
 
 const body = `## The best vocal warm-ups, ranked
 
-The best vocal warm-ups are the ones that wake up breath, vocal-fold vibration and register changes with the least effort. Ranked by how much each one does for a cold voice, they are: lip trills, straw phonation, humming, sirens, five-tone scales, vowel slides and, for advanced singers, messa di voce. Run them in that order and you have a complete 10-minute warm-up that works before practice, a rehearsal, a gig or a recording session.
-
 The ranking below uses three tests. First, payoff: how many parts of the voice the exercise coordinates at once. Second, safety: whether it works on a cold voice without strain. Third, feedback: whether you can tell, on your own, that you are doing it right. The exercises at the top pass all three. The ones lower down are just as good, but they ask more of you and belong later in the routine.
 
 ::infographic ranked

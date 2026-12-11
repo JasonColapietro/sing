@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Why does my voice crack when I sing? The short answer
-
-Your voice cracks when you sing because the vocal folds change their setup too suddenly. Somewhere in your range, usually in the transition zone singers call the passaggio, the folds have to shift from a thicker, chest-dominant setup to a thinner, stretched one. If you carry too much weight or air pressure into that zone, the shift happens all at once instead of gradually, and you hear a flip, a yodel or a crack. Fatigue, dehydration, swelling and the voice change of puberty can make the same thing happen in places it normally would not.
-
-Most cracks are a coordination problem, and coordination improves with practice. Below are the five common causes, where the break tends to sit for each voice type, six drills that smooth it out, a two-week plan, and the signs that a crack is a health question rather than a technique one.
+const body = `Most cracks are a coordination problem, and coordination improves with practice. Below are the five common causes, where the break tends to sit for each voice type, six drills that smooth it out, a two-week plan, and the signs that a crack is a health question rather than a technique one.
 
 > Each crack points to the note, the volume and the vowel where your voice needs a different setup.
 
@@ -187,7 +183,7 @@ export const whyDoesMyVoiceCrack: BlogPost = {
   ],
   published: "2026-11-15",
   updated: "2026-11-15",
-  readMinutes: 11,
+  readMinutes: 10,
   category: "Technique",
   answer,
   body,

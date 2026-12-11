@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to throat sing: the short answer
-
-To throat sing in the overtone style, hold a steady, comfortable low note as a drone, then reshape your mouth and tongue so one of the voice's natural overtones rings out as a second, whistle-like pitch above it. Start by sliding slowly between "oo" and "ee" on one note and listen for the high tone that moves as the vowel changes. Then learn to hold that tone still, and finally to move it between overtones to play a melody. It takes most beginners a few days of short practice to hear their first clear overtone and several weeks to control it.
-
-## What throat singing is
+const body = `## What throat singing is
 
 "Throat singing" is a family name for several different traditions, and it helps to know which one you mean.
 
@@ -118,7 +114,7 @@ export const howToThroatSing: BlogPost = {
   ],
   published: "2026-11-29",
   updated: "2026-11-29",
-  readMinutes: 7,
+  readMinutes: 6,
   category: "Technique",
   answer:
     "To throat sing in the overtone style, hold a steady low note as a drone and reshape your mouth and tongue so one of its natural overtones rings out as a second, whistle-like pitch. Start with slow \"oo\" to \"ee\" slides on one note, then use the tongue to hold and move the overtone into a melody.",

@@ -5,6 +5,7 @@ import { withCanonicalOpenGraph } from "@/lib/og";
 import {
   getProFaq,
   isPlanOnSale,
+  MONTHLY_SIGNUP_DEADLINE,
   MONTHLY_SIGNUP_END,
   PRICING,
   proHeadline,
@@ -15,6 +16,9 @@ import { SITE_URL } from "@/lib/site";
 import { routeKeywords } from "@/lib/keywords";
 import { LIBRARY_NODES, PRO_ID } from "@/lib/library-schema";
 import { FREE_STUDIO_OFFER } from "@/lib/web-app-schema";
+import { countWord, LIBRARY_LINE, LIBRARY_PDF_COUNT } from "@/lib/pro-inventory";
+
+const PDFS = countWord(LIBRARY_PDF_COUNT);
 
 const PRO_TITLE = "Online Vocal Coach for Singers: Suede Pro";
 // Re-evaluate signup availability on the first request after the deadline.
@@ -26,7 +30,7 @@ export const metadata = withCanonicalOpenGraph({
   // Under the 155-character budget (lib/meta-fit.ts), so it reaches search
   // whole, with the price. True all year: it names lifetime only, never the
   // holiday monthly offer, which a cached snippet would outlive.
-  description: `Online vocal coach on top of the free studio: the full daily plan, per-note accuracy, take pitch analysis and two books. ${proHeadline()}.`,
+  description: `Online vocal coach on top of the free studio: the full daily plan, per-note accuracy, take analysis and ${PDFS} PDFs to keep. ${proHeadline()}.`,
   alternates: { canonical: `${SITE_URL}/pro` },
   // Declared, with no `images`: the helper then leaves the sitewide card out
   // and Next attaches the route's own opengraph-image.tsx beside this file
@@ -53,9 +57,9 @@ function offerFor(plan: CheckoutPlan, monthlyOpen: boolean) {
       plan === "lifetime"
         ? "One payment for lifetime access. No renewal."
         : monthlyOpen
-          ? "Sign up through December 31, 2026 (Eastern time). Billed monthly until canceled."
+          ? `Sign up through ${MONTHLY_SIGNUP_DEADLINE}. Billed monthly until canceled.`
           : "Monthly signups are closed. Existing subscribers keep their rate."
-    ) + " All five PDFs are included with every Pro plan.",
+    ) + ` All ${PDFS} PDFs are included with every Pro plan.`,
     price,
     priceCurrency: "USD",
     availability:
@@ -124,7 +128,7 @@ const proJsonLd = (monthlyOpen: boolean) => ({
       name: "Suede Pro",
       description:
         // Song scores and their trend are free, so they never describe the paid tier.
-        "The coach's full daily practice plan, every step built from your own scores, per-note accuracy and range history, pitch analysis on every recorded take, pro warmup packs, no daily limit on guided practice, cloud sync, two books and three practice workbooks with five downloadable PDFs.",
+        `The coach's full daily practice plan, every step built from your own scores, per-note accuracy and range history, pitch analysis on every recorded take, pro warmup packs, no daily limit on guided practice, cloud sync, and ${LIBRARY_LINE}.`,
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web Browser",
       publisher: { "@id": "https://suedeai.ai/#organization" },

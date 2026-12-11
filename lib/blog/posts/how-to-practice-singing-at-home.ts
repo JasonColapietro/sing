@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to practice singing at home: the short version
-
-To practice singing at home, set up a quiet corner with your phone and wired headphones, then run the same 20 to 30 minute session most days: a gentle warmup, one technique focus, a few minutes of ear work, a song in a key that suits you, and a short cooldown. Record one take each session and listen back. Measure your progress over weeks, using a pitch readout and a range test taken under the same conditions each time.
-
-Below you will find the room setup, the drills for each block, low-volume options for shared walls, a two-week plan you can follow from tomorrow, and the few measurements that show whether it is working. You can run every drill in your browser, in the [pitch studio](/studio), the [guided warmups](/warmups) and the [recorder](/recorder).
+const body = `Below you will find the room setup, the drills for each block, low-volume options for shared walls, a two-week plan you can follow from tomorrow, and the few measurements that show whether it is working. You can run every drill in your browser, in the [pitch studio](/studio), the [guided warmups](/warmups) and the [recorder](/recorder).
 
 Home practice has one real advantage over a weekly lesson. You can do it often. Voices respond to short, frequent, attentive practice far better than to one long session on a Sunday, and a regular habit at home is what turns a teacher's advice (or a book's) into coordination you can rely on.
 
@@ -190,7 +186,7 @@ export const howToPracticeSingingAtHome: BlogPost = {
   ],
   published: "2026-11-15",
   updated: "2026-11-15",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Practice",
   answer:
     "To practice singing at home, set up a quiet spot with your phone and wired headphones, then run a 20 to 30 minute session most days: warmup, one technique focus, ear work, a song in your key, and a cooldown. Record one take each time, and track pitch accuracy and range over weeks rather than days.",

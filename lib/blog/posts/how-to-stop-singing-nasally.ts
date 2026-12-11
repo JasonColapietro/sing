@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to stop singing nasally: the short answer
-
-To stop singing nasally, first find out whether sound is really leaking through your nose. Pinch your nostrils while you sing "ah": if the sound changes, your soft palate is resting low and needs to lift on vowels. If nothing changes but you still sound pinched, the cause is usually a tongue pulled high and back, a tight jaw, or twang turned up too far.
-
-This guide explains what nasality is and why some nasal resonance is good, then gives you six drills, a common-mistakes table and a 7-day plan.
+const body = `This guide explains what nasality is and why some nasal resonance is good, then gives you six drills, a common-mistakes table and a 7-day plan.
 
 ## Nasality vs nasal resonance vs twang
 

@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing low notes: the short version
-
-To sing low notes, do less. Sing them at the level you speak, keep your chin level and your larynx free instead of pressing it down, and approach each low note from above on a slide or a descending scale rather than attacking it cold. Low notes are made by release, so more air and more effort make them rough, not bigger.
-
-Low notes sit right under the ones you talk on, so they feel like they should be easy. Then you try to sing the bottom of a verse and get a mutter, a rattle, or nothing at all. This article explains why that happens, gives you a set of drills with reps and timings, and shows you how to tell real progress from a note you borrowed for one morning.
+const body = `Low notes sit right under the ones you talk on, so they feel like they should be easy. Then you try to sing the bottom of a verse and get a mutter, a rattle, or nothing at all. This article explains why that happens, gives you a set of drills with reps and timings, and shows you how to tell real progress from a note you borrowed for one morning.
 
 ## Why low notes disappear
 

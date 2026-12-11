@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to improve vocal tone: the short answer
-
-To improve vocal tone, change the shape of the space your sound travels through before you change how hard you sing. Tone is made in two places: the vocal folds create a buzz, and your throat and mouth filter that buzz into a color. Most thin, breathy, nasal or tight singing comes from an unbalanced onset or a tense jaw and tongue changing that filter, and you fix it with resonance drills, cleaner onsets and honest recordings.
-
-That makes tone trainable. Your anatomy sets the basic color, but fold closure, tongue, jaw and vowel shape are habits you can change. If you have ten minutes today, do this:
+const body = `That makes tone trainable. Your anatomy sets the basic color, but fold closure, tongue, jaw and vowel shape are habits you can change. If you have ten minutes today, do this:
 
 1. Record one held note and one phrase as your baseline.
 2. Hum on "mm" for 6 seconds, then open into "mah" without losing the buzz (5 reps).

@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How long does it take to learn to sing? The realistic answer
-
-With about 20 minutes of focused practice on four or five days a week, most beginners hear real change within a few weeks: notes land closer to pitch and the breath runs out less often. Around three months in, pitch is usually steadier and you know your comfortable range. Smoothing the break between chest and head voice tends to take six months to a year, and style, stamina and reliable high notes are a one to three year project.
-
-Those are typical ranges, not promises. They assume regular, attentive practice with some form of feedback, and they describe a voice with no health problems. Your own pace depends on where you start, how often you practice, and how well you practice. Someone who sang in a choir as a child starts a long way ahead of someone who has never tried to match a note. Both can improve, and the order of skills is very similar for each.
+const body = `Those are typical ranges, not promises. They assume regular, attentive practice with some form of feedback, and they describe a voice with no health problems. Your own pace depends on where you start, how often you practice, and how well you practice. Someone who sang in a choir as a child starts a long way ahead of someone who has never tried to match a note. Both can improve, and the order of skills is very similar for each.
 
 If you have been wondering whether you can learn at all, start with [can anyone learn to sing](/guides/can-anyone-learn-to-sing). This article assumes you are going to try, and shows you what to expect each month, what speeds it up, and how to measure it so you can see the change for yourself.
 

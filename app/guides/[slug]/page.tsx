@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/blog/article-body";
-import { Card, LinkButton, SectionLabel } from "@/components/ui";
+import { Card, LinkButton, PageShell, SectionLabel } from "@/components/ui";
 import { AUTHOR_NAME, AUTHOR_NODE } from "@/lib/author";
 import { BLOG_NAME, BLOG_PATH, POSTS, postBySlug, postPath, relatedPosts } from "@/lib/blog";
 import { blogPostKeywords } from "@/lib/keywords";
@@ -122,9 +122,21 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <nav aria-label="Breadcrumb" className="mb-6 text-sm text-mut">
+    <PageShell
+      kicker={post.category}
+      title={post.title}
+      subtitle={
+        <span className="font-mono text-meta text-dim">
+          By{" "}
+          <a href="https://suedeai.ai/founder" rel="author" className="underline underline-offset-2 hover:text-ink">
+            {AUTHOR_NAME}
+          </a>{" "}
+          · <time dateTime={post.updated}>Updated {formatDate(post.updated)}</time> · {post.readMinutes} min read
+        </span>
+      }
+    >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <nav aria-label="Breadcrumb" className="-mt-4 mb-6 text-sm text-mut">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <li>
             <Link href={BLOG_PATH} className="inline-flex min-h-6 items-center hover:text-ink">
@@ -138,20 +150,10 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
         </ol>
       </nav>
 
-      <article className="mx-auto max-w-[44rem]">
-        <header>
-          <SectionLabel className="mb-3">{post.category}</SectionLabel>
-          <h1 className="text-4xl sm:text-5xl">{post.title}</h1>
-          <p className="mt-4 font-mono text-meta text-dim">
-            By{" "}
-            <a href="https://suedeai.ai/founder" rel="author" className="underline underline-offset-2 hover:text-ink">
-              {AUTHOR_NAME}
-            </a>{" "}
-            · <time dateTime={post.updated}>Updated {formatDate(post.updated)}</time> · {post.readMinutes} min read
-          </p>
-        </header>
-
-        <div className="mt-8 rounded-2xl border border-amber/50 bg-panel p-5">
+      {/* The house reading column: left-aligned with the header and the
+          breadcrumb, at a comfortable measure. */}
+      <article className="max-w-[44rem]">
+        <div className="rounded-2xl border border-amber/50 bg-panel p-5">
           <p className="font-mono text-label uppercase tracking-[0.14em] text-amber-ink">The short answer</p>
           <p className="mt-2 text-[1.0625rem] leading-[1.7] text-ink">{post.answer}</p>
         </div>
@@ -163,6 +165,29 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
           <LinkButton href={post.cta.href}>{post.cta.label}</LinkButton>
           <p className="min-w-0 flex-1 basis-56 text-sm leading-relaxed text-mut">{post.cta.pitch}</p>
         </div>
+
+        {/* A routine guide's steps, printed as the HowTo markup states them,
+            so every HowToStep in the JSON-LD is text a reader can see. */}
+        {post.howTo && (
+          <section aria-labelledby="howto-heading" className="mt-10">
+            <SectionLabel>{post.howTo.totalTime.replace(/^PT(\d+)M$/, "$1 minutes")}</SectionLabel>
+            <h2 id="howto-heading" className="mt-3 text-2xl">
+              {post.howTo.name}
+            </h2>
+            <ol className="mt-4 space-y-3">
+              {post.howTo.steps.map((step, i) => (
+                <li key={step.name} className="flex gap-3 text-[1.0625rem] leading-[1.7] text-ink/85">
+                  <span aria-hidden="true" className="min-w-[1.5ch] shrink-0 pt-[0.2em] text-right font-mono text-[0.85em] text-amber-ink">
+                    {i + 1}.
+                  </span>
+                  <span>
+                    <strong className="font-semibold text-ink">{step.name}.</strong> {step.text}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <ArticleBody post={post} />
 
@@ -212,7 +237,7 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
       </article>
 
       {more.length > 0 && (
-        <section aria-labelledby="more-heading" className="mx-auto mt-16 max-w-[44rem]">
+        <section aria-labelledby="more-heading" className="mt-16 max-w-[44rem]">
           <h2 id="more-heading" className="text-2xl">
             More from {BLOG_NAME}
           </h2>
@@ -228,6 +253,6 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
           </ul>
         </section>
       )}
-    </main>
+    </PageShell>
   );
 }

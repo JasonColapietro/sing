@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { OG_IMAGE_SIZE, ogCardVersion } from "@/lib/og";
 import { proHeadline } from "@/lib/pro-shared";
+import { countWord, LIBRARY_PDF_COUNT } from "@/lib/pro-inventory";
 import { OG_MONO, OG_SERIF, ogFontOptions } from "@/lib/og-font";
 
 export const size = OG_IMAGE_SIZE;
@@ -17,7 +18,8 @@ const RENDER_REVISION = "2026-10-29-serif-report";
 const KICKER = "SUEDE SING · PRO";
 const TITLE = "Suede Pro";
 const PRICE_LINE = proHeadline();
-const FEATURES = "Full coach plan, per-note accuracy, take analysis, two books";
+// The library as every plan has it (lib/pro-inventory.ts), not "two books".
+const FEATURES = `Full coach plan, per-note accuracy, take analysis, ${countWord(LIBRARY_PDF_COUNT)} PDFs to keep`;
 // The free plan has a coach too (its first two steps each day): Pro adds
 // the full plan, the line the mic gates and /pro say. Keeps /pro's head term.
 const FOOTER = "The online vocal coach's full plan, on top of the free studio";

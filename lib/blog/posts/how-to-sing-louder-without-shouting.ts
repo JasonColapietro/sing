@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing louder: the short answer
-
-To sing louder, raise the breath pressure under your vocal folds a little, let the folds close more firmly to meet it, and shape your vowels so the throat and mouth amplify the sound. Brightness from twang and open vowels does much of the work. Pushing more air, tightening your neck or lifting your chin only makes the sound tighter and sharper, and it tires your voice fast.
-
-Try this one-minute test. Call "hey!" across the room as if to a friend, then sing "hey" on the same note with the same energy. If the sung version came out nearly as loud and felt just as easy, you already have the coordination this guide builds on. If it went tight or quiet, the drills below close that gap.
+const body = `Try this one-minute test. Call "hey!" across the room as if to a friend, then sing "hey" on the same note with the same energy. If the sung version came out nearly as loud and felt just as easy, you already have the coordination this guide builds on. If it went tight or quiet, the drills below close that gap.
 
 Most people who want to sing louder already have enough volume in them. What they lack is a way to reach it without the throat taking over. This guide explains where vocal loudness comes from, the difference between volume and projection, six drills with reps and timings, a two-week plan, the mistakes that turn singing into shouting, and how to check your progress with the [recorder](/recorder), the [voice analyzer](/analyze) and the [pitch studio](/studio).
 

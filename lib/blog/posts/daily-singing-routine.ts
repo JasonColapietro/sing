@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Daily singing routine: the short version
-
-A good daily singing routine is short enough to do every day and structured enough to make progress: about 15 minutes, at the same time each day, in the same order. Spend three minutes warming up, four on one technique focus, three checking your pitch, three on a single phrase of a song and two cooling down. Rotate the focus each week, take one rest day, and after 30 days compare your first recording with your latest.
-
-This guide is about the habit: the 15-minute routine, a 10-minute and a 20-minute version, ways to make it stick, and a 30-day plan you can start tomorrow. If you want a full room setup and a longer session for days when you have more time, read [how to practice singing at home](/guides/how-to-practice-singing-at-home). If you are new to the exercises themselves, start with [singing exercises for beginners](/guides/singing-exercises-for-beginners).
+const body = `This guide is about the habit: the 15-minute routine, a 10-minute and a 20-minute version, ways to make it stick, and a 30-day plan you can start tomorrow. If you want a full room setup and a longer session for days when you have more time, read [how to practice singing at home](/guides/how-to-practice-singing-at-home). If you are new to the exercises themselves, start with [singing exercises for beginners](/guides/singing-exercises-for-beginners).
 
 ## Why short and daily works better than long and rare
 

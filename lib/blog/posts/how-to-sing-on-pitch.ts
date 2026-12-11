@@ -1,8 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing on pitch: the short version
-
-To sing on pitch, you need two things working together: an ear that can hold the target note in your head, and a voice that can land on that note and stay there. Most people who sing off-key have a gap in one of them, and both can be trained. The method in this article is simple. Hear the note before you sing it, match it against a steady reference, check yourself with a cents readout, and repeat in short, frequent sessions.
+const body = `To sing on pitch, you need two things working together: an ear that can hold the target note in your head, and a voice that can land on that note and stay there. Most people who sing off-key have a gap in one of them, and both can be trained. The method in this article is simple. Hear the note before you sing it, match it against a steady reference, check yourself with a cents readout, and repeat in short, frequent sessions.
 
 To find out where you stand right now, play a mid-range note on a keyboard, stop it, sing it back on "ah" and check the cents readout in the [pitch studio](/studio). Do it five times. If most attempts land within about 25 cents, your ear and voice already connect and you need steadiness. If you keep landing on a different note, start with the hearing drills. If you have been told you are "tone deaf," read the next section before you give up. Then work through the drills, the 7-day plan and the troubleshooting table. Everything here can be practiced in your browser with the [pitch studio](/studio), the [ear training games](/ear-training) and the drone in [practice tools](/tools).
 

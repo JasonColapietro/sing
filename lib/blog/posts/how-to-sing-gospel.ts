@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing gospel: the short answer
-
-To sing gospel, you build a strong, speech-like chest and mix voice, learn runs from the pentatonic and blues scales slowly, and sing inside the conversation of the song: call and response, a vamp that repeats and grows, and key changes that lift the room. You also learn to sing with other people, whether that means holding a choir part or leading a praise team. Underneath all of it sits stamina, because gospel asks for intensity that lasts a whole service.
-
-This guide walks through where the style comes from, the sound itself, how to learn a gospel run, how vamps and modulations work, the three roles you might sing (choir, lead and praise team), a two-week practice plan, the mistakes that wear voices out, and how to track progress with the tools on this site.
+const body = `This guide walks through where the style comes from, the sound itself, how to learn a gospel run, how vamps and modulations work, the three roles you might sing (choir, lead and praise team), a two-week practice plan, the mistakes that wear voices out, and how to track progress with the tools on this site.
 
 ## Where gospel singing comes from
 

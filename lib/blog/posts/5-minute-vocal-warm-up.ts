@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## The 5-minute vocal warm-up in one paragraph
-
-A 5-minute vocal warm-up runs six exercises in a fixed order: 30 seconds of slow breathing and hisses, a minute of lip trills on a five-note scale, 45 seconds of humming, a minute of sirens, a minute of five-tone scales on open vowels and 45 seconds of vowel slides on one note. Keep every sound quiet and in the middle of your voice. When you have ten minutes, add a straw, staccato onsets, a wider scale and one phrase of the song you are about to sing.
-
-This page gives you both routines with exact timings, what each exercise fixes, and how to tell it is working. If you want the routine played for you with a pitch readout, the guided [quick warmup](/warmups?routine=quick) and [daily warmup](/warmups?routine=daily) run the same kinds of exercises and step the key for you.
+const body = `This page gives you both routines with exact timings, what each exercise fixes, and how to tell it is working. If you want the routine played for you with a pitch readout, the guided [quick warmup](/warmups?routine=quick) and [daily warmup](/warmups?routine=daily) run the same kinds of exercises and step the key for you.
 
 ## Why a short warm-up works
 
@@ -149,7 +145,7 @@ export const fiveMinuteVocalWarmUp: BlogPost = {
   ],
   published: "2026-11-28",
   updated: "2026-11-28",
-  readMinutes: 8,
+  readMinutes: 7,
   category: "Practice",
   answer:
     "A 5-minute vocal warm-up runs six quiet exercises in order: low breathing and hisses, lip trills on a five-note scale, humming, sirens, five-tone scales on vowels and vowel slides on one note. With ten minutes, add straw slides, staccato onsets, an arpeggio and one phrase of your song.",

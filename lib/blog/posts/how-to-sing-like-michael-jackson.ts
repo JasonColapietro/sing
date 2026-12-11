@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing like Michael Jackson, in short
-
-To sing like Michael Jackson, treat your voice as part of the rhythm section. His sound comes from six habits you can practice: percussive vocal sounds and beatboxing, the vocal hiccup and falsetto yelps, breathy onsets, a light, clean high tenor that flips into falsetto, staccato attacks with clipped consonants, and small touches of vocal fry and glottal accent. Underneath all of it sat disciplined daily vocal training with his longtime voice teacher, Seth Riggs.
-
-This guide breaks down each technique, gives you one exercise per technique, and adds the safety notes that keep the imitation healthy. It describes his sounds rather than quoting lyrics. For his range and voice type, see the [vocal range of Michael Jackson](/singers/michael-jackson).
+const body = `This guide breaks down each technique, gives you one exercise per technique, and adds the safety notes that keep the imitation healthy. It describes his sounds rather than quoting lyrics. For his range and voice type, see the [vocal range of Michael Jackson](/singers/michael-jackson).
 
 ## What makes his voice recognizable
 
@@ -18,7 +14,7 @@ What sets him apart is not the range. Plenty of tenors cover similar ground. It 
 
 ## 1. Rhythmic vocal percussion and beatboxing
 
-Michael Jackson used his voice as a drum machine. The album credits for "Who Is It" on Dangerous list beatboxing by Michael Jackson, and in his February 1993 television interview with Oprah Winfrey at Neverland he performed part of that song a cappella, beatboxing the groove himself. Between sung lines on his records you hear breath sounds, clicks and grunts that fill the gaps a drummer would fill.
+Michael Jackson used his voice as a drum machine. The album credits for "Who Is It" on Dangerous list beatboxing by Michael Jackson, and in a televised interview with Oprah Winfrey he performed part of that song a cappella, beatboxing the groove himself. Between sung lines on his records you hear breath sounds, clicks and grunts that fill the gaps a drummer would fill.
 
 **Exercise: the three-sound groove.** Set the [metronome](/tools) to 90 beats per minute. Make a kick with a soft "b" on beats 1 and 3, a snare with a crisp "k" or "psh" on beats 2 and 4, and a hi-hat with a light "ts" on every eighth note. Loop it for one minute, then speak a line of text over the groove, then sing a simple melody over it.
 
@@ -26,7 +22,7 @@ Michael Jackson used his voice as a drum machine. The album credits for "Who Is 
 
 ## 2. The vocal hiccup and falsetto yelps
 
-The vocal hiccup is his most copied habit. Michael Jackson first used it in 1973 on the Jackson 5 song "It's Too Late to Change the Time," and by Off the Wall in 1979 it was a trademark; "Don't Stop 'Til You Get Enough" put the hiccup and his falsetto front and center. The sound is a quick catch of breath, somewhat like a gasp, placed on or just before the beat. His ad-libs work the same way: short, high falsetto "hee" yelps and slurred nonsense syllables that punctuate a phrase like a cymbal crash.
+The vocal hiccup is his most copied habit. By Off the Wall it was a trademark; "Don't Stop 'Til You Get Enough" put the hiccup and his falsetto front and center. The sound is a quick catch of breath, somewhat like a gasp, placed on or just before the beat. His ad-libs work the same way: short, high falsetto "hee" yelps and slurred nonsense syllables that punctuate a phrase like a cymbal crash.
 
 **Exercise: breath-pulse hiccups.** Speak "uh" on a comfortable pitch and add a quick, light inhale at the end of it, so you hear a small gulp. Do it on beats 2 and 4 against the metronome for 30 seconds. Then sing a five-note scale and add the hiccup after the top note. For the yelp, slide quickly up into your falsetto on "hee" and cut the note off short, like a flick, four times in a row.
 
@@ -66,9 +62,9 @@ He uses a touch of creak and a firm glottal start on certain words to add grit a
 
 ## His warm-up habits
 
-Michael Jackson trained his voice like an athlete. Producer Quincy Jones brought in vocal coach Seth Riggs in the early 1980s, and Riggs worked with him through the recording of Thriller and remained his voice teacher for the rest of his career. On the Bad tour, Riggs vocalized him three times a day, and the Riggs vocal studio publishes a video of one of their sessions.
+Michael Jackson trained his voice like an athlete. His longtime voice teacher was Seth Riggs, who created Speech Level Singing, and the Riggs vocal studio publishes a video of one of their sessions.
 
-A widely circulated 1994 audio recording of one session shows the routine is standard Speech Level Singing work: rapid lip rolls on long scales, tongue trills, and octave scales on syllables like "mum," "nuh" and "no," moving through the whole range with an easy, speech-like larynx. You do not need his range to borrow his routine. Do the same kinds of exercises in your own comfortable range, at a moderate tempo. The [best vocal warm-ups](/guides/best-vocal-warm-ups) guide ranks the exercises that do the most work, and the [vocal warm-up room](/warmups) runs lip trills and tongue trills with pitch feedback.
+Recordings of their sessions show ordinary Speech Level Singing work: rapid lip rolls on long scales, tongue trills, and octave scales on syllables like "mum," "nuh" and "no," moving through the whole range with an easy, speech-like larynx. You do not need his range to borrow his routine. Do the same kinds of exercises in your own comfortable range, at a moderate tempo. The [best vocal warm-ups](/guides/best-vocal-warm-ups) guide ranks the exercises that do the most work, and the [vocal warm-up room](/warmups) runs lip trills and tongue trills with pitch feedback.
 
 ::video tamplin
 
@@ -119,7 +115,7 @@ export const howToSingLikeMichaelJackson: BlogPost = {
   ],
   published: "2026-11-30",
   updated: "2026-11-30",
-  readMinutes: 8,
+  readMinutes: 7,
   category: "Technique",
   answer:
     "To sing like Michael Jackson, make your voice part of the rhythm: practice vocal percussion, the breath-driven vocal hiccup, breathy onsets, a light high tenor that flips into falsetto, staccato attacks and gentle fry. Train each one against a metronome, in your own key, after a proper warm-up.",
@@ -185,7 +181,7 @@ export const howToSingLikeMichaelJackson: BlogPost = {
     },
     {
       q: "Who was Michael Jackson's vocal coach?",
-      a: "Seth Riggs, the creator of Speech Level Singing. Quincy Jones brought him in during the early 1980s, he worked with Jackson through the recording of Thriller, and he vocalized him three times a day on the Bad tour.",
+      a: "Seth Riggs, the creator of Speech Level Singing, was his longtime voice teacher. The Riggs vocal studio publishes a video of one of their sessions.",
     },
     {
       q: "Can a baritone sing like Michael Jackson?",
@@ -193,7 +189,7 @@ export const howToSingLikeMichaelJackson: BlogPost = {
     },
     {
       q: "Did Michael Jackson beatbox?",
-      a: "Yes. The credits for \"Who Is It\" on Dangerous list beatboxing by Michael Jackson, and he beatboxed part of that song in his 1993 interview with Oprah Winfrey.",
+      a: "Yes. The credits for \"Who Is It\" on Dangerous list beatboxing by Michael Jackson, and he beatboxed part of that song in a televised interview with Oprah Winfrey.",
     },
     {
       q: "Is imitating Michael Jackson bad for your voice?",

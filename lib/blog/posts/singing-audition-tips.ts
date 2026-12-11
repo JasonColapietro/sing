@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Singing audition tips: the short version
-
-The most useful singing audition tips are boring on purpose. Pick a song whose chorus sits in the comfortable middle of your voice, cut it to the length the notice asks for, put it in your key, and rehearse the whole visit (walking in, slating, giving the pianist a tempo, singing, leaving) until it feels routine. A panel is choosing someone to cast or place, so a singer who sounds settled, tells a story and is easy to work with usually does better than one who reaches for the highest note.
-
-Most bad auditions trace back to one weak spot: a song set too high, a confusing cut, the wrong key, or nerves with nowhere to go. Each has a fix you can practice, and this guide takes them in the order you will meet them.
+const body = `Most bad auditions trace back to one weak spot: a song set too high, a confusing cut, the wrong key, or nerves with nowhere to go. Each has a fix you can practice, and this guide takes them in the order you will meet them.
 
 ## Know which audition you are walking into
 

@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing with vibrato: the short answer
-
-To sing with vibrato, you stop holding the note still and let it move. Vibrato is a small, regular swing in pitch, usually five to seven cycles a second, that a free, steady voice tends to settle into on a sustained note. You get there by releasing jaw, tongue and throat tension, keeping the airflow even, and training the swing with slow-to-fast pitch alternations until your voice takes it over on its own. Then you learn to place it: straight at the start of a note, vibrato toward the end.
-
-Most singers who say they have no vibrato are holding something: the breath, the jaw, the tongue, or the note itself. Below: what healthy vibrato is, how to tell it from a wobble or a bleat, six drills that coax it out, a 7-day plan, and how to check it on a pitch trace instead of guessing.
+const body = `Most singers who say they have no vibrato are holding something: the breath, the jaw, the tongue, or the note itself. Below: what healthy vibrato is, how to tell it from a wobble or a bleat, six drills that coax it out, a 7-day plan, and how to check it on a pitch trace instead of guessing.
 
 ## What vibrato actually is
 

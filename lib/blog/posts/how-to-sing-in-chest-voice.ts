@@ -2,10 +2,6 @@ import type { BlogPost } from "../types";
 
 const body = `Chest voice is the setup you already use to talk. If you can say "hello" across a room, you have one. The work is singing in it on purpose: finding it from speech, making it clear instead of breathy or shouted, and knowing where it should hand over to the lighter parts of your voice.
 
-## How to sing in chest voice: the short version
-
-To sing in chest voice, start from your speaking voice. Count out loud at a normal level, then sing the same counting on one comfortable note in the lower middle of your range, keeping the sound and the volume speech-like. Use "uh", "ah" and "buh" to find a clear, full tone, start each note with air and sound together, and stop climbing as soon as the note needs a squeeze. Above that point the voice should lighten into mix or head voice, not push.
-
 If you are new to registers, the free lesson on [chest, head and falsetto](/learn/voice/two-registers/chest-head-falsetto) is a good companion to this page.
 
 ## What chest voice is

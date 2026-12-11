@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing R&B: the short answer
-
-To sing R&B, start from your speaking voice and sing close to it: a warm, connected tone at moderate volume that lets the microphone do the work. Add a light falsetto or head voice for the high lines instead of belting everything, place short runs in the gaps between phrases rather than on top of the lyric, and let the words land a fraction behind the beat. Ad-libs and harmony stacks finish the sound. Under all of it sits the same thing every style needs: steady breath, accurate pitch and a voice that is not squeezed.
-
-This guide covers what makes the R&B sound, how to build the tone, how to use falsetto, where runs belong in R&B (with a link to the full runs method rather than repeating it), how to phrase behind the beat, how to write and sing ad-libs, a two-week practice plan, the most common mistakes, and how to track progress on this site.
+const body = `This guide covers what makes the R&B sound, how to build the tone, how to use falsetto, where runs belong in R&B (with a link to the full runs method rather than repeating it), how to phrase behind the beat, how to write and sing ad-libs, a two-week practice plan, the most common mistakes, and how to track progress on this site.
 
 ## What makes R&B sound like R&B
 

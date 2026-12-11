@@ -1,8 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to read music for singing: the short version
-
-To read music for singing, you need four things: the names of the notes on the staff, the length of each note, the key the song is in, and the distance from one note to the next. A pianist reads to find keys under the fingers. A singer reads to hear the next note before singing it, so the most useful reading skill for you is knowing the step or leap between notes and how it sounds.
+const body = `To read music for singing, you need four things: the names of the notes on the staff, the length of each note, the key the song is in, and the distance from one note to the next. A pianist reads to find keys under the fingers. A singer reads to hear the next note before singing it, so the most useful reading skill for you is knowing the step or leap between notes and how it sounds.
 
 This guide takes you from a blank staff to sight-singing a short line in about two weeks of ten-minute sessions. You will use the keyboard and drone in [practice tools](/tools), the interval and melody games in [ear training](/ear-training), and the cents readout in the [pitch studio](/studio) to check your work as you go.
 

@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to find your mixed voice: the short answer
-
-To find your mixed voice, start from a light, easy sound and carry it across your break instead of hauling your speaking voice upward. Bratty "nay" and "gee" sounds, lip trill sirens and slides that start up in head voice and come down all teach the same thing: the folds can thin out gradually while the tone keeps some of chest voice's clarity. Practice quietly at first, record yourself, and add volume only once the crossing sounds even.
-
-Mixed voice is one of the most argued-about ideas in singing, mostly because it gets described as a secret third voice you either have or lack. You already have the parts. Mix is a coordination between them, and coordinations can be practiced. This guide explains what is happening in your larynx, how to tell whether you are in mix, six drills that build it, and a two-week plan to make it reliable.
+const body = `Mixed voice is one of the most argued-about ideas in singing, mostly because it gets described as a secret third voice you either have or lack. You already have the parts. Mix is a coordination between them, and coordinations can be practiced. This guide explains what is happening in your larynx, how to tell whether you are in mix, six drills that build it, and a two-week plan to make it reliable.
 
 ## What mixed voice actually is
 

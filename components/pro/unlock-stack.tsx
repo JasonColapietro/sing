@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ATLAS_CONTENTS, ATLAS_TITLE } from "@/lib/atlas-data";
 import { BOOK_CONTENTS, BOOK_TITLE } from "@/lib/book-data";
-import { ATLAS_PROFILES_NOTE, BOOKS, PRO_PROGRAM_COUNT } from "@/lib/pro-inventory";
+import { ATLAS_PROFILES_NOTE, BOOKS, countWord, LIBRARY_PDF_COUNT, PRO_PROGRAM_COUNT, WORKBOOK_LESSONS } from "@/lib/pro-inventory";
+
+const PDFS = countWord(LIBRARY_PDF_COUNT);
 import { useProReady, useProState } from "@/lib/pro";
 import { jumpInPage, SectionLabel } from "@/components/ui";
 import { BookCover } from "@/components/book/cover";
@@ -48,16 +50,18 @@ export function UnlockStack({ pack }: { pack?: ReactNode }) {
     >
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div id="library" tabIndex={-1} className="scroll-mt-6 focus-visible:outline-none focus-visible:[&>h2]:decoration-violet/50 focus-visible:[&>h2]:underline focus-visible:[&>h2]:decoration-2 focus-visible:[&>h2]:underline-offset-4">
-          <SectionLabel className="mb-4 border-violet/50 text-violet-ink">
+          <SectionLabel className="mb-4">
             {owned ? "Your Pro membership" : "Included with every Pro plan"}
           </SectionLabel>
-          <h2 id="unlocks-heading" className="text-4xl sm:text-5xl">
+          {/* The section-heading tier (components/ui.tsx SectionHeading), like
+              every other h2 on the page. */}
+          <h2 id="unlocks-heading" className="text-2xl sm:text-3xl">
             The Suede Sing library
           </h2>
           <p className="mt-3 max-w-2xl text-mut">
             {owned
-              ? "Read either book online or download all five PDFs to keep."
-              : "Bring a song you love. Choose from 42 workbook lessons to tune a tricky note, hold the beat or make a lyric yours. Read both books online and keep all five PDFs."}
+              ? `Read either book online or download all ${PDFS} PDFs to keep.`
+              : `Bring a song you love. Choose from ${WORKBOOK_LESSONS} workbook lessons to tune a tricky note, hold the beat or make a lyric yours. Read both books online and keep all ${PDFS} PDFs.`}
             {!owned && (
               <NotPro>
                 {" "}

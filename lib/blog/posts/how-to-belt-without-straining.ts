@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to belt without straining: the short answer
-
-To belt without straining, build the sound up from your speaking voice instead of pushing your chest voice higher. Start with a called "hey!" at speaking pitch, add twang with a bratty "nyah", keep the vowels open and bright, and modify them slightly as you climb. Use a moderate breath, stay below the note where your throat starts to grip, and keep belting sessions short.
-
-Belt is the sound people mean when they say a singer has a big voice: the chorus of a power ballad, the held note at the end of a musical theatre number, the gospel climax. It is also the sound people most often hurt themselves chasing, because from the outside it looks like loud singing, and loud singing looks like effort. This guide explains what a healthy belt is made of, how strain feels compared with an efficient belt, six drills that build one safely, a two-week plan, and the warning signs that mean you should stop.
+const body = `Belt is the sound people mean when they say a singer has a big voice: the chorus of a power ballad, the held note at the end of a musical theatre number, the gospel climax. It is also the sound people most often hurt themselves chasing, because from the outside it looks like loud singing, and loud singing looks like effort. This guide explains what a healthy belt is made of, how strain feels compared with an efficient belt, six drills that build one safely, a two-week plan, and the warning signs that mean you should stop.
 
 ## What belting actually is
 

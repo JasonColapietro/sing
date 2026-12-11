@@ -1,8 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing falsetto: the short version
-
-To sing falsetto, let your voice go light and airy the way it does in a sigh, a yawn or an owl's "whoo". Start in the middle of your range, slide up on "oo" with very little effort, and let the folds thin out instead of holding on to your speaking weight. Once you can find it every time, practice making it clearer or airier on purpose, and switching in and out of it at the pitch you choose.
+const body = `To sing falsetto, let your voice go light and airy the way it does in a sigh, a yawn or an owl's "whoo". Start in the middle of your range, slide up on "oo" with very little effort, and let the folds thin out instead of holding on to your speaking weight. Once you can find it every time, practice making it clearer or airier on purpose, and switching in and out of it at the pitch you choose.
 
 Almost everyone can make a falsetto sound. Most people already use it when they imitate a child, laugh in a high squeak or call a pet. Learning to sing in it is mostly a matter of finding it on purpose, keeping it in tune, and deciding how much air you want in the tone.
 

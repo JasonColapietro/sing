@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Can anyone learn to sing? Yes, almost everyone
-
-Can anyone learn to sing? For the vast majority of people, yes. Singing is a skill made of two trainable parts: hearing a pitch clearly in your head, and coordinating breath, vocal folds and throat to produce it. Both improve with practice, the same way handwriting or a tennis serve does. What varies from person to person is the starting point and the speed. The exceptions are few: a small share of people have a real pitch-perception difference (covered below), and some voice problems need a doctor before practice can help.
-
-If you have been told you "can't sing," that verdict was most likely a snapshot of an untrained voice. Children who sing a lot at home tend to arrive at adulthood with years of informal practice behind them. Children who were shushed, or who simply never sang, arrive with none. The gap you hear between those two adults is mostly a practice gap.
+const body = `If you have been told you "can't sing," that verdict was most likely a snapshot of an untrained voice. Children who sing a lot at home tend to arrive at adulthood with years of informal practice behind them. Children who were shushed, or who simply never sang, arrive with none. The gap you hear between those two adults is mostly a practice gap.
 
 To find out where you stand, run the five-minute self-test below in the [pitch studio](/studio), then follow the two-week plan further down.
 
@@ -153,7 +149,7 @@ See a doctor, ideally a laryngologist (an ear, nose and throat specialist who fo
 
 ::video not-tone-deaf
 
-## The short answer, again
+## So, can you learn to sing?
 
 If you can hear the difference between in tune and out of tune, you can learn to sing in tune. Start where you are, practice a little most days, measure with tools instead of moods, and give your voice a few months before you decide what it can do. Then compare your recordings and let them answer the question.`;
 
@@ -180,7 +176,7 @@ export const canAnyoneLearnToSing: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-29",
-  readMinutes: 11,
+  readMinutes: 10,
   category: "Practice",
   answer,
   body,

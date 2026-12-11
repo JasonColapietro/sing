@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing with emotion: the short answer
-
-To sing with emotion, you decide what each line means before you sing it, then let that meaning steer four things you can control: how loud you are, where you breathe and lean in the phrase, what color your tone has, and how you shape the starts and ends of notes. Feeling the song helps, but listeners only hear the choices that feeling produces. So the work is to find the story in the lyric, make a few deliberate choices per section, record yourself, and check whether those choices actually come across.
-
-You can train all of that. Below are a lyric method borrowed from actors, five expressive tools, drills with timings, a 2-week plan, and the mistakes that make emotional singing sound forced.
+const body = `You can train all of that. Below are a lyric method borrowed from actors, five expressive tools, drills with timings, a 2-week plan, and the mistakes that make emotional singing sound forced.
 
 ## Why "just feel it" does not work
 
@@ -203,7 +199,7 @@ export const howToSingWithEmotion: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Practice",
   answer:
     "To sing with emotion, decide what each line means before you sing it, then let that meaning shape your dynamics, phrasing, tone color and the way notes start and end. Speak the lyric as a monologue, give each section one intention, and record yourself to check that the choices come across without straining your voice.",

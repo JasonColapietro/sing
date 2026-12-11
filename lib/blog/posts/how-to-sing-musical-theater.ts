@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing musical theater: the short answer
-
-To sing musical theater, you learn three vocal qualities and the acting that decides which one to use. Legit is the rounder, head-dominant sound of the older classic scores. Mix is a speech-like blend that carries a bright tone through the middle of the voice. Belt is the chest-dominant call that lands the big moments. On top of those sit clear diction, a song you can act line by line, and enough stamina to do it again tomorrow.
-
-You can start with the voice you have. What you need first is a healthy, easy middle range, a clear plan for each song, and honest feedback from recordings. This guide covers the three qualities side by side, how to act a song, how to make the words land, how to choose material that suits your voice, how to cut 16 and 32 bars for an audition, a two-week practice plan, and how to measure progress with the tools on this site.
+const body = `You can start with the voice you have. What you need first is a healthy, easy middle range, a clear plan for each song, and honest feedback from recordings. This guide covers the three qualities side by side, how to act a song, how to make the words land, how to choose material that suits your voice, how to cut 16 and 32 bars for an audition, a two-week practice plan, and how to measure progress with the tools on this site.
 
 ## The three sounds of musical theater: legit, mix and belt
 
@@ -195,7 +191,7 @@ export const howToSingMusicalTheater: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Technique",
   answer:
     "To sing musical theater, learn three vocal qualities, legit (head-dominant and classical-leaning), mix (speech-like and bright through the middle) and belt (a chest-dominant call), and choose between them by acting the song. Add clear diction, songs in your key, and the stamina to sing again tomorrow.",
