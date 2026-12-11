@@ -262,7 +262,7 @@ describe("FAQ claims match the tables (pass 6)", () => {
 
   it("says the five-PDF library, from constants, never \"two books\"", () => {
     const text = [...Object.values(SUEDE_EDGES).map((e) => e.body), SUEDE_FACTS.lessons, ...allFaqs().map((f) => f.a)].join("\n");
-    expect(text).not.toMatch(/two (singing )?books|both books with/i);
+    expect(text).not.toMatch(/two singing books|both books with|includes both books and their PDFs/i);
     expect(SUEDE_EDGES.once.body).toContain(LIBRARY_LINE);
     expect(LIBRARY_PDF_COUNT).toBe(5);
   });

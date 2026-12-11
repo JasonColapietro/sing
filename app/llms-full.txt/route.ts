@@ -9,6 +9,12 @@ import { buildLlmsFullTxt } from "@/lib/llms-txt";
  * contains and what it deliberately leaves out.
  */
 export const dynamic = "force-static";
+/**
+ * Rebuilt hourly: the price line names the holiday monthly offer only while
+ * its signups are open (lib/llms-txt.ts proPriceLine), so the file drops it
+ * within the hour after the deadline without a deploy.
+ */
+export const revalidate = 3600;
 
 export function GET(): Response {
   return new Response(buildLlmsFullTxt(), {

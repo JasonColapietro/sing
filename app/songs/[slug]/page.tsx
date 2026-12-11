@@ -3,6 +3,8 @@ import { songKeywords } from "@/lib/keywords";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { midiToName } from "@/lib/audio/notes";
+import { FigureFrame } from "@/components/figures";
+import { PhraseRoll } from "./phrase-roll";
 import {
   ALL_SONGS,
   PRO_SONGS,
@@ -384,6 +386,12 @@ export default async function SongPage({
           </Card>
         ) : null}
 
+        {/* The transcribed melody, drawn: the note strings below as blocks. */}
+        <FigureFrame caption="The melody as written">
+          <div className="p-4">
+            <PhraseRoll notes={song.notes} title={song.title} />
+          </div>
+        </FigureFrame>
         <SongStats song={song} />
         <LyricSheet song={song} />
         {!pro && <PhrasePractice song={song} />}
@@ -428,8 +436,7 @@ export default async function SongPage({
         )}
 
         <Card>
-          <SectionLabel>How it is filed</SectionLabel>
-          <h2 className="mt-3 text-xl">
+          <h2 className="text-xl">
             {drill ? "Genre, era and what it drills" : "Genre, era and tags"}
           </h2>
           <div className="mt-4">

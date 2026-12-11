@@ -1,6 +1,8 @@
 import type { BlogPost } from "../types";
 
-const body = `## Can you teach yourself to sing?
+const body = `This guide is the self-study plan: twelve weeks of learning to sing without a teacher. For a map of every room and lesson on the site, see [learn to sing](/learn).
+
+## Can you teach yourself to sing?
 
 Yes. Singing is a coordination skill, and coordination skills respond to the same loop whether a teacher is in the room or not: try something, get feedback, correct, repeat. What a teacher adds is fast, expert feedback. When you teach yourself, you replace that with three tools: a recording of your own voice, a live pitch readout, and a plan that tells you which skill to work on and in what order. This guide gives you all three, plus a 12-week schedule and a 20-minute daily session you can start today.
 

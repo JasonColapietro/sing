@@ -1,6 +1,8 @@
 import type { BlogPost } from "../types";
 
-const body = `## Vocal warm-ups for choir: what they need to do
+const body = `This guide is for a choir warming up together, with chord tuning and blend. For a singer warming up alone, start with the [best vocal warm-ups, ranked](/guides/best-vocal-warm-ups).
+
+## Vocal warm-ups for choir: what they need to do
 
 A choir warm-up has a bigger job than a solo warm-up. It has to wake up every singer's body, breath and voice, and it also has to turn a room of individuals into an ensemble: matching vowels, tuning chords and listening across sections. The routine below does all of that in 10 minutes, in the order the voice needs it: body, breath, easy voicing, resonance, vowels, tuning and blend. Use it as written for a weekly rehearsal, or take the parts you need when time is short.
 

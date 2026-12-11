@@ -1,6 +1,8 @@
 import type { BlogPost } from "../types";
 
-const body = `## Vocal warm-ups by voice type: what actually changes
+const body = `This guide changes the starting notes and the focus for each voice type. Which exercises to use, and why, is in the [best vocal warm-ups, ranked](/guides/best-vocal-warm-ups).
+
+## Vocal warm-ups by voice type: what actually changes
 
 This guide gives a 10-minute warm-up structure that works for everyone, then the starting notes, turnaround points and focus for each voice type, with a follow-along video for each.
 

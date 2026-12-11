@@ -3,6 +3,7 @@ import { popSongKeywords } from "@/lib/keywords";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CanYouSingAction, CanYouSingVerdict } from "@/components/can-you-sing/verdict";
+import { ChromaticStrip } from "@/components/singers/chromatic-strip";
 import { Card, PageShell, SectionLabel, Stat } from "@/components/ui";
 import { firstFit } from "@/lib/meta-fit";
 import { DEFAULT_OG_IMAGE, withCanonicalOpenGraph } from "@/lib/og";
@@ -290,6 +291,19 @@ export default async function CanYouSingSongPage({
               <Stat label="Span" value={span} sub="semitones" tone="ink" />
               <Stat label="Difficulty" value={popDifficulty(song)} tone="ink" />
             </div>
+            {/* The span on a keyboard: the same strip the singer pages draw,
+                teal for a cited reference range rather than your own. */}
+            <figure className="mt-6">
+              <ChromaticStrip
+                low={song.lowMidi}
+                high={song.highMidi}
+                className="max-w-xl"
+                label={`Keyboard strip highlighting the cited range of “${song.title}”, ${popNoteLabel(song, song.lowMidi)} to ${popNoteLabel(song, song.highMidi)}.`}
+              />
+              <figcaption className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                Cited lead-vocal range on the keyboard
+              </figcaption>
+            </figure>
           </Card>
 
           {/*

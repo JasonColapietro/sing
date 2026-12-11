@@ -17,6 +17,12 @@ import { buildLlmsTxt } from "@/lib/llms-txt";
  * lib/llms-txt.test.ts. It now lives in buildLlmsTxt() with the rest.
  */
 export const dynamic = "force-static";
+/**
+ * Rebuilt hourly: the price line names the holiday monthly offer only while
+ * its signups are open (lib/llms-txt.ts proPriceLine), so the file drops it
+ * within the hour after the deadline without a deploy.
+ */
+export const revalidate = 3600;
 
 export function GET(): Response {
   return new Response(buildLlmsTxt(), {

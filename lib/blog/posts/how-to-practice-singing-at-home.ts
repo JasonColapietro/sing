@@ -1,6 +1,8 @@
 import type { BlogPost } from "../types";
 
-const body = `Below you will find the room setup, the drills for each block, low-volume options for shared walls, a two-week plan you can follow from tomorrow, and the few measurements that show whether it is working. You can run every drill in your browser, in the [pitch studio](/studio), the [guided warmups](/warmups) and the [recorder](/recorder).
+const body = `This guide is about practicing at home: the room, the session and the neighbors. For where each skill fits in learning to sing, start from the [learn-to-sing map](/learn).
+
+Below you will find the room setup, the drills for each block, low-volume options for shared walls, a two-week plan you can follow from tomorrow, and the few measurements that show whether it is working. You can run every drill in your browser, in the [pitch studio](/studio), the [guided warmups](/warmups) and the [recorder](/recorder).
 
 Home practice has one real advantage over a weekly lesson. You can do it often. Voices respond to short, frequent, attentive practice far better than to one long session on a Sunday, and a regular habit at home is what turns a teacher's advice (or a book's) into coordination you can rely on.
 
@@ -177,7 +179,6 @@ export const howToPracticeSingingAtHome: BlogPost = {
   primaryKeyword: "how to practice singing at home",
   keywords: [
     "how to practice singing at home",
-    "singing practice routine",
     "how to practice singing quietly",
     "daily singing practice plan",
     "how long should i practice singing a day",

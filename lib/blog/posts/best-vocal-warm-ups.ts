@@ -1,6 +1,8 @@
 import type { BlogPost } from "../types";
 
-const body = `## The best vocal warm-ups, ranked
+const body = `This guide ranks the exercises and gives a 10-minute order to run them in. To have them played, counted in and scored, use the [warmups room](/warmups).
+
+## The best vocal warm-ups, ranked
 
 The ranking below uses three tests. First, payoff: how many parts of the voice the exercise coordinates at once. Second, safety: whether it works on a cold voice without strain. Third, feedback: whether you can tell, on your own, that you are doing it right. The exercises at the top pass all three. The ones lower down are just as good, but they ask more of you and belong later in the routine.
 
@@ -128,6 +130,7 @@ export const bestVocalWarmUps: BlogPost = {
     "great vocal warm ups",
     "most effective vocal warm ups",
     "vocal warm up exercises ranked",
+    "10 minute vocal warm up",
   ],
   published: "2026-11-30",
   updated: "2026-11-30",

@@ -1,6 +1,8 @@
 import type { BlogPost } from "../types";
 
-const body = `## What happens in a singing lesson
+const body = `This guide is about lessons with a teacher: the formats, what sets the cost and how to choose. Prefer to start on your own? The [learn-to-sing map](/learn) and the free [voice course](/learn/voice) are on this site.
+
+## What happens in a singing lesson
 
 Most voice teachers follow the same broad shape, whatever style they teach.
 
@@ -128,7 +130,6 @@ export const singingLessons: BlogPost = {
   keywords: [
     "singing lessons",
     "voice lessons",
-    "how much do singing lessons cost",
     "private singing lessons",
     "adult singing lessons",
     "online singing lessons vs in person",

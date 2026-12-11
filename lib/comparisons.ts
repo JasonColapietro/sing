@@ -161,7 +161,7 @@ export const SUEDE_EDGES = {
   },
   once: {
     title: "Pay once, keep it",
-    body: `Suede Pro is ${SUEDE_PRICE_LINE}. Every Pro plan includes unlimited guided practice, more warmups, pitch analysis on your recorded takes, progress sync across devices and ${LIBRARY_LINE}.`,
+    body: `Suede Pro is ${SUEDE_PRICE_LINE}. Every Pro plan includes ${LIBRARY_LINE}, plus unlimited guided practice, more warmups, pitch analysis on your recorded takes and progress sync across devices.`,
   },
   private: {
     title: "Your voice stays on your device",
@@ -655,7 +655,7 @@ export function freeAnswer(exclude?: Competitor): string {
 
 /** "Can I pay once": Suede Sing's own price only; competitors' pricing is theirs to state. */
 export function payOnceAnswer(): string {
-  return `Suede Pro can be bought outright: ${SUEDE_PRICE_LINE}, a single payment with nothing that renews. Every Pro plan includes unlimited guided practice, more warmups, pitch analysis on recorded takes, progress sync and ${LIBRARY_LINE}. Pricing for the other apps varies, and each one's own pricing page is linked in the table.`;
+  return `Suede Pro can be bought outright: ${SUEDE_PRICE_LINE}, a single payment with nothing that renews. Every Pro plan includes ${LIBRARY_LINE}, plus unlimited guided practice, more warmups, pitch analysis on recorded takes and progress sync. Pricing for the other apps varies, and each one's own pricing page is linked in the table.`;
 }
 
 /** Questions an alternatives page answers: its own question first, then the shared ones. */
