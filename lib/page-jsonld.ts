@@ -1,11 +1,10 @@
 /**
- * Minimal structured data for pages that had none.
- *
- * The 2026-10-03 content sweep listed ten indexable pages with no JSON-LD at
- * all: the six free book and atlas chapters, /changelog, /programs, /progress
- * and /singers/methodology. Each now declares what it is, under a name that is
- * its visible <title> or H1, joined to the site and publisher the rest of the
- * estate already uses. Nothing here states anything the page does not show.
+ * Shared structured-data builders: a WebPage (with an optional breadcrumb
+ * trail and FAQ), a BreadcrumbList, an FAQPage and a book or atlas Chapter.
+ * Each declares what the page is, under a name that is its visible <title> or
+ * H1, joined to the site and publisher the rest of the estate already uses.
+ * Nothing here states anything the page does not show. Emit the result with
+ * jsonLdScriptProps from lib/json-ld.ts, which escapes it for a script tag.
  */
 import { AUTHOR_NODE } from "@/lib/author";
 import { ORG_ID, ORG_PUBLISHER_NODE } from "@/lib/organization";
@@ -22,7 +21,7 @@ export interface Crumb {
  * visible breadcrumb nav should emit one, so the markup describes navigation a
  * reader can see rather than a hierarchy invented for the crawler.
  */
-function breadcrumbListJsonLd(crumbs: readonly Crumb[]) {
+export function breadcrumbListJsonLd(crumbs: readonly Crumb[]) {
   return {
     "@type": "BreadcrumbList",
     itemListElement: crumbs.map((crumb, i) => ({
@@ -30,6 +29,29 @@ function breadcrumbListJsonLd(crumbs: readonly Crumb[]) {
       position: i + 1,
       name: crumb.name,
       item: `${SITE_URL}${crumb.path}`,
+    })),
+  };
+}
+
+/** One visible question and its visible answer. */
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+/**
+ * An FAQPage node for questions the page renders visibly, each under its own
+ * heading. With `url` it carries `@id` `<url>#faq`, so a page's graph can
+ * point at it; without, it is a bare node for a page's own `@graph`.
+ */
+export function faqPageJsonLd(items: readonly FaqItem[], { url }: { url?: string } = {}) {
+  return {
+    "@type": "FAQPage",
+    ...(url ? { "@id": `${url}#faq`, url } : {}),
+    mainEntity: items.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
     })),
   };
 }
@@ -48,7 +70,7 @@ export function webPageJsonLd(page: {
   /** ISO date the page's content last changed, for a page that dates itself. */
   dateModified?: string;
   /** Questions the page renders visibly, each under its own heading. */
-  faq?: readonly { q: string; a: string }[];
+  faq?: readonly FaqItem[];
 }) {
   const url = `${SITE_URL}${page.path}`;
   return {
@@ -68,19 +90,7 @@ export function webPageJsonLd(page: {
         ...(page.breadcrumbs ? { breadcrumb: breadcrumbListJsonLd(page.breadcrumbs) } : {}),
       },
       ...(page.faq && page.faq.length > 0
-        ? [
-            {
-              "@type": "FAQPage",
-              "@id": `${url}#faq`,
-              url,
-              isPartOf: { "@id": `${url}#webpage` },
-              mainEntity: page.faq.map(({ q, a }) => ({
-                "@type": "Question",
-                name: q,
-                acceptedAnswer: { "@type": "Answer", text: a },
-              })),
-            },
-          ]
+        ? [{ ...faqPageJsonLd(page.faq, { url }), isPartOf: { "@id": `${url}#webpage` } }]
         : []),
     ],
   };

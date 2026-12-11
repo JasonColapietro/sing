@@ -21,7 +21,8 @@
     "e2e:programs": "node e2e/programs.mjs",
     "e2e:breath": "node e2e/breath-gate.mjs",
     "compile": "node scripts/compile-singers.mjs && node scripts/compile-atlas.mjs && node scripts/compile-book.mjs && node scripts/compile-lessons.mjs",
-    "e2e:suite": "node e2e/suite.mjs"
+    "e2e:suite": "node e2e/suite.mjs",
+    "pdf": "node scripts/compress-cover-art.mjs --check && node scripts/build-book-pdf.mjs && node scripts/build-atlas-pdf.mjs && node scripts/build-workbooks.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.8.0",
