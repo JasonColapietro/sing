@@ -36,6 +36,7 @@ vi.mock("@/components/practice/results-screen", async (importOriginal) => {
       score: number | null;
       xp: number;
       onAgain?: () => void;
+      againLabel?: string;
       onPractice?: () => void;
       notice?: ReactNode;
       children?: ReactNode;
@@ -43,7 +44,7 @@ vi.mock("@/components/practice/results-screen", async (importOriginal) => {
       <div>
         <span data-streak={props.streakDays} data-score={props.score ?? "none"} data-xp={props.xp} />
         <button type="button">Continue</button>
-        {props.onAgain && <button type="button">Play again</button>}
+        {props.onAgain && <button type="button">{props.againLabel ?? "Play again"}</button>}
         {props.onPractice && <button type="button">Practice</button>}
         {props.notice}
         {props.children}
@@ -83,14 +84,14 @@ beforeEach(() => {
 describe("the routine summary", () => {
   it("offers another run and the weakest step while free practice is left", () => {
     const html = render(allSung);
-    expect(html).toContain("Play again");
+    expect(html).toContain("Sing again");
     expect(html).toContain("Practice");
     expect(html).not.toContain("free minutes of guided practice");
   });
 
   it("never offers a start that does nothing once the free minutes are used", () => {
     const html = render(allSung, true);
-    expect(html).not.toContain("Play again");
+    expect(html).not.toContain("Sing again");
     expect(html).not.toMatch(/>Practice</);
     expect(html).toContain("Continue");
     expect(html).toContain("That&#x27;s today&#x27;s 5 free minutes of guided practice.");
@@ -116,9 +117,9 @@ describe("the routine summary", () => {
     const silent: RoutineSummaryData = { routine, steps: routine.steps.map(() => null), completed: true };
     const html = render(silent);
     expect(html).toContain("Nothing was scored this run. If you were singing, the mic didn&#x27;t pick up a clear note");
-    expect(html).toContain("then press Play again.");
-    expect(html).toContain("Play again");
-    // Not on a run that scored, and not once Play again is gone at the cap.
+    expect(html).toContain("then press Sing again.");
+    expect(html).toContain("Sing again");
+    // Not on a run that scored, and not once Sing again is gone at the cap.
     expect(render(allSung)).not.toContain("Nothing was scored this run");
     expect(render(silent, true)).not.toContain("Nothing was scored this run");
   });
@@ -144,7 +145,7 @@ describe("the Pro nudge under a routine's result", () => {
     const silent: RoutineSummaryData = { routine, steps: routine.steps.map(() => null), completed: true };
     const html = render(silent);
     expect(html).toContain("Nothing was scored this run");
-    expect(html).toContain("Play again");
+    expect(html).toContain("Sing again");
     expect(html).not.toContain("these included");
     expect(html).not.toContain("/pro#buy");
     // Nor the quiet one-line form on an odd count.

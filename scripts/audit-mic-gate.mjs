@@ -231,7 +231,7 @@ console.log("\n/warmups — switching between path, continue card and gate sourc
 
 console.log("\n/range — pitch meter and both range-test start buttons");
 for (const [label, path, name, init] of [
-  ["default pitch meter", "/range", "Start singing", ""],
+  ["default pitch meter", "/range", "Enable microphone", ""],
   ["cold visitor", "/range?mode=range", "Start free range test", ""],
   ["saved range", "/range?mode=range", "Retake test", SAVED_RANGE],
 ]) {

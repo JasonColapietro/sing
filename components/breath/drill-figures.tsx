@@ -75,3 +75,18 @@ export function BreathDrillFigure({ drill }: { drill: BreathDrillId }) {
     </svg>
   );
 }
+
+/**
+ * The drill's figure on a routine's dark step slide, on its own paper tile so
+ * the paper palette it is drawn in reads there. Fixed size: the slide does not move.
+ */
+export function BreathSlideFigure({ drill }: { drill: BreathDrillId }) {
+  return (
+    <div
+      data-figure="breath-drill"
+      className="mx-auto mt-5 flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-panel"
+    >
+      <BreathDrillFigure drill={drill} />
+    </div>
+  );
+}

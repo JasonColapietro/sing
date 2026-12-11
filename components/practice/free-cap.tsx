@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Card, LinkButton, SectionLabel } from "@/components/ui";
 import { FREE_DAILY_SEC, formatClock, type FreeCap } from "@/lib/free-cap";
-import { formatPrice, PRICING } from "@/lib/pro-shared";
+import { formatPrice, MONTHLY_PRICE_LABEL, PRICING } from "@/lib/pro-shared";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 import { PrepaintText, prepaintMarker, prepaintWords, useHydrated } from "@/components/prepaint";
 import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
 import { useProgress } from "@/lib/progress";
@@ -27,7 +28,7 @@ const GO_PRO_LABEL = `Keep practicing today with Pro: ${formatPrice(PRICING.life
  * card it lands on leads with. The lifetime label comes back by itself when
  * the window closes (useMonthlySignupOpen re-reads the clock at the cutoff).
  */
-const GO_PRO_MONTHLY_LABEL = `Keep practicing today with Pro, from ${formatPrice(PRICING.monthly.amount)}/month`;
+const GO_PRO_MONTHLY_LABEL = `Keep practicing today with Pro: ${MONTHLY_PRICE_LABEL}`;
 
 /** The priced cap label for the moment it is read. */
 export function goProLabel(monthlyOpen: boolean): string {
@@ -39,8 +40,7 @@ export function goProLabel(monthlyOpen: boolean): string {
  * is a row of PLAN_ROWS / PRO_PERKS (lib/pro.ts); the cap can only be reached
  * on the free plan, so no owner reads it.
  */
-export const CAP_BENEFIT =
-  "Pro has no daily limit, and adds every step of the coach's plan, the pro warmup packs and both books.";
+export const CAP_BENEFIT = `Pro has no daily limit, and adds every step of the coach's plan, the pro warmup packs, and ${LIBRARY_LINE}.`;
 
 /** An owner on a second browser meets this wall too; /pro#restore opens the key form. */
 const PRO_RESTORE_HREF = "/pro#restore";
@@ -259,10 +259,7 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
         {/* What the button below buys, said once at the moment it matters.
             Each clause is a row of PLAN_ROWS / PRO_PERKS (lib/pro.ts); the
             cap can only be reached on the free plan, so no owner reads it. */}
-        <p className="mt-3 max-w-md text-sm text-[var(--s-mut)]">
-          Pro has no daily limit, and adds every step of the coach&apos;s plan,
-          the pro warmup packs and both books.
-        </p>
+        <p className="mt-3 max-w-md text-sm text-[var(--s-mut)]">{CAP_BENEFIT}</p>
         <Link
           href="/studio"
           className={`mt-4 inline-flex min-h-11 items-center text-sm text-[var(--s-ink)] underline underline-offset-4 ${SESSION_FOCUS}`}

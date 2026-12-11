@@ -84,7 +84,7 @@ describe('microphone audit CLI', () => {
     expect(result.stdout).toContain('"executablePath":"/fixture/chromium"');
     expect(result.stdout).toContain('2 exercise rows');
     expect(result.stdout).toContain('http://127.0.0.1:3100/range?mode=range');
-    expect(result.stdout).toContain('  ok  default pitch meter (Start singing)');
+    expect(result.stdout).toContain('  ok  default pitch meter (Enable microphone)');
     expect(result.stdout).toContain('recorder retry opens the record deck');
     expect(result.stdout).toContain('  ok  continue-card refusal stays in the card, not its matching path row');
     expect(result.stdout).toContain('BROWSER_CLOSED');

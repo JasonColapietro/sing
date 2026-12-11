@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import type { ReactNode } from "react";
 import { SESSION_FOCUS, SessionShell } from "./session-shell";
+import { ROUTINE_LABELS } from "./step-intro";
 import { gradeForScore } from "@/components/songs/grade";
 import { ShareableResult } from "@/components/songs/result-card";
 
@@ -67,6 +68,7 @@ export function ResultsScreen({
   achievements = [],
   onContinue,
   onAgain,
+  againLabel = ROUTINE_LABELS.playAgain,
   onPractice,
   share,
   notice,
@@ -92,6 +94,8 @@ export function ResultsScreen({
   /** The primary way out. Escape and the X do this too. */
   onContinue: () => void;
   onAgain?: () => void;
+  /** The restart verb: "Play again" in the game rooms, "Sing again" in sung ones (ROUTINE_LABELS). */
+  againLabel?: string;
   /** Run the weakest part again, where the room can. */
   onPractice?: () => void;
   /**
@@ -127,7 +131,7 @@ export function ResultsScreen({
           <ResultButton tone="primary" onClick={onContinue} className="flex-1">
             Continue
           </ResultButton>
-          {onAgain && <ResultButton onClick={onAgain}>Play again</ResultButton>}
+          {onAgain && <ResultButton onClick={onAgain}>{againLabel}</ResultButton>}
           {onPractice && <ResultButton onClick={onPractice}>Practice</ResultButton>}
         </div>
       }

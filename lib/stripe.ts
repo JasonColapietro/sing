@@ -353,7 +353,7 @@ export class DisputeLookupError extends Error {
  * Throws DisputeLookupError when the charge says it is disputed but its
  * dispute cannot be read.
  */
-export async function lifetimeDisputeStatus(
+async function lifetimeDisputeStatus(
   payment: Stripe.PaymentIntent,
 ): Promise<Stripe.Dispute.Status | null> {
   const charge = payment.latest_charge;

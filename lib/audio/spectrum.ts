@@ -52,7 +52,7 @@ export function posToHz(pos: number, minHz = MIN_HZ, maxHz = MAX_HZ): number {
 }
 
 /** dB (as reported by the analyser) to linear power. */
-export function dbToPower(db: number): number {
+function dbToPower(db: number): number {
   return Math.pow(10, db / 10);
 }
 

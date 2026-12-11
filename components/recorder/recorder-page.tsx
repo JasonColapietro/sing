@@ -19,6 +19,7 @@ import { useTakeAnalysis } from "./use-take-analysis";
 import { audioNow, getAudioContext } from "@/lib/audio/context";
 import { MIC_ENDED_MESSAGE, openMic } from "@/lib/audio/mic";
 import { focusIfDropped } from "@/lib/audio/mic-focus";
+import { useIdleMicRelease } from "@/lib/audio/use-idle-mic-release";
 import { AudioSetup } from "@/components/audio/audio-setup";
 import { MicAlert } from "@/components/mic-alert";
 import { clickAt, createToneGroup, type ToneGroup } from "@/lib/audio/synth";
@@ -388,6 +389,23 @@ export default function RecorderPageClient() {
     setAnalyser(opened.analyser);
     setMicState("ready");
   }, [onMicEnded]);
+
+  /**
+   * Close the microphone between takes: the recording light goes off and, on
+   * iOS, playback leaves the record route. The gate comes back, and its
+   * Enable microphone reopens the same deck. Never mid-take: see the hold below.
+   */
+  const releaseMic = useCallback(() => {
+    micRef.current?.dispose();
+    micRef.current = null;
+    setAnalyser(null);
+    setMicError(null);
+    setMicState("idle");
+  }, []);
+
+  // As in every other mic room: after the shared idle wait with no take or
+  // count-in under way, the mic closes on its own (lib/audio/use-idle-mic-release.ts).
+  useIdleMicRelease({ listening: micState === "ready", hold: recPhase !== "idle", stop: releaseMic });
 
   // The gate's "Enable microphone" is gone once the mic opens, and focus fell
   // to <body> with it. REC is the deck's live control (lib/audio/mic-focus.ts).
@@ -790,6 +808,7 @@ export default function RecorderPageClient() {
             {micState === "ready" && (
               <div className="mb-4 flex items-center justify-between gap-3">
                 <SectionLabel>Record deck</SectionLabel>
+                <div className="flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   className={cn(
@@ -810,6 +829,17 @@ export default function RecorderPageClient() {
                   />
                   Count-in (4 clicks)
                 </button>
+                {/* Stop mic, as in the studio and analyzer; only between takes. */}
+                {recPhase === "idle" && (
+                  <button
+                    type="button"
+                    className="flex items-center rounded-full border border-line px-3 py-1 text-xs text-mut transition-colors hover:border-line2 hover:text-ink"
+                    onClick={releaseMic}
+                  >
+                    Stop mic
+                  </button>
+                )}
+                </div>
               </div>
             )}
 

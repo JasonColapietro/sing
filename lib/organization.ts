@@ -29,7 +29,7 @@
  */
 export const ORG_ID = "https://suedeai.ai/#organization";
 
-export const ORG_SAME_AS = [
+const ORG_SAME_AS = [
   "https://suedeai.org/",
   "https://x.com/AISUEDE",
   "https://github.com/Suede-AI",
@@ -67,7 +67,7 @@ export const ORG_SAME_AS = [
  */
 export const ORG_NAME = "Suede";
 export const ORG_URL = "https://suedeai.ai";
-export const ORG_LOGO = "https://suedeai.ai/suede-ai-logo-transparent.png";
+const ORG_LOGO = "https://suedeai.ai/suede-ai-logo-transparent.png";
 
 /**
  * The one support address, for the moments that need a person: a lost Pro

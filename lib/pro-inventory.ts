@@ -58,6 +58,29 @@ export const TOTAL_CHAPTERS = BOOKS.reduce((n, b) => n + b.chapters, 0);
 export const TOTAL_WORDS = BOOKS.reduce((n, b) => n + b.words, 0);
 export const FREE_CHAPTERS = BOOKS.reduce((n, b) => n + b.free, 0);
 
+/**
+ * The practice workbooks (lib/workbooks.json, content/workbooks/*.json), and
+ * what every Pro plan's library adds up to. Re-derived from the JSON and the
+ * PDFs in content/pdfs by pro-inventory.test.ts.
+ */
+export const WORKBOOK_COUNT = 3;
+export const WORKBOOK_LESSONS = 42;
+export const LIBRARY_PDF_COUNT = BOOKS.length + WORKBOOK_COUNT;
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+/** "two", "five": a count as running copy spells it (falls back to digits past ten). */
+export function countWord(n: number): string {
+  return NUMBER_WORDS[n] ?? String(n);
+}
+
+/**
+ * What every Pro plan includes, in one phrase, for copy that says it in
+ * passing: "two books and three practice workbooks, five PDFs to keep".
+ * Built from the counts, so a sixth title changes every sentence at once and
+ * nothing goes on saying "two books" after the library grew.
+ */
+export const LIBRARY_LINE = `${countWord(BOOKS.length)} books and ${countWord(WORKBOOK_COUNT)} practice workbooks, ${countWord(LIBRARY_PDF_COUNT)} PDFs to keep`;
+
 /** Songs in the practice catalogue. All public domain, all free. */
 export const SONG_COUNT = 26;
 

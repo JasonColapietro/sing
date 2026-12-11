@@ -165,11 +165,11 @@ describe("the free-practice wall", () => {
 
 describe("the wall's price while monthly signups are open", () => {
   it("leads with the monthly entry while it is on sale, and goes back to lifetime by itself", () => {
-    expect(goProLabel(true)).toBe("Keep practicing today with Pro, from $4.99/month");
+    expect(goProLabel(true)).toBe("Keep practicing today with Pro: $4.99/month");
     expect(goProLabel(false)).toBe("Keep practicing today with Pro: $79 once");
     monthly.open = true;
     const open = wall().replace(/<!-- -->/g, "");
-    expect(open).toMatch(/href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Keep practicing today with Pro, from \$4\.99\/month<\/span>/);
+    expect(open).toMatch(/href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Keep practicing today with Pro: \$4\.99\/month<\/span>/);
     monthly.open = false;
     expect(wall()).toMatch(/href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Keep practicing today with Pro: \$79 once<\/span>/);
   });
@@ -180,7 +180,7 @@ describe("the wall's price while monthly signups are open", () => {
     // lifetime one reserved. Either way the button is sized for the longer.
     const server = renderToStaticMarkup(<CapWall cap={capped} />);
     expect(server).toContain('data-prepaint-text="Keep practicing today with Pro: $79 once"');
-    expect(server).toMatch(/<span aria-hidden="true" data-reserve="Keep practicing today with Pro, from \$4\.99\/month" class="invisible col-start-1 row-start-1 before:content-\[attr\(data-reserve\)\]"><\/span>/);
+    expect(server).toMatch(/<span aria-hidden="true" data-reserve="Keep practicing today with Pro: \$4\.99\/month" class="invisible col-start-1 row-start-1 before:content-\[attr\(data-reserve\)\]"><\/span>/);
     monthly.open = true;
     expect(wall()).toContain('data-reserve="Keep practicing today with Pro: $79 once"');
     // The reserve is never text, so a reader of the static HTML meets one label.
@@ -191,7 +191,7 @@ describe("the wall's price while monthly signups are open", () => {
     hydration.done = true;
     expect(renderToStaticMarkup(<CappedAgainNote />)).toContain(">Keep practicing today with Pro, $79 once</a>");
     monthly.open = true;
-    expect(renderToStaticMarkup(<CappedAgainNote />)).toContain(">Keep practicing today with Pro, from $4.99/month</a>");
+    expect(renderToStaticMarkup(<CappedAgainNote />)).toContain(">Keep practicing today with Pro: $4.99/month</a>");
   });
 });
 
@@ -210,7 +210,7 @@ describe("the cap's ways forward", () => {
 
   it("says on the wall what the button buys, as the cap slide does", () => {
     expect(wall()).toContain(
-      "Pro has no daily limit, and adds every step of the coach&#x27;s plan, the pro warmup packs and both books.",
+      "Pro has no daily limit, and adds every step of the coach&#x27;s plan, the pro warmup packs, and two books and three practice workbooks, five PDFs to keep.",
     );
   });
 });

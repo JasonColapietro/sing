@@ -7,7 +7,7 @@
  * HTML a crawler reads.
  */
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -28,10 +28,17 @@ import {
   ROW_KEYS,
   alternativesPath,
   comparisonPages,
+  SUEDE_EDGES,
+  SUEDE_FACTS,
+  alternativesFaq,
   competitorPriceText,
   hubFaq,
+  suedePriceFact,
+  vsFaq,
   vsPath,
 } from "@/lib/comparisons";
+import { LIBRARY_LINE, LIBRARY_PDF_COUNT } from "@/lib/pro-inventory";
+import { MONTHLY_SIGNUP_END } from "@/lib/pro-shared";
 import { buildLlmsFullTxt, buildLlmsTxt, SING_HOME } from "@/lib/llms-txt";
 import { PRICING, formatPrice } from "@/lib/pro-shared";
 import { SITE_URL } from "@/lib/site";
@@ -211,3 +218,93 @@ describe("sitemap and llms files", () => {
     expect(competitorDollars(llms)).toEqual([]);
   });
 });
+
+describe("FAQ claims match the tables (pass 6)", () => {
+  const allFaqs = () => [
+    ...hubFaq(),
+    ...COMPETITORS.flatMap((c) => [...vsFaq(c), ...alternativesFaq(c)]),
+  ];
+
+  it("never answers a capability question with Suede Sing alone", () => {
+    for (const f of allFaqs()) {
+      expect(f.a, f.q).not.toMatch(/^Suede Sing\.\s/);
+    }
+  });
+
+  it("names every app whose own row says it runs in a browser", () => {
+    const web = COMPETITORS.filter((c) => /chrome|web\b/i.test(c.facts.platforms));
+    expect(web.length).toBeGreaterThan(0);
+    for (const c of web) expect(c.browser, c.slug).not.toBeNull();
+    const hub = hubFaq().find((f) => /browser/.test(f.q))!;
+    for (const c of web) expect(hub.a).toContain(c.name);
+    for (const c of COMPETITORS) {
+      const a = alternativesFaq(c).find((f) => /browser/.test(f.q))!.a;
+      for (const o of web.filter((o) => o.slug !== c.slug)) expect(a, c.slug).toContain(o.name);
+    }
+  });
+
+  it("keeps the free and trial lists in step with each free row", () => {
+    for (const c of COMPETITORS) {
+      if (c.freeUse === "trial") expect(c.facts.free, c.slug).toMatch(/trial|days of free access/i);
+      else expect(c.facts.free, c.slug).not.toMatch(/^\S*\s?\d+-day/);
+    }
+    const free = hubFaq().find((f) => /start free/.test(f.q))!.a;
+    for (const c of COMPETITORS) expect(free).toContain(c.name);
+  });
+
+  it("drops unsupported superlatives", () => {
+    const text = [
+      ...allFaqs().map((f) => `${f.q} ${f.a}`),
+      ...COMPETITORS.map((c) => c.alternatives.lede),
+    ].join("\n");
+    expect(text).not.toMatch(/stronger pick|top .{0,20}alternative|leads this list|the one built around/i);
+  });
+
+  it("says the five-PDF library, from constants, never \"two books\"", () => {
+    const text = [...Object.values(SUEDE_EDGES).map((e) => e.body), SUEDE_FACTS.lessons, ...allFaqs().map((f) => f.a)].join("\n");
+    expect(text).not.toMatch(/two (singing )?books|both books with/i);
+    expect(SUEDE_EDGES.once.body).toContain(LIBRARY_LINE);
+    expect(LIBRARY_PDF_COUNT).toBe(5);
+  });
+
+  it("gives each alternatives page its own opening, rows and first question", () => {
+    const ledes = new Set(COMPETITORS.map((c) => c.alternatives.lede));
+    const firstQs = new Set(COMPETITORS.map((c) => alternativesFaq(c)[0].q));
+    const rows = new Set(COMPETITORS.map((c) => c.alternatives.emphasis.join()));
+    expect(ledes.size).toBe(COMPETITORS.length);
+    expect(firstQs.size).toBe(COMPETITORS.length);
+    expect(rows.size).toBeGreaterThan(3);
+    for (const c of COMPETITORS) {
+      expect(c.alternatives.lede, c.slug).toContain(c.name);
+      for (const slug of c.alternatives.order) expect(COMPETITORS.map((o) => o.slug)).toContain(slug);
+      expect(c.alternatives.order, c.slug).not.toContain(c.slug);
+    }
+  });
+});
+
+describe("the monthly offer on compare pages is dated by the shared helper", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("names the deadline only while signups are open", () => {
+    expect(suedePriceFact(MONTHLY_SIGNUP_END - 60_000)).toContain("through December 31, 2026 (Eastern time)");
+    expect(suedePriceFact(MONTHLY_SIGNUP_END)).not.toMatch(/December 31|Monthly membership/);
+  });
+
+  it("drops the offer from rendered pages once the clock passes the deadline", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(MONTHLY_SIGNUP_END + 1000);
+    const vs = await renderSlug(vsSlugOf(COMPETITORS[0]));
+    const alt = await renderSlug(`${COMPETITORS[0].slug}-alternatives`);
+    const hub = renderToStaticMarkup(<HubPage />);
+    for (const html of [vs, alt, hub]) {
+      expect(html).not.toContain("December 31");
+      expect(html).not.toContain("Monthly membership");
+    }
+    vi.setSystemTime(MONTHLY_SIGNUP_END - 86_400_000);
+    expect(await renderSlug(vsSlugOf(COMPETITORS[0]))).toContain("December 31, 2026 (Eastern time)");
+  });
+});
+
+function vsSlugOf(c: (typeof COMPETITORS)[number]) {
+  return `suede-sing-vs-${c.slug}`;
+}

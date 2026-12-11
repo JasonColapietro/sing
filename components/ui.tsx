@@ -25,10 +25,11 @@ const LABEL_TONES = {
 } as const;
 
 /**
- * The in-body form of the label: the same mono text with a short gold
+ * The default form of the label: the same mono text with a short gold
  * hairline before it and no box. A room page stacks eight to twelve
  * section labels, and as bordered pills they were the most visible thing on
- * the page; the pill now marks only a page's kicker (PageShell).
+ * the page; the pill is now opt-in (`boxed`) and marks only a page's own
+ * kicker (PageShell).
  */
 const HAIRLINE_CLASS =
   "inline-flex items-center gap-2.5 font-mono text-label uppercase tracking-[0.14em] before:h-px before:w-6 before:shrink-0 before:bg-amber before:content-['']";
@@ -41,12 +42,20 @@ export function SectionLabel({
   children,
   className,
   heading,
-  hairline = false,
+  boxed = false,
   tone = "violet",
 }: {
   children: ReactNode;
   className?: string;
-  /** Mono text with a gold hairline instead of the bordered pill. */
+  /**
+   * The bordered pill instead of the hairline. Only for a page's own top
+   * kicker (PageShell passes it); every in-body label is a hairline.
+   */
+  boxed?: boolean;
+  /**
+   * The hairline is the default now. Kept so existing call sites that ask
+   * for it explicitly still type-check; it changes nothing.
+   */
   hairline?: boolean;
   tone?: keyof typeof LABEL_TONES;
   /**
@@ -55,9 +64,9 @@ export function SectionLabel({
    */
   heading?: boolean;
 }) {
-  const classes = hairline
-    ? cn(HAIRLINE_CLASS, HAIRLINE_TONES[tone], className)
-    : cn(LABEL_CLASS, LABEL_TONES[tone], className);
+  const classes = boxed
+    ? cn(LABEL_CLASS, LABEL_TONES[tone], className)
+    : cn(HAIRLINE_CLASS, HAIRLINE_TONES[tone], className);
   if (heading) {
     return (
       <>
@@ -97,7 +106,7 @@ export function PageShell({
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          {kicker && <SectionLabel className="mb-3">{kicker}</SectionLabel>}
+          {kicker && <SectionLabel boxed className="mb-3">{kicker}</SectionLabel>}
           {titleRef ? (
             <h1 ref={titleRef} tabIndex={-1} className="text-4xl outline-none sm:text-5xl">
               {title}
@@ -153,7 +162,7 @@ export function SectionHeading({
   const Heading = level === 3 ? "h3" : "h2";
   return (
     <div className={cn("max-w-2xl", className)}>
-      {label && <SectionLabel hairline className="mb-4">{label}</SectionLabel>}
+      {label && <SectionLabel className="mb-4">{label}</SectionLabel>}
       {/* An h3 takes the card-title face by default; this one is the same
           editorial tier as the h2, so it says so. */}
       <Heading id={id} className={level === 3 ? "font-display text-2xl font-normal sm:text-3xl" : "text-2xl sm:text-3xl"}>

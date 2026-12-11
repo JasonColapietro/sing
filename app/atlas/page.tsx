@@ -22,6 +22,7 @@ import { SafetyLine } from "@/components/learn/safety-note";
 import { RosterFold } from "@/components/atlas/roster-fold";
 import { Card, PageShell, SectionLabel, Stat } from "@/components/ui";
 import { routeKeywords } from "@/lib/keywords";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 
 const DESCRIPTION =
   "How famous singers sing, voice by voice: The Voice Atlas covers cited ranges, tone in plain language and techniques to borrow safely.";
@@ -302,7 +303,7 @@ export default function AtlasPage() {
         <Card>
           <SectionLabel>The other book</SectionLabel>
           <p className="mt-3 max-w-2xl text-sm text-mut">
-            Pro includes two books. <em>The Measured Voice</em> is the training
+            Every Pro plan includes {LIBRARY_LINE}. <em>The Measured Voice</em> is the training
             manual: how the voice works, how to read your own measurements,
             and a twelve-week program.{" "}
             <Link href="/book" className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">

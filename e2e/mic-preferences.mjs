@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 });
 try {
   for (const room of [
-    { path: "/range?mode=pitch#start", start: "Start singing", ready: "Stop mic", stop: "Stop mic" },
+    { path: "/range?mode=pitch#start", start: "Enable microphone", ready: "Stop mic", stop: "Stop mic" },
     { path: "/recorder", start: "Enable microphone", ready: "Start recording", rejectStale: true },
   ]) {
     const context = await browser.newContext({ viewport: { width: 375, height: 667 } });

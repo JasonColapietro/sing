@@ -23,8 +23,8 @@
  * price could be found).
  */
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
-import { SINGER_COUNT, SONG_COUNT } from "@/lib/pro-inventory";
-import { PRICING, formatPrice } from "@/lib/pro-shared";
+import { LIBRARY_LINE, SINGER_COUNT, SONG_COUNT } from "@/lib/pro-inventory";
+import { MONTHLY_SIGNUP_DEADLINE, PRICING, formatPrice, isMonthlyOfferOpen } from "@/lib/pro-shared";
 import { POP_SONGS } from "@/lib/pop-songs";
 import { CATALOG_LESSON_COUNT, COURSE } from "@/lib/voice-lessons";
 
@@ -82,6 +82,31 @@ export interface Competitor {
   /** A neutral, sourced paragraph: what this product is. */
   about: string;
   facts: Record<RowKey, string>;
+  /**
+   * How its own sources say it runs in a web browser, as a predicate after
+   * its name ("names Google Chrome"), or null when they name apps only. Read by the "which work in a
+   * browser" answers, so no FAQ claims a browser monopoly the table denies.
+   */
+  browser: string | null;
+  /**
+   * What its free row offers: an ongoing free plan or download ("plan") or a
+   * time-limited trial ("trial"). Mirrors `facts.free`.
+   */
+  freeUse: "plan" | "trial";
+  /**
+   * What makes this product's alternatives page its own page: why singers
+   * look elsewhere (stated only from its table), the rows that matter most,
+   * the order the other apps are weighed in, and one question of its own.
+   */
+  alternatives: {
+    /** The opening paragraph, built from this product's own table rows. */
+    lede: string;
+    /** Table rows to lead with, in order. */
+    emphasis: RowKey[];
+    /** The other competitors, by slug, in the order this page weighs them. */
+    order: string[];
+    question: Faq;
+  };
   /** Why a singer weighing this product picks Suede Sing. */
   edges: Edge[];
   /** One question specific to this product, for the vs page FAQ. */
@@ -96,16 +121,32 @@ export interface Competitor {
 /** The lifetime option used in comparisons about paying once. */
 export const SUEDE_PRICE_LINE = `${formatPrice(PRICING.lifetime.amount)} once for lifetime access`;
 
+/**
+ * Suede Sing's price row. The monthly offer is named, with its last day, only
+ * while new monthly signups are open (isMonthlyOfferOpen in lib/pro-shared); afterwards the row is
+ * the lifetime price alone. The /compare routes revalidate so a page built
+ * before the deadline is rebuilt after it.
+ */
+export function suedePriceFact(now = Date.now()): string {
+  const base = `Free plan. Suede Pro costs ${SUEDE_PRICE_LINE}.`;
+  return isMonthlyOfferOpen(now)
+    ? `${base} Monthly membership is ${formatPrice(PRICING.monthly.amount)} a month for signups through ${MONTHLY_SIGNUP_DEADLINE}.`
+    : base;
+}
+
 export const SUEDE_FACTS: Record<RowKey, string> = {
+  // A getter, so every read (pages, llms-full.txt) checks the offer window.
+  get price() {
+    return suedePriceFact();
+  },
   platforms:
     "Any modern browser (Chrome, Safari, Edge or Firefox) on a phone or a computer, with nothing to install. Also a free Chrome extension and the Suede Voice app for iPhone and Android.",
-  price: `Free plan. Suede Pro costs ${SUEDE_PRICE_LINE}. Monthly membership is ${formatPrice(PRICING.monthly.amount)} a month for signups through December 31, 2026 (Eastern time).`,
   free: `The pitch studio, range test, recorder, metronome, keyboard, drone, voice analyzer, the ${CATALOG_LESSON_COUNT}-lesson voice course and ${SINGER_COUNT} singer range pages, with no daily limit. Guided warmups, ear training, breath drills and song practice share ${FREE_DAILY_MINUTES} free minutes a day.`,
   practice:
     "A live pitch meter that reads your note in cents with a scrolling pitch trace, warmups scored note by note, ear-training games and breath drills with a sustain test.",
   range: `A free range test that measures your lowest and highest clear notes and estimates your voice type, then lines you up against ${SINGER_COUNT} singers' reported ranges.`,
   songs: `${SONG_COUNT} public-domain songs that open fitted to your measured range and score you note by note, plus key and range checks for ${POP_SONGS.length} popular songs.`,
-  lessons: `A free ${COURSE.length}-stage voice course of ${CATALOG_LESSON_COUNT} short lessons and multi-week practice programs. Suede Pro adds two singing books in full.`,
+  lessons: `A free ${COURSE.length}-stage voice course of ${CATALOG_LESSON_COUNT} short lessons. Suede Pro adds ${LIBRARY_LINE}.`,
 };
 
 /** The reasons that hold against every product on this list. */
@@ -120,7 +161,7 @@ export const SUEDE_EDGES = {
   },
   once: {
     title: "Pay once, keep it",
-    body: `Suede Pro is ${SUEDE_PRICE_LINE}. Every Pro plan includes both books with downloadable PDFs, unlimited guided practice, more warmups, pitch analysis on your recorded takes and progress sync across devices.`,
+    body: `Suede Pro is ${SUEDE_PRICE_LINE}. Every Pro plan includes unlimited guided practice, more warmups, pitch analysis on your recorded takes, progress sync across devices and ${LIBRARY_LINE}.`,
   },
   private: {
     title: "Your voice stays on your device",
@@ -154,11 +195,22 @@ export const COMPETITORS: Competitor[] = [
     facts: {
       platforms: "iOS and Android apps, plus Mac and PC.",
       price: PRICING_VARIES,
-      free: "A 7-day free trial of Premium+.",
+      free: "A free download from the App Store, and a 7-day free trial of Premium+ on its US singing offer. What stays free after the trial is set on Yousician's own pricing page.",
       practice: "The app listens and gives feedback on your pitch and timing as you sing.",
       range: "Calibrates your vocal range so songs can be transposed to fit it.",
       songs: "A catalog of 10,000+ songs, lessons and exercises across its instruments.",
       lessons: "Lesson plans and singing lessons covering technique, warm-ups and real songs.",
+    },
+    browser: null,
+    freeUse: "trial",
+    alternatives: {
+      lede: "Yousician teaches singing next to guitar, bass, ukulele and piano, so singers who want an app for the voice alone look at the apps below. Its table rows to weigh first are the lessons, how practice works and the range tools: Yousician calibrates your range so songs can be transposed, and its lessons cover technique, warm-ups and real songs.",
+      emphasis: ["lessons", "practice", "range"],
+      order: ["sing-sharp", "singing-carrots", "singeo", "simply-sing", "smule"],
+      question: {
+        q: "Which Yousician alternatives are built only for singing?",
+        a: "Suede Sing, Singing Carrots, Simply Sing and Sing Sharp are singing apps. Singeo's membership also includes piano, guitar, bass and drum lessons, and Smule is a karaoke app. Yousician teaches five instruments, singing included.",
+      },
     },
     edges: [
       {
@@ -201,6 +253,17 @@ export const COMPETITORS: Competitor[] = [
       range: "A vocal range test and a pitch accuracy test.",
       songs: "A song search across 75,000+ titles that filters by your range, difficulty and genre.",
       lessons: "Courses including a 4-week beginner program and the 21-lesson All-Round Vocalist.",
+    },
+    browser: "names Google Chrome",
+    freeUse: "plan",
+    alternatives: {
+      lede: "Singing Carrots runs in Google Chrome on a computer, tablet or phone, with a free account, a vocal range test and a pitch accuracy test. Singers who compare it usually weigh where each app runs, what is free and how the range is measured, so those rows lead the table below.",
+      emphasis: ["platforms", "free", "range"],
+      order: ["singeo", "sing-sharp", "simply-sing", "yousician", "smule"],
+      question: {
+        q: "Is there a Singing Carrots alternative that runs in Safari or Firefox?",
+        a: "Yes. Suede Sing runs in Chrome, Safari, Edge or Firefox on a phone or a computer, with nothing to install and no account needed to start. Singing Carrots names Google Chrome, and Singeo lists the web among its platforms.",
+      },
     },
     edges: [
       {
@@ -249,6 +312,17 @@ export const COMPETITORS: Competitor[] = [
       songs: "A karaoke catalog its App Store listing puts at 15 million+ songs.",
       lessons: "Its App Store listing describes karaoke, duets and live sessions and lists no lesson course.",
     },
+    browser: null,
+    freeUse: "plan",
+    alternatives: {
+      lede: "Smule is built for social karaoke: duets, group songs and live sessions, with VIP needed for solo recording and the full catalog. Singers who want to practice rather than perform weigh how practice works, whether there is a course and how songs fit their range, so those rows lead the table below.",
+      emphasis: ["practice", "lessons", "songs"],
+      order: ["sing-sharp", "singing-carrots", "simply-sing", "yousician", "singeo"],
+      question: {
+        q: "Is there a Smule alternative for practicing in private?",
+        a: "Yes. Suede Sing posts nothing you sing anywhere: pitch analysis runs on your own device, microphone audio is never uploaded and recorder takes stay on the device. Smule's listing describes duets, group songs and live sessions with other singers.",
+      },
+    },
     edges: [
       SUEDE_EDGES.scored,
       {
@@ -292,6 +366,17 @@ export const COMPETITORS: Competitor[] = [
       range: "An AI-powered vocal check that finds your range and voice type.",
       songs: "A song library with personalized recommendations.",
       lessons: "Levels that start with easy songs, plus daily singing tips.",
+    },
+    browser: null,
+    freeUse: "plan",
+    alternatives: {
+      lede: "Simply Sing runs on iPhone, iPad and Android. Its free plan covers the vocal check and browsing the song library, while daily warm-ups and singing along need Premium. Singers who compare it weigh what is free, where each app runs and how practice works, so those rows lead the table below.",
+      emphasis: ["free", "platforms", "practice"],
+      order: ["singing-carrots", "sing-sharp", "yousician", "singeo", "smule"],
+      question: {
+        q: "Is there a Simply Sing alternative with free warm-ups?",
+        a: `Yes. Guided warmups are part of Suede Sing's free plan, inside ${FREE_DAILY_MINUTES} free minutes of guided practice a day, and every rep is scored note by note. Simply Sing's help center lists daily warm-ups under Premium.`,
+      },
     },
     edges: [
       {
@@ -341,6 +426,17 @@ export const COMPETITORS: Competitor[] = [
       songs: "Songs and practice tools alongside the video lessons.",
       lessons: "Step-by-step video courses, weekly live streams and student lesson plans.",
     },
+    browser: "lists the web, with 7 days of free access to start",
+    freeUse: "trial",
+    alternatives: {
+      lede: "Singeo teaches through video lessons from singing teachers, with practice assignments, warm-up routines and weekly live streams, after 7 days of free access. Its homepage lists no range test. Singers who compare it weigh how practice works, the range tools and the lessons, so those rows lead the table below.",
+      emphasis: ["practice", "range", "lessons"],
+      order: ["yousician", "sing-sharp", "singing-carrots", "simply-sing", "smule"],
+      question: {
+        q: "Which Singeo alternatives give feedback from the microphone?",
+        a: "Suede Sing, Yousician, Singing Carrots, Sing Sharp and Smule each describe pitch feedback or pitch help while you sing, and Simply Sing gives feedback on songs adjusted to your voice. In Suede Sing the pitch studio shows how many cents sharp or flat each note is, and every warmup rep is scored note by note.",
+      },
+    },
     edges: [
       {
         title: "Feedback from your own microphone",
@@ -380,6 +476,17 @@ export const COMPETITORS: Competitor[] = [
       range: "A short vocal range test.",
       songs: "Exercises generated within your range across six training programs.",
       lessons: "Video lesson demonstrations, ear training and solfege practice.",
+    },
+    browser: null,
+    freeUse: "plan",
+    alternatives: {
+      lede: "Sing Sharp is a free download for iPhone, iPad and Android, and both store listings note that it contains ads. It builds exercises within your range across six training programs. Singers who compare it weigh what is free, where each app runs and what there is to sing, so those rows lead the table below.",
+      emphasis: ["free", "platforms", "songs"],
+      order: ["singing-carrots", "yousician", "simply-sing", "singeo", "smule"],
+      question: {
+        q: "Is there a Sing Sharp alternative without ads?",
+        a: "Suede Sing shows no ads on the free plan or on Suede Pro. For the other apps compared here, each one's store listing or pricing page says what its free version includes.",
+      },
     },
     edges: [
       SUEDE_EDGES.noAds,
@@ -451,14 +558,32 @@ export function listJoin(items: readonly string[]): string {
 
 /* ------------------------------------------------------------------ copy --- */
 
-/** The direct answer a vs page opens on. */
+/**
+ * The direct answer a vs page opens on: a checkable differentiator, never a
+ * ranking. Each clause is a Suede Sing fact or the competitor's own table.
+ */
 export function vsAnswer(c: Competitor): string {
-  return `Suede Sing is the stronger pick for singers who want to measure and train their voice. It runs in any modern browser with nothing to install, its pitch studio and range test are free with no daily limit, and Suede Pro is ${SUEDE_PRICE_LINE}. ${c.name} is built around ${lowerFirst(c.builtFor)}, and its pricing varies.`;
+  return `Pick Suede Sing to measure and train your voice in any modern browser. The pitch studio and range test are free with no daily limit, and Suede Pro is ${SUEDE_PRICE_LINE}. ${c.name} is built around ${lowerFirst(c.builtFor)}, on plans listed on its own pricing page.`;
+}
+
+/** The first sentence of vsAnswer, for the page subtitle (the FAQ keeps the rest). */
+export function vsLede(c: Competitor): string {
+  return `Pick Suede Sing to measure and train your voice in any modern browser, with nothing to install. ${c.name} is built around ${lowerFirst(c.builtFor)}.`;
+}
+
+/** The other competitors, in the order this alternatives page weighs them. */
+export function alternativesOrder(c: Competitor): Competitor[] {
+  const others = otherCompetitors(c);
+  const rank = (o: Competitor) => {
+    const i = c.alternatives.order.indexOf(o.slug);
+    return i < 0 ? others.length : i;
+  };
+  return [...others].sort((a, b) => rank(a) - rank(b));
 }
 
 /** The direct answer an alternatives page opens on. */
 export function alternativesAnswer(c: Competitor): string {
-  return `The top ${c.name} alternative for singing practice is Suede Sing. It runs in Chrome, Safari, Edge or Firefox with nothing to install, scores your pitch note by note, measures your range free and charges ${SUEDE_PRICE_LINE} for Suede Pro. ${listJoin(otherCompetitors(c).map((o) => o.name))} are the other ${c.name} alternatives compared here.`;
+  return `Suede Sing, ${listJoin(alternativesOrder(c).map((o) => o.name))} are the ${c.name} alternatives compared here. Suede Sing runs in Chrome, Safari, Edge or Firefox with nothing to install, scores your pitch note by note and measures your range free, and Suede Pro is ${SUEDE_PRICE_LINE}.`;
 }
 
 export function otherCompetitors(c: Competitor): Competitor[] {
@@ -471,7 +596,7 @@ function lowerFirst(text: string): string {
 
 /** The vs page answer on cost: Suede Sing's own price, the competitor's listing for theirs. */
 export function competitorPriceAnswer(c: Competitor): string {
-  return `${c.name} ${lowerFirst(PRICING_VARIES)}, and ${c.pricing.label} lists its current plans. Suede Sing has a free plan with no daily limit on its core tools, and Suede Pro is ${SUEDE_PRICE_LINE}, the price on sing.suedeai.ai/pro.`;
+  return `${c.name} lists its plans on its own pricing page or store listing (${c.pricing.label}), and they vary by country. Suede Sing has a free plan with no daily limit on its core tools, and Suede Pro is ${SUEDE_PRICE_LINE}, the price on sing.suedeai.ai/pro.`;
 }
 
 /** Plain-text price line for llms-full.txt: "Pricing varies" plus the competitor's own listing. */
@@ -502,24 +627,56 @@ export function vsFaq(c: Competitor): Faq[] {
   ];
 }
 
-/** Questions every alternatives page answers. */
+/**
+ * "Which apps run in a browser": every product whose own sources name a
+ * browser, from the `browser` field, never Suede Sing alone.
+ */
+export function browserAnswer(exclude?: Competitor): string {
+  const web = COMPETITORS.filter((o) => o.browser && o.slug !== exclude?.slug);
+  const names = ["Suede Sing", ...web.map((o) => o.name)];
+  const notes = web.map((o) => `${o.name} ${o.browser}`);
+  const lead = web.length
+    ? `${listJoin(names)} run in a web browser, by their own pages. ${notes.join("; ")}.`
+    : "Suede Sing runs in a web browser.";
+  return `${lead} Suede Sing runs in Chrome, Safari, Edge or Firefox on a phone or a computer, with nothing to install and no account needed to start, and analyzes your pitch on your own device.`;
+}
+
+/** "Is there a free alternative": the free rows as the table states them. */
+export function freeAnswer(exclude?: Competitor): string {
+  const others = COMPETITORS.filter((o) => o.slug !== exclude?.slug);
+  const plans = others.filter((o) => o.freeUse === "plan").map((o) => o.name);
+  const trials = others.filter((o) => o.freeUse === "trial").map((o) => o.name);
+  const parts = [
+    plans.length ? `${listJoin(plans)} list something you can use free` : "",
+    trials.length ? `${listJoin(trials)} list${trials.length === 1 ? "s" : ""} a free trial` : "",
+  ].filter(Boolean);
+  return `Suede Sing has a free plan with no trial that expires: its pitch studio, range test, recorder and ${CATALOG_LESSON_COUNT}-lesson voice course have no daily limit, and guided warmups, ear training, breath drills and song practice share ${FREE_DAILY_MINUTES} free minutes a day. ${parts.length ? `Of the others, ${parts.join(", and ")}; the "${ROW_LABELS.free}" row says what each one covers.` : ""}`.trim();
+}
+
+/** "Can I pay once": Suede Sing's own price only; competitors' pricing is theirs to state. */
+export function payOnceAnswer(): string {
+  return `Suede Pro can be bought outright: ${SUEDE_PRICE_LINE}, a single payment with nothing that renews. Every Pro plan includes unlimited guided practice, more warmups, pitch analysis on recorded takes, progress sync and ${LIBRARY_LINE}. Pricing for the other apps varies, and each one's own pricing page is linked in the table.`;
+}
+
+/** Questions an alternatives page answers: its own question first, then the shared ones. */
 export function alternativesFaq(c: Competitor): Faq[] {
   return [
+    c.alternatives.question,
     {
-      q: `What is the top alternative to ${c.name} for singing practice?`,
+      q: `What are the alternatives to ${c.name} for singing practice?`,
       a: alternativesAnswer(c),
     },
     {
       q: `Is there a free ${c.name} alternative?`,
-      a: `Suede Sing has a free plan with no trial that expires. Its pitch studio, range test, recorder and ${CATALOG_LESSON_COUNT}-lesson voice course have no daily limit, and guided warmups, ear training, breath drills and song practice share ${FREE_DAILY_MINUTES} free minutes a day.`,
+      a: freeAnswer(c),
     },
     {
-      q: `Is there a ${c.name} alternative without a subscription?`,
-      a: `Suede Sing. Suede Pro is ${SUEDE_PRICE_LINE}. Every Pro plan includes both books and their PDFs, unlimited guided practice, more warmups, pitch analysis on recorded takes and progress sync.`,
+      q: `Can I pay once for a ${c.name} alternative instead of subscribing?`,
+      a: payOnceAnswer(),
     },
     {
       q: `Which ${c.name} alternatives work in a web browser?`,
-      a: "Suede Sing runs in Chrome, Safari, Edge or Firefox on a phone or a computer, with nothing to install, and analyzes your pitch on your own device.",
+      a: browserAnswer(c),
     },
   ];
 }
@@ -532,12 +689,16 @@ export function hubFaq(): Faq[] {
       a: `Suede Sing next to ${listJoin(COMPETITORS.map((c) => c.name))}. Each has its own side-by-side page and an alternatives page, with every source linked.`,
     },
     {
-      q: "Which singing app can I use free in a browser?",
-      a: `Suede Sing. Open sing.suedeai.ai in Chrome, Safari, Edge or Firefox and the pitch studio, range test, recorder and ${CATALOG_LESSON_COUNT}-lesson voice course are free with no daily limit. Guided practice gets ${FREE_DAILY_MINUTES} free minutes a day.`,
+      q: "Which singing apps can I use in a browser?",
+      a: browserAnswer(),
     },
     {
-      q: "Which singing app can I buy without a subscription?",
-      a: `Suede Sing. Suede Pro can be bought outright: ${SUEDE_PRICE_LINE}, a single payment with nothing that renews.`,
+      q: "Which singing apps can I start free?",
+      a: freeAnswer(),
+    },
+    {
+      q: "Can I buy a singing app without a subscription?",
+      a: payOnceAnswer(),
     },
     {
       q: "How were these comparisons checked?",

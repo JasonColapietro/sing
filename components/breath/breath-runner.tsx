@@ -3,7 +3,7 @@
 import { CapSlide, CappedAgainNote } from "@/components/practice/free-cap";
 import { ProCrescendoNudge } from "@/components/pro/gate";
 import { emitProResult } from "@/lib/pro-signal";
-import { RoutineStepContext, StepIntroSlide } from "@/components/practice/step-intro";
+import { RoutineStepContext, StepIntroSlide, minutesLeftLabel, stepKicker } from "@/components/practice/step-intro";
 import { useStepRunner } from "@/components/practice/step-runner";
 import { formatClock, useFreeCap, type FreeCap } from "@/lib/free-cap";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
@@ -16,6 +16,7 @@ import { useProgress, type Achievement } from "@/lib/progress";
 import { ResultsScreen, starsForScore } from "@/components/practice/results-screen";
 import { useDailyGoal, useGoalDoneSec } from "@/components/practice/learn-home";
 import { BoxBreathing } from "./box-breathing";
+import { BreathSlideFigure } from "./drill-figures";
 import { BreathCueDrill } from "./breath-cue-drill";
 import { FarinelliDrill } from "./farinelli-drill";
 import { SustainTest } from "./sustain-test";
@@ -112,6 +113,21 @@ export function breathIntroFreeLeft(
   // The card's own estimate (breathRoutineSeconds), of the steps still ahead.
   const setLeftSec = breathRoutineSeconds({ ...routine, steps: routine.steps.slice(fromStep) });
   return cap.leftSec < setLeftSec ? `${formatClock(cap.leftSec)} free left today` : null;
+}
+
+/**
+ * The clock on a breath slide: the free minutes left when they run out first,
+ * otherwise "~N min left" of the steps still ahead, which Pro sees too.
+ */
+export function breathIntroClock(
+  routine: BreathRoutine,
+  fromStep: number,
+  cap: Pick<FreeCap, "isPro" | "leftSec">,
+): string {
+  return (
+    breathIntroFreeLeft(routine, fromStep, cap) ??
+    minutesLeftLabel(breathRoutineSeconds({ ...routine, steps: routine.steps.slice(fromStep) }))
+  );
 }
 
 /** The previous-step chip on a breath intro slide. */
@@ -380,6 +396,8 @@ export function BreathRunner({
         routineName={routine.name}
         stepIndex={phase.step}
         stepCount={stepCount}
+        // A `?step=` run opens on its own first step: "First up", not "Up next".
+        kicker={stepKicker(phase.step, runner.firstStep)}
         title={breathStepTitle(step)}
         prev={prevStep ? breathPrevChip(prevStep, prevResult) : null}
         meta={
@@ -388,12 +406,13 @@ export function BreathRunner({
             <span className="mx-2 text-[var(--s-line2)]">·</span>~{Math.round(breathStepSeconds(step))}s
           </>
         }
-        clockLabel={breathIntroFreeLeft(routine, phase.step, cap) ?? undefined}
+        clockLabel={breathIntroClock(routine, phase.step, cap)}
         holdSec={BREATH_STEP_INTRO_SEC}
         onStart={() => runner.play(phase.step)}
         onSkip={() => runner.closeStep(phase.step, null)}
         onQuit={() => leave()}
       >
+        <BreathSlideFigure drill={step.drill} />
         <p className="mx-auto mt-4 max-w-md text-[var(--s-mut)]">{breathDrillDesc(step.drill)}</p>
       </StepIntroSlide>
     );

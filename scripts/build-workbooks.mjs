@@ -1,5 +1,8 @@
-/** Run from the repo root with node scripts/build-workbooks.mjs. Use
- * CHROME_PATH to print with a local Chromium installation. */
+/** Run from the repo root with node scripts/build-workbooks.mjs (or all five
+ * PDFs with npm run pdf). Use SING_BROWSER_EXECUTABLE (or CHROME_PATH) to
+ * print with a local Chromium installation. Render on macOS: the covers and
+ * sheets are set in Georgia, Baskerville and Arial, and a Linux box without
+ * them substitutes Liberation faces (checked 2026-12-11). */
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { COVER_STYLES, libraryCover } from "./library-cover.mjs";
@@ -64,7 +67,7 @@ function workbook(book, index, data) {
     ${libraryCover(book.slug, book.title, { workbookNumber: two(index + 1) })}${intro}${contents}${lessons}${review}</body></html>`;
 }
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+const browser = await chromium.launch({ executablePath: process.env.SING_BROWSER_EXECUTABLE || process.env.CHROME_PATH || undefined });
 try {
   const page = await browser.newPage();
   await page.emulateMedia({ media: "print" });

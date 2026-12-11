@@ -85,7 +85,7 @@ export function StartingPaths() {
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-12">
           <div>
-            <SectionLabel hairline className="mb-4">Where to start</SectionLabel>
+            <SectionLabel className="mb-4">Where to start</SectionLabel>
             <h2 className="max-w-2xl text-2xl sm:text-3xl">Start where you are</h2>
             <p className="mt-3 max-w-2xl text-mut">
               Prefer a sequence? The free{" "}
@@ -100,10 +100,14 @@ export function StartingPaths() {
             </p>
           </div>
           {/* The product near the top of the page: what a held note looks like
-              in the studio, the picture behind the hero's promise. */}
-          <FigureFrame caption="What the studio draws as you sing">
-            <TraceFigure />
-          </FigureFrame>
+              in the studio, the picture behind the hero's promise. From sm
+              up only: on a phone the Pro teaser's coach report is the next
+              drawing, and this one added about 400px before the paths. */}
+          <div className="max-sm:hidden">
+            <FigureFrame caption="What the studio draws as you sing">
+              <TraceFigure />
+            </FigureFrame>
+          </div>
         </div>
 
         <div className="mt-8 grid gap-4 lg:grid-cols-2">

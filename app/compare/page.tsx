@@ -7,6 +7,7 @@ import {
   FaqList,
   JsonLd,
   LINK_CLASS,
+  MeasuredLiveFigure,
   SourceList,
   compareJsonLd,
 } from "@/components/compare/parts";
@@ -43,14 +44,18 @@ const CRUMBS = [
   { name: "Compare singing apps", path: COMPARE_PATH },
 ];
 
-const FAQ = hubFaq();
+// See app/compare/[slug]/page.tsx: the price row's monthly offer is dated.
+export const revalidate = 3600;
 
 export default function ComparePage() {
+  // Built per render, not at import, so a revalidation after the monthly
+  // deadline drops the closed offer.
+  const FAQ = hubFaq();
   return (
     <PageShell
       kicker={`Comparisons · ${COMPARISONS_MONTH}`}
       title="Singing app comparison: Suede Sing next to six popular apps"
-      subtitle={`Suede Sing is the singing app built to measure and train your voice in the browser: a free pitch studio and range test with no daily limit, scored warmups, and Suede Pro at ${SUEDE_PRICE_LINE}. Here is how it lines up against ${listJoin(COMPETITORS.map((c) => c.name))}.`}
+      subtitle={`Suede Sing measures and trains your voice in any modern browser: a free pitch studio and range test with no daily limit, scored warmups, and Suede Pro at ${SUEDE_PRICE_LINE}. Here is how it lines up against ${listJoin(COMPETITORS.map((c) => c.name))}.`}
       actions={
         <>
           <LinkButton href={rangeTestHref()} size="md">
@@ -73,16 +78,17 @@ export default function ComparePage() {
         })}
       />
       <CompareBreadcrumbs crumbs={CRUMBS} />
+      <MeasuredLiveFigure />
 
       <div className="space-y-6">
         <Card>
           <SectionLabel>Side by side</SectionLabel>
           <h2 className="mt-3 text-xl">How does Suede Sing compare with other singing apps?</h2>
           <p className="mt-3 max-w-3xl text-mut">
-            Each app below is built around something different. Suede Sing is the one built
-            around your own voice: it measures your range, scores every note you sing and runs
-            in the browser you already have. Each competitor fact comes from that product&apos;s
-            own site or store listing, and each price links there.
+            Each app below is built around something different. Suede Sing is built to measure
+            your own voice in Chrome, Safari, Edge or Firefox, free, with no account needed to
+            start. Each competitor fact comes from that product&apos;s own site or store
+            listing, and each price links there.
           </p>
           <AppsTable
             competitors={COMPETITORS}
@@ -92,7 +98,7 @@ export default function ComparePage() {
 
         <Card>
           <SectionLabel>Why Suede Sing</SectionLabel>
-          <h2 className="mt-3 text-xl">Why do singers switch to Suede Sing?</h2>
+          <h2 className="mt-3 text-xl">What does Suede Sing offer a singer?</h2>
           <EdgeList
             edges={[
               SUEDE_EDGES.browser,

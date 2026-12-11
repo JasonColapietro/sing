@@ -21,7 +21,7 @@
 export const AUTHOR_ID = "https://suedeai.ai/founder#person";
 
 export const AUTHOR_NAME = "Jason Colapietro";
-export const AUTHOR_ALIAS = "Johnny Suede";
+const AUTHOR_ALIAS = "Johnny Suede";
 
 export const AUTHOR_NODE = {
   "@type": "Person",

@@ -3,7 +3,7 @@ import { AUTHOR_ID } from "@/lib/author";
 import { ORG_ID } from "@/lib/organization";
 import { SITE_URL } from "@/lib/site";
 
-export const VOICE_PAGE_URL = `${SITE_URL}${VOICE_PAGE_PATH}`;
+const VOICE_PAGE_URL = `${SITE_URL}${VOICE_PAGE_PATH}`;
 export const ANDROID_EXERCISE_COUNT = 96;
 /** Public US App Store listing and lookup API, checked 2026-11-11. */
 export const IOS_APP_VERSION = "2.0";

@@ -31,7 +31,9 @@ import { recoveryRangeNote } from "@/components/practice/program-range-note";
 describe("the pitch meter after Stop mic", () => {
   it("opens cold on the first-visit gate, with no run to report", () => {
     const html = renderToStaticMarkup(<PitchMeter onTryRange={() => {}} />);
-    expect(html).toContain("Start singing");
+    // The first mic ask reads as it does in every other room (W3).
+    expect(html).toMatch(/<button[^>]*>(?:<[^>]+>)*\s*Enable microphone/);
+    expect(html).not.toContain("Start singing");
     expect(html).not.toContain("Held so far");
   });
 
