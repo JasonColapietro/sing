@@ -40,6 +40,7 @@ import {
 } from "./routines";
 import { EarGameSession, EarRunner } from "./ear-runner";
 import { GameGlyph } from "./game-glyph";
+import { FigureFrame, IntervalFigure } from "@/components/figures";
 import { phraseName } from "@/components/songs/lib";
 
 /** What the room is running right now, if anything. */
@@ -252,6 +253,11 @@ export default function EarTrainingClient() {
           streakBest={progress.streak.best}
           goal={{ doneSec: goalDoneSec, goalSec }}
         />
+
+        {/* What a round asks, drawn: the room's one figure, under its one start. */}
+        <FigureFrame className="mt-6 max-w-xl" caption="Example round · Interval ID">
+          <IntervalFigure />
+        </FigureFrame>
 
         <section className="mt-10">
           <div className="flex flex-wrap items-center gap-2">

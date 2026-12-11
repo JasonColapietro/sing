@@ -51,7 +51,7 @@ import * as signup from "@/components/pro/use-monthly-signup";
  * lifetime price read, the monthly label it may become reserved beside it.
  */
 const UNLOCK = new RegExp(
-  `<a[^>]*href="/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock with Pro: ${formatPrice(PRICING.lifetime.amount).replace("$", "\\$")} once</span><span aria-hidden="true" data-reserve="Unlock with Pro, from ${formatPrice(PRICING.monthly.amount).replace("$", "\\$")}/month"`,
+  `<a[^>]*href="/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock with Pro: ${formatPrice(PRICING.lifetime.amount).replace("$", "\\$")} once</span><span aria-hidden="true" data-reserve="Unlock with Pro: ${formatPrice(PRICING.monthly.amount).replace("$", "\\$")}/month"`,
 );
 
 function active(
@@ -426,7 +426,7 @@ describe("the free plan's note on a day longer than five guided minutes", () => 
     // While monthly signups are open the same line leads with the monthly price.
     const open = vi.spyOn(signup, "useMonthlySignupOpen").mockReturnValue(true);
     try {
-      expect(note(rw.id, 0)).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Pro<\/a> \(from \$4\.99\/month\) removes the cap\.<\/p>/);
+      expect(note(rw.id, 0)).toMatch(/<a[^>]*href="\/pro#buy"[^>]*>Pro<\/a> \(\$4\.99\/month\) removes the cap\.<\/p>/);
     } finally {
       open.mockRestore();
     }

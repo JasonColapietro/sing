@@ -37,7 +37,7 @@ const C = {
 const PAD_B = 18;
 
 /** The sample the card shows before the mic has run: a sung A3, as the spectrogram's sample is. */
-export const TONE_SAMPLE = { f0: 220, ring: "9.6%", note: "A3 · 220 Hz · 36 harmonics" } as const;
+export const TONE_SAMPLE = { f0: 220, ring: "9.6%", note: "A3 · 220 Hz" } as const;
 
 /**
  * The sample spectrum's height (0..1) at `hz`: peaks at each harmonic of A3

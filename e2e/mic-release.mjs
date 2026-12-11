@@ -540,6 +540,35 @@ try {
     const again = await expectLive(page, 1, "Sing again inside the grace", notes, 0);
     assert.equal(again.opened, ended.opened, `Sing again reopened a stream it could keep: ${fmt(ended)} then ${fmt(again)}`);
   }, { releaseMs: null });
+
+  // 8. The Recorder: idle between takes, the mic closes and the gate comes
+  //    back; its Enable microphone reopens the deck.
+  await runCase(held, "recorder: idle between takes closes the mic, Enable microphone reopens it, Stop mic closes it", async (page, notes) => {
+    await page.goto(`${BASE}/recorder`);
+    await page.waitForLoadState("networkidle");
+    await dismissOverlays(page);
+    const enable = page.getByRole("button", { name: "Enable microphone", exact: true });
+    await enable.click();
+    await page.getByRole("button", { name: "Start recording", exact: true }).waitFor();
+    await expectLive(page, 0, "recorder deck left idle", notes);
+    await enable.waitFor();
+    await enable.click();
+    await page.getByRole("button", { name: "Start recording", exact: true }).waitFor();
+    await expectLive(page, 1, "Enable microphone after the idle release", notes, 0);
+  });
+
+  // With the real delay, so the deck is still up to press: Stop mic closes it at once.
+  await runCase(held, "recorder: Stop mic closes the mic between takes", async (page, notes) => {
+    await page.goto(`${BASE}/recorder`);
+    await page.waitForLoadState("networkidle");
+    await dismissOverlays(page);
+    await page.getByRole("button", { name: "Enable microphone", exact: true }).click();
+    await page.getByRole("button", { name: "Start recording", exact: true }).waitFor();
+    await expectLive(page, 1, "recorder deck open", notes, 0);
+    await page.getByRole("button", { name: "Stop mic", exact: true }).click();
+    await expectLive(page, 0, "recorder Stop mic", notes);
+    await page.getByRole("button", { name: "Enable microphone", exact: true }).waitFor();
+  }, { releaseMs: null });
 } finally {
   await held.close();
 }

@@ -18,7 +18,7 @@ vi.mock("@/lib/pro", async (importOriginal) => ({
  * the monthly label it can swap to reserved in place (ReservedLabel).
  */
 const PACKS_LINK =
-  /<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock the pro packs: \$79 once<\/span><span aria-hidden="true" data-reserve="Unlock the pro packs, from \$4\.99\/month"[^>]*><\/span><\/span><\/a>/g;
+  /<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock the pro packs: \$79 once<\/span><span aria-hidden="true" data-reserve="Unlock the pro packs: \$4\.99\/month"[^>]*><\/span><\/span><\/a>/g;
 
 const reason = "Free practice is used for today. It resets at midnight.";
 const noop = () => {};
@@ -159,12 +159,12 @@ describe("the packs' price while monthly signups are open", () => {
       <Grid progress={DEFAULT_PROGRESS} onStart={noop} error={null} errorRoutineId={null} />,
     );
     expect(html).toMatch(
-      /<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock the pro packs, from \$4\.99\/month<\/span><span aria-hidden="true" data-reserve="Unlock the pro packs: \$79 once"/,
+      /<a[^>]*href="\/pro#buy"[^>]*><span class="inline-grid"><span[^>]*>Unlock the pro packs: \$4\.99\/month<\/span><span aria-hidden="true" data-reserve="Unlock the pro packs: \$79 once"/,
     );
     // The locked cards' names state the same price as the line above them.
     const names = [...html.matchAll(/aria-label="([^"]*unlocks with Pro[^"]*)"/g)].map((m) => m[1]);
     expect(names).toHaveLength(PRO_ROUTINES.length);
-    for (const name of names) expect(name).toMatch(/: unlocks with Pro, from \$4\.99\/month$/);
+    for (const name of names) expect(name).toMatch(/: unlocks with Pro, \$4\.99\/month$/);
     vi.doUnmock("@/components/pro/use-monthly-signup");
     vi.resetModules();
   });
