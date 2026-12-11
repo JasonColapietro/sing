@@ -29,7 +29,7 @@ export function IntervalFigure({ className }: { className?: string }) {
     <svg
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label="Example Interval ID round: C4 then G4 lit on a one-octave keyboard, joined by an arc labelled perfect fifth, seven semitones. Sample data, not your answers."
+      aria-label="Example Interval ID round: C4 then G4 lit on a one-octave keyboard, joined by an arc labeled perfect fifth, seven semitones. Sample data, not your answers."
       className={cn("block h-auto w-full", className)}
     >
       <rect x="0" y="0" width={W} height={H} fill={PANEL} />

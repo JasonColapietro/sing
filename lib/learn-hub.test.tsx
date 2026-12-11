@@ -32,7 +32,7 @@ describe("/learn vocal training hub", () => {
     expect(metadata.description).toContain("vocal training plan");
     expect(metadata.alternates?.canonical).toBe(`${SITE_URL}/learn`);
     expect(visible).toContain(
-      "This is the map for learning to sing, not another practice room.",
+      "This page is the map: each path below opens the part of Suede Sing built for that job.",
     );
   });
 
