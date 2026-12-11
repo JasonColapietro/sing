@@ -122,10 +122,8 @@ export interface Competitor {
 export const SUEDE_PRICE_LINE = `${formatPrice(PRICING.lifetime.amount)} once for lifetime access`;
 
 /**
- * Suede Sing's price row. The monthly offer is named, with its last day, only
- * while new monthly signups are open (isMonthlyOfferOpen in lib/pro-shared); afterwards the row is
- * the lifetime price alone. The /compare routes revalidate so a page built
- * before the deadline is rebuilt after it.
+ * Suede Sing's price row, with the monthly offer named only while its signups
+ * are open. Request-time text (llms.txt) calls this with the clock.
  */
 export function suedePriceFact(now = Date.now()): string {
   const base = `Free plan. Suede Pro costs ${SUEDE_PRICE_LINE}.`;
@@ -135,10 +133,9 @@ export function suedePriceFact(now = Date.now()): string {
 }
 
 export const SUEDE_FACTS: Record<RowKey, string> = {
-  // A getter, so every read (pages, llms-full.txt) checks the offer window.
-  get price() {
-    return suedePriceFact();
-  },
+  // The prerendered /compare pages state only what never expires; the dated
+  // monthly line lives where it is checked at request or render time.
+  price: `Free plan. Suede Pro costs ${SUEDE_PRICE_LINE}.`,
   platforms:
     "Any modern browser (Chrome, Safari, Edge or Firefox) on a phone or a computer, with nothing to install. Also a free Chrome extension and the Suede Voice app for iPhone and Android.",
   free: `The pitch studio, range test, recorder, metronome, keyboard, drone, voice analyzer, the ${CATALOG_LESSON_COUNT}-lesson voice course and ${SINGER_COUNT} singer range pages, with no daily limit. Guided warmups, ear training, breath drills and song practice share ${FREE_DAILY_MINUTES} free minutes a day.`,

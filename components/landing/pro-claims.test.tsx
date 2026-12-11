@@ -75,9 +75,11 @@ describe("the homepage sells Pro for what Pro adds", () => {
     expect(after).toContain("Lifetime access costs $79 once.");
   });
 
-  it("rebuilds hourly, so a cached homepage drops the offer after the deadline", async () => {
-    const mod = await import("@/app/page");
-    expect(mod.revalidate).toBe(3600);
+  it("stays fully static: the pricing block's client hook drops the offer after the deadline", async () => {
+    // A time-revalidated homepage left router prefetches of "/" hanging under
+    // next start (e2e navigation and mic-refusal timed out on networkidle).
+    const mod: Record<string, unknown> = await import("@/app/page");
+    expect(mod.revalidate).toBeUndefined();
   });
 
   it("adds the monthly option and deadline only during enrollment", () => {

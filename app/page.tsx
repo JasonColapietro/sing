@@ -270,7 +270,6 @@ const TEASER_PERKS = [
  * hour after signups close (2027-01-01 00:00 Eastern) without a deploy; the
  * client re-reads the clock as well (components/pro/use-monthly-signup.ts).
  */
-export const revalidate = 3600;
 
 /** Two rooms at phone width, captured from this site (scripts/render-room-shots.mjs). */
 const SESSION_SHOTS = [

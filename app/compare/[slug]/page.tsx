@@ -45,10 +45,6 @@ interface Params {
 // time, and anything else is a typo that should 404.
 export const dynamicParams = false;
 
-// The Suede price row names the holiday monthly offer only while signups are
-// open (suedePriceFact). Rebuilding hourly means a page prerendered before
-// the deadline stops offering the closed plan within the hour after it.
-export const revalidate = 3600;
 
 export function generateStaticParams(): Params[] {
   return comparisonPages().map((p) => ({ slug: p.slug }));

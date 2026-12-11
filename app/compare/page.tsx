@@ -44,12 +44,7 @@ const CRUMBS = [
   { name: "Compare singing apps", path: COMPARE_PATH },
 ];
 
-// See app/compare/[slug]/page.tsx: the price row's monthly offer is dated.
-export const revalidate = 3600;
-
 export default function ComparePage() {
-  // Built per render, not at import, so a revalidation after the monthly
-  // deadline drops the closed offer.
   const FAQ = hubFaq();
   return (
     <PageShell

@@ -290,18 +290,21 @@ describe("the monthly offer on compare pages is dated by the shared helper", () 
     expect(suedePriceFact(MONTHLY_SIGNUP_END)).not.toMatch(/December 31|Monthly membership/);
   });
 
-  it("drops the offer from rendered pages once the clock passes the deadline", async () => {
+  it("never prints the dated offer on the prerendered pages, before or after the deadline", async () => {
+    // They are fully static (a time-revalidated page left router prefetches
+    // hanging under next start), so they state only what never expires.
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(MONTHLY_SIGNUP_END + 1000);
-    const vs = await renderSlug(vsSlugOf(COMPETITORS[0]));
-    const alt = await renderSlug(`${COMPETITORS[0].slug}-alternatives`);
-    const hub = renderToStaticMarkup(<HubPage />);
-    for (const html of [vs, alt, hub]) {
-      expect(html).not.toContain("December 31");
-      expect(html).not.toContain("Monthly membership");
+    for (const t of [MONTHLY_SIGNUP_END - 86_400_000, MONTHLY_SIGNUP_END + 1000]) {
+      vi.setSystemTime(t);
+      const vs = await renderSlug(vsSlugOf(COMPETITORS[0]));
+      const alt = await renderSlug(`${COMPETITORS[0].slug}-alternatives`);
+      const hub = renderToStaticMarkup(<HubPage />);
+      for (const html of [vs, alt, hub]) {
+        expect(html).not.toContain("December 31");
+        expect(html).not.toContain("Monthly membership");
+        expect(html).toContain("$79 once for lifetime access");
+      }
     }
-    vi.setSystemTime(MONTHLY_SIGNUP_END - 86_400_000);
-    expect(await renderSlug(vsSlugOf(COMPETITORS[0]))).toContain("December 31, 2026 (Eastern time)");
   });
 });
 
