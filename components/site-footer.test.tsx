@@ -19,7 +19,18 @@ describe("the footer's hub columns", () => {
 
   it("keep the heading visible from sm up instead of hiding the summary once open", () => {
     expect(html).not.toContain("sm:group-open:hidden");
-    expect(html.match(/<summary[^>]*sm:pointer-events-none/g)).toHaveLength(2);
+    expect(html.match(/<summary[^>]*sm:pointer-events-none/g)).toHaveLength(5);
+  });
+
+  // A phone footer was about 1,700px of links: every column now folds into
+  // <details> there, with every link still in the HTML for crawlers.
+  it("folds every column on a phone, links still in the HTML", () => {
+    expect(html.match(/<details data-footer-hub/g)).toHaveLength(5);
+    for (const heading of ["Reference", "Practice", "More from Suede", "By voice type", "By genre"]) {
+      expect(html, heading).toMatch(new RegExp(`<summary[^>]*><h2[^>]*>${heading}</h2>`));
+    }
+    expect(html).toContain('href="/singers/records"');
+    expect(html).toContain('href="https://courses.suedeai.app/"');
   });
 
   // The founder's AI Operator Series lives on suedeai.ai/books.

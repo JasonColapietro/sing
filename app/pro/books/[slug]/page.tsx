@@ -9,6 +9,7 @@ import { bookActionPath, LIBRARY_BOOKS, LIBRARY_NODES } from "@/lib/library-sche
 import { withCanonicalOpenGraph } from "@/lib/og";
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { isPlanOnSale } from "@/lib/pro-shared";
+import { countWord, LIBRARY_PDF_COUNT, WORKBOOK_COUNT, WORKBOOK_LESSONS } from "@/lib/pro-inventory";
 import { SITE_URL } from "@/lib/site";
 
 // An open signup window can close between deployments.
@@ -44,12 +45,27 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function BookActionPage({ params }: Props) {
   const { book, edition } = titleFor((await params).slug);
+  // One URL per @id, as /book and /atlas do: the edition keeps the @id and
+  // url it has everywhere else (its reading page or its /pro card), and this
+  // lander is a WebPage of its own, at its own address, about that edition.
+  // Overriding the edition's url here gave one @id two URLs across the site.
+  const pageUrl = `${SITE_URL}${bookActionPath(book.slug)}`;
   const schema = {
     "@context": "https://schema.org",
-    ...edition,
-    url: `${SITE_URL}${bookActionPath(book.slug)}`,
-    author: "href" in book ? AUTHOR_NODE : ORG_PUBLISHER_NODE,
-    publisher: ORG_PUBLISHER_NODE,
+    "@graph": [
+      {
+        ...edition,
+        author: "href" in book ? AUTHOR_NODE : ORG_PUBLISHER_NODE,
+        publisher: ORG_PUBLISHER_NODE,
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `${book.title} PDF with Suede Pro`,
+        mainEntity: { "@id": edition["@id"] },
+      },
+    ],
   };
 
   return (
@@ -67,7 +83,7 @@ export default async function BookActionPage({ params }: Props) {
                 <BookCover slug={book.slug} className="w-24 sm:w-32 md:mb-7 md:w-56" />
                 <div>
                   <span className="font-mono text-xs uppercase tracking-wider text-violet-ink">
-                    {"href" in book ? `${book.chapters} chapters` : "14 lessons"} · PDF
+                    {"href" in book ? `${book.chapters} chapters` : `${WORKBOOK_LESSONS / WORKBOOK_COUNT} lessons`} · PDF
                   </span>
                   <h1 className="mt-2 text-3xl sm:text-4xl md:text-5xl">{book.title}</h1>
                   <p className="mt-2 text-sm text-mut">
@@ -79,8 +95,8 @@ export default async function BookActionPage({ params }: Props) {
               <p className="mt-3 text-sm text-mut">
                 Every Pro plan includes this title and the rest of the{" "}
                 <Link href="/pro#library" className="text-violet-ink underline underline-offset-4">
-                  five-book library
-                </Link>. Download all five PDFs to keep.
+                  {countWord(LIBRARY_PDF_COUNT)}-title library
+                </Link>. Download all {countWord(LIBRARY_PDF_COUNT)} PDFs to keep.
               </p>
               {"href" in book && (
                 <Link href={book.href} className="mt-4 inline-block text-sm text-violet-ink underline underline-offset-4">

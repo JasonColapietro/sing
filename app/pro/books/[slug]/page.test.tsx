@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bookActionPath, LIBRARY_BOOKS } from "@/lib/library-schema";
+import { bookActionPath, LIBRARY_BOOKS, LIBRARY_NODES } from "@/lib/library-schema";
 import { MONTHLY_SIGNUP_END } from "@/lib/pro-shared";
 import { SITE_URL } from "@/lib/site";
 import BookActionPage, { generateMetadata } from "./page";
@@ -42,6 +42,24 @@ describe("Book Actions landing pages", () => {
     const html = renderToStaticMarkup(page);
     expect(html).not.toContain("Subscribe for $4.99/month");
     expect(html).toContain("Get lifetime Pro: $79 once");
+  });
+
+  it("gives each @id one URL: the edition keeps its own, the lander is its own WebPage", async () => {
+    const editions = new Map(LIBRARY_NODES.map((n) => [n["@id"], n.url]));
+    for (const { slug } of LIBRARY_BOOKS) {
+      const html = renderToStaticMarkup(await BookActionPage({ params: Promise.resolve({ slug }) }));
+      const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
+      const graph = JSON.parse(raw)["@graph"] as Array<Record<string, unknown>>;
+      const pageUrl = `${SITE_URL}${bookActionPath(slug)}`;
+      for (const node of graph) {
+        const id = node["@id"] as string;
+        if (editions.has(id)) expect(node.url, slug).toBe(editions.get(id));
+        else expect(node.url, slug).toBe(pageUrl);
+      }
+      const page = graph.find((n) => n["@type"] === "WebPage")!;
+      expect(page["@id"]).toBe(`${pageUrl}#webpage`);
+      expect(editions.has((page.mainEntity as { "@id": string })["@id"])).toBe(true);
+    }
   });
 
   it("rejects unknown editions", async () => {

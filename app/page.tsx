@@ -367,7 +367,7 @@ export default function Home() {
 
       {/* 4 — Feature grid */}
       <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading
             label="Singing practice tools"
             lede="Open a room, allow the mic, and sing. Each one runs in your browser."
@@ -399,7 +399,7 @@ export default function Home() {
 
       {/* 4.5 — How a first session runs, step by step. */}
       <section id="how-it-works" className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading
             label="How it works"
             lede="Five steps from a cold voice to a scored song, all in the browser."
@@ -429,7 +429,7 @@ export default function Home() {
 
       {/* 5 — The same sourced app facts as /compare. */}
       <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading
             label="Side by side"
             lede="See what each app is built for, where it runs and how it is priced."
@@ -475,7 +475,7 @@ export default function Home() {
 
       {/* 7.5 — FAQ: the same words as the FAQPage node. */}
       <section id="faq" className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading label="Questions">
             Singing practice, pitch and range questions
           </SectionHeading>

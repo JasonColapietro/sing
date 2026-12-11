@@ -82,7 +82,7 @@ const PATHS: Path[] = [
 export function StartingPaths() {
   return (
     <section className="border-t border-line">
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-12">
           <div>
             <SectionLabel className="mb-4">Where to start</SectionLabel>
