@@ -1,4 +1,4 @@
-import { AMBER, AMBER_INK, COOL, DIM, KEY_BLACK, KEY_WHITE, LINE2, MONO, PANEL } from "@/lib/chart-colors";
+import { AMBER, AMBER_INK, AMBER_SOFT, DIM, INK, KEY_BLACK, KEY_WHITE, LINE2, MONO, PANEL } from "@/lib/chart-colors";
 import { ExampleChip, cn } from "./chip";
 
 const W = 480;
@@ -54,7 +54,7 @@ export function IntervalFigure({ className }: { className?: string }) {
               width={WHITE_W - 2}
               height={KEY_H}
               rx="3"
-              fill={lit ? COOL : KEY_WHITE}
+              fill={lit ? AMBER_SOFT : KEY_WHITE}
               stroke={LINE2}
             />
             <text
@@ -63,7 +63,7 @@ export function IntervalFigure({ className }: { className?: string }) {
               textAnchor="middle"
               fontFamily={MONO}
               fontSize="10"
-              fill={lit ? KEY_WHITE : DIM}
+              fill={lit ? INK : DIM}
             >
               {name}
               {i === 7 ? "5" : "4"}
@@ -83,7 +83,7 @@ export function IntervalFigure({ className }: { className?: string }) {
         />
       ))}
       {[LOW, HIGH].map((i, n) => (
-        <text key={i} x={keyMid(i)} y={KEY_TOP + KEY_H * 0.58 + 16} textAnchor="middle" fontFamily={MONO} fontSize="10" fontWeight="700" fill={KEY_WHITE}>
+        <text key={i} x={keyMid(i)} y={KEY_TOP + KEY_H * 0.58 + 16} textAnchor="middle" fontFamily={MONO} fontSize="10" fontWeight="700" fill={INK}>
           {n + 1}
         </text>
       ))}
