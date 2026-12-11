@@ -5,6 +5,7 @@ import { BookUnlockLink } from "@/components/book/unlock-link";
 import { ATLAS_CONTENTS } from "@/lib/atlas-data";
 import { LinkButton } from "@/components/ui";
 import { PdfDownload } from "@/components/book/pdf-download";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 
 /** Start reading if subscribed, otherwise sample the free chapter. */
 export function AtlasCta() {
@@ -31,7 +32,7 @@ export function AtlasCta() {
       )}
       <BookUnlockLink variant="outline" />
       <span className="text-xs text-dim">
-        First {ATLAS_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes both books and three workbooks as PDFs to keep.
+        First {ATLAS_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes {LIBRARY_LINE}.
       </span>
     </div>
   );

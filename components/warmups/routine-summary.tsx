@@ -5,6 +5,7 @@ import { ProCrescendoNudge } from "@/components/pro/gate";
 import { CappedAgainNote } from "@/components/practice/free-cap";
 import { MicAlert } from "@/components/mic-alert";
 import { ResultsScreen, starsForScore, type ResultRow } from "@/components/practice/results-screen";
+import { ROUTINE_LABELS } from "@/components/practice/step-intro";
 import { useDailyGoal, useGoalDoneSec } from "@/components/practice/learn-home";
 import { liveStreak } from "@/components/account/save-state";
 import { useProgress, type Achievement } from "@/lib/progress";
@@ -76,7 +77,7 @@ export function RoutineSummary({
    */
   capped?: boolean;
   /**
-   * "Play again" or "Practice" could not reopen the microphone the room
+   * "Sing again" or "Practice" could not reopen the microphone the room
    * closed while this screen was up. Shown inside the screen, beside the
    * buttons, because the page under this full-screen dialog is hidden.
    */
@@ -152,6 +153,7 @@ export function RoutineSummary({
       achievements={achievements}
       onContinue={onHome}
       onAgain={capped ? undefined : onRepeat}
+      againLabel={ROUTINE_LABELS.singAgain}
       onPractice={
         !capped && onPractice && weakestId ? () => onPractice(weakestId) : undefined
       }
@@ -164,7 +166,7 @@ export function RoutineSummary({
               url: `${SITE_URL}/warmups?routine=${routine.id}`,
             }
       }
-      // Why "Play again" and "Practice" are gone, and when they come back;
+      // Why "Sing again" and "Practice" are gone, and when they come back;
       // above the rows, so a run the cap stopped explains its "not reached"
       // rows before a phone's fold rather than under them.
       notice={
@@ -185,7 +187,7 @@ export function RoutineSummary({
           Nothing was scored this run. If you were singing, the mic didn&apos;t
           pick up a clear note, and each exercise moves on after two reps it
           can&apos;t hear. Sing a little louder or closer to the mic, or raise
-          your input level in your system sound settings, then press Play again.
+          your input level in your system sound settings, then press Sing again.
         </p>
       )}
       {/* A low result says what it most likely means and what to do about

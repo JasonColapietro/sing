@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing and play guitar at the same time: the method
-
-To sing and play guitar at the same time, you make the guitar part automatic first, then add the voice in layers: hum the melody over the chords, speak the lyrics in rhythm over the strum, and only then sing the words. Each layer is practiced slowly with a metronome and sped up in small steps. The hand that strums has to run on its own before your attention can go to pitch and words.
-
-Most beginners find that one part falls apart the moment the other starts. That is a coordination problem, and it is trained by separating the parts, making one automatic, then joining them in small pieces.
+const body = `Most beginners find that one part falls apart the moment the other starts. That is a coordination problem, and it is trained by separating the parts, making one automatic, then joining them in small pieces.
 
 This guide gives you the layer-by-layer method, a speed ladder, a way to map syllables onto strums, how to pick a key your voice likes, how to stand and breathe with a guitar in your arms, and a two-week plan. You can do every step with the metronome in [practice tools](/tools), the cents readout in the [pitch studio](/studio) and the [recorder](/recorder).
 
@@ -209,7 +205,7 @@ export const howToSingAndPlayGuitar: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Practice",
   answer:
     "To sing and play guitar at the same time, make the guitar part automatic first, so you can strum it while talking or counting. Then add your voice in layers: hum the melody over the chords, speak the lyrics in rhythm, and finally sing. Practice each layer slowly with a metronome and raise the tempo in small steps.",

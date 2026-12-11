@@ -6,7 +6,7 @@
 
 // pro-inventory has no imports of its own, so this adds no cycle and keeps the
 // module safe on both sides.
-import { PRO_PROGRAM_COUNT, TOTAL_CHAPTERS, TOTAL_WORDS } from "./pro-inventory";
+import { LIBRARY_LINE, PRO_PROGRAM_COUNT, TOTAL_CHAPTERS, TOTAL_WORDS } from "./pro-inventory";
 // organization has no imports either.
 import { SUPPORT_EMAIL } from "./organization";
 
@@ -128,6 +128,53 @@ export function isPlanOnSale(plan: CheckoutPlan, now = Date.now()): boolean {
   return plan === "lifetime" || (now >= MONTHLY_SIGNUP_START && now < MONTHLY_SIGNUP_END);
 }
 
+/** Whether new monthly signups are open at time `now`: the holiday offer's one question. */
+export function isMonthlyOfferOpen(now = Date.now()): boolean {
+  return isPlanOnSale("monthly", now);
+}
+
+/**
+ * "December 31, 2026": the last Eastern calendar day of the monthly signup
+ * window, read from MONTHLY_SIGNUP_END (midnight Eastern as the next day
+ * begins), never typed. Every surface that names the deadline prints this.
+ */
+export const MONTHLY_SIGNUP_LAST_DAY = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+}).format(MONTHLY_SIGNUP_END - 1);
+
+/** The deadline as copy states it: "December 31, 2026 (Eastern time)". */
+export const MONTHLY_SIGNUP_DEADLINE = `${MONTHLY_SIGNUP_LAST_DAY} (Eastern time)`;
+
+/**
+ * The monthly price, written one way on every ask and price line: "$4.99/month".
+ * One monthly tier, so never "from".
+ */
+export const MONTHLY_PRICE_LABEL = `${formatPrice(PRICING.monthly.amount)}/month`;
+
+/** The renewal term every monthly price statement carries. */
+export const MONTHLY_RENEWAL = "renews monthly until you cancel";
+
+/**
+ * The holiday monthly offer in one sentence, or null once signups have
+ * closed. The words a surface uses for the offer come from here, and a
+ * surface that is prerendered asks with its build or revalidation time, so a
+ * page rebuilt after the deadline drops the line instead of printing a date
+ * that has passed (app/page.tsx, app/pro/page.tsx and app/llms.txt revalidate
+ * hourly or render per request).
+ */
+export function monthlyOfferLine(now = Date.now()): string | null {
+  return isMonthlyOfferOpen(now) ? MONTHLY_OFFER_SENTENCE : null;
+}
+
+/**
+ * The sentence itself, for a client surface that already asked the clock
+ * (useMonthlySignupOpen). Anything else goes through monthlyOfferLine.
+ */
+export const MONTHLY_OFFER_SENTENCE = `Monthly: ${MONTHLY_PRICE_LABEL}, ${MONTHLY_RENEWAL}; new signups close ${MONTHLY_SIGNUP_DEADLINE}.`;
+
 /**
  * Suede's published money-back policy (suedeai.ai/terms), which covers Suede
  * purchases made through Stripe (suedeai.org/refund-policy). The same policy
@@ -194,7 +241,7 @@ export const PRO_FAQ: Array<{
   {
     id: "need-pro",
     q: "Do I need Pro to get better?",
-    a: "Not to practice. Pro is for the singer who wants the view across their record: range tests charted over time, every take analyzed, the coach's full daily plan, and the two books that explain what the numbers mean.",
+    a: `Not to practice. Pro is for the singer who wants the view across their record: range tests charted over time, every take analyzed, the coach's full daily plan, and the library that explains what the numbers mean (${LIBRARY_LINE}).`,
   },
   {
     id: "voice-uploaded",
@@ -243,6 +290,6 @@ export function getProFaq(monthlyOpen: boolean) {
   if (!monthlyOpen) return PRO_FAQ;
   return PRO_FAQ.map((entry) => entry.id === "price" ? {
     ...entry,
-    a: `Join for ${formatPrice(PRICING.monthly.amount)} a month through December 31, 2026 (Eastern time). Your membership renews at that rate until you cancel. Lifetime access is also available for ${formatPrice(PRICING.lifetime.amount)} once.`,
+    a: `Join for ${MONTHLY_PRICE_LABEL} through ${MONTHLY_SIGNUP_DEADLINE}. Your membership renews at that rate until you cancel. Lifetime access is also available for ${formatPrice(PRICING.lifetime.amount)} once.`,
   } : entry);
 }

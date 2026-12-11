@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing into a microphone: the short version
-
-To sing into a microphone well, point it straight at your mouth, start about two to four fingers away, and keep that distance steady while you sing at a normal volume. Then use distance as a volume control: come in a little for quiet lines, ease back for big notes, and angle the mic slightly off your lips so hard consonants and breath do not hit it head on. Finally, make sure you can hear yourself, in a monitor, an in-ear or one headphone, because a singer who cannot hear their own voice pushes and drifts off pitch.
-
-Below: which mic suits which job, how to set levels so nothing distorts, and how to practice it all with a phone. You can check every step yourself in the [recorder](/recorder), the [voice analyzer](/analyze) and the [pitch studio](/studio).
+const body = `Below: which mic suits which job, how to set levels so nothing distorts, and how to practice it all with a phone. You can check every step yourself in the [recorder](/recorder), the [voice analyzer](/analyze) and the [pitch studio](/studio).
 
 Your vocal technique stays the same on a microphone. What changes is what the audience hears, and a mic punishes inconsistency far more than a room does. Most of mic technique comes down to reaching the capsule the same way on every phrase.
 
@@ -200,7 +196,7 @@ export const howToSingIntoAMicrophone: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Practice",
   answer,
   body,

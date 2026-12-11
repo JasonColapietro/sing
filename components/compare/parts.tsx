@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AUTHOR_ID } from "@/lib/author";
+import { FigureFrame, TraceFigure } from "@/components/figures";
+import { AUTHOR_ID, AUTHOR_NODE } from "@/lib/author";
 import {
   COMPARISONS_CHECKED,
   COMPARISONS_CHECKED_LABEL,
@@ -12,6 +13,7 @@ import {
   alternativesPath,
   vsPath,
   type Competitor,
+  type RowKey,
   type Edge,
   type Faq,
   type Source,
@@ -195,6 +197,88 @@ export function AppsTable({
   );
 }
 
+/**
+ * An alternatives page's own table: Suede Sing, then the other apps in the
+ * order this page weighs them, on the rows that matter most against the
+ * competitor it is about (Competitor.alternatives.emphasis), then price.
+ */
+export function AlternativesTable({
+  about,
+  competitors,
+  rows,
+}: {
+  about: Competitor;
+  competitors: readonly Competitor[];
+  rows: readonly RowKey[];
+}) {
+  return (
+    <TableWrap cue="Swipe the table sideways for more">
+      <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+        <caption className="sr-only">
+          {about.name} alternatives: Suede Sing and {competitors.length} more apps, compared on{" "}
+          {rows.map((r) => ROW_LABELS[r].toLowerCase()).join(", ")} and price.
+        </caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th scope="col" className={TH_CLASS}>App</th>
+            {rows.map((r) => (
+              <th key={r} scope="col" className={TH_CLASS}>{ROW_LABELS[r]}</th>
+            ))}
+            <th scope="col" className={`${TH_CLASS} pr-0`}>Price</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line/50">
+          <tr className="align-top">
+            <th scope="row" className="py-3 pr-4 font-medium text-violet-ink">
+              <Link href="/pro" prefetch={false} className={LINK_CLASS}>Suede Sing</Link>
+            </th>
+            {rows.map((r) => (
+              <td key={r} className="py-3 pr-4 text-ink">{SUEDE_FACTS[r]}</td>
+            ))}
+            <td className="py-3 text-ink">{SUEDE_FACTS.price}</td>
+          </tr>
+          {competitors.map((c) => (
+            <tr key={c.slug} className="align-top">
+              <th scope="row" className="py-3 pr-4 font-medium text-ink">
+                <Link href={vsPath(c)} prefetch={false} className={LINK_CLASS}>{c.name}</Link>
+              </th>
+              {rows.map((r) => (
+                <td key={r} className="py-3 pr-4 text-mut">{c.facts[r]}</td>
+              ))}
+              <td className="py-3 text-mut">
+                <CompetitorPrice competitor={c} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableWrap>
+  );
+}
+
+/**
+ * The figure under every compare hero: what Suede Sing measures while you
+ * sing, drawn with the studio's own example trace. No competitor imagery.
+ */
+export function MeasuredLiveFigure() {
+  return (
+    <FigureFrame caption="Example trace" className="mb-6">
+      <div className="grid gap-4 p-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] sm:items-center">
+        <TraceFigure />
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">Measured live in Suede Sing</p>
+          <ul className="mt-2 space-y-1 font-mono text-sm text-ink">
+            <li>Pitch, in note names</li>
+            <li>Cents sharp or flat</li>
+            <li>Your lowest and highest notes</li>
+            <li>How long you sustain</li>
+          </ul>
+        </div>
+      </div>
+    </FigureFrame>
+  );
+}
+
 export function EdgeList({ edges }: { edges: readonly Edge[] }) {
   return (
     <div className="mt-5 grid max-w-4xl gap-5 sm:grid-cols-2">
@@ -274,6 +358,7 @@ export function compareJsonLd(page: {
     "@context": "https://schema.org",
     "@graph": [
       ORG_PUBLISHER_NODE,
+      AUTHOR_NODE,
       {
         "@type": page.type ?? "WebPage",
         "@id": `${url}#webpage`,

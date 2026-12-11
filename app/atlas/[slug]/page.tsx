@@ -17,6 +17,7 @@ import { AtlasEntryCard } from "@/components/atlas/entry";
 import { LessonList } from "@/components/learn/lesson-list";
 import { FreeOnly } from "@/components/pro/gate";
 import { Card, LinkButton, PageShell, SectionLabel } from "@/components/ui";
+import { LIBRARY_PDF_COUNT, WORKBOOK_COUNT, countWord } from "@/lib/pro-inventory";
 
 interface Params {
   slug: string;
@@ -200,7 +201,7 @@ export default async function AtlasChapterPage({
               <p className="max-w-2xl text-sm text-mut">
                 That was one of the {free.length} free chapters. Every Pro plan
                 includes The Voice Atlas with all its entry notes, The Measured
-                Voice and three workbooks. Keep all five PDFs.
+                Voice and {countWord(WORKBOOK_COUNT)} workbooks. Keep all {countWord(LIBRARY_PDF_COUNT)} PDFs.
               </p>
               {nextFree && (
                 <p className="mt-2 max-w-2xl text-sm text-mut">

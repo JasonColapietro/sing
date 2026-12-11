@@ -21,6 +21,8 @@ import {
   SONG_COUNT,
   TOTAL_CHAPTERS,
   TOTAL_WORDS,
+  WORKBOOK_COUNT,
+  WORKBOOK_LESSONS,
 } from "./pro-inventory";
 
 export type { CheckoutPlan, ProPlan, Entitlement };
@@ -612,7 +614,8 @@ export const PRO_PERKS: ProPerk[] = [
   },
   {
     id: "book",
-    title: "Inside the two books",
+    // The books, of the five-PDF library: the workbooks are a row of their own.
+    title: "Inside the books",
     desc: `The Measured Voice and The Voice Atlas span ${TOTAL_CHAPTERS} chapters and ${TOTAL_WORDS.toLocaleString("en-US")} words. Follow the 12-week training plan or explore ${ATLAS_VOICE_COUNT} singer profiles to hear how different voices approach the same challenge.`,
   },
   {
@@ -692,7 +695,7 @@ export const PLAN_ROWS: Array<{
   },
   { label: "The Measured Voice (book)", free: "Contents + 3 chapters", pro: "All 28 chapters + PDF" },
   { label: "The Voice Atlas (book)", free: "Contents + first 3 chapters", pro: "All 27 chapters + PDF" },
-  { label: "Practice workbooks", free: "Summaries", pro: "3 PDFs, 42 lessons" },
+  { label: "Practice workbooks", free: "Summaries", pro: `${WORKBOOK_COUNT} PDFs, ${WORKBOOK_LESSONS} lessons` },
   // Singer pages have always been free and the comparison table never said
   // so — the single largest free asset in the product, invisible on the page
   // whose whole job is to argue that free is generous.

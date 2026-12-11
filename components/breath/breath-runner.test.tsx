@@ -76,9 +76,10 @@ describe("a breath set opened straight from a program row", () => {
     expect(topRight()).toContain("5:00 free left today");
   });
 
-  it("shows nothing on Pro", () => {
+  it("shows Pro the time the set has left, and no free minutes (W4)", () => {
     cap.current = PRO;
     expect(topRight()).not.toContain("free left");
+    expect(topRight()).toContain(`~${Math.round(breathRoutineSeconds(daily) / 60)} min left`);
   });
 
   it("shows nothing while the free minutes cover the rest of the set", () => {
@@ -99,5 +100,25 @@ describe("breathIntroFreeLeft", () => {
 
   it("is null on Pro however much of the set is left", () => {
     expect(breathIntroFreeLeft(daily, 0, { isPro: true, leftSec: 0 })).toBeNull();
+  });
+});
+
+describe("the first slide of a run (R4)", () => {
+  function slide(startStep: number) {
+    return renderToStaticMarkup(
+      <BreathRunner routine={daily} startStep={startStep} pitch={mic} onExit={() => {}} />,
+    );
+  }
+
+  it("reads First up on a run resumed past step 1, as on a fresh run", () => {
+    expect(slide(0)).toContain("First up");
+    const resumed = slide(2);
+    expect(resumed).toContain("First up");
+    expect(resumed).not.toContain("Up next");
+    expect(resumed).toMatch(/aria-label="First up: /);
+  });
+
+  it("draws the drill's figure on its slide", () => {
+    expect(slide(0)).toContain('data-figure="breath-drill"');
   });
 });

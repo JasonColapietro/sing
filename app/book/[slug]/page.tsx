@@ -20,6 +20,7 @@ import { ChapterNav, ChapterReader } from "@/components/book/reader";
 import { LessonList } from "@/components/learn/lesson-list";
 import { FreeOnly } from "@/components/pro/gate";
 import { Card, LinkButton, PageShell, SectionLabel } from "@/components/ui";
+import { LIBRARY_PDF_COUNT, WORKBOOK_COUNT, countWord } from "@/lib/pro-inventory";
 
 interface Params {
   slug: string;
@@ -228,7 +229,7 @@ export default async function ChapterPage({
               <p className="max-w-2xl text-sm text-mut">
                 That was one of {freeCount} free chapters. Every Pro plan includes
                 the remaining {gated} chapters of The Measured Voice, all of
-                The Voice Atlas and three workbooks. Keep all five PDFs.
+                The Voice Atlas and {countWord(WORKBOOK_COUNT)} workbooks. Keep all {countWord(LIBRARY_PDF_COUNT)} PDFs.
               </p>
               {next && (
                 <p className="mt-2 max-w-2xl text-sm text-mut">

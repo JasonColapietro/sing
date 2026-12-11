@@ -27,7 +27,7 @@ function Frame({
   return (
     <figure className={frame} data-infographic>
       <figcaption className={head}>
-        <span className={titleClass}>Infographic</span>
+        <span className={titleClass}>At a glance</span>
         <span className="mt-1 block text-lg leading-snug text-ink">{title}</span>
         {sub && <span className="mt-0.5 block text-sm text-mut">{sub}</span>}
       </figcaption>

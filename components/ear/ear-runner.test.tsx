@@ -26,7 +26,7 @@ vi.mock("@/lib/free-cap", async (importOriginal) => {
 
 import { EMPTY_FRAME, type UsePitchResult } from "@/lib/audio/use-pitch";
 import { readFileSync } from "node:fs";
-import { EarRunResults, EarRunner, earIntroFreeLeft, earPhaseListens } from "./ear-runner";
+import { EarRunResults, EarRunner, earIntroClock, earIntroFreeLeft, earPhaseListens, earPrevChip, earShareUrl } from "./ear-runner";
 import { EAR_ROUTINES, GAME_MIC, earRoutineSeconds } from "./routines";
 import type { EarStepResult } from "./session";
 import { PitchMatchGame } from "./pitch-match-game";
@@ -200,9 +200,11 @@ describe("a routine opened straight from a program row", () => {
     expect(topRight()).toContain("1:40 free left today");
   });
 
-  it("shows nothing on Pro", () => {
+  it("shows Pro the time the routine has left, as warmups does, and no free minutes", () => {
     capState.current = { isPro: true, usedSec: 0, leftSec: Number.POSITIVE_INFINITY, capped: false, capSec: 300 };
     expect(topRight()).not.toContain("free left");
+    expect(topRight()).toContain(`~${Math.max(1, Math.round(earRoutineSeconds(quick) / 60))} min left`);
+    expect(earIntroClock(quick, 0, { isPro: true, leftSec: 0 })).toMatch(/^~\d+ min left$/);
   });
 
   it("shows nothing while the free minutes cover the rest of the routine", () => {
@@ -218,5 +220,26 @@ describe("a routine opened straight from a program row", () => {
     expect(earIntroFreeLeft(pitchLab, last, { isPro: false, leftSec: lastSec })).toBeNull();
     expect(earIntroFreeLeft(pitchLab, 0, { isPro: false, leftSec: lastSec })).toMatch(/ free left today$/);
     expect(earIntroFreeLeft(pitchLab, 0, { isPro: true, leftSec: 0 })).toBeNull();
+  });
+});
+
+describe("the chip for the game just played (R3)", () => {
+  it("says no sound for a listening game the mic heard nothing of, as its results row does", () => {
+    const silent: EarStepResult = { ...played, score: 0, silent: true };
+    expect(earPrevChip("Pitch match", silent)).toEqual({ label: "Pitch match", score: null, scoreLabel: "no sound" });
+    expect(earPrevChip("Pitch match", null)).toEqual({ label: "Pitch match", score: null });
+    expect(earPrevChip("Pitch match", played).scoreLabel).toBe("80/100");
+  });
+});
+
+describe("a routine's share link (W11)", () => {
+  it("names the routine, which the room opens straight into", () => {
+    expect(earShareUrl("quick")).toMatch(/\/ear-training\?routine=quick$/);
+    const html = renderToStaticMarkup(
+      <EarRunResults routine={quick} results={[played]} capped={false} onContinue={() => {}} onAgain={() => {}} />,
+    );
+    const src = readFileSync(new URL("./ear-runner.tsx", import.meta.url), "utf8");
+    expect(src).toContain("shareUrl={earShareUrl(routine.id)}");
+    expect(html).toBeTruthy();
   });
 });

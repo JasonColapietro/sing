@@ -8,6 +8,9 @@ import { ALL_EXERCISES, EXERCISES, PRO_PACKS } from "@/components/warmups/exerci
 import { PLAN_ROWS, PRO_PERKS } from "./pro";
 import { FREE_WEEKS, PROGRAMS } from "./programs";
 import { PRO_FAQ } from "./pro-shared";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import workbooks from "./workbooks.json";
 import {
   ATLAS_PROFILES_NOTE,
   ATLAS_VOICE_COUNT,
@@ -16,6 +19,10 @@ import {
   FREE_EXERCISES,
   FREE_PROGRAM_COUNT,
   GLOSSARY_COUNT,
+  LIBRARY_LINE,
+  LIBRARY_PDF_COUNT,
+  WORKBOOK_COUNT,
+  WORKBOOK_LESSONS,
   MELODY_COUNT,
   PRO_EXERCISES,
   PRO_PACK_COUNT,
@@ -55,6 +62,19 @@ describe("pro inventory matches what actually ships", () => {
     expect(FREE_CHAPTERS).toBe(
       BOOK.filter((c) => c.free).length + ATLAS.filter((c) => c.free).length,
     );
+  });
+
+  it("counts the workbooks, their lessons and the five PDFs", () => {
+    expect(WORKBOOK_COUNT).toBe(workbooks.length);
+    const lessons = workbooks.reduce((n, { slug }) => {
+      const book = JSON.parse(readFileSync(join(process.cwd(), "content/workbooks", `${slug}.json`), "utf8"));
+      return n + book.lessons.length;
+    }, 0);
+    expect(WORKBOOK_LESSONS).toBe(lessons);
+    const pdfs = [...BOOKS.map((b) => b.slug), ...workbooks.map((w) => w.slug)];
+    for (const slug of pdfs) expect(existsSync(join(process.cwd(), "content/pdfs", `${slug}.pdf`)), slug).toBe(true);
+    expect(LIBRARY_PDF_COUNT).toBe(pdfs.length);
+    expect(LIBRARY_LINE).toBe("two books and three practice workbooks, five PDFs to keep");
   });
 
   it("counts the songs, and every one of them is free", () => {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { createJiti } from "jiti";
 
 const { AUTHOR_NAME } = await createJiti(import.meta.url).import("../lib/author.ts");
@@ -128,9 +128,23 @@ const covers = {
   },
 };
 
+// Chromium copies the JPEG into the PDF byte for byte, so the cover art must
+// already be the compressed one: scripts/compress-cover-art.mjs (quality 82,
+// progressive) brings a 1 MB original to about 0.35 MB.
+const MAX_COVER_BYTES = 500_000;
+
+function coverArt(slug) {
+  const path = `content/cover-art/${slug}.jpg`;
+  const bytes = statSync(path).size;
+  if (bytes > MAX_COVER_BYTES) {
+    throw Error(`${path} is ${bytes} B; run node scripts/compress-cover-art.mjs before building the PDFs`);
+  }
+  return readFileSync(path, "base64");
+}
+
 export function libraryCover(slug, title, { workbookNumber, caption = covers[slug].caption } = {}) {
   const { ink, paper, emphasis } = covers[slug];
-  const art = readFileSync(`content/cover-art/${slug}.jpg`, "base64");
+  const art = coverArt(slug);
   const credit = workbookNumber ? `Practice workbook &nbsp; / &nbsp; ${workbookNumber}` : AUTHOR_NAME;
   const leading = title.slice(0, -emphasis.length).trimEnd();
   if (leading + " " + emphasis !== title) throw Error(`Check the title split for ${slug}`);

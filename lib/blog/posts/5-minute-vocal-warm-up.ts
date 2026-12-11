@@ -1,8 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## The 5-minute vocal warm-up in one paragraph
-
-A 5-minute vocal warm-up runs six exercises in a fixed order: 30 seconds of slow breathing and hisses, a minute of lip trills on a five-note scale, 45 seconds of humming, a minute of sirens, a minute of five-tone scales on open vowels and 45 seconds of vowel slides on one note. Keep every sound quiet and in the middle of your voice. When you have ten minutes, add a straw, staccato onsets, a wider scale and one phrase of the song you are about to sing.
+const body = `This guide is the quick routine: six exercises in five timed minutes. For why each exercise earns its place, and a longer order, see the [best vocal warm-ups, ranked](/guides/best-vocal-warm-ups); to run a scored routine, open the [warmups room](/warmups).
 
 This page gives you both routines with exact timings, what each exercise fixes, and how to tell it is working. If you want the routine played for you with a pitch readout, the guided [quick warmup](/warmups?routine=quick) and [daily warmup](/warmups?routine=daily) run the same kinds of exercises and step the key for you.
 
@@ -133,17 +131,15 @@ A warm-up is the first block of a good practice session. The [daily singing rout
 
 export const fiveMinuteVocalWarmUp: BlogPost = {
   slug: "5-minute-vocal-warm-up",
-  title: "5-Minute Vocal Warm-Up (Plus a 10-Minute Routine)",
-  seoTitle: "5-Minute Vocal Warm-Up and 10-Minute Routine",
+  title: "5-Minute Vocal Warm-Up: A Quick Timed Routine",
+  seoTitle: "5-Minute Vocal Warm-Up: A Quick Timed Routine",
   description:
-    "A timed 5-minute vocal warm-up and a 10-minute version: lip trills, hums, sirens, five-tone scales and vowel slides, what each fixes and how to check it.",
+    "A timed 5-minute vocal warm-up: lip trills, hums, sirens, five-tone scales and vowel slides, what each one fixes and how to tell it is working.",
   primaryKeyword: "5 minute vocal warm up",
   keywords: [
     "5 minute vocal warm up",
-    "10 minute vocal warm up",
     "quick vocal warm up",
     "beginner vocal warm ups",
-    "vocal warm ups for singers",
     "vocal warm up routine",
     "warm up your voice before singing",
   ],

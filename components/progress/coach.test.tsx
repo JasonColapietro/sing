@@ -450,3 +450,21 @@ describe("the Pro perk that sells this plan", () => {
     expect(coach.desc).toMatch(/yesterday/);
   });
 });
+
+describe("the coach card's start (W5)", () => {
+  const startLinks = (html: string) =>
+    [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>Start<\/a>/g)].map((m) => m[1]);
+
+  it("shows one visible Start, for the plan's first step", () => {
+    const html = renderToStaticMarkup(<CoachCard state={state()} />);
+    const first = buildPlan(state(), new Date()).items[0];
+    const starts = startLinks(html);
+    expect(starts).toHaveLength(1);
+    expect(starts[0]).toBe(first.id ? `${first.href}?exercise=${first.id}` : first.href);
+  });
+
+  it("leaves it off once the free minutes are spent", () => {
+    capState.capped = true;
+    expect(startLinks(renderToStaticMarkup(<CoachCard state={state()} />))).toHaveLength(0);
+  });
+});

@@ -2,6 +2,10 @@
  * Render The Voice Atlas to content/pdfs/the-voice-atlas.pdf.
  *
  * Usage: node scripts/build-atlas-pdf.mjs
+ * (all five PDFs: npm run pdf; SING_BROWSER_EXECUTABLE picks the Chromium).
+ * Render on macOS: the type is Helvetica Neue, Georgia, Baskerville and Menlo,
+ * and a Linux box without them substitutes Liberation faces and repaginates
+ * (the book 183 -> 182 pages, the atlas 441 -> 438, on 2026-12-11).
  *
  * Same machinery as build-book-pdf.mjs (two-pass render so the contents page
  * carries real page numbers; tagged + outline for reader bookmarks), but the

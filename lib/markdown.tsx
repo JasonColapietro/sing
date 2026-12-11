@@ -3,8 +3,8 @@ import Link from "next/link";
 import { MARKDOWN_FIGURES, parseFigureLine } from "@/lib/markdown-figures";
 
 /**
- * Minimal markdown renderer for the books and lessons: headings, paragraphs,
- * lists, blockquotes, pipe tables, `::figure` lines, bold/italic, inline code
+ * Minimal markdown renderer for the books, lessons and guides: headings,
+ * paragraphs, bulleted and numbered lists (`- item`, `1. item`), blockquotes, pipe tables, `::figure` lines, bold/italic, inline code
  * and internal links.
  *
  * Tables are the GitHub subset: a header row, a `|---|` separator, body rows,
@@ -90,6 +90,8 @@ export function Markdown({ source }: { source: string }) {
   const blocks: ReactNode[] = [];
   let para: string[] = [];
   let list: string[] | null = null;
+  /** A numbered list: its items and the number its first line carries. */
+  let olist: { start: number; items: string[] } | null = null;
   let quote: string[] | null = null;
   let table: string[] | null = null;
   let k = 0;
@@ -121,6 +123,34 @@ export function Markdown({ source }: { source: string }) {
           </li>
         ))}
       </ul>,
+    );
+  };
+  /**
+   * `1. …` lines as a real <ol>, numbered by the browser from the first
+   * line's number, with mono amber numerals like the step cards. Before this
+   * the lines fell through to the paragraph branch and joined into one
+   * run-on paragraph ("1. Choose… 2. Sing… 3. …") on 24 guides.
+   */
+  const flushOList = () => {
+    if (!olist) return;
+    const { start, items } = olist;
+    olist = null;
+    const key = k++;
+    blocks.push(
+      <ol
+        key={`o${key}`}
+        start={start === 1 ? undefined : start}
+        className="mt-4 space-y-2"
+      >
+        {items.map((it, idx) => (
+          <li key={idx} className="flex gap-3 text-[1.0625rem] leading-[1.7] text-ink/85">
+            <span aria-hidden="true" className="min-w-[1.5ch] shrink-0 pt-[0.2em] text-right font-mono text-[0.85em] text-amber-ink">
+              {start + idx}.
+            </span>
+            <span>{renderInline(it, `o${key}-${idx}`)}</span>
+          </li>
+        ))}
+      </ol>,
     );
   };
   const flushQuote = () => {
@@ -186,6 +216,7 @@ export function Markdown({ source }: { source: string }) {
   const flushAll = () => {
     flushPara();
     flushList();
+    flushOList();
     flushQuote();
     flushTable();
   };
@@ -220,6 +251,7 @@ export function Markdown({ source }: { source: string }) {
     if (line.trimStart().startsWith("|")) {
       flushPara();
       flushList();
+      flushOList();
       flushQuote();
       (table ??= []).push(line);
       continue;
@@ -253,9 +285,18 @@ export function Markdown({ source }: { source: string }) {
       );
       continue;
     }
+    const numbered = /^(\d{1,3})\.\s+(.*)$/.exec(line);
+    if (numbered) {
+      flushPara();
+      flushList();
+      flushQuote();
+      (olist ??= { start: Number(numbered[1]), items: [] }).items.push(numbered[2]);
+      continue;
+    }
     const bullet = /^[-*]\s+(.*)$/.exec(line);
     if (bullet) {
       flushPara();
+      flushOList();
       flushQuote();
       (list ??= []).push(bullet[1]);
       continue;
@@ -264,6 +305,7 @@ export function Markdown({ source }: { source: string }) {
     if (bq) {
       flushPara();
       flushList();
+      flushOList();
       (quote ??= []).push(bq[1]);
       continue;
     }
@@ -273,6 +315,7 @@ export function Markdown({ source }: { source: string }) {
       continue;
     }
     flushList();
+    flushOList();
     flushQuote();
     para.push(line.trim());
   }

@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing high notes: the short version
-
-To sing high notes without straining, you make the voice lighter as it climbs instead of louder. Ease off the heavy chest setup before your break, narrow or round the vowel a little, keep the airflow steady rather than forceful, and let head voice or a mix carry the top. Train that handover with straws, lip trills and sirens before you take it into songs, and add range a semitone at a time.
-
-Most people who "can't sing high" have plenty of notes available. They are reaching for those notes with the setup that works for speaking, and that setup runs out somewhere in the middle of the staff. Where it runs out depends on your voice type, and the chart further down shows the zone for each one.
+const body = `Most people who "can't sing high" have plenty of notes available. They are reaching for those notes with the setup that works for speaking, and that setup runs out somewhere in the middle of the staff. Where it runs out depends on your voice type, and the chart further down shows the zone for each one.
 
 ## Why high notes fail
 

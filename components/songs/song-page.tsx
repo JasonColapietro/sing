@@ -245,8 +245,7 @@ export function LyricSheet({ song }: { song: Song }) {
 export function PublicDomainNote({ song }: { song: Song }) {
   return (
     <Card>
-      <SectionLabel>Why this one is free to sing</SectionLabel>
-      <h2 className="mt-3 text-xl">Origin and copyright status</h2>
+      <h2 className="text-xl">Why this one is free to sing</h2>
       <p className="mt-3 max-w-3xl text-mut">{song.publicDomain}</p>
       {/* The attribution line is the page subtitle; it is not repeated here. */}
       <dl className="mt-5">
@@ -258,10 +257,8 @@ export function PublicDomainNote({ song }: { song: Song }) {
         </div>
       </dl>
       <p className="mt-5 max-w-3xl text-xs text-dim">
-        Every melody in the songbook is public domain, which is why the whole
-        thing can be sung in a browser without a license. A specific recording
-        or arrangement of the same tune can still be under copyright; this is
-        our own transcription of the melody.
+        A recording or arrangement of the same tune can still be under
+        copyright; this is our own transcription of the melody.
       </p>
     </Card>
   );

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { Card, LinkButton, SectionLabel } from "@/components/ui";
 import { FREE_DAILY_SEC, formatClock, type FreeCap } from "@/lib/free-cap";
-import { formatPrice, PRICING } from "@/lib/pro-shared";
+import { formatPrice, MONTHLY_PRICE_LABEL, PRICING } from "@/lib/pro-shared";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 import { PrepaintText, prepaintMarker, prepaintWords, useHydrated } from "@/components/prepaint";
 import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
 import { useProgress } from "@/lib/progress";
 import { liveStreak } from "@/components/account/save-state";
 import { SESSION_FOCUS, SessionButton, SessionShell } from "./session-shell";
+import { ROUTINE_LABELS } from "./step-intro";
 
 const CAP_MIN = Math.round(FREE_DAILY_SEC / 60);
 
@@ -27,7 +29,7 @@ const GO_PRO_LABEL = `Keep practicing today with Pro: ${formatPrice(PRICING.life
  * card it lands on leads with. The lifetime label comes back by itself when
  * the window closes (useMonthlySignupOpen re-reads the clock at the cutoff).
  */
-const GO_PRO_MONTHLY_LABEL = `Keep practicing today with Pro, from ${formatPrice(PRICING.monthly.amount)}/month`;
+const GO_PRO_MONTHLY_LABEL = `Keep practicing today with Pro: ${MONTHLY_PRICE_LABEL}`;
 
 /** The priced cap label for the moment it is read. */
 export function goProLabel(monthlyOpen: boolean): string {
@@ -39,8 +41,7 @@ export function goProLabel(monthlyOpen: boolean): string {
  * is a row of PLAN_ROWS / PRO_PERKS (lib/pro.ts); the cap can only be reached
  * on the free plan, so no owner reads it.
  */
-export const CAP_BENEFIT =
-  "Pro has no daily limit, and adds every step of the coach's plan, the pro warmup packs and both books.";
+export const CAP_BENEFIT = `Pro has no daily limit, and adds every step of the coach's plan, the pro warmup packs, and ${LIBRARY_LINE}.`;
 
 /** An owner on a second browser meets this wall too; /pro#restore opens the key form. */
 const PRO_RESTORE_HREF = "/pro#restore";
@@ -226,7 +227,8 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
       title="Free practice done for today"
       progress={100}
       onClose={onExit}
-      closeLabel="Back"
+      // Every slide in a routine closes with the same words (ROUTINE_LABELS).
+      closeLabel={ROUTINE_LABELS.exit}
       bottom={
         <div className="flex items-center justify-center gap-3">
           <Link
@@ -236,7 +238,7 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
           >
             {label}
           </Link>
-          <SessionButton label="Back" onClick={onExit}>
+          <SessionButton label={ROUTINE_LABELS.exit} onClick={onExit}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M19 12H5m7-7-7 7 7 7" />
             </svg>
@@ -259,10 +261,7 @@ export function CapSlide({ onExit }: { cap: FreeCap; onExit: () => void }) {
         {/* What the button below buys, said once at the moment it matters.
             Each clause is a row of PLAN_ROWS / PRO_PERKS (lib/pro.ts); the
             cap can only be reached on the free plan, so no owner reads it. */}
-        <p className="mt-3 max-w-md text-sm text-[var(--s-mut)]">
-          Pro has no daily limit, and adds every step of the coach&apos;s plan,
-          the pro warmup packs and both books.
-        </p>
+        <p className="mt-3 max-w-md text-sm text-[var(--s-mut)]">{CAP_BENEFIT}</p>
         <Link
           href="/studio"
           className={`mt-4 inline-flex min-h-11 items-center text-sm text-[var(--s-ink)] underline underline-offset-4 ${SESSION_FOCUS}`}

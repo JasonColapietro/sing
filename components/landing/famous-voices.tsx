@@ -42,7 +42,7 @@ export function FamousVoices() {
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <SectionLabel hairline className="mb-4">Reported ranges</SectionLabel>
+            <SectionLabel className="mb-4">Reported ranges</SectionLabel>
             <h2 className="text-2xl sm:text-3xl">
               Start with a voice you already know
             </h2>
@@ -60,7 +60,9 @@ export function FamousVoices() {
           </Link>
         </div>
 
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Two to a row on a phone too: one card per row ran eight cards to
+            about 770px at 375. */}
+        <ul className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {VOICES.map(({ singer }) => (
             <li key={singer.slug}>
               {/* prefetch={false}: a grid of cards scrolling into view would
@@ -68,9 +70,9 @@ export function FamousVoices() {
               <Link
                 href={`/singers/${singer.slug}`}
                 prefetch={false}
-                className="lift group flex h-full flex-col gap-3 rounded-xl border border-line bg-panel px-4 py-3 hover:border-violet/50"
+                className="lift group flex h-full flex-col gap-3 rounded-xl border border-line bg-panel px-3 py-3 hover:border-violet/50 sm:px-4"
               >
-                <span className="flex items-baseline justify-between gap-3">
+                <span className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                   <span className="min-w-0 truncate text-ink transition-colors group-hover:text-violet-ink">
                     {singer.name}
                   </span>

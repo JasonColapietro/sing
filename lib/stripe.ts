@@ -12,6 +12,7 @@ import {
   type ProPlan,
 } from "./pro-shared";
 import { mintProKey } from "./pro-key";
+import { LIBRARY_LINE } from "./pro-inventory";
 
 let client: Stripe | null = null;
 
@@ -171,17 +172,15 @@ const PRODUCT_NAME = "Suede Pro";
  * the daily plan, not what free withholds) and sells no songbook, since every
  * song is free. scripts/stripe-setup.mjs brings a reused product up to date.
  *
- * Owner to-do (round 27 audit): this undersells /pro, which promises "two
- * books plus three practice workbooks, all five PDFs to keep". A fix
- * ("…two books and three workbooks, all five PDFs to keep, cloud sync.")
- * goes here and in scripts/stripe-setup.mjs together, and only lands on the
- * live Stripe product when the owner runs that script, so it is left as is
- * until then. The purchase terms (lifetime, nothing renews, money-back
- * policy, the Pro key) are on Stripe's page through custom_text in
- * app/api/checkout/route.ts instead.
+ * The library is read from lib/pro-inventory.ts (LIBRARY_LINE), the phrase
+ * every other surface uses. scripts/stripe-setup.mjs carries the same words
+ * as a literal (lib/stripe-provision.test.ts holds the two equal), and the
+ * live Stripe product only changes when the owner runs that script. The
+ * purchase terms (lifetime, nothing renews, money-back policy, the Pro key)
+ * are on Stripe's page through custom_text in app/api/checkout/route.ts.
  */
 export const PRODUCT_DESCRIPTION =
-  "The coach's full plan on top of the free vocal studio: every step of the adaptive daily plan, no daily limit on guided practice, per-note analytics, take pitch analysis, two books with PDFs, cloud sync.";
+  `The coach's full plan on top of the free vocal studio: every step of the adaptive daily plan, no daily limit on guided practice, per-note analytics, take pitch analysis, ${LIBRARY_LINE}, cloud sync.`;
 
 /** Finds the Suede Pro product in this Stripe account, creating it if absent. */
 async function resolveProductId(): Promise<string> {
@@ -353,7 +352,7 @@ export class DisputeLookupError extends Error {
  * Throws DisputeLookupError when the charge says it is disputed but its
  * dispute cannot be read.
  */
-export async function lifetimeDisputeStatus(
+async function lifetimeDisputeStatus(
   payment: Stripe.PaymentIntent,
 ): Promise<Stripe.Dispute.Status | null> {
   const charge = payment.latest_charge;

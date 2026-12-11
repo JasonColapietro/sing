@@ -235,9 +235,8 @@ export default function LearnPage() {
           <SectionLabel>Start here</SectionLabel>
           <h2 className="mt-3 text-2xl">Choose the problem you want to solve</h2>
           <p className="mt-3 max-w-3xl text-mut">
-            This is the map for learning to sing, not another practice room.
-            Each path below opens the part of Suede Sing built for that job, so
-            a beginner can move from explanation to a real exercise without
+            This page is the map: each path below opens the part of Suede Sing built for that job.
+            A beginner can move from explanation to a real exercise without
             hunting through the site.
           </p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -278,8 +277,7 @@ export default function LearnPage() {
           <h2 className="mt-3 text-2xl">An example 20-minute practice plan</h2>
           <p className="mt-3 max-w-3xl text-mut">
             A useful session has four jobs: prepare the voice, train one skill,
-            use it in music, and listen back. This is an adaptable example, not a
-            required duration or a promise of results. Shorten it to suit your
+            use it in music, and listen back. Shorten any step to suit your
             experience and comfort; do not push through discomfort to finish a timer.
           </p>
           <ol className="mt-6 grid gap-4 md:grid-cols-4">
@@ -376,6 +374,22 @@ export default function LearnPage() {
               Singing guides
             </LinkButton>
           </div>
+          {/* The learn-to-sing cluster in lib/query-ownership.ts: each guide
+              answers one question this map does not. */}
+          <ul className="mt-5 grid max-w-3xl gap-2 text-sm text-mut sm:grid-cols-3">
+            {[
+              ["/guides/singing-lessons", "Lessons with a teacher", "formats, cost and how to choose"],
+              ["/guides/how-to-teach-yourself-to-sing", "Teaching yourself", "a 12-week self-study plan"],
+              ["/guides/how-to-practice-singing-at-home", "Practicing at home", "the room and the session"],
+            ].map(([href, label, note]) => (
+              <li key={href}>
+                <Link href={href} prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+                  {label}
+                </Link>
+                : {note}
+              </li>
+            ))}
+          </ul>
         </Card>
 
         <Card>

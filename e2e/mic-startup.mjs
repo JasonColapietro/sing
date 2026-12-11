@@ -18,7 +18,7 @@ const browser = await chromium.launch({
 
 try {
   for (const room of [
-    { path: "/range?mode=pitch#start", start: "Start singing", retry: "Try again", stop: "Stop mic" },
+    { path: "/range?mode=pitch#start", start: "Enable microphone", retry: "Try again", stop: "Stop mic" },
     { path: "/analyze", start: "Enable microphone", retry: "Try again", stop: "Stop mic" },
   ]) {
     for (const stage of ["createMediaStreamSource", "createAnalyser", "endedStream"]) {
@@ -89,7 +89,7 @@ try {
   for (const room of [
     { path: "/studio", start: "Enable microphone" },
     { path: "/range?mode=range#start", start: "Start free range test" },
-    { path: "/range?mode=pitch#start", start: "Start singing" },
+    { path: "/range?mode=pitch#start", start: "Enable microphone" },
     // Round 4 fixed it, #264's shared gate undid it (644-696px): kept here.
     { path: "/recorder", start: "Enable microphone" },
   ]) {

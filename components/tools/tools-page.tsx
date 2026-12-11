@@ -7,21 +7,23 @@ import { PageShell, Pill } from "@/components/ui";
 import { Metronome } from "./metronome";
 import { Piano } from "./piano";
 import { Drone } from "./drone";
+import { createToolClock } from "./tool-clock";
 
 const CHUNK_SEC = 5 * 60;
 /** Don't log tiny scraps of use when leaving the page. */
 const MIN_FLUSH_SEC = 15;
 
 /**
- * Tracks cumulative "any tool active" time. Logs a session for every full
- * 5 minutes of use, and flushes the remainder whenever the page goes away.
+ * Tracks cumulative "any tool active" time on a visible page (createToolClock).
+ * Logs a session for every full 5 minutes of use, and flushes the remainder
+ * whenever the page goes away.
  */
 function useToolTime() {
   const [xpNote, setXpNote] = useState<string | null>(null);
   const noteTimer = useRef<number | undefined>(undefined);
-  const activeTools = useRef<Set<string>>(new Set());
-  const accumSec = useRef(0);
-  const activeSince = useRef<number | null>(null);
+  const [clock] = useState(() =>
+    createToolClock(typeof document !== "undefined" && document.visibilityState === "hidden"),
+  );
 
   const showNote = useCallback((xp: number, minutes: number) => {
     setXpNote(`+${xp} XP · ${minutes} min of tool time logged`);
@@ -29,57 +31,42 @@ function useToolTime() {
     noteTimer.current = window.setTimeout(() => setXpNote(null), 6000);
   }, []);
 
-  const report = useCallback((tool: string, active: boolean) => {
-    const set = activeTools.current;
-    const wasActive = set.size > 0;
-    if (active) set.add(tool);
-    else set.delete(tool);
-    const isActive = set.size > 0;
-    if (!wasActive && isActive) {
-      activeSince.current = performance.now();
-    } else if (wasActive && !isActive && activeSince.current !== null) {
-      accumSec.current += (performance.now() - activeSince.current) / 1000;
-      activeSince.current = null;
-    }
-  }, []);
+  // The note's timer goes with the page.
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
+
+  const report = useCallback(
+    (tool: string, active: boolean) => clock.report(tool, active, performance.now()),
+    [clock],
+  );
+
+  // A hidden tab is not tool time: the clock stops while it is, and restarts
+  // on return if a tool is still running.
+  useEffect(() => {
+    const onVisibility = () => clock.setHidden(document.visibilityState === "hidden", performance.now());
+    onVisibility();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [clock]);
 
   // Log a chunk after every full 5 minutes of cumulative use.
   useEffect(() => {
     const id = window.setInterval(() => {
-      let total = accumSec.current;
-      if (activeSince.current !== null) {
-        total += (performance.now() - activeSince.current) / 1000;
-      }
-      if (total >= CHUNK_SEC) {
-        if (activeSince.current !== null) {
-          accumSec.current += (performance.now() - activeSince.current) / 1000;
-          activeSince.current = performance.now();
-        }
-        accumSec.current -= CHUNK_SEC;
-        const res = logSession({
-          type: "tools",
-          durationSec: CHUNK_SEC,
-          detail: "Practice tools",
-        });
-        showNote(res.xpGained, 5);
-      }
+      if (!clock.takeChunk(CHUNK_SEC, performance.now())) return;
+      const res = logSession({
+        type: "tools",
+        durationSec: CHUNK_SEC,
+        detail: "Practice tools",
+      });
+      showNote(res.xpGained, 5);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [showNote]);
+  }, [clock, showNote]);
 
   /** Bank the time since the last chunk and log it. Idempotent. */
   const flush = useCallback(() => {
-    if (activeSince.current !== null) {
-      accumSec.current += (performance.now() - activeSince.current) / 1000;
-      activeSince.current =
-        activeTools.current.size > 0 ? performance.now() : null;
-    }
-    const sec = Math.round(accumSec.current);
-    if (sec >= MIN_FLUSH_SEC) {
-      accumSec.current = 0;
-      logSession({ type: "tools", durationSec: sec, detail: "Practice tools" });
-    }
-  }, []);
+    const sec = clock.takeRemainder(MIN_FLUSH_SEC, performance.now());
+    if (sec > 0) logSession({ type: "tools", durationSec: sec, detail: "Practice tools" });
+  }, [clock]);
 
   // Unmount alone would lose the remainder: a closed tab or a backgrounded
   // PWA never fires it.

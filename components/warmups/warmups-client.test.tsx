@@ -500,3 +500,17 @@ describe("an exercise the player ended for silence", () => {
     expect(renderToStaticMarkup(<WarmupsClient />)).not.toContain("No sound picked up");
   });
 });
+
+describe("a newcomer's folded catalogue (W10)", () => {
+  it("shows an open/closed cue on each fold, turned by the details' open state", () => {
+    const html = renderToStaticMarkup(<WarmupsClient />);
+    const folds = [...html.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)]
+      .map((m) => m[1])
+      .filter((f) => /All routines|Every exercise/.test(f));
+    expect(folds).toHaveLength(2);
+    for (const fold of folds) {
+      expect(fold).toContain("data-fold-chevron");
+      expect(fold).toContain("group-open:rotate-180");
+    }
+  });
+});

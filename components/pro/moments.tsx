@@ -9,6 +9,7 @@ import { getProState, subscribePro } from "@/lib/pro";
 import { getState as getProgressState } from "@/lib/progress";
 import { PRO_MOMENT_SEEN_KEY as SEEN_KEY, subscribeProResult } from "@/lib/pro-signal";
 import { useModalFocus } from "@/lib/use-modal-focus";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 
 /**
  * One-time full-screen sales moment after a completed result (never a first
@@ -241,7 +242,7 @@ export default function ProMoments() {
           {[
             "No daily limit on guided practice",
             "The coach's full daily plan: every step, built from your own scores.",
-            "Two books and three workbooks. Keep all five PDFs.",
+            `${LIBRARY_LINE[0].toUpperCase()}${LIBRARY_LINE.slice(1)}.`,
             "Pitch analysis on every recorded take",
           ].map((line) => (
             <li

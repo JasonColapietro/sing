@@ -44,15 +44,15 @@ describe("the homepage teaser shows what Pro adds", () => {
     expect(exhibits).not.toMatch(/guarantee|refund|limited|% off|rated|reviews?\b|singers trust/i);
   });
 
-  it("sends the teaser's demonstration link to /pro's showcase", () => {
-    // "See Pro on a sample voice" was a third link under the exhibits; the
-    // teaser's existing secondary button now goes where it went.
+  it("has one priced ask and one quiet link, no second button", () => {
+    // The ghost "See everything Pro adds" button was a third way into /pro
+    // beside the covers link; the covers link now carries those words.
     const home = renderToStaticMarkup(<Home />);
     expect(home).not.toContain("See Pro on a sample voice");
-    const links = anchors(home).filter((a) => a.label === "See everything Pro adds");
-    expect(links).toHaveLength(1);
-    expect(links[0].href).toBe(PRO_SHOWCASE_HREF);
-    expect(PRO_SHOWCASE_HREF).toBe("/pro#showcase");
+    expect(anchors(home).filter((a) => a.href === PRO_SHOWCASE_HREF)).toHaveLength(0);
+    const teaser = home.slice(home.indexOf(`id="${PRO_TEASER_ID}"`), home.indexOf("Open any room and sing"));
+    const asks = anchors(teaser);
+    expect(asks.map((a) => a.href)).toEqual(["/pro#buy", "/pro#library"]);
   });
 
   it("top-aligns the teaser's two columns", () => {
@@ -107,7 +107,7 @@ describe("the homepage's route to the Pro teaser", () => {
   it("previews all five covers in one link to the library", () => {
     const links = anchors(home).filter((a) => a.href === "/pro#library");
     expect(links).toHaveLength(1);
-    expect(links[0].label).toContain("Explore all five titles included with Pro");
+    expect(links[0].label).toContain("See everything Pro adds, with all five titles");
     const shelf = home.split('href="/pro#library"')[1].split("</a>")[0];
     expect(shelf.match(/src="\/covers\/[^"]+\.webp"/g)).toHaveLength(5);
   });
@@ -117,7 +117,7 @@ describe("the homepage's route to the Pro teaser", () => {
     expect(plans.map((a) => a.label)).toEqual(["View Pro pricing"]);
     // Every other Pro link on the page is a look, not an ask.
     const pro = anchors(home).filter((a) => /^\/pro(?:[#?]|$)/.test(a.href)).map((a) => a.href);
-    expect([...new Set(pro)].sort()).toEqual(["/pro", "/pro#buy", "/pro#library", "/pro#showcase"]);
+    expect([...new Set(pro)].sort()).toEqual(["/pro", "/pro#buy", "/pro#library"]);
   });
 });
 

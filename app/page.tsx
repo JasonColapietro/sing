@@ -6,7 +6,8 @@ import workbooks from "@/lib/workbooks.json";
 import { HomeProPricing } from "@/components/landing/pro-pricing";
 import { AUTHOR_NODE } from "@/lib/author";
 import { NotPro } from "@/components/pro/gate";
-import { PRO_SHOWCASE_HREF } from "@/lib/pro-inventory";
+import { LIBRARY_LINE, LIBRARY_PDF_COUNT, countWord } from "@/lib/pro-inventory";
+import { isMonthlyOfferOpen } from "@/lib/pro-shared";
 import { ROUTINES, routineMinutes } from "@/components/warmups/routines";
 import { ORG_NODE } from "@/lib/organization";
 import { VOICE_APP_NODES } from "@/lib/voice-schema";
@@ -117,11 +118,11 @@ const FEATURES = [
 const HOW_STEPS = [
   {
     title: "Allow the microphone",
-    body: "Open any room in your browser and allow the mic. Pitch is measured in the browser on your device, and the audio is never uploaded.",
+    body: "Open any room in your browser and allow the mic. Nothing to install.",
   },
   {
     title: "Take the vocal range test",
-    body: "Sing your lowest and highest clear notes. The range test reports the span in octaves and estimates the conventional voice type that overlaps it.",
+    body: "Sing your lowest and highest clear notes to see the span your voice covers today.",
   },
   {
     title: "Warm up with live pitch feedback",
@@ -137,7 +138,11 @@ const HOW_STEPS = [
   },
 ];
 
-/** Homepage FAQ: one array feeds the visible answers and the FAQPage node. */
+/**
+ * Homepage FAQ: one array feeds the visible answers and the FAQPage node.
+ * Each fact is said once on the page: the phone app and what Pro adds have
+ * their own sections just above, so they are not asked again here.
+ */
 const HOME_FAQS: [string, string][] = [
   [
     "Is Suede Sing free?",
@@ -154,14 +159,6 @@ const HOME_FAQS: [string, string][] = [
   [
     "Is my voice recorded or uploaded?",
     "No. Pitch analysis runs in the browser on your device and microphone audio is not uploaded. Recorder takes stay on your device.",
-  ],
-  [
-    "Is there a singing app for iPhone and Android?",
-    "Yes. Suede Voice is the Suede singing app: \u201cSuede Voice: Singing Coach\u201d on the App Store and \u201cSuede Voice: Vocal Range Test\u201d on Google Play, with a free vocal range test and on-device analysis.",
-  ],
-  [
-    "What does Suede Pro add?",
-    "No daily limit on guided practice, the coach\u2019s full daily plan, a per-note accuracy chart, your range charted over months, pitch analysis on every recorded take, and the Suede Sing books and workbooks to keep.",
   ],
   [
     "Who makes Suede Sing?",
@@ -256,6 +253,24 @@ const HOME_JSON_LD = {
   ],
 };
 
+/** What the teaser lists, each perk once (components/landing/pro-claims.test.tsx). */
+const TEASER_PERKS = [
+  "No daily limit on guided practice",
+  "The coach's full daily plan: every step, built from your own scores.",
+  // /pro's wording: one tally per note, only the range over time.
+  "A per-note accuracy chart, and your range charted over months",
+  "Pitch analysis on every recorded take",
+  // Read from the inventory: the library is two books and three workbooks.
+  `${LIBRARY_LINE[0].toUpperCase()}${LIBRARY_LINE.slice(1)}.`,
+];
+
+/**
+ * The homepage is prerendered, and its price line names the holiday monthly
+ * offer while that is open. Rebuilt hourly, so the line goes away within the
+ * hour after signups close (2027-01-01 00:00 Eastern) without a deploy; the
+ * client re-reads the clock as well (components/pro/use-monthly-signup.ts).
+ */
+
 /** Two rooms at phone width, captured from this site (scripts/render-room-shots.mjs). */
 const SESSION_SHOTS = [
   {
@@ -271,6 +286,7 @@ const SESSION_SHOTS = [
 ];
 
 export default function Home() {
+  const monthlyOpen = isMonthlyOfferOpen();
   return (
     <main>
       <script
@@ -293,9 +309,7 @@ export default function Home() {
               left column floated its heading down beside the second exhibit. */}
           <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
             <div>
-              <SectionLabel hairline className="mb-4">
-                Suede Pro · Early Access
-              </SectionLabel>
+              <SectionLabel className="mb-4">Suede Pro</SectionLabel>
               <h2 className="max-w-xl text-2xl sm:text-3xl">
                 Add the coach&apos;s full plan to the free studio
               </h2>
@@ -305,14 +319,7 @@ export default function Home() {
                 adds:
               </p>
               <ul className="mt-5 space-y-2.5">
-                {[
-                  "No daily limit on guided practice",
-                  "The coach's full daily plan: every step, built from your own scores.",
-                  // /pro's wording: one tally per note, only the range over time.
-                  "A per-note accuracy chart, and your range charted over months",
-                  "Pitch analysis on every recorded take",
-                  "Both books and three practice workbooks to download and keep.",
-                ].map((line) => (
+                {TEASER_PERKS.map((line) => (
                   <li
                     key={line}
                     className="flex items-start gap-2.5 text-sm text-mut"
@@ -324,19 +331,16 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              {/* The section's one priced ask: the price line and one button.
+                  The covers under it are its one quiet link. */}
               <NotPro as="div">
-                <HomeProPricing />
-              </NotPro>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <NotPro>
+                <HomeProPricing initialMonthlyOpen={monthlyOpen} />
+                <div className="mt-3">
                   <LinkButton href="/pro#buy" variant="violet" size="lg">
                     View Pro pricing
                   </LinkButton>
-                </NotPro>
-                <LinkButton href={PRO_SHOWCASE_HREF} variant="ghost" size="lg">
-                  See everything Pro adds
-                </LinkButton>
-              </div>
+                </div>
+              </NotPro>
               <Link href="/pro#library" prefetch={false} className="mt-7 block max-w-[430px] text-sm font-medium text-violet-ink hover:underline">
                 <span className="mb-4 flex items-end justify-between">
                   <BookCover slug="the-measured-voice" className="w-[17%]" />
@@ -345,12 +349,16 @@ export default function Home() {
                     <BookCover key={slug} slug={slug} className="w-[18.6%]" />
                   ))}
                 </span>
-                Explore all five titles included with Pro <span aria-hidden="true">→</span>
+                See everything Pro adds, with all {countWord(LIBRARY_PDF_COUNT)} titles{" "}
+                <span aria-hidden="true">→</span>
               </Link>
             </div>
             <div>
               <ProVisual />
-              <ProExhibits className="mt-4" />
+              {/* The take analysis from sm up: on a phone the coach report
+                  above already shows what Pro draws, and a second exhibit
+                  pushed the room directory another screen down. */}
+              <ProExhibits className="mt-4 max-sm:hidden" />
             </div>
           </div>
         </div>
@@ -358,7 +366,7 @@ export default function Home() {
 
       {/* 4 — Feature grid */}
       <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading
             label="Singing practice tools"
             lede="Open a room, allow the mic, and sing. Each one runs in your browser."
@@ -390,21 +398,28 @@ export default function Home() {
 
       {/* 4.5 — How a first session runs, step by step. */}
       <section id="how-it-works" className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading
             label="How it works"
             lede="Five steps from a cold voice to a scored song, all in the browser."
           >
             How online singing practice works on Suede Sing
           </SectionHeading>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {/* A plain numbered list on a phone (number beside the step, no
+              card), cards from sm up: five cards ran to about 1,200px at 375. */}
+          <ol className="mt-6 grid gap-x-4 gap-y-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-5">
             {HOW_STEPS.map((step, i) => (
-              <li key={step.title} className="rounded-2xl border border-line bg-panel p-5">
-                <span className="font-mono text-label text-violet-ink">
+              <li
+                key={step.title}
+                className="flex gap-3 sm:block sm:rounded-2xl sm:border sm:border-line sm:bg-panel sm:p-5"
+              >
+                <span className="tabular mt-1 font-mono text-label text-violet-ink sm:mt-0">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-2 text-lg text-ink">{step.title}</h3>
-                <p className="mt-1.5 text-sm text-mut">{step.body}</p>
+                <div>
+                  <h3 className="text-lg text-ink sm:mt-2">{step.title}</h3>
+                  <p className="mt-1 text-sm text-mut sm:mt-1.5">{step.body}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -413,7 +428,7 @@ export default function Home() {
 
       {/* 5 — The same sourced app facts as /compare. */}
       <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading
             label="Side by side"
             lede="See what each app is built for, where it runs and how it is priced."
@@ -459,7 +474,7 @@ export default function Home() {
 
       {/* 7.5 — FAQ: the same words as the FAQPage node. */}
       <section id="faq" className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
           <SectionHeading label="Questions">
             Singing practice, pitch and range questions
           </SectionHeading>
@@ -495,7 +510,7 @@ export default function Home() {
 
       {/* 8 — Final CTA */}
       <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-20 text-center sm:px-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
           <h2 className="text-3xl sm:text-4xl">
             Your mic is the only equipment
           </h2>
@@ -514,7 +529,9 @@ export default function Home() {
           </div>
           <SeeWhatProAdds className="mt-2" />
 
-          <figure className="mx-auto mt-14 max-w-2xl">
+          {/* From sm up: at 375 each shot was about 146px wide and every
+              word in it illegible. */}
+          <figure className="mx-auto mt-14 max-w-2xl max-sm:hidden">
             <figcaption className="font-mono text-label uppercase tracking-[0.14em] text-dim">
               What a session looks like · sample data
             </figcaption>

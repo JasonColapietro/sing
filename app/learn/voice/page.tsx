@@ -92,6 +92,14 @@ export default function VoiceCoursePage() {
           <SectionLabel>How it works</SectionLabel>
           <h2 className="mt-3 text-2xl">Lessons teach, rooms measure</h2>
           <p className="mt-3 max-w-3xl text-mut">
+            This page is the course itself: seven stages of short lessons, each ending in a self-check.
+            For where the course fits beside the range test, warmups and songs, see the{" "}
+            <Link href="/learn" className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              learn-to-sing map
+            </Link>
+            .
+          </p>
+          <p className="mt-3 max-w-3xl text-mut">
             Every lesson ends in a self-check: your own listening judgment,
             written down. Where a Suede Sing room can measure part of the work,
             such as pitch against a target, a sustain or your range, the lesson

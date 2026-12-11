@@ -1,4 +1,4 @@
-import { formatPrice, PRICING } from "@/lib/pro-shared";
+import { formatPrice, MONTHLY_PRICE_LABEL, PRICING } from "@/lib/pro-shared";
 
 /*
  * The price a purchase ask states, in one place. Lifetime Early Access is
@@ -15,8 +15,11 @@ import { formatPrice, PRICING } from "@/lib/pro-shared";
 
 /** The lifetime price as an ask states it. Read from PRICING, never typed. */
 export const PRO_PRICE_ONCE = `${formatPrice(PRICING.lifetime.amount)} once`;
-/** The monthly price as an ask states it, while monthly signups are open. */
-export const PRO_PRICE_MONTHLY = `from ${formatPrice(PRICING.monthly.amount)}/month`;
+/**
+ * The monthly price as an ask states it, while monthly signups are open. One
+ * monthly tier, so no "from": that read as a teaser rate with dearer tiers.
+ */
+export const PRO_PRICE_MONTHLY = MONTHLY_PRICE_LABEL;
 
 /** The price an ask states right now. */
 export function proPrice(monthlyOpen: boolean): string {
@@ -25,10 +28,10 @@ export function proPrice(monthlyOpen: boolean): string {
 
 /**
  * A priced ask from its words: "Unlock with Pro" becomes "Unlock with Pro: {lifetime} once",
- * or "Unlock with Pro, from {monthly}/month" while monthly is on sale.
+ * or "Unlock with Pro: {monthly}/month" while monthly is on sale.
  */
 export function proAsk(ask: string, monthlyOpen: boolean): string {
-  return monthlyOpen ? `${ask}, ${PRO_PRICE_MONTHLY}` : `${ask}: ${PRO_PRICE_ONCE}`;
+  return `${ask}: ${proPrice(monthlyOpen)}`;
 }
 
 /** The asks' own words, for proAsk and ProAskLabel. */

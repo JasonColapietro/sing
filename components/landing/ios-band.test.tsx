@@ -36,11 +36,16 @@ describe("the iOS strip", () => {
     expect(prose).not.toContain("free minutes of guided practice a day");
   });
 
-  it("shows one product image of this site's own room, on paper", () => {
-    expect(html).toMatch(/room-range\.png/);
-    expect(html).not.toMatch(/shot-0\d/);
-    expect(html).toMatch(/<figure class="figure /);
-    expect(html.match(/<img /g)).toHaveLength(2); // the room and the badge
+  it("shows one real screenshot of the phone app it names, not the web room", () => {
+    expect(html).toContain("%2Fvoice%2Fios-famous-ranges.jpg");
+    expect(html).not.toMatch(/room-range\.png|shot-0\d/);
+    expect(html).toMatch(/<figure /);
+    expect(html.match(/<img /g)).toHaveLength(2); // the app screenshot and the badge
+  });
+
+  it("names no second Pro: the app's paid tier is its own in-app subscription", () => {
+    expect(prose).not.toMatch(/\bPro subscription\b|monthly or annual/i);
+    expect(prose).toContain("Its paid features are the phone app's own in-app subscription, separate from Suede Pro.");
   });
 
   it("does not revive clinical, fixed-threshold or unsupported passaggio claims", () => {

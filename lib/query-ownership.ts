@@ -10,7 +10,7 @@
  * vocabulary alone is not competition, so each one was then read to check that
  * the pages really were bidding for one intent.
  *
- * Every entry is a decision rather than an observation. All three are
+ * Every entry is a decision rather than an observation. The first three are
  * `differentiate`, and that is not a default: every page in them is a working
  * room that a visitor can use, so consolidating would have retired a tool to fix
  * a title. What was actually wrong in each case was the framing, which is what
@@ -57,6 +57,12 @@ export interface QueryCluster {
   pages: readonly OwnedPage[];
   /** Set on a `consolidate` entry: the URL that now redirects. */
   retired?: string;
+  /**
+   * A page outside the cluster that owns the head query the cluster's pages
+   * sit under ("vocal warm up exercises" belongs to the /warmups room). Every
+   * page in the cluster links to it and none of them targets its query.
+   */
+  defersTo?: { href: string; query: string };
   reason: string;
 }
 
@@ -149,5 +155,93 @@ export const QUERY_OWNERSHIP: readonly QueryCluster[] = [
       "its own claim on the console modules. The tab now claims the three modules it contains, and " +
       "the two rooms keep the queries that name them. The cards on the tab already linked both, so " +
       "nothing about discovery changed.",
+  },
+  {
+    id: "vocalWarmUps",
+    query: "vocal warm ups",
+    decision: "differentiate",
+    defersTo: { href: "/warmups", query: "vocal warm up exercises" },
+    pages: [
+      {
+        href: "/guides/best-vocal-warm-ups",
+        question: "Which warm-up exercises are worth my time, and in what order?",
+        scopeLine: "This guide ranks the exercises and gives a 10-minute order to run them in.",
+        descriptionMark: "ranked best first",
+      },
+      {
+        href: "/guides/5-minute-vocal-warm-up",
+        question: "What can I do when I only have five minutes?",
+        scopeLine: "This guide is the quick routine: six exercises in five timed minutes.",
+        descriptionMark: "timed 5-minute",
+      },
+      {
+        href: "/guides/vocal-warm-ups-by-voice-type",
+        question: "Where should my voice type start and turn around?",
+        scopeLine: "This guide changes the starting notes and the focus for each voice type.",
+        descriptionMark: "soprano, alto, tenor",
+      },
+      {
+        href: "/guides/vocal-warm-ups-for-choir",
+        question: "How do I warm up a whole choir together?",
+        scopeLine: "This guide is for a choir warming up together, with chord tuning and blend.",
+        descriptionMark: "chord tuning and blend",
+      },
+      {
+        href: "/guides/vocal-warm-ups-for-actors",
+        question: "How do I warm up a speaking voice before a show or a talk?",
+        scopeLine: "This guide warms up a speaking voice for the stage or a talk.",
+        descriptionMark: "public speakers",
+      },
+    ],
+    reason:
+      "Four guides each sold a 10-minute warm-up and two shared the term 'vocal warm ups for " +
+      "singers', while the /warmups room owns 'vocal warm up exercises' as the place to run one. " +
+      "Every page answers a different question (which exercises, how fast, which voice, which " +
+      "group), so none was retired. The ranked guide now owns the 10-minute order and its " +
+      "keyword; the 5-minute guide owns the quick routine; the voice-type, choir and actor guides " +
+      "own their audiences; and each one links back to the ranking and to the room.",
+  },
+  {
+    id: "learnToSing",
+    query: "learn to sing",
+    decision: "differentiate",
+    pages: [
+      {
+        href: "/learn",
+        question: "Where do I start learning to sing, and which part of the site does what?",
+        scopeLine: "This page is the map: each path below opens the part of Suede Sing built for that job.",
+        descriptionMark: "free vocal training plan",
+      },
+      {
+        href: "/learn/voice",
+        question: "Is there a free course I can follow lesson by lesson?",
+        scopeLine: "This page is the course itself: seven stages of short lessons, each ending in a self-check.",
+        descriptionMark: "seven-stage singing course",
+      },
+      {
+        href: "/guides/singing-lessons",
+        question: "Should I take lessons with a teacher, and how do I choose one?",
+        scopeLine: "This guide is about lessons with a teacher: the formats, what sets the cost and how to choose.",
+        descriptionMark: "how to pick a teacher",
+      },
+      {
+        href: "/guides/how-to-teach-yourself-to-sing",
+        question: "Can I learn without a teacher, and what do I learn in what order?",
+        scopeLine: "This guide is the self-study plan: twelve weeks of learning to sing without a teacher.",
+        descriptionMark: "12-week self-study plan",
+      },
+      {
+        href: "/guides/how-to-practice-singing-at-home",
+        question: "How do I set up a room at home and run a session in it?",
+        scopeLine: "This guide is about practicing at home: the room, the session and the neighbors.",
+        descriptionMark: "room setup",
+      },
+    ],
+    reason:
+      "/learn owns 'learn to sing' and the beginner plan; /learn/voice owns the free lesson-by-lesson " +
+      "course; three guides then bid for 'learn how to sing', 'singing lessons' and the /programs " +
+      "term 'singing practice routine'. Each answers a different question (a teacher, self-study, " +
+      "the room at home), so all stay. The practice-at-home guide gave up the /programs term, and " +
+      "every page now says which question it answers and links back to the /learn map.",
   },
 ];

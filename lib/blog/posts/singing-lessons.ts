@@ -1,8 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Singing lessons in one paragraph
-
-A singing lesson is a guided session, usually 30 to 60 minutes once a week, where a teacher warms up your voice, trains one or two technical skills (breath, pitch, registers, tone) and then applies them to a song you are learning. You can take lessons privately in a studio, privately over video, in a group class, or follow a structured course or app on your own. The right choice depends on your goal, your budget and how much feedback you need. Whichever you pick, the lesson is only a third of the work: the progress happens in the short practice sessions between lessons.
+const body = `This guide is about lessons with a teacher: the formats, what sets the cost and how to choose. Prefer to start on your own? The [learn-to-sing map](/learn) and the free [voice course](/learn/voice) are on this site.
 
 ## What happens in a singing lesson
 
@@ -132,7 +130,6 @@ export const singingLessons: BlogPost = {
   keywords: [
     "singing lessons",
     "voice lessons",
-    "how much do singing lessons cost",
     "private singing lessons",
     "adult singing lessons",
     "online singing lessons vs in person",
@@ -142,7 +139,7 @@ export const singingLessons: BlogPost = {
   ],
   published: "2026-11-29",
   updated: "2026-11-29",
-  readMinutes: 8,
+  readMinutes: 7,
   category: "Practice",
   answer:
     "Singing lessons are usually 30 to 60 minute weekly sessions where a teacher warms up your voice, trains breath, pitch, registers and tone, and applies them to a song. You can learn privately in person, privately online, in a group class or with a course or app. Cost depends on the teacher's training, your city, lesson length and format, so compare a few local and online teachers and book a trial first.",

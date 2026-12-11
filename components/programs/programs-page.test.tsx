@@ -85,7 +85,7 @@ describe("free-plan notes a Pro singer never sees", () => {
     // The prerender prints the lifetime price; while monthly signups are open
     // the client swaps in the monthly one. The swap is reserved (ReservedLabel)
     // at the end of each sentence, so neither note reflows.
-    const reserved = /<span class="inline-grid"><span[^>]*>\(\$79 once\)\.<\/span><span aria-hidden="true" data-reserve="\(from \$4\.99\/month\)\."/;
+    const reserved = /<span class="inline-grid"><span[^>]*>\(\$79 once\)\.<\/span><span aria-hidden="true" data-reserve="\(\$4\.99\/month\)\."/;
     const trial = (await view("measured-voice-12w")).replace(/<!-- -->/g, "");
     expect(trial).toMatch(/onward needs <a[^>]*href="\/pro#buy"[^>]*>Pro<\/a> <span class="inline-grid">/);
     expect(trial).toMatch(reserved);

@@ -52,7 +52,9 @@ describe("the slide for a step the saved range cannot hold", () => {
 
   it("is the usual intro when the range holds the run", () => {
     const html = slide({ lowMidi: 45, highMidi: 69 });
-    expect(html).toContain("Up next");
+    // A `?step=3` link with no warm-in opens on this step: it is first up (R4).
+    expect(html).toContain("First up");
+    expect(html).not.toContain("Up next");
     expect(html).toContain("13 reps");
     expect(html).toContain("</svg> Start</button>");
     expect(html).toContain("</svg> Skip</button>");
@@ -150,5 +152,13 @@ describe("a routine opened part-way through on a cold day", () => {
     ).replace(/<!-- -->/g, "");
     expect(html).not.toContain("Warm-in:");
     expect(html).toContain("Lip-trill arpeggio");
+  });
+});
+
+describe("the first slide of a resumed warmup run (R4)", () => {
+  it("is First up with no warm-in, and the step after a warm-in is Up next", () => {
+    const html = dailyFromStep3(false);
+    expect(html).toMatch(/aria-label="First up: /);
+    expect(dailyFromStep3(true)).toMatch(/aria-label="First up: Warm-in/);
   });
 });

@@ -1,6 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Vocal warm-ups for actors and speakers: the short version
+const body = `This guide warms up a speaking voice for the stage or a talk. For a singing warm-up, start with the [best vocal warm-ups, ranked](/guides/best-vocal-warm-ups) or the [warmups room](/warmups).
 
 A speaking voice needs a warm-up for the same reason a singing voice does: cold muscles and a tight body make the voice thin, quiet and tiring to use. The 8-minute routine below covers the five things every actor, presenter and public speaker needs: a released body, low breath, a resonant tone, a flexible pitch range, and clear articulation, finishing with projection that carries without shouting. Do it before a rehearsal, a performance, a keynote or an important call, and your voice will sound fuller from the first sentence and last longer.
 
@@ -131,7 +131,7 @@ export const vocalWarmUpsForActors: BlogPost = {
   ],
   published: "2026-11-29",
   updated: "2026-11-29",
-  readMinutes: 6,
+  readMinutes: 7,
   category: "Practice",
   answer:
     "Actors and public speakers should warm up the body, breath, resonance, pitch range and articulation before they use their voice hard. An 8-minute routine of stretches, low breathing, humming, lip trills and sirens, jaw and tongue release, tongue twisters and calling to the back of the room makes the voice fuller, clearer and longer-lasting.",

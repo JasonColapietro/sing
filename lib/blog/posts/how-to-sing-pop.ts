@@ -1,8 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing pop: the short version
-
-If you want to know how to sing pop, start by noticing how close most pop vocals are to talking. The singer is usually a few inches from a microphone, singing at a volume you could use across a kitchen table, and the words land on a tight rhythmic grid. The style comes from five habits you can practice one at a time: speech-like phrasing that locks to the groove, a tone you can move between breathy and clear on purpose, an easy mix for the chorus instead of hauling chest voice upward, microphone technique that lets the mic do the lifting, and small, clean ornaments placed where they count.
+const body = `If you want to know how to sing pop, start by noticing how close most pop vocals are to talking. The singer is usually a few inches from a microphone, singing at a volume you could use across a kitchen table, and the words land on a tight rhythmic grid. The style comes from five habits you can practice one at a time: speech-like phrasing that locks to the groove, a tone you can move between breathy and clear on purpose, an easy mix for the chorus instead of hauling chest voice upward, microphone technique that lets the mic do the lifting, and small, clean ornaments placed where they count.
 
 Pop does not demand a giant range. Plenty of hit melodies sit inside an octave and a bit. What it does demand is control at low volume, rhythmic confidence and a key that suits you, which is good news, because all three can be trained.
 

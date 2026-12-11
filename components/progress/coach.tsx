@@ -5,7 +5,7 @@ import { RANGE_RETEST_DAYS, type ProgressState } from "@/lib/progress";
 import { useIsPro, useProReady } from "@/lib/pro";
 import { useFreeCap } from "@/lib/free-cap";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
-import { Card } from "@/components/ui";
+import { Card, LinkButton } from "@/components/ui";
 import { goProNudge, LockGlyph, PRO_BUY_HREF, ProChip } from "@/components/pro/ui";
 import { useMonthlySignupOpen } from "@/components/pro/use-monthly-signup";
 import { useProSlot } from "@/components/pro/slot";
@@ -23,6 +23,11 @@ import { STAR_THRESHOLDS } from "@/lib/stars";
 import { BREATH_STEP_INTRO_SEC, breathStepSeconds, drillPresetQuery } from "@/components/breath/routines";
 import { programRangeNote, recoveryRangeNote, type ProgramRangeTest } from "@/components/practice/program-day";
 import { TYPE_META, addDays, localDayStr } from "./format";
+
+/** Where a plan step's title and Start go: its room, on its exercise when it names one. */
+export function coachItemHref(item: { href: string; id?: string | null }): string {
+  return item.id ? `${item.href}?exercise=${item.id}` : item.href;
+}
 
 /**
  * A note is only weak below this in-tune rate: the two-star floor (lib/stars.ts
@@ -474,10 +479,10 @@ export function CoachCard({
               >
                 {i + 1}
               </span>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   <Link
-                    href={item.id ? `${item.href}?exercise=${item.id}` : item.href}
+                    href={coachItemHref(item)}
                     className="font-medium text-ink underline-offset-4 hover:text-violet-ink hover:underline"
                   >
                     {item.title}
@@ -488,6 +493,13 @@ export function CoachCard({
                 </div>
                 <p className="mt-0.5 text-xs text-mut">{item.reason}</p>
               </div>
+              {/* The plan's one visible start: its first step. Not while the
+                  free minutes are spent, when the note above says what is open. */}
+              {i === 0 && !cap.capped && (
+                <LinkButton href={coachItemHref(item)} size="sm" className="shrink-0 self-start">
+                  Start
+                </LinkButton>
+              )}
             </li>
           ) : (
             <li key={item.title} className="flex gap-3">

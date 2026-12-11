@@ -73,3 +73,12 @@ describe("the ear room's streak and goal", () => {
     expect(html.match(/Today&#x27;s goal/g)).toHaveLength(1);
   });
 });
+
+describe("the ear room's example figure", () => {
+  it("draws an example Interval ID round under the start card, labelled as an example", () => {
+    const html = renderToStaticMarkup(<EarTrainingClient />);
+    expect(html).toContain("Example round · Interval ID");
+    expect(html).toMatch(/aria-label="Example Interval ID round/);
+    expect(html.indexOf("Example round · Interval ID")).toBeLessThan(html.indexOf("Ear training routines"));
+  });
+});

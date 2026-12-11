@@ -23,6 +23,22 @@ function fmtTime(sec: number): string {
 const WEEKDAY = ["S", "M", "T", "W", "T", "F", "S"];
 
 /**
+ * What the card shows before the mic has ever run and with nothing on record:
+ * labelled example values, so the two figures and the week read as something
+ * before the first note. About four minutes around A3.
+ */
+export const VOCAL_LOAD_SAMPLE = {
+  phonationSec: 220,
+  cycles: 220 * 220,
+  week: [0.35, 0.6, 0, 0.8, 0.45, 0.7, 1],
+} as const;
+
+/** Whether the card shows the sample: the mic has not run this visit and the week is empty. */
+export function vocalLoadShowsSample(state: DoseState, everListened: boolean): boolean {
+  return !everListened && recentDays(state, 7).every((d) => d.cycles === 0);
+}
+
+/**
  * Today's dose, plus the week behind it.
  *
  * The live figures are written straight into the DOM by the analysis loop —
@@ -35,9 +51,12 @@ export function VocalLoad({
   running,
   secRef,
   cyclesRef,
+  sample = false,
 }: {
   state: DoseState;
   running: boolean;
+  /** Example values, labelled, in place of today's zeroes (vocalLoadShowsSample). */
+  sample?: boolean;
   secRef: React.RefObject<HTMLSpanElement | null>;
   cyclesRef: React.RefObject<HTMLSpanElement | null>;
 }) {
@@ -61,30 +80,49 @@ export function VocalLoad({
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-4">
-        <Stat
-          label="Voiced today"
-          value={<span ref={secRef}>{fmtTime(t.phonationSec)}</span>}
-          sub="time your voice was actually sounding"
-        />
-        <Stat
-          label="Cycle dose"
-          value={<span ref={cyclesRef}>{fmtCycles(t.cycles)}</span>}
-          tone="violet"
-          sub="vocal-fold vibrations, pitch × time"
-        />
-      </div>
+      {sample ? (
+        // No refs: the analysis loop writes only once the mic runs, which ends the sample.
+        <div className="grid grid-cols-2 gap-4" data-sample="vocal-load">
+          <Stat
+            label="Voiced today · example"
+            value={fmtTime(VOCAL_LOAD_SAMPLE.phonationSec)}
+            sub="time your voice was actually sounding"
+          />
+          <Stat
+            label="Cycle dose · example"
+            value={fmtCycles(VOCAL_LOAD_SAMPLE.cycles)}
+            tone="violet"
+            sub="vocal-fold vibrations, pitch × time"
+          />
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-4">
+          <Stat
+            label="Voiced today"
+            value={<span ref={secRef}>{fmtTime(t.phonationSec)}</span>}
+            sub="time your voice was actually sounding"
+          />
+          <Stat
+            label="Cycle dose"
+            value={<span ref={cyclesRef}>{fmtCycles(t.cycles)}</span>}
+            tone="violet"
+            sub="vocal-fold vibrations, pitch × time"
+          />
+        </div>
+      )}
 
       <div className="mt-6">
         <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-          Last 7 days
+          Last 7 days{sample ? " · example" : ""}
         </div>
         <div className="mt-3 flex items-end gap-1.5" aria-hidden>
-          {days.map((d) => (
+          {days.map((d, i) => (
             <div key={d.day} className="flex flex-1 flex-col items-center gap-1.5">
               <div
-                className="w-full rounded-sm bg-violet/70"
-                style={{ height: `${Math.max(2, (d.cycles / peak) * 56)}px` }}
+                className={sample ? "w-full rounded-sm bg-violet/30" : "w-full rounded-sm bg-violet/70"}
+                style={{
+                  height: `${Math.max(2, (sample ? VOCAL_LOAD_SAMPLE.week[i] : d.cycles / peak) * 56)}px`,
+                }}
               />
               <span className="font-mono text-[10px] text-dim">
                 {mounted ? WEEKDAY[new Date(`${d.day}T12:00:00`).getDay()] : "\u00a0"}

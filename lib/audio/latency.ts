@@ -38,7 +38,7 @@ export function pitchReportLagSec(
  * routinely reports 150–300 ms here, which is why a guide sounding under the
  * voice cannot be aligned by assuming zero.
  */
-export function outputLagSec(ctx: AudioContext): number {
+function outputLagSec(ctx: AudioContext): number {
   const reported = (ctx as AudioContext & { outputLatency?: number }).outputLatency;
   if (typeof reported === "number" && Number.isFinite(reported) && reported > 0) {
     return reported;

@@ -165,3 +165,46 @@ it("returns the actual recorder controls to idle on playback failure and reloads
   expect(env.playbackErrorId).toBeNull();
   expect((env.audioRef as { current: FailingAudio }).current.loads).toBe(2);
 });
+
+describe("the recorder's idle microphone (R2)", () => {
+  /** The arguments the room hands useIdleMicRelease, evaluated for a given state. */
+  function idleRelease(bindings: Record<string, unknown>): { listening: boolean; hold: boolean; stop: unknown } {
+    let call: ts.CallExpression | undefined;
+    const visit = (node: ts.Node) => {
+      if (ts.isCallExpression(node) && node.expression.getText(source) === "useIdleMicRelease") call = node;
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+    if (!call) throw new Error("recorder-page.tsx does not call useIdleMicRelease");
+    const js = ts.transpileModule(`(${call.arguments[0].getText(source)})`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+    return vm.runInNewContext(js, bindings);
+  }
+
+  it("lets the mic go between takes, and holds it through a take and its count-in", () => {
+    const releaseMic = () => {};
+    const idle = idleRelease({ micState: "ready", recPhase: "idle", releaseMic });
+    expect(idle).toMatchObject({ listening: true, hold: false });
+    expect(idle.stop).toBe(releaseMic);
+    for (const recPhase of ["countin", "recording", "saving"]) {
+      expect(idleRelease({ micState: "ready", recPhase, releaseMic }).hold, recPhase).toBe(true);
+    }
+    expect(idleRelease({ micState: "idle", recPhase: "idle", releaseMic }).listening).toBe(false);
+  });
+
+  it("disposes the stream and brings the gate back when it does, or on Stop mic", () => {
+    const dispose = vi.fn();
+    const env: Record<string, unknown> = {
+      micRef: { current: { dispose } },
+      setAnalyser: vi.fn(),
+      setMicError: vi.fn(),
+      setMicState: vi.fn(),
+    };
+    callback("releaseMic", env)();
+    expect(dispose).toHaveBeenCalledTimes(1);
+    expect((env.micRef as { current: unknown }).current).toBeNull();
+    expect(env.setAnalyser).toHaveBeenCalledWith(null);
+    expect(env.setMicState).toHaveBeenCalledWith("idle");
+    const src = readFileSync(new URL("./recorder-page.tsx", import.meta.url), "utf8");
+    expect(src).toMatch(/onClick=\{releaseMic\}\s*>\s*Stop mic/);
+  });
+});

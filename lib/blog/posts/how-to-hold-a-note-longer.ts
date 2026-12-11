@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to hold a note longer: the short answer
-
-To hold a note longer, waste less air rather than take in more. Start the note with a clean onset so no air escapes before the tone begins, sing at a medium-soft level with a clear (not breathy) sound, keep the lower ribs open so the breath leaves at the rate the note needs, and plan where you breathe so the long note does not arrive on an empty tank. Then build the length gradually with timed sustains, judging each one by how steady it stays, not only by how long it lasts.
-
-Most singers who run out on long notes have plenty of air. They lose it in the first second of the note, through a breathy tone, or by collapsing the ribs on the opening word. Lung capacity is rarely the limit for an ordinary song phrase. Air management almost always is.
+const body = `Most singers who run out on long notes have plenty of air. They lose it in the first second of the note, through a breathy tone, or by collapsing the ribs on the opening word. Lung capacity is rarely the limit for an ordinary song phrase. Air management almost always is.
 
 This guide is the practical follow-on to [how to sing from your diaphragm](/guides/how-to-sing-from-your-diaphragm), which covers the low breath itself. Here the focus is on what happens after the inhale: the onset, the rate of spending, the plan for the phrase, and the drills that make a long note feel easy.
 
@@ -167,7 +163,7 @@ export const howToHoldANoteLonger: BlogPost = {
   ],
   published: "2026-11-26",
   updated: "2026-11-26",
-  readMinutes: 11,
+  readMinutes: 10,
   category: "Technique",
   answer,
   body,

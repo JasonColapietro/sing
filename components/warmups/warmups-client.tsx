@@ -847,20 +847,22 @@ export function WarmupsClient() {
             // lost to a link or a search and the grid is never the first thing read.
             <>
               <details className="group rounded-3xl border border-line bg-panel">
-                <summary className="cursor-pointer list-none px-5 py-4 text-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-violet">
+                <summary className="flex cursor-pointer list-none items-baseline px-5 py-4 text-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-violet [&::-webkit-details-marker]:hidden">
                   All routines
                   <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
                     pick a length
                   </span>
+                  <FoldChevron />
                 </summary>
                 <div className="border-t border-line px-5 py-5">{routineGrid}</div>
               </details>
               <details className="group rounded-3xl border border-line bg-panel">
-                <summary className="cursor-pointer list-none px-5 py-4 text-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-violet">
+                <summary className="flex cursor-pointer list-none items-baseline px-5 py-4 text-lg outline-offset-2 focus-visible:outline-2 focus-visible:outline-violet [&::-webkit-details-marker]:hidden">
                   Every exercise
                   <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
                     the path, one ladder at a time
                   </span>
+                  <FoldChevron />
                 </summary>
                 <div className="border-t border-line px-5 py-5">{pathSection}</div>
               </details>
@@ -993,4 +995,25 @@ export function lockedPackTarget(
   const link = doc.querySelector<HTMLElement>(`a[aria-label^="${name}:"]`);
   if (link) return { card: link.parentElement ?? link, link };
   return { card: doc.getElementById(PRO_PACKS_ANCHOR), link: null };
+}
+
+/** The open/closed cue on a folded section: points down closed, up open (the `group` is the <details>). */
+function FoldChevron() {
+  return (
+    <svg
+      data-fold-chevron=""
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="ml-auto shrink-0 self-center text-dim transition-transform group-open:rotate-180 motion-reduce:transition-none"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
 }

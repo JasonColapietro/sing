@@ -88,8 +88,10 @@ describe("Pro purchase choices", () => {
   it("says what Pro is before the price on a phone", () => {
     const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />).replaceAll("&#x27;", "'");
     expect(PHONE_LEDE).toBe(
-      "Pro removes the 5-minute daily limit on guided practice, lays out the coach's full daily plan, and adds two books and three workbooks to keep.",
+      "Pro removes the 5-minute daily limit on guided practice, lays out the coach's full daily plan, and adds two books and three practice workbooks, five PDFs to keep.",
     );
+    // Said once on a phone: the long paragraph that repeats it is sm-up only.
+    expect(html).toMatch(/<p class="order-2 mt-5 hidden max-w-xl text-lg text-mut sm:order-1 sm:mt-4 sm:block">Free scores every session/);
     const lede = html.indexOf(`<p class="mt-4 max-w-xl text-base text-mut sm:hidden">${PHONE_LEDE}</p>`);
     expect(lede).toBeGreaterThan(-1);
     // Ahead of the hero's first price button in the phone's order (the

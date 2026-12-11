@@ -5,6 +5,7 @@ import { BookUnlockLink } from "@/components/book/unlock-link";
 import { BOOK_CONTENTS } from "@/lib/book-data";
 import { LinkButton } from "@/components/ui";
 import { PdfDownload } from "@/components/book/pdf-download";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 
 /** Start reading with Pro, otherwise sample a free chapter. */
 export function BookCta() {
@@ -32,7 +33,7 @@ export function BookCta() {
       )}
       <BookUnlockLink variant="outline" />
       <span className="text-xs text-dim">
-        {BOOK_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes both books and three workbooks as PDFs to keep.
+        {BOOK_CONTENTS.filter((c) => c.free).length} chapters free. Every Pro plan includes {LIBRARY_LINE}.
       </span>
     </div>
   );

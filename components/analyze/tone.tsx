@@ -36,6 +36,24 @@ const C = {
 } as const;
 const PAD_B = 18;
 
+/** The sample the card shows before the mic has run: a sung A3, as the spectrogram's sample is. */
+export const TONE_SAMPLE = { f0: 220, ring: "9.6%", note: "A3 · 220 Hz" } as const;
+
+/**
+ * The sample spectrum's height (0..1) at `hz`: peaks at each harmonic of A3
+ * falling with harmonic number, and a small lift in the ring band.
+ */
+export function sampleToneLevel(hz: number): number {
+  let level = 0;
+  for (let k = 1; TONE_SAMPLE.f0 * k <= MAX_HZ; k++) {
+    const h = TONE_SAMPLE.f0 * k;
+    const width = 0.025 * h;
+    const peak = 0.9 / Math.pow(k, 0.55) + (h >= RING_LO_HZ && h <= RING_HI_HZ ? 0.18 : 0);
+    level = Math.max(level, peak * Math.exp(-(((hz - h) / width) ** 2)));
+  }
+  return Math.min(1, Math.max(0.04, level));
+}
+
 /**
  * Live spectrum with the harmonic series marked.
  *
@@ -49,10 +67,13 @@ export function Tone({
   running,
   sampleRate,
   ringRef,
+  sample = false,
   className,
 }: {
   latest: React.RefObject<AnalyserFrame>;
   running: boolean;
+  /** Before the mic has run: draw the labelled sample (TONE_SAMPLE) instead of an empty plot. */
+  sample?: boolean;
   sampleRate: number;
   /** Written each frame with the ring ratio, for the readout beside the canvas. */
   ringRef?: React.RefObject<HTMLSpanElement | null>;
@@ -107,6 +128,26 @@ export function Tone({
         ctx.lineTo(x, plotH);
         ctx.stroke();
         ctx.fillText(hz >= 1000 ? `${hz / 1000}k` : String(hz), x, plotH + 4);
+      }
+
+      if (sample && !running) {
+        // The labelled sample: the same filled curve and harmonic marks the live plot draws.
+        ctx.beginPath();
+        ctx.moveTo(0, plotH);
+        for (let x = 0; x <= w; x++) {
+          const hz = MIN_HZ * Math.pow(MAX_HZ / MIN_HZ, x / w);
+          ctx.lineTo(x, plotH - sampleToneLevel(hz) * plotH);
+        }
+        ctx.lineTo(w, plotH);
+        ctx.closePath();
+        ctx.fillStyle = C.violetFill;
+        ctx.fill();
+        ctx.strokeStyle = C.violet;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = C.dim;
+        ctx.textAlign = "right";
+        ctx.fillText("SAMPLE", w - 6, 4);
       }
 
       if (running) {
@@ -176,7 +217,7 @@ export function Tone({
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [latest, running, ringRef, sampleRate]);
+  }, [latest, running, ringRef, sampleRate, sample]);
 
   return (
     <div className={className}>
@@ -187,7 +228,7 @@ export function Tone({
         aria-label="Live spectrum with the harmonic series of the sung note marked"
       />
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-        Note <span ref={noteRef}>—</span>
+        Note <span ref={noteRef}>{sample ? `${TONE_SAMPLE.note} · sample` : "—"}</span>
       </p>
     </div>
   );

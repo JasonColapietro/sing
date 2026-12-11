@@ -1,7 +1,7 @@
 "use client";
 
 import { CapSlide } from "@/components/practice/free-cap";
-import { StepIntroSlide } from "@/components/practice/step-intro";
+import { StepIntroSlide, stepKicker } from "@/components/practice/step-intro";
 import { useStepRunner } from "@/components/practice/step-runner";
 import { formatClock, useFreeCap } from "@/lib/free-cap";
 
@@ -233,7 +233,8 @@ export function RoutineRunner({
       stepCount={stepCount}
       subtitle={warming ? "Warm-in" : undefined}
       progress={warming ? 0 : undefined}
-      kicker={warming ? "First up" : undefined}
+      // The run's first slide is "First up", a `?step=` link's included; after a warm-in it is "Up next".
+      kicker={warming ? "First up" : warmInFirst ? undefined : stepKicker(phase.step, firstStep)}
       clockLabel={clockLabel}
       title={warming ? `Warm-in: ${ex.title}` : ex.title}
       prev={prevEx ? { label: prevEx.title, score: prev ? prev.avgScore : null } : null}

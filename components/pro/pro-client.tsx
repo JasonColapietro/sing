@@ -34,6 +34,8 @@ import {
   isPlanOnSale,
   lifetimeMonthsEquivalent,
   MONEY_BACK_DAYS,
+  MONTHLY_PRICE_LABEL,
+  MONTHLY_SIGNUP_DEADLINE,
   MONEY_BACK_POLICY_URL,
   PORTAL_RETURN_PARAM,
   PRICING,
@@ -44,6 +46,10 @@ import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { SUPPORT_EMAIL } from "@/lib/organization";
 import {
   BOOKS,
+  countWord,
+  LIBRARY_LINE,
+  LIBRARY_PDF_COUNT,
+  WORKBOOK_COUNT,
   PRO_EXERCISES,
   PRO_PACK_COUNT,
   PRO_PACKS_HREF,
@@ -74,17 +80,22 @@ const OWNER_ANSWER_IDS = ["voice-uploaded", "devices", "sync"];
  * What Pro is, in one sentence, for a phone, where the hero's price buttons
  * come before the paragraph that says it. Every clause is a claim /pro
  * already makes: no daily limit on guided practice (PLAN_ROWS), the coach's
- * full daily plan (PRO_PERKS "coach"), and both books and the three
- * workbooks as PDFs to keep (PRO_FAQ "included").
+ * full daily plan (PRO_PERKS "coach"), and the library of books and
+ * workbooks as PDFs to keep (PRO_FAQ "included", lib/pro-inventory.ts).
  */
-export const PHONE_LEDE = `Pro removes the ${FREE_DAILY_MINUTES}-minute daily limit on guided practice, lays out the coach's full daily plan, and adds two books and three workbooks to keep.`;
+export const PHONE_LEDE = `Pro removes the ${FREE_DAILY_MINUTES}-minute daily limit on guided practice, lays out the coach's full daily plan, and adds ${LIBRARY_LINE}.`;
+
+/** "two books and three practice workbooks", read from the inventory. */
+const LIBRARY_TITLES = `${countWord(BOOKS.length)} books and ${countWord(WORKBOOK_COUNT)} practice workbooks`;
+/** "five", the PDFs every plan keeps. */
+const PDF_COUNT_WORD = countWord(LIBRARY_PDF_COUNT);
 
 const lifetimePrice = formatPrice(PRICING.lifetime.amount);
-const monthlyPrice = formatPrice(PRICING.monthly.amount);
-const monthlyLabel = `Subscribe for ${monthlyPrice}/month`;
+const monthlyLabel = `Subscribe for ${MONTHLY_PRICE_LABEL}`;
 // The holiday window's real deadline (MONTHLY_SIGNUP_END in lib/pro-shared.ts
-// is midnight Eastern as January 1 begins), then the renewal terms.
-const monthlyTerms = "Holiday offer: monthly signups end December 31, 2026 (Eastern time). Renews monthly until you cancel.";
+// is midnight Eastern as January 1 begins), then the renewal terms. Shown
+// only while the window is open (showMonthly), and /pro renders per request.
+const monthlyTerms = `Holiday offer: monthly signups end ${MONTHLY_SIGNUP_DEADLINE}. Renews monthly until you cancel.`;
 /**
  * The lifetime price weighed in months of the monthly plan, shown only while
  * monthly is on sale beside it. Computed, never typed, and absent when the
@@ -124,7 +135,9 @@ const PRO_CARD_POINTS = [
   // First because it is what a singer arriving from the free-practice wall
   // came for, and the wall's button promised it.
   "No daily limit on guided practice: warmups, ear training, breath and songs",
-  `Both books in full (${TOTAL_CHAPTERS} chapters, ${TOTAL_WORDS.toLocaleString("en-US")} words) plus three practice workbooks. Keep all five PDFs.`,
+  // Second: the plan the H1 sells, no longer the seventh bullet of eight.
+  "The full daily coach plan",
+  `${BOOKS.length === 2 ? "Both" : "All"} books in full (${TOTAL_CHAPTERS} chapters, ${TOTAL_WORDS.toLocaleString("en-US")} words) plus ${countWord(WORKBOOK_COUNT)} practice workbooks. Keep all ${PDF_COUNT_WORD} PDFs.`,
   `${PRO_EXERCISES} pro warmup exercises in ${PRO_PACK_COUNT} packs`,
   // Week 1 of each is free on /programs (the table below says so); the rest
   // is a Pro benefit the card never named. "In full", like the books above,
@@ -135,7 +148,6 @@ const PRO_CARD_POINTS = [
   // The per-note chart is one tally with no time axis
   // (components/progress/pro-charts.tsx); only the range is charted over time.
   "A per-note accuracy chart, and your range charted over months",
-  "The full daily coach plan",
   "Continuous cloud sync across devices",
 ];
 
@@ -556,8 +568,8 @@ function MemberBooks({ lifetime = false }: { lifetime?: boolean }) {
     <div className="mt-5">
       <p className="text-sm text-mut">
         {lifetime
-          ? "Your library is ready. All five PDFs are yours to keep."
-          : "Your library is ready. Keep all five PDFs, even after your membership ends."}
+          ? `Your library is ready. All ${PDF_COUNT_WORD} PDFs are yours to keep.`
+          : `Your library is ready. Keep all ${PDF_COUNT_WORD} PDFs, even after your membership ends.`}
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         {BOOKS.map(({ href, title }) => (
@@ -624,9 +636,9 @@ export function WelcomePanel({
             Pro is unlocked on this browser
           </h2>
           <p className="mx-auto mt-2 max-w-md text-mut">
-            Everything Pro includes is open here now: both books in full, the
-            pro warmup packs, and no daily limit on guided practice. Keep your
-            Pro key for the next browser.
+            Everything Pro includes is open here now: {LIBRARY_TITLES} in
+            full, the pro warmup packs, and no daily limit on guided practice.
+            Keep your Pro key for the next browser.
           </p>
           {showBooks && <MemberBooks lifetime={lifetime} />}
           {/* The key the singer just pasted, so it can follow the books. */}
@@ -1130,7 +1142,7 @@ export function ProClient({
       <section className="mx-auto w-full max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
           <div className="animate-fadeup">
-            <SectionLabel className="mb-4 border-violet/50 text-violet-ink">
+            <SectionLabel className="mb-4">
               Suede Pro · Early Access
             </SectionLabel>
             {pro.active ? (
@@ -1220,13 +1232,16 @@ export function ProClient({
                       (components/progress/coach.tsx), so neither is sold here as
                       Pro's. Only the range is charted over months; the per-note
                       chart is one tally with no time axis. */}
-                  <p className="order-2 mt-5 max-w-xl text-lg text-mut sm:order-1 sm:mt-4">
+                  {/* From sm up only: on a phone PHONE_LEDE above already says
+                      what Pro is, and this said it a second time under the
+                      buttons (fleet pass 6). */}
+                  <p className="order-2 mt-5 hidden max-w-xl text-lg text-mut sm:order-1 sm:mt-4 sm:block">
                     Free scores every session, charts your weekly trend and
                     plans the first two steps of each day. Pro charts your range
                     over months, adds a per-note accuracy chart, and lays out
                     every step of the daily plan. Every Pro plan includes{" "}
                     <a href="#library" onClick={jumpInPage} className="text-violet-ink underline underline-offset-4">
-                      two books and three practice workbooks
+                      {LIBRARY_TITLES}
                     </a>{" "}
                     you can download and keep.
                   </p>
@@ -1642,35 +1657,13 @@ export function ProClient({
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
           <SectionLabel hairline className="mb-4">Side by side</SectionLabel>
           <h2 className="max-w-2xl text-2xl sm:text-3xl">Exactly where free ends</h2>
-          {/* Below sm: stacked rows, never a sideways-scrolling three-column table. */}
-          <dl className="mt-8 space-y-3 sm:hidden">
-            {PLAN_ROWS.map((row) => (
-              <div
-                key={row.label}
-                className="overflow-hidden rounded-xl border border-line bg-panel"
-              >
-                <dt className="border-b border-line px-4 py-2.5 text-sm text-ink">
-                  {row.label}
-                </dt>
-                <dd className="flex items-baseline gap-3 px-4 py-2.5 text-sm">
-                  <span className="w-10 shrink-0 font-mono text-label uppercase tracking-[0.1em] text-dim">
-                    Free
-                  </span>
-                  <span className="text-mut">{row.free}</span>
-                </dd>
-                <dd className="flex items-baseline gap-3 bg-panel2/60 px-4 py-2.5 text-sm">
-                  <span className="w-10 shrink-0 font-mono text-label uppercase tracking-[0.1em] text-violet-ink">
-                    Pro
-                  </span>
-                  <span className="text-violet-ink">{row.pro}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-8 hidden w-full min-w-0 [contain:layout] sm:block">
-            <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-line bg-panel [contain:layout]">
-              <table className="w-full border-collapse text-left text-sm">
+          {/* One table. Below sm the shared `table-stack` rule (app/globals.css)
+              stacks each row into a card, the cell's column named above it,
+              so it never scrolls sideways; this used to be a second copy of
+              every row in a <dl>. */}
+          <div className="mt-8 w-full min-w-0 [contain:layout]">
+            <div className="w-full min-w-0 [contain:layout] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-line sm:bg-panel">
+              <table className="table-stack w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-line">
                     <th scope="col" className="px-4 py-3.5 font-normal">
@@ -1704,12 +1697,12 @@ export function ProClient({
                     >
                       <th
                         scope="row"
-                        className="px-4 py-3 font-normal text-ink"
+                        className="px-4 py-2.5 font-normal text-ink sm:py-3"
                       >
                         {row.label}
                       </th>
-                      <td className="px-4 py-3 text-mut">{row.free}</td>
-                      <td className="bg-panel2/60 px-4 py-3 text-violet-ink">
+                      <td data-label="Free" className="px-4 py-2.5 text-mut sm:py-3">{row.free}</td>
+                      <td data-label="Pro" className="bg-panel2/60 px-4 py-2.5 text-violet-ink sm:py-3">
                         {row.pro}
                       </td>
                     </tr>

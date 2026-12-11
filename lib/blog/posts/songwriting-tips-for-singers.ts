@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Songwriting tips for singers: the method in one paragraph
-
-Write the song around your voice, not the other way round. Measure your range, find the handful of notes where you sound your best, and put the chorus peak on those notes. Keep the verse lower and busier so the chorus lands higher and longer. Put stressed syllables on strong beats and open vowels on high notes. Build the melody by singing over a four-chord loop and recording every idea, then shape the words to fit the best melody you found.
-
-Most songwriting advice is written for people who play an instrument first and sing second. This guide is for singers. It walks through the method, then a worked example with real notes and chords, then lyric prompts and a checklist you can run on any song you write.
+const body = `Most songwriting advice is written for people who play an instrument first and sing second. This guide is for singers. It walks through the method, then a worked example with real notes and chords, then lyric prompts and a checklist you can run on any song you write.
 
 ## Step 1: find your range and your sweet spot
 
@@ -144,7 +140,7 @@ export const songwritingTipsForSingers: BlogPost = {
   ],
   published: "2026-11-28",
   updated: "2026-11-28",
-  readMinutes: 8,
+  readMinutes: 7,
   category: "Practice",
   answer:
     "Write the song around your voice: measure your range, find the few notes where you sound best, and put the chorus peak there. Keep the verse lower and wordier so the chorus can rise, put stressed syllables on strong beats and open vowels on high notes, and find the melody by singing over a four-chord loop.",

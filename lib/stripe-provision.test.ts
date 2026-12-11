@@ -165,6 +165,8 @@ describe("the product description shown at checkout", () => {
     // Free shows part of the coach plan each day, so Pro sells every step of
     // it, as a benefit rather than as what free withholds.
     expect(PRODUCT_DESCRIPTION).toContain("every step of the adaptive daily plan");
+    // The five-PDF library every plan includes, not the old "two books with PDFs".
+    expect(PRODUCT_DESCRIPTION).toContain("two books and three practice workbooks, five PDFs to keep");
     expect(PRODUCT_DESCRIPTION).not.toMatch(/first two steps/i);
     expect(PRODUCT_DESCRIPTION).not.toMatch(/adaptive daily plans/i);
     // Every song is free, so a buyer is not sold one.

@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to scream sing: the short answer
-
-Safe scream singing comes from distortion added on top of an efficient voice, not from yelling. Learn a clean, well-supported singing tone first, then learn to add controlled noise from structures above the vocal folds while keeping the throat open and the airflow low. Start with the fry scream, the easiest and gentlest technique, practice it quietly for a few minutes at a time, let the microphone supply the volume, and stop the moment anything scratches, tickles or hurts. A good scream should leave your speaking voice feeling normal afterward.
-
-## Why yelling destroys voices and screaming does not have to
+const body = `## Why yelling destroys voices and screaming does not have to
 
 When you yell, you slam the vocal folds together with high air pressure and a squeezed throat. The folds take the impact, swell, and the voice goes hoarse. Do that night after night and you risk lasting damage.
 

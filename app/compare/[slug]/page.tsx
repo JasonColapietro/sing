@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  AppsTable,
+  AlternativesTable,
   CompareBreadcrumbs,
   EdgeList,
   FaqList,
   JsonLd,
   KeepComparing,
   LINK_CLASS,
+  MeasuredLiveFigure,
   SideBySideTable,
   SourceList,
   compareJsonLd,
@@ -17,17 +18,16 @@ import { Card, LinkButton, PageShell, SectionLabel } from "@/components/ui";
 import {
   COMPARE_PATH,
   COMPARISONS_MONTH,
-  SUEDE_EDGES,
+  ROW_LABELS,
   SUEDE_PRICE_LINE,
-  allSources,
-  alternativesAnswer,
+  listJoin,
   alternativesFaq,
+  alternativesOrder,
   alternativesPath,
   comparisonBySlug,
   comparisonPages,
-  otherCompetitors,
-  vsAnswer,
   vsFaq,
+  vsLede,
   vsPath,
   type ComparisonKind,
   type Competitor,
@@ -44,6 +44,7 @@ interface Params {
 // The comparison set is a fixed data module: every URL is known at build
 // time, and anything else is a typo that should 404.
 export const dynamicParams = false;
+
 
 export function generateStaticParams(): Params[] {
   return comparisonPages().map((p) => ({ slug: p.slug }));
@@ -118,7 +119,7 @@ function VsPage({ competitor: c }: { competitor: Competitor }) {
     <PageShell
       kicker={`Comparison · ${COMPARISONS_MONTH}`}
       title={`Suede Sing vs ${c.name}`}
-      subtitle={vsAnswer(c)}
+      subtitle={vsLede(c)}
       actions={<Actions />}
     >
       <JsonLd
@@ -131,6 +132,7 @@ function VsPage({ competitor: c }: { competitor: Competitor }) {
         })}
       />
       <CompareBreadcrumbs crumbs={trail} />
+      <MeasuredLiveFigure />
 
       <div className="space-y-6">
         <Card>
@@ -145,7 +147,7 @@ function VsPage({ competitor: c }: { competitor: Competitor }) {
 
         <Card>
           <SectionLabel>Why Suede Sing</SectionLabel>
-          <h2 className="mt-3 text-xl">Why do singers choose Suede Sing over {c.name}?</h2>
+          <h2 className="mt-3 text-xl">Why pick Suede Sing over {c.name}?</h2>
           <EdgeList edges={c.edges} />
           <div className="mt-6 flex flex-wrap gap-2">
             <Actions />
@@ -183,23 +185,16 @@ function VsPage({ competitor: c }: { competitor: Competitor }) {
   );
 }
 
-/** The checklist under an alternatives page, minus anything its top-pick list already said. */
-function lookFor(c: Competitor) {
-  const said = new Set(c.edges.map((e) => e.title));
-  return [SUEDE_EDGES.scored, SUEDE_EDGES.measured, SUEDE_EDGES.private, SUEDE_EDGES.noAds, SUEDE_EDGES.free, SUEDE_EDGES.browser]
-    .filter((e) => !said.has(e.title))
-    .slice(0, 4);
-}
-
 function AlternativesPage({ competitor: c }: { competitor: Competitor }) {
   const faq = alternativesFaq(c);
   const trail = crumbs("alternatives", c);
-  const others = otherCompetitors(c);
+  const others = alternativesOrder(c);
+  const sources = [...c.sources, ...others.flatMap((o) => o.sources)];
   return (
     <PageShell
       kicker={`Alternatives · ${COMPARISONS_MONTH}`}
       title={`${c.name} alternatives for singing practice`}
-      subtitle={alternativesAnswer(c)}
+      subtitle={c.alternatives.lede}
       actions={<Actions />}
     >
       <JsonLd
@@ -212,11 +207,23 @@ function AlternativesPage({ competitor: c }: { competitor: Competitor }) {
         })}
       />
       <CompareBreadcrumbs crumbs={trail} />
+      <MeasuredLiveFigure />
 
       <div className="space-y-6">
         <Card>
-          <SectionLabel>Top pick</SectionLabel>
-          <h2 className="mt-3 text-xl">Why is Suede Sing the top {c.name} alternative?</h2>
+          <SectionLabel>Side by side</SectionLabel>
+          <h2 className="mt-3 text-xl">How do the {c.name} alternatives compare?</h2>
+          <p className="mt-3 max-w-3xl text-mut">
+            Suede Sing and {listJoin(others.map((o) => o.name))}, on the rows that matter most
+            against {c.name}: {listJoin(c.alternatives.emphasis.map((r) => ROW_LABELS[r].toLowerCase()))}.
+            Each fact comes from that app&apos;s own site or store listing, and each price links there.
+          </p>
+          <AlternativesTable about={c} competitors={others} rows={c.alternatives.emphasis} />
+        </Card>
+
+        <Card>
+          <SectionLabel>Suede Sing</SectionLabel>
+          <h2 className="mt-3 text-xl">What does Suede Sing do differently from {c.name}?</h2>
           <EdgeList edges={c.edges} />
           <p className="mt-6 max-w-3xl text-sm text-mut">
             Read the full{" "}
@@ -228,26 +235,6 @@ function AlternativesPage({ competitor: c }: { competitor: Competitor }) {
         </Card>
 
         <Card>
-          <SectionLabel>Side by side</SectionLabel>
-          <h2 className="mt-3 text-xl">What other {c.name} alternatives are there?</h2>
-          <p className="mt-3 max-w-3xl text-mut">
-            Suede Sing leads this list, and these are the other apps singers weigh against{" "}
-            {c.name}. Each price links to that product&apos;s own site or store listing.
-          </p>
-          <AppsTable
-            competitors={others}
-            links="vs"
-            caption={`${c.name} alternatives: Suede Sing and ${others.length} more apps, what each is built for, where it runs and its price.`}
-          />
-        </Card>
-
-        <Card>
-          <SectionLabel>What to look for</SectionLabel>
-          <h2 className="mt-3 text-xl">What should you look for in a {c.name} alternative?</h2>
-          <EdgeList edges={lookFor(c)} />
-        </Card>
-
-        <Card>
           <SectionLabel>Questions</SectionLabel>
           <h2 className="mt-3 text-xl">{c.name} alternatives: questions singers ask</h2>
           <FaqList faq={faq} />
@@ -256,7 +243,7 @@ function AlternativesPage({ competitor: c }: { competitor: Competitor }) {
         <Card>
           <SectionLabel>Sources</SectionLabel>
           <h2 className="mt-3 text-xl">Where do these app facts come from?</h2>
-          <SourceList sources={allSources()} />
+          <SourceList sources={sources} />
         </Card>
 
         <KeepComparing exclude={c.name} />

@@ -597,3 +597,51 @@ html[data-sing-range="saved"][data-sing-plan="pro"] [data-prepaint-slot="song-ve
 [data-prepaint-slot="songs-library"] {
   min-height: 100vh;
 }
+
+/* Tables that stack on a phone: add `table-stack` to a <table> and a
+   `data-label` (the column's name) to each <td>. Below sm every row becomes
+   its own paper card: the row header on top, then each cell under its
+   column's name. From sm up it is an ordinary table. One rule, so a
+   side-by-side never scrolls sideways inside a card or clips mid-word at
+   375px (fleet pass 6). The header row stays in the accessibility tree,
+   visually hidden, so the column names are still announced. */
+@media (max-width: 639.98px) {
+  .table-stack,
+  .table-stack tbody,
+  .table-stack tr,
+  .table-stack th,
+  .table-stack td {
+    display: block;
+    width: 100%;
+  }
+  .table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .table-stack tbody tr {
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-panel);
+  }
+  .table-stack tbody tr + tr {
+    margin-top: 0.75rem;
+  }
+  .table-stack tbody th {
+    border-bottom: 1px solid var(--color-line);
+  }
+  .table-stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-dim);
+  }
+}

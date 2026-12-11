@@ -223,7 +223,7 @@ function singerFaq(s: SingerRecord): SingerFaq {
   const high = midiToLabel(s.highMidi);
   if (isPending(s)) {
     return {
-      lede: `Suede Sing lists ${s.name} from ${low} to ${high} (${semis} semitones). Individual endpoint review is pending.`,
+      lede: `Suede Sing lists ${s.name} from ${low} to ${high} (${semis} semitones) as a reported span. Individual endpoint review is pending, so neither note is a verified limit.`,
       items: [
         { q: `How high can ${s.name} sing?`, a: `Up to ${high} in this catalog; that upper endpoint is not a verified individual maximum.` },
         { q: `What is ${s.name}’s highest note?`, a: `${high} is the reported ceiling. No reviewed source here establishes it as ${s.name}’s highest note.` },

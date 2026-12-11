@@ -21,6 +21,7 @@ import { SafetyLine } from "@/components/learn/safety-note";
 import { BookProgramNote } from "@/components/book/program-link";
 import { Card, PageShell, SectionLabel, Stat } from "@/components/ui";
 import { routeKeywords } from "@/lib/keywords";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 
 const DESCRIPTION = `${BOOK_TITLE}: a ${BOOK_CONTENTS.length}-chapter singing book on how the voice works, reading your measurements, a twelve-week program and song choice. Included with Pro.`;
 
@@ -170,7 +171,7 @@ export default function BookPage() {
         <Card>
           <SectionLabel>The other book</SectionLabel>
           <p className="mt-3 max-w-2xl text-sm text-mut">
-            Pro includes two books. <em>The Voice Atlas</em> is the reference:
+            Every Pro plan includes {LIBRARY_LINE}. <em>The Voice Atlas</em> is the reference:
             the range, tone and technique of every voice in the singer library,
             with the songs where the extreme notes happened.{" "}
             <Link href="/atlas" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">

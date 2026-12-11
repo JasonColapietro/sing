@@ -1,13 +1,9 @@
 import type { BlogPost } from "../types";
 
 const body = [
-  `## Singing with a cold: the short answer`,
-  ``,
-  `Singing with a cold is often fine in a lighter, shorter form when the illness sits in your nose and head and your speaking voice still sounds like you. It is a bad idea when the cold has reached your larynx (the voice box) or your chest: when you are hoarse, losing your voice, coughing hard, running a fever, or when singing hurts. Two questions decide it: where is the illness, and what is your voice doing today?`,
-  ``,
   `This guide gives you a way to answer those questions honestly, a gentler way to sing on the days you decide to, and the signs that mean a doctor rather than a warmup. It is general information for singers, not medical advice. If you are unsure about your own symptoms, ask a doctor, ideally one who can look at your vocal folds.`,
   ``,
-  `### Why location matters`,
+  `## Why where the cold sits matters`,
   ``,
   `Your voice is made by two small [vocal folds](/glossary#vocal-folds) inside the [larynx](/glossary#larynx), meeting hundreds of times a second while you sing. A stuffy nose changes how your voice resonates, because the nasal passages are part of the space your sound travels through, but it does not touch the folds themselves. That is why a head cold makes you sound blocked and muffled without necessarily making you hoarse.`,
   ``,

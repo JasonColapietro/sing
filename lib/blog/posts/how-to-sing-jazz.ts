@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing jazz: the short answer
-
-To sing jazz, you sing the way you talk to one person in a quiet room, then put that speech on a swinging beat. Learn a handful of standards from lead sheets in your own key, phrase the words the way you would say them, let some phrases land a little after the beat, and keep the tone close to your speaking voice. Save scat for later, and start it as call-and-response on three or four notes of the blues scale.
-
-The sections below follow the order most singers learn these skills, with a drill for each, a two-week plan and a way to check your progress.
+const body = `The sections below follow the order most singers learn these skills, with a drill for each, a two-week plan and a way to check your progress.
 
 ## What makes a voice sound like jazz
 
@@ -194,7 +190,7 @@ export const howToSingJazz: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Technique",
   answer:
     "To sing jazz, sing close to your speaking voice and phrase the lyric the way you would say it, over a swinging beat felt on 2 and 4. Learn a few standards from lead sheets in a key that suits your range, let some phrases land slightly behind the beat, and start scat with simple call-and-response on a few notes of the blues scale.",

@@ -307,8 +307,8 @@ try {
     assert.equal(await page.locator("#warmup-gate").count(), 0, "the gate card came back");
   });
 
-  // 2. A routine ended from its step slide reaches its summary; Play again reopens.
-  await runCase(held, "warmups routine: summary closes the mic, Play again reopens it", async (page, notes) => {
+  // 2. A routine ended from its step slide reaches its summary; Sing again reopens.
+  await runCase(held, "warmups routine: summary closes the mic, Sing again reopens it", async (page, notes) => {
     await openWarmups(page, "?routine=quick");
     await enableFromGate(page, "Enable mic and start");
     const slide = page.getByRole("dialog", { name: "Quick warmup", exact: true });
@@ -328,12 +328,12 @@ try {
     await expectLive(page, 0, "routine summary", notes);
     assert.equal(await page.getByText(/Enable mic/).count(), 0, "a mic ask on the routine summary");
 
-    await results.getByRole("button", { name: "Play again", exact: true }).click();
+    await results.getByRole("button", { name: "Sing again", exact: true }).click();
     await slide.getByText("Step 1 of 4").waitFor();
-    await expectLive(page, 1, "Play again, on the first step's slide", notes);
+    await expectLive(page, 1, "Sing again, on the first step's slide", notes);
     await slide.getByRole("button", { name: "Start", exact: true }).click();
     await step.waitFor();
-    notes.push(`Lip-trill arpeggio after Play again reads ${await readoutReacts(page)} cents`);
+    notes.push(`Lip-trill arpeggio after Sing again reads ${await readoutReacts(page)} cents`);
     // Quit with nothing sung this run: back to the list, mic closed.
     await step.getByRole("button", { name: "Finish step", exact: true }).first().click();
     await slide.getByText("Step 2 of 4").waitFor();
@@ -539,6 +539,35 @@ try {
     await page.locator("#song-transport").waitFor();
     const again = await expectLive(page, 1, "Sing again inside the grace", notes, 0);
     assert.equal(again.opened, ended.opened, `Sing again reopened a stream it could keep: ${fmt(ended)} then ${fmt(again)}`);
+  }, { releaseMs: null });
+
+  // 8. The Recorder: idle between takes, the mic closes and the gate comes
+  //    back; its Enable microphone reopens the deck.
+  await runCase(held, "recorder: idle between takes closes the mic, Enable microphone reopens it, Stop mic closes it", async (page, notes) => {
+    await page.goto(`${BASE}/recorder`);
+    await page.waitForLoadState("networkidle");
+    await dismissOverlays(page);
+    const enable = page.getByRole("button", { name: "Enable microphone", exact: true });
+    await enable.click();
+    await page.getByRole("button", { name: "Start recording", exact: true }).waitFor();
+    await expectLive(page, 0, "recorder deck left idle", notes);
+    await enable.waitFor();
+    await enable.click();
+    await page.getByRole("button", { name: "Start recording", exact: true }).waitFor();
+    await expectLive(page, 1, "Enable microphone after the idle release", notes, 0);
+  });
+
+  // With the real delay, so the deck is still up to press: Stop mic closes it at once.
+  await runCase(held, "recorder: Stop mic closes the mic between takes", async (page, notes) => {
+    await page.goto(`${BASE}/recorder`);
+    await page.waitForLoadState("networkidle");
+    await dismissOverlays(page);
+    await page.getByRole("button", { name: "Enable microphone", exact: true }).click();
+    await page.getByRole("button", { name: "Start recording", exact: true }).waitFor();
+    await expectLive(page, 1, "recorder deck open", notes, 0);
+    await page.getByRole("button", { name: "Stop mic", exact: true }).click();
+    await expectLive(page, 0, "recorder Stop mic", notes);
+    await page.getByRole("button", { name: "Enable microphone", exact: true }).waitFor();
   }, { releaseMs: null });
 } finally {
   await held.close();

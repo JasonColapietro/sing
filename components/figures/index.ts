@@ -5,3 +5,4 @@ export { PianoRollFigure } from "./piano-roll-figure";
 export { WaveformFigure } from "./waveform-figure";
 export { SpectrogramFigure } from "./spectrogram-figure";
 export { MelodyContour, contourPoints } from "./melody-contour";
+export { IntervalFigure } from "./interval-figure";

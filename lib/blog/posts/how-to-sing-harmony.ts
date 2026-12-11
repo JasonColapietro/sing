@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing harmony: the short version
-
-To sing harmony, you sing a different note from the melody that fits the same chord, most often a third above or a third below, and you keep singing it while someone else holds the tune. That takes three skills: finding the harmony note, hearing it against the melody, and holding it when the melody pulls at your ear. All three are trainable, and you can practice them alone.
-
-This article builds them in order: hear thirds and sixths, sing them against a drone, then against a recording of the melody, then with real people. Every step works in the browser with the drone and keyboard in [practice tools](/tools), the games in [ear training](/ear-training), the cents readout in the [pitch studio](/studio) and the [recorder](/recorder).
+const body = `This article builds them in order: hear thirds and sixths, sing them against a drone, then against a recording of the melody, then with real people. Every step works in the browser with the drone and keyboard in [practice tools](/tools), the games in [ear training](/ear-training), the cents readout in the [pitch studio](/studio) and the [recorder](/recorder).
 
 If a melody on its own still wanders, start with [how to sing on pitch](/guides/how-to-sing-on-pitch). A shaky unison becomes a shaky harmony.
 
@@ -209,7 +205,7 @@ export const howToSingHarmony: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Pitch",
   answer:
     "To sing harmony, sing a note that fits the same chord as the melody, most often a third above or below it, and move with the melody while staying in the key. Learn the interval against a drone or keyboard, learn your part as its own tune, then practice it against a recording of the melody until you can hold it without drifting back to the tune.",

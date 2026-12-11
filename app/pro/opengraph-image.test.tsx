@@ -42,7 +42,8 @@ describe("/pro share card", () => {
     const html = await drawn();
     expect(html).toContain("Suede Pro");
     expect(html).toContain(proHeadline());
-    expect(html).toContain("Full coach plan, per-note accuracy, take analysis, two books");
+    expect(html).toContain("Full coach plan, per-note accuracy, take analysis, five PDFs to keep");
+    expect(html).not.toMatch(/two books|both books/);
   });
 
   it("sets the title in the serif and draws the coach-report miniature, labelled as an example", async () => {

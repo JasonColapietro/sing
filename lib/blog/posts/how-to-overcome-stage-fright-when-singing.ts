@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to overcome stage fright when singing: the short version
-
-To overcome stage fright when singing, you make performing familiar before the day it counts. Rehearse under small, rising amounts of pressure (a recording, one friend, a few friends, an open mic), choose songs that sit well inside your range, and use a fixed warmup routine so your body knows what comes next. On the day, slow your exhale, call the racing heart "ready" rather than "scared", and keep singing through small shakes instead of stopping.
-
-Nerves rarely disappear completely, and they do not need to. Many experienced performers still feel a jolt before they walk on. Practice changes how much of that jolt reaches your voice. If you are singing today, skip ahead to the performance-day timeline and the section on what to do when your voice shakes mid-song. If you have a couple of weeks, the two-week plan below builds the habit properly.
+const body = `Nerves rarely disappear completely, and they do not need to. Many experienced performers still feel a jolt before they walk on. Practice changes how much of that jolt reaches your voice. If you are singing today, skip ahead to the performance-day timeline and the section on what to do when your voice shakes mid-song. If you have a couple of weeks, the two-week plan below builds the habit properly.
 
 ## What stage fright does to your voice
 

@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## Singing exercises for beginners: the short version
-
-The most useful singing exercises for beginners are simple ones: a slow hiss for breath, lip trills and straw singing to warm the voice gently, humming for easy resonance, sirens to explore your range, pitch matching to connect ear and voice, short scales on vowels, clean onsets, steady holds and a soft cooldown. Do them in that order, in your comfortable middle range, at a medium-soft volume. Fifteen minutes most days is enough to start.
-
-This guide explains each of the ten exercises: how to do it, what it trains and what to listen for. Then it puts them into a 15-minute session, lists the mistakes beginners make most often, and gives you a few signs that tell you the work is paying off. You can run most of the drills in your browser with the [pitch studio](/studio) and the [guided warmups](/warmups?routine=quick), or practice on your phone with the [Suede Voice app](/voice).
+const body = `This guide explains each of the ten exercises: how to do it, what it trains and what to listen for. Then it puts them into a 15-minute session, lists the mistakes beginners make most often, and gives you a few signs that tell you the work is paying off. You can run most of the drills in your browser with the [pitch studio](/studio) and the [guided warmups](/warmups?routine=quick), or practice on your phone with the [Suede Voice app](/voice).
 
 ## Before you start: four ground rules
 

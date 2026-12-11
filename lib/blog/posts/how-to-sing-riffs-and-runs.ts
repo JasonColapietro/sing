@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing riffs and runs: the short answer
-
-To sing riffs and runs, you learn them slowly and note by note, then speed them up in small steps. Pick a run, work out its pitches, break it into cells of three or four notes, and sing each cell on an open vowel at half speed until every note lands in the center of its pitch. Then raise the tempo about ten percent at a time with a metronome, and drop back the moment a note smears.
-
-Below you will find what a run is made of, the two skills to check before you start, the three scales most pop, R&B and gospel runs come from, five drills with reps and timings, a two-week plan, the faults that make runs sound sloppy, and how to check progress on a pitch trace instead of guessing.
+const body = `Below you will find what a run is made of, the two skills to check before you start, the three scales most pop, R&B and gospel runs come from, five drills with reps and timings, a two-week plan, the faults that make runs sound sloppy, and how to check progress on a pitch trace instead of guessing.
 
 ## What riffs and runs are
 
@@ -197,7 +193,7 @@ export const howToSingRiffsAndRuns: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Technique",
   answer:
     "To sing riffs and runs, slow a run down, write out its notes, and split it into three- or four-note cells drawn from the pentatonic or blues scale. Sing each cell on an open vowel at half speed until every note is centered, then raise the tempo about ten percent at a time with a metronome. Speed comes last: if a note smears, drop back a step.",

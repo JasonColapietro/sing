@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing karaoke: the short answer
-
-To sing karaoke well, pick a song whose chorus sits in the comfortable middle of your voice, set the key to suit you, and practice it before the night instead of meeting it on the screen. Hold the microphone close and pointed at your mouth, warm up quietly before your turn, and pace yourself so your voice lasts. Nerves are normal; a song you know cold is the best cure for them.
-
-Most bad karaoke moments come from one of four things: a song that is too high or too low, a song you only half know, a microphone held in the wrong place, or a voice already worn out from shouting over the music. Each has a simple fix, and this guide takes them in order.
+const body = `Most bad karaoke moments come from one of four things: a song that is too high or too low, a song you only half know, a microphone held in the wrong place, or a voice already worn out from shouting over the music. Each has a simple fix, and this guide takes them in order.
 
 ## Pick a song that fits your voice
 
@@ -144,7 +140,7 @@ export const howToSingKaraoke: BlogPost = {
   ],
   published: "2026-11-26",
   updated: "2026-11-26",
-  readMinutes: 8,
+  readMinutes: 7,
   category: "Practice",
   answer:
     "To sing karaoke well, choose a song whose chorus sits in the comfortable middle of your range, set the key to suit you, and practice it before the night. Hold the microphone an inch or two from your lips, warm up quietly before your turn, start with a song you know well, and pace the night with water and rests so your voice lasts.",

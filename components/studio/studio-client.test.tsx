@@ -76,7 +76,7 @@ describe("closing a studio session", () => {
     const heardMs = { current: 4_000 };
     const result = finishStudioSession({ clock, stats: { current: emptyTargetStats() }, heardMs }, log);
     expect(log).toHaveBeenCalledWith({ type: "pitch", durationSec: 50, detail: "Studio session" });
-    expect(result).toEqual({ log: LOGGED, locks: 0, newBest: false });
+    expect(result).toEqual({ durationSec: 50, log: LOGGED, locks: 0, newBest: false });
     expect(heardMs.current).toBe(0);
     expect(clock.elapsedMs()).toBe(0);
   });
@@ -143,6 +143,14 @@ describe("the studio before the mic opens", () => {
 });
 
 describe("the studio's Stop card", () => {
+  it("prints the length that was logged, not the display tick a second behind it (R6)", () => {
+    const logged = { durationSec: 61, log: LOGGED, locks: 0, newBest: false };
+    const html = renderToStaticMarkup(
+      <StudioLastSession result={logged} elapsedSec={60} retestDue={false} programNote={null} programDayHref={null} />,
+    ).replace(/<!-- -->/g, "");
+    expect(html).toContain("1:01 in the studio.");
+  });
+
   const short = { log: null, locks: 0, newBest: false };
   const links = (html: string) => [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { CapSlide, CappedAgainNote } from "@/components/practice/free-cap";
-import { RoutineStepContext, StepIntroSlide } from "@/components/practice/step-intro";
+import { RoutineStepContext, StepIntroSlide, minutesLeftLabel } from "@/components/practice/step-intro";
 import { useStepRunner, type StepPhase } from "@/components/practice/step-runner";
 import { formatClock, useFreeCap, type FreeCap } from "@/lib/free-cap";
 import { usePitch, type UsePitchResult } from "@/lib/audio/use-pitch";
@@ -58,6 +58,42 @@ export function earIntroFreeLeft(
   // The card's own estimate (earRoutineSeconds), of the games still ahead.
   const setLeftSec = earRoutineSeconds({ ...routine, steps: routine.steps.slice(fromStep) });
   return cap.leftSec < setLeftSec ? `${formatClock(cap.leftSec)} free left today` : null;
+}
+
+/**
+ * The clock on a step's intro slide: the free minutes left when they run out
+ * first (earIntroFreeLeft), otherwise "~N min left" of the games still ahead,
+ * which Pro sees too, as on a warmups slide.
+ */
+export function earIntroClock(
+  routine: EarRoutine,
+  fromStep: number,
+  cap: Pick<FreeCap, "isPro" | "leftSec">,
+): string {
+  return (
+    earIntroFreeLeft(routine, fromStep, cap) ??
+    minutesLeftLabel(earRoutineSeconds({ ...routine, steps: routine.steps.slice(fromStep) }))
+  );
+}
+
+/** The link a routine's results share: the routine itself, which the room opens (ear-training-client). */
+export function earShareUrl(routineId?: string): string {
+  return routineId
+    ? `${SITE_URL}/ear-training?routine=${encodeURIComponent(routineId)}`
+    : `${SITE_URL}/ear-training`;
+}
+
+/**
+ * The previous-step chip on an ear slide: the results row's own words, so a
+ * game the mic heard nothing of reads "no sound", never "skipped".
+ */
+export function earPrevChip(
+  label: string,
+  prev: EarStepResult | null | undefined,
+): { label: string; score: number | null; scoreLabel?: string } {
+  if (prev?.silent) return { label, score: null, scoreLabel: "no sound" };
+  if (!prev) return { label, score: null };
+  return { label, score: prev.score, scoreLabel: `${prev.score}/100` };
 }
 
 function difficultyLabel(d: Difficulty): string {
@@ -135,9 +171,12 @@ function EarResults({
   onContinue,
   onAgain,
   notice,
+  shareUrl,
   children,
 }: {
   title: string;
+  /** What the share button links to; the room when omitted. */
+  shareUrl?: string;
   subtitle?: string;
   /** `note` replaces the row's "skipped" when the step was not skipped but never reached. */
   /** `name` is the game alone, for the sentence that says which went unheard. */
@@ -191,7 +230,7 @@ function EarResults({
       achievements={achievements}
       onContinue={onContinue}
       onAgain={onAgain}
-      share={{ title, subtitle, url: `${SITE_URL}/ear-training` }}
+      share={{ title, subtitle, url: shareUrl ?? earShareUrl() }}
       notice={
         silentGames.length > 0 || notice ? (
           <>
@@ -241,6 +280,7 @@ export function EarRunResults({
       }))}
       onContinue={onContinue}
       onAgain={capped ? undefined : onAgain}
+      shareUrl={earShareUrl(routine.id)}
       // Above the rows, so the reason comes before "not reached" on a phone.
       notice={capped ? <CappedAgainNote notReached={notReached} /> : undefined}
     />
@@ -299,7 +339,6 @@ export function EarRunner({
     if (runner.atCapSlide) return <CapSlide cap={cap} onExit={() => quit(phase.step)} />;
     const prevStep = phase.step > 0 ? routine.steps[phase.step - 1] : null;
     const prev = results[phase.step - 1];
-    const prevScore = prev && !prev.silent ? prev.score : null;
     return (
       <StepIntroSlide
         key={runner.stepKey}
@@ -307,15 +346,7 @@ export function EarRunner({
         stepIndex={phase.step}
         stepCount={stepCount}
         title={GAME_NAMES[step.game]}
-        prev={
-          prevStep
-            ? {
-                label: earStepLabel(prevStep),
-                score: prevScore,
-                scoreLabel: prevScore === null ? undefined : `${prevScore}/100`,
-              }
-            : null
-        }
+        prev={prevStep ? earPrevChip(earStepLabel(prevStep), prev) : null}
         meta={
           <>
             {GAME_TRAINS[step.game]}
@@ -324,7 +355,7 @@ export function EarRunner({
             <span className="mx-2 text-[var(--s-line2)]">·</span>10 rounds
           </>
         }
-        clockLabel={earIntroFreeLeft(routine, phase.step, cap) ?? undefined}
+        clockLabel={earIntroClock(routine, phase.step, cap)}
         holdSec={EAR_STEP_INTRO_SEC}
         onStart={() => runner.play(phase.step)}
         onSkip={() => runner.closeStep(phase.step, null)}

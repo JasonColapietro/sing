@@ -109,10 +109,10 @@ const headingClass = "font-mono text-label uppercase tracking-[0.14em] text-dim"
 /* The extra 2px below sm keeps two-line labels from reading as one block. */
 const listClass = "mt-3 space-y-2.5 text-sm sm:space-y-2";
 
-/* The two hub columns fold into <details> on a phone: the links stay in the
-   HTML for crawlers, and the inline script after the nav opens them from sm
-   up before first paint. From sm up the summary is the column's heading, the
-   same mono label as its siblings, with no caret and no toggle. */
+/* Every column folds into <details> on a phone: the links stay in the HTML
+   for crawlers, and the inline script after the nav opens them from sm up
+   before first paint. From sm up the summary is the column's heading, the
+   mono label, with no caret and no toggle. */
 const hubDetailsClass = "group";
 const hubSummaryClass = `${headingClass} flex min-h-11 cursor-pointer list-none items-center gap-2 sm:pointer-events-none sm:min-h-0 sm:cursor-default [&::-webkit-details-marker]:hidden`;
 /* The h2 inside the summary takes the label face itself: the global h2 rule
@@ -129,6 +129,12 @@ function HubCaret() {
   );
 }
 
+/**
+ * A link column. On a phone every column folds into <details>, as the two hub
+ * columns always did: the links stay in the HTML for crawlers, the inline
+ * script after the nav opens them from sm up before first paint, and a phone
+ * footer is five short headings instead of about 1,700px of links.
+ */
 function Column({
   heading,
   links,
@@ -137,10 +143,11 @@ function Column({
   links: FooterLink[];
 }) {
   return (
-    <div>
-      <h2 className={headingClass}>
-        {heading}
-      </h2>
+    <details data-footer-hub className={hubDetailsClass}>
+      <summary className={hubSummaryClass}>
+        <h2 className={hubHeadingClass}>{heading}</h2>
+        <HubCaret />
+      </summary>
       <ul className={listClass}>
         {links.map((l) => (
           <li key={l.href}>
@@ -163,17 +170,17 @@ function Column({
           </li>
         ))}
       </ul>
-    </div>
+    </details>
   );
 }
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line">
-      <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
+    <footer className="mt-16 border-t border-line sm:mt-20">
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <nav
           aria-label="Explore Suede Sing"
-          className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6"
+          className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-6"
         >
           <Column heading="Reference" links={REFERENCE} />
           <Column heading="Practice" links={PRACTICE} />
@@ -231,7 +238,7 @@ export default function SiteFooter() {
         </nav>
         <script dangerouslySetInnerHTML={{ __html: HUB_OPEN_SCRIPT }} />
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 font-mono text-meta text-dim">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 font-mono text-meta text-dim sm:mt-12">
           {/* Spaced, not dotted: a wrapped row put a separator at a line's edge. */}
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>SUEDE SING</span>

@@ -83,6 +83,8 @@ function saveStudioBest(locks: number): boolean {
 export interface StudioResult {
   /** Null when the session ran under MIN_LOG_SEC, or heard nothing — nothing was written. */
   log: LogResult | null;
+  /** The seconds logged, when `log` is set: the card prints these, not the 1 Hz display tick. */
+  durationSec?: number;
   locks: number;
   newBest: boolean;
   /**
@@ -152,6 +154,7 @@ export function finishStudioSession(
   stats.current = emptyTargetStats();
   heardMs.current = 0;
   return {
+    durationSec,
     log: log({
       type: "pitch",
       durationSec,
@@ -237,7 +240,7 @@ export function StudioLastSession({
       <SectionLabel>Last session</SectionLabel>
       <p className="mt-2 text-sm text-mut">
         {result.log
-          ? `${fmtTime(elapsedSec)} in the studio. +${result.log.xpGained} XP, saved to your progress.`
+          ? `${fmtTime(result.durationSec ?? elapsedSec)} in the studio. +${result.log.xpGained} XP, saved to your progress.`
           : result.silent
             ? "No note was heard, so nothing was logged. Sing a little louder or closer to the mic, or check the input under Audio below."
             : `That one ran under ${MIN_LOG_SEC} seconds, so it wasn’t logged. Sing again adds to the time.`}

@@ -4,12 +4,21 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { IconPlay, IconSkip } from "@/components/icons";
 import { SESSION_FOCUS, SessionShell } from "./session-shell";
 
-/** The verbs every routine runner uses, so the rooms never drift again. */
+/**
+ * The verbs every routine runner uses, so the rooms never drift again.
+ * Restart after a result: "Sing again" where the room is sung (songs,
+ * warmups, studio, range, analyzer); "Play again" only in the game rooms
+ * (ear, breath), whose own primary verb is playing a game or drill.
+ */
 export const ROUTINE_LABELS = {
   start: "Start",
   skip: "Skip",
   next: "Next",
   exit: "Exit routine",
+  /** Restart on a sung room's results: songs, warmups, studio, range, analyzer. */
+  singAgain: "Sing again",
+  /** Restart on a game room's results: ear training and breath. */
+  playAgain: "Play again",
   /** The X on a step inside a routine: ends that step, back to the next slide. */
   finishStep: "Finish step",
 } as const;
@@ -20,6 +29,19 @@ export const ROUTINE_LABELS = {
  * on to the next slide; alone (null) the step keeps its own exit label.
  */
 export const RoutineStepContext = createContext(false);
+
+/** A slide's clock for the rest of a run: "~N min left", never under one. */
+export function minutesLeftLabel(sec: number): string {
+  return `~${Math.max(1, Math.round(sec / 60))} min left`;
+}
+
+/**
+ * The kicker over a slide's title: "First up" on the first slide of this run,
+ * which on a resumed (`?step=`) run is not step 1, and "Up next" after it.
+ */
+export function stepKicker(step: number, firstStep: number): "First up" | "Up next" {
+  return step <= firstStep ? "First up" : "Up next";
+}
 
 /** The close label for a step: "Finish step" in a routine, `alone` otherwise. */
 export function useStepCloseLabel(alone: string): string {

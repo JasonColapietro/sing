@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to increase your vocal range: the short version
-
-You increase your vocal range by training coordination, not by forcing notes. Most of the early gain is notes you already have but cannot yet use: high notes locked behind a heavy chest voice, low notes hidden by tension and volume. Unlock the top with light, narrow vowels and head voice, unlock the bottom with relaxation and a quieter sound, and connect the two through your register break. Measure your range once a month, practice range work in short sessions three to five times a week, and never push through strain.
-
-## Total range and usable range
+const body = `## Total range and usable range
 
 Two different numbers hide behind the word "range."
 

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
+  IntervalFigure,
   MelodyContour,
   PianoRollFigure,
   RangeFigure,
@@ -23,6 +24,7 @@ const FIGURES = [
   ["PianoRollFigure", <PianoRollFigure key="p" />],
   ["WaveformFigure", <WaveformFigure key="w" />],
   ["SpectrogramFigure", <SpectrogramFigure key="s" />],
+  ["IntervalFigure", <IntervalFigure key="i" />],
 ] as const;
 
 describe("figures", () => {

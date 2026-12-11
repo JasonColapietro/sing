@@ -2,6 +2,10 @@
  * Render the paid book to content/pdfs/the-measured-voice.pdf.
  *
  * Usage: node scripts/build-book-pdf.mjs
+ * (all five PDFs: npm run pdf; SING_BROWSER_EXECUTABLE picks the Chromium).
+ * Render on macOS: the type is Helvetica Neue, Georgia, Baskerville and Menlo,
+ * and a Linux box without them substitutes Liberation faces and repaginates
+ * (the book 183 -> 182 pages, the atlas 441 -> 438, on 2026-12-11).
  *
  * Playwright is a dev-only dependency of this script, not of the app — the PDF
  * is built when the text changes and committed, so no runtime dependency and no

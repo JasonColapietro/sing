@@ -2,10 +2,6 @@ import type { BlogPost } from "../types";
 
 const body = `Head voice is the lighter setup your voice uses above the point where your speaking voice runs out. Most singers already make it every day without noticing: on a surprised "ooh!", a yawn-sigh, or an impression of an owl. The work is finding it on purpose, giving it a clear tone, and joining it to the rest of your range.
 
-## How to sing in head voice: the short version
-
-To sing in head voice, start high and light instead of climbing up from your speaking voice. Use a small "oo" or "ee", slide down from a comfortable high note, and keep the volume at a level you could talk over. Once the note is easy, add clarity with an "ng" hum or a light "nay" until the air noise goes, then practice sliding from head voice down into chest without a gap.
-
 If you are new to registers, the lesson [chest, head and falsetto](/learn/voice/two-registers/chest-head-falsetto) in the free voice course is a good companion to this page.
 
 ## What head voice is, and what it is not
@@ -191,7 +187,7 @@ export const howToSingInHeadVoice: BlogPost = {
   ],
   published: "2026-11-16",
   updated: "2026-11-16",
-  readMinutes: 12,
+  readMinutes: 11,
   category: "Range",
   answer,
   body,

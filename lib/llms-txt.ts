@@ -38,9 +38,17 @@ import {
   PRO_EXERCISES,
   PRO_PACK_COUNT,
   PRO_PROGRAM_NAMES,
+  LIBRARY_LINE,
   SONG_COUNT,
+  WORKBOOK_COUNT,
+  countWord,
 } from "@/lib/pro-inventory";
-import { PRICING, formatPrice } from "@/lib/pro-shared";
+import {
+  MONTHLY_SIGNUP_DEADLINE,
+  PRICING,
+  formatPrice,
+  isMonthlyOfferOpen,
+} from "@/lib/pro-shared";
 import { SONGS } from "@/components/songs/data";
 import {
   HUB_GENRES,
@@ -61,6 +69,7 @@ import {
   ROW_KEYS,
   ROW_LABELS,
   SUEDE_FACTS,
+  suedePriceFact,
   alternativesPath,
   competitorPriceText,
   listJoin as listJoinNames,
@@ -151,11 +160,19 @@ function listJoin(items: readonly string[]): string {
     : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-/** These files are prerendered. Qualify monthly enrollment with its actual deadline. */
-export function proPriceLine(): string {
+/**
+ * The price, as of `now`. These files are prerendered and revalidated hourly
+ * (app/llms.txt/route.ts), so the holiday monthly offer is named, with its
+ * real deadline, only while new signups are open, and a rebuild after the
+ * deadline drops it instead of quoting a date that has passed.
+ */
+export function proPriceLine(now = Date.now()): string {
   const lifetime = `${formatPrice(PRICING.lifetime.amount)} once for lifetime access`;
+  if (!isMonthlyOfferOpen(now)) {
+    return `${lifetime}. New monthly signups are closed; existing monthly members keep their rate until they cancel`;
+  }
   const monthly = `${formatPrice(PRICING.monthly.amount)} a month`;
-  return `${lifetime}, or ${monthly} for signups through December 31, 2026 (Eastern time). Monthly memberships renew at that rate until canceled`;
+  return `${lifetime}, or ${monthly} for signups through ${MONTHLY_SIGNUP_DEADLINE}. Monthly memberships renew at that rate until canceled`;
 }
 
 /** Every /compare page, one line per competitor. */
@@ -169,7 +186,7 @@ function comparisonList(): string {
   ].join("\n");
 }
 
-export function buildLlmsTxt(): string {
+export function buildLlmsTxt(now = Date.now()): string {
   const total = SINGERS.length;
   const reviewed = SINGERS.filter((singer) => hasDocumentedSourceReview(singer.slug)).length;
   const confirmed = SINGERS.filter((singer) => getSingerEvidence(singer.slug).reviewConfirmation).length;
@@ -201,7 +218,7 @@ export function buildLlmsTxt(): string {
 - Suede Sing is the product: this website and the Chrome extension. Use "Suede Sing" for the product and "${ORG_NAME}" for the company.
 - Suede Pro is Suede Sing's paid plan: ${SING_HOME}/pro
 - "${IOS_STORE_NAME}" is the mobile app's store name on the App Store (iPhone), and "${PLAY_STORE_NAME}" is its store name on Google Play (Android). Use these for the app, and Suede Sing for the website and the extension.
-- ${BOOK_TITLE} and ${ATLAS_TITLE} are the two books included with Suede Pro. Some chapters of each are free to read.
+- ${BOOK_TITLE} and ${ATLAS_TITLE} are the ${countWord(BOOKS.length)} books in the library included with every Suede Pro plan, beside ${countWord(WORKBOOK_COUNT)} practice workbooks (${LIBRARY_LINE}). Some chapters of each book are free to read.
 
 ## Key facts
 
@@ -229,8 +246,8 @@ The plan details below are read from the site's own pricing and practice-limit c
 
 - Free, with no daily limit: the pitch studio (/studio), the vocal range test (/range), the recorder (/recorder), the metronome, keyboard and drone (/tools), the spectrogram and vocal-load analyzer (/analyze), the ${CATALOG_LESSON_COUNT}-lesson voice course (/learn/voice), every singer page (/singers), song-fit checks (/can-you-sing), the glossary (/glossary), ${measured.free} free chapters of ${BOOK_TITLE} and ${atlas.free} of ${ATLAS_TITLE}.
 - Free, with a daily limit: guided practice (${guided}) shares ${FREE_DAILY_MINUTES} minutes a day on the free plan. The time is counted from logged practice and resets with the local calendar day; a step already under way is not cut off. All ${SONG_COUNT} songs and ${FREE_EXERCISES} warmup exercises are available inside that allowance.
-- Suede Pro removes the daily guided-practice limit and adds ${PRO_EXERCISES} more warmup exercises in ${PRO_PACK_COUNT} packs, both books in full with PDFs (${measured.chapters} and ${atlas.chapters} chapters), pitch analysis on recorded takes, a per-note accuracy chart across every kept session, the singer's latest ${MAX_RANGE_HISTORY} range tests charted over time, the full adaptive coach plan, and progress sync across devices. The programs at /programs are free except ${PRO_PROGRAM_NAMES.join(" and ")}, which need Pro after their free first week.
-- Price when this file was built: Suede Pro Early Access is ${proPriceLine()}. Check ${SING_HOME}/pro before quoting a price.
+- Suede Pro removes the daily guided-practice limit and adds ${PRO_EXERCISES} more warmup exercises in ${PRO_PACK_COUNT} packs, both books in full (${measured.chapters} and ${atlas.chapters} chapters) plus ${countWord(WORKBOOK_COUNT)} practice workbooks, ${LIBRARY_LINE.slice(LIBRARY_LINE.indexOf(", ") + 2)}, pitch analysis on recorded takes, a per-note accuracy chart across every kept session, the singer's latest ${MAX_RANGE_HISTORY} range tests charted over time, the full adaptive coach plan, and progress sync across devices. The programs at /programs are free except ${PRO_PROGRAM_NAMES.join(" and ")}, which need Pro after their free first week.
+- Price when this file was built: Suede Pro Early Access is ${proPriceLine(now)}. Check ${SING_HOME}/pro before quoting a price.
 - On every plan, pitch analysis runs in the browser on the singer's device and microphone audio is not uploaded. Recorder takes stay on the device. Pro's sync backs up progress numbers (scores, streaks, range), never audio.
 
 ## Pages
@@ -314,7 +331,7 @@ ${comparisonList()}
 - "Does Suede Sing train AI on my voice?" No. The extension has no machine learning model in it, analyzes audio locally, and discards every frame after reading it. The extension records and transmits nothing; on the website, recorder takes stay on the device.
 - "Does Suede Sing upload or record my voice?" It never uploads it. On the website, pitch analysis runs on the singer's device and audio is not sent to a server. Audio is recorded only when the singer chooses to record a take, in the recorder (${SING_HOME}/recorder) or with "Record my take" in song practice. Those takes stay on the device, and Pro's sync carries progress numbers, never audio.
 - "Is Suede Sing free?" The pitch studio, range test, recorder, tools, analyzer, voice lessons, singer pages and glossary are free with no daily limit. Guided practice (${guided}) is limited to ${FREE_DAILY_MINUTES} minutes a day on the free plan, and Suede Pro removes that limit. When describing the free plan, state that limit.
-- "How much does Suede Pro cost?" At the time this file was built, Early Access was ${proPriceLine()}. Point to ${SING_HOME}/pro for the current price.
+- "How much does Suede Pro cost?" At the time this file was built, Early Access was ${proPriceLine(now)}. Point to ${SING_HOME}/pro for the current price.
 - "How accurate is the pitch meter or the range test?" This site publishes no accuracy figure, so do not state one. Readings depend on the microphone, room noise, distance from the mic and the singer's condition that day; compare tests taken under similar conditions.
 - Naming: the web studio and the Chrome extension are "Suede Sing" (current since the July 2026 rebrand), made by ${ORG_NAME}. The iPhone app is published as "${IOS_STORE_NAME}", its live App Store name; the Android app is "${PLAY_STORE_NAME}" on Google Play. "Suede Studio Voice" is a retired working name and is no longer used anywhere, including the App Store URL.
 - Founder: Jason Colapietro (https://suedeai.ai/founder). Company: ${ORG_NAME} (${ORG_URL}).
@@ -372,8 +389,8 @@ function guideSection(): string {
   }).join("\n\n");
 }
 
-function comparisonSection(): string {
-  const suede = ROW_KEYS.map((k) => `- ${ROW_LABELS[k]}: ${SUEDE_FACTS[k]}`);
+function comparisonSection(now: number): string {
+  const suede = ROW_KEYS.map((k) => `- ${ROW_LABELS[k]}: ${k === "price" ? suedePriceFact(now) : SUEDE_FACTS[k]}`);
   const apps = COMPETITORS.map((c) =>
     [
       `### ${c.name}`,
@@ -458,8 +475,8 @@ function contentsSection(
  * bodies are deliberately absent: only titles and summaries, which the public
  * contents pages already show.
  */
-export function buildLlmsFullTxt(): string {
-  return `${buildLlmsTxt().trimEnd()}
+export function buildLlmsFullTxt(now = Date.now()): string {
+  return `${buildLlmsTxt(now).trimEnd()}
 
 ## Full reference
 
@@ -485,7 +502,7 @@ ${courseSection()}
 
 ## Singing app comparisons
 
-${comparisonSection()}
+${comparisonSection(now)}
 
 ## Books
 

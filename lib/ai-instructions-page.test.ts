@@ -6,6 +6,7 @@
  * did. These checks hold the file to the same preview set every other page
  * carries, and keep its dates in step with its sitemap entry.
  */
+import { LIBRARY_LINE } from "./pro-inventory";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
@@ -88,7 +89,12 @@ describe("/ai-instructions static page", () => {
     expect(text).toContain("The pitch studio, the vocal range test and the recorder are free with no limit.");
     expect(text).toContain(`has ${FREE_DAILY_MINUTES} free minutes a day`);
     expect(text).toContain(`Suede Pro is ${proHeadline()}`);
-    expect(text).toContain(`Monthly membership is ${formatPrice(PRICING.monthly.amount)} a month for signups through December 31, 2026 (Eastern time)`);
+    // A static file cannot check the clock, so it states no signup deadline
+    // that would turn false on January 1: only the price, the renewal term
+    // and a pointer to /pro for whether monthly signups are open.
+    expect(text).toContain(`Monthly membership is ${formatPrice(PRICING.monthly.amount)} a month and renews at that rate until canceled`);
+    expect(text).not.toMatch(/December 31|through \w+ \d+, 20\d\d/);
+    expect(text).toContain(`Every Pro plan includes ${LIBRARY_LINE}.`);
     expect(html).toMatch(/<a href="https:\/\/sing\.suedeai\.ai\/pro">[^<]+<\/a>/);
     expect(html).not.toContain("\u2014");
   });

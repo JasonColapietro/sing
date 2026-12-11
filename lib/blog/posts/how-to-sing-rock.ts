@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing rock: the short version
-
-If you want to know how to sing rock, think energy that lasts. A rock vocal has to cut through loud guitars and drums, sound urgent, and still be there for the last song of the night. Most of the style comes from five habits: a bright, speech-based chest-mix carried high, consonants that hit like the snare, power that comes from resonance and support rather than throat squeeze, grit used as an optional layer on top of a clean note, and the stamina to do all of it across a set.
-
-This guide pulls those habits together for the rock style. The column already has deep dives on the individual skills, so where you want the full mechanics, follow the links to [how to belt without straining](/guides/how-to-belt-without-straining), [how to sing with rasp](/guides/how-to-sing-with-rasp) and [how to sing high notes](/guides/how-to-sing-high-notes).
+const body = `This guide pulls those habits together for the rock style. The column already has deep dives on the individual skills, so where you want the full mechanics, follow the links to [how to belt without straining](/guides/how-to-belt-without-straining), [how to sing with rasp](/guides/how-to-sing-with-rasp) and [how to sing high notes](/guides/how-to-sing-high-notes).
 
 ::infographic method
 
@@ -148,7 +144,7 @@ export const howToSingRock: BlogPost = {
   ],
   published: "2026-11-26",
   updated: "2026-11-26",
-  readMinutes: 10,
+  readMinutes: 9,
   category: "Technique",
   answer:
     "To sing rock, use a bright, forward, chest-dominant sound and get power from support and resonance rather than throat squeeze. Hit consonants hard for drive, narrow your vowels as the melody climbs, add grit only as a small layer over a clean note, and plan warmups, keys and setlists so your voice lasts the whole show.",

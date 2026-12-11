@@ -25,7 +25,9 @@ import { emptyListenLog, listen, takeChunk, takeTail } from "./listen-log";
 import { Spectrogram } from "./spectrogram";
 import { SpectrogramFigure } from "@/components/figures";
 import { Tone } from "./tone";
-import { VocalLoad, fmtTime } from "./vocal-load";
+import { VocalLoad, fmtTime, vocalLoadShowsSample } from "./vocal-load";
+import { TONE_SAMPLE } from "./tone";
+import { ROUTINE_LABELS } from "@/components/practice/step-intro";
 
 /** Log a practice session for every five minutes of listening. */
 const CHUNK_SEC = 5 * 60;
@@ -109,6 +111,9 @@ export default function AnalyzeClient() {
     window.clearTimeout(noteTimer.current);
     noteTimer.current = window.setTimeout(() => setXpNote(null), 6000);
   }, []);
+
+  // The note's timer goes with the page.
+  useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
   // Log a practice chunk for every full five minutes of listening.
   useEffect(() => {
@@ -203,7 +208,7 @@ export default function AnalyzeClient() {
               "Sing any note to draw its harmonics, read your tone and track today's vocal load."
             )
           }
-          enableLabel={everListened ? "Start again" : "Enable microphone"}
+          enableLabel={everListened ? ROUTINE_LABELS.singAgain : "Enable microphone"}
           onEnable={() => void onStart()}
           error={error}
           audioSetup={<AudioSetup />}
@@ -239,7 +244,13 @@ export default function AnalyzeClient() {
               className="block h-[260px] w-full sm:h-[320px]"
             />
           ) : (
-            <SpectrogramFigure className="h-[260px] sm:h-[320px]" />
+            // The caption sits on the sample, so the card is the same height live.
+            <div className="relative">
+              <SpectrogramFigure className="h-[260px] sm:h-[320px]" />
+              <p className="absolute bottom-2 left-2 rounded-full border border-line bg-panel px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                Sample · not your voice
+              </p>
+            </div>
           )}
           <p className="max-w-prose border-t border-line px-4 py-3 text-xs text-mut">
             Time runs left to right, pitch bottom to top. Stacked lines are the
@@ -259,7 +270,8 @@ export default function AnalyzeClient() {
             <div className="mb-4 flex items-center justify-between">
               <SectionLabel>Tone</SectionLabel>
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                Ring band <span ref={ringRef} className="text-violet-ink">0.0%</span>
+                {!everListened && "Sample · "}Ring band{" "}
+                <span ref={ringRef} className="text-violet-ink">{everListened ? "0.0%" : TONE_SAMPLE.ring}</span>
               </span>
             </div>
             <Tone
@@ -267,6 +279,7 @@ export default function AnalyzeClient() {
               running={listening}
               sampleRate={sampleRate}
               ringRef={ringRef}
+              sample={!everListened}
               className="block"
             />
             <p className="mt-3 text-xs text-mut">
@@ -287,6 +300,7 @@ export default function AnalyzeClient() {
               running={listening}
               secRef={secRef}
               cyclesRef={cyclesRef}
+              sample={vocalLoadShowsSample(dose, everListened)}
             />
           </Card>
         </div>

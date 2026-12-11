@@ -1,10 +1,6 @@
 import type { BlogPost } from "../types";
 
-const body = `## How to sing whistle notes: the short answer
-
-Whistle notes come from the highest register of the voice, above head voice. To find them, warm up fully, then use a very light, quiet, high sound on a narrow vowel like "ee" or "ih," with low airflow and a small mouth opening. Slide up from the top of your head voice with a gentle squeak or a puppy-like whimper, and let the voice flip into a thin, flute-like tone. Do not push for volume: whistle notes are tiny at first and grow with practice. Keep sessions to a few minutes, and stop if anything tickles, scratches or hurts.
-
-## What the whistle register is
+const body = `## What the whistle register is
 
 Singers and voice scientists describe the voice as working in a few distinct modes, or registers. One common scientific model names four laryngeal mechanisms: M0 (vocal fry), M1 (chest voice), M2 (head voice and falsetto) and M3, the whistle register, also called flageolet.
 

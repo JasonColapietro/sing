@@ -743,7 +743,7 @@ export function PitchMeter({
     if (silentStop || savedUnheld) stoppedRef.current?.scrollIntoView({ block: "start" });
   }, [silentStop, lastLog, listening]);
 
-  // "Start singing" goes with the gate as the mic opens, and focus fell to
+  // "Enable microphone" goes with the gate as the mic opens, and focus fell to
   // <body>. The live panel takes it: it is where the gate's button was, a
   // screen reader names it, and Tab goes on to Reset and Stop mic from there
   // (lib/audio/mic-focus.ts).
@@ -848,7 +848,7 @@ export function PitchMeter({
         <MicGate
           title="See your pitch"
           description="Sing any note out loud, an easy “ah” as if to someone across the room. You will see exactly which note you are on, how close to center you are, and a live line of your voice."
-          enableLabel={low !== null ? "Sing again" : "Start singing"}
+          enableLabel={low !== null ? "Sing again" : undefined}
           onEnable={begin}
           error={error}
         />
