@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SessionShell } from "@/components/practice/session-shell";
-import { useStepCloseLabel } from "@/components/practice/step-intro";
+import { RoutineStepContext, useStepCloseLabel } from "@/components/practice/step-intro";
 import { logSession, type Achievement } from "@/lib/progress";
 import { emitProResult } from "@/lib/pro-signal";
 import { trackHiddenTime } from "@/components/practice/hidden-time";
@@ -33,7 +33,15 @@ export interface EarSession {
   bestStreak: number;
   results: boolean[];
   done: boolean;
+  /**
+   * The singer pressed "Finish step" inside a routine with rounds played:
+   * the game ends on the rounds it has (done), and they are logged and
+   * scored like a finished game, as warmups and breath keep partial work.
+   */
+  endedEarly: boolean;
   record: (correct: boolean) => void;
+  /** End the game on the rounds played so far; a no-op before the first round. */
+  finishEarly: () => void;
   /**
    * A fresh voiced frame arrived: the mic heard the singer this game. The
    * games that listen (GAME_MIC) call it, and a game of theirs that never
@@ -45,8 +53,34 @@ export interface EarSession {
   reset: () => void;
 }
 
+/** Whether a game is over: all its rounds played, or ended early on at least one. */
+export function earSessionDone(played: number, endedEarly: boolean): boolean {
+  return played >= ROUNDS || (endedEarly && played > 0);
+}
+
+/**
+ * The score a finished game is logged and shown with. A full game is its
+ * points; a game ended early is graded on the rounds it played, on the same
+ * 0-100 scale, so three right out of three is not logged as 30.
+ */
+export function earLoggedScore(results: readonly boolean[], endedEarly: boolean): number {
+  const correct = results.filter(Boolean).length;
+  if (!endedEarly || results.length >= ROUNDS) return correct * POINTS_PER_ROUND;
+  return results.length === 0 ? 0 : Math.round((correct / results.length) * 100);
+}
+
+/**
+ * What a game's X does. Inside a routine ("Finish step") with rounds played
+ * it ends the game on those rounds, which are then logged; with none played,
+ * or alone ("Exit game"), it leaves as before.
+ */
+export function earCloseAction(inRoutine: boolean, played: number): "finish" | "exit" {
+  return inRoutine && played > 0 && played < ROUNDS ? "finish" : "exit";
+}
+
 export function useEarSession(): EarSession {
   const [results, setResults] = useState<boolean[]>([]);
+  const [endedEarly, setEndedEarly] = useState(false);
 
   const record = useCallback((correct: boolean) => {
     setResults((prev) => (prev.length >= ROUNDS ? prev : [...prev, correct]));
@@ -60,7 +94,10 @@ export function useEarSession(): EarSession {
   const reset = useCallback(() => {
     heardRef.current = createHeardLatch();
     setResults([]);
+    setEndedEarly(false);
   }, []);
+
+  const finishEarly = useCallback(() => setEndedEarly(true), []);
 
   return useMemo<EarSession>(() => {
     let streak = 0;
@@ -75,13 +112,15 @@ export function useEarSession(): EarSession {
       streak,
       bestStreak,
       results,
-      done: results.length >= ROUNDS,
+      done: earSessionDone(results.length, endedEarly),
+      endedEarly: endedEarly && results.length < ROUNDS,
       record,
+      finishEarly,
       markHeard,
       wasHeard,
       reset,
     };
-  }, [results, record, markHeard, wasHeard, reset]);
+  }, [results, endedEarly, record, finishEarly, markHeard, wasHeard, reset]);
 }
 
 /**
@@ -167,7 +206,13 @@ export function GameShell({
   children: ReactNode;
 }) {
   const closeLabel = useStepCloseLabel("Exit game");
+  const inRoutine = useContext(RoutineStepContext);
   const round = shownRound(session, showingResult);
+  const { finishEarly } = session;
+  const close =
+    earCloseAction(inRoutine, session.results.length) === "finish" && !session.done
+      ? finishEarly
+      : onExit;
   return (
     <SessionShell
       // A variant names itself in the title, which truncates; the subtitle
@@ -179,7 +224,7 @@ export function GameShell({
           : `${difficultyLabel(difficulty)} · Round ${round}/${ROUNDS}`
       }
       progress={(session.results.length / ROUNDS) * 100}
-      onClose={onExit}
+      onClose={close}
       closeLabel={closeLabel}
       topRight={<ScoreChip score={session.score} streak={session.streak} />}
     >
@@ -436,6 +481,8 @@ export function earSessionSeconds(game: GameId, startedAt: PlayStart, now: numbe
 /* ---------------- logging ---------------- */
 
 export interface EarLogResult {
+  /** The score logged: points for a full game, the share of rounds played right for one ended early. */
+  score: number;
   xpGained: number;
   newAchievements: Achievement[];
   newBest: boolean;
@@ -468,6 +515,7 @@ function useLogEarSession(
   const written = useRef(false);
   const { wasHeard } = session;
   const [result, setResult] = useState<EarLogResult>({
+    score: 0,
     xpGained: 0,
     newAchievements: [],
     newBest: false,
@@ -481,27 +529,30 @@ function useLogEarSession(
     // streak day, best, free minutes or program tick, and no Pro moment.
     const credited = earGameCredits(game, wasHeard());
     const durationSec = earSessionSeconds(game, startedAt, performance.now());
+    const score = earLoggedScore(session.results, session.endedEarly);
     const res = credited
       ? logSession({
           type: "ear",
           durationSec,
-          score: session.score,
+          score,
           detail: variant ? `${GAME_NAMES[game]} · ${variant.label}` : GAME_NAMES[game],
         })
       : null;
     setResult(
       res
         ? {
+            score,
             xpGained: res.xpGained,
             newAchievements: res.newAchievements,
-            newBest: saveBest(game, difficulty, session.score, variant?.key),
+            // A best is a full game's; a few rounds graded on their share are not one.
+            newBest: session.endedEarly ? false : saveBest(game, difficulty, score, variant?.key),
             logged: true,
           }
-        : { xpGained: 0, newAchievements: [], newBest: false, logged: true, silent: true },
+        : { score, xpGained: 0, newAchievements: [], newBest: false, logged: true, silent: true },
     );
     if (!res) return;
     emitProResult();
-  }, [game, difficulty, session.done, session.score, wasHeard, startedAt, variant]);
+  }, [game, difficulty, session.done, session.results, session.endedEarly, wasHeard, startedAt, variant]);
 
   return result;
 }
@@ -536,7 +587,7 @@ export function StepDone({
     if (!log.logged || handed.current) return;
     handed.current = true;
     onComplete({
-      score: session.score,
+      score: log.score,
       bestStreak: session.bestStreak,
       results: session.results,
       xpGained: log.xpGained,

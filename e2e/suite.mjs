@@ -94,6 +94,9 @@ export const SUITES = {
     journey("song-first-practice", "e2e/song-first-practice.mjs"),
     journey("songs-modes", "e2e/songs-modes.mjs"),
     journey("song-visit-unlock", "e2e/song-visit-unlock.mjs"),
+    // The warm-up clock against its audio schedule; here rather than in audio
+    // so that shard stays under about 500 s (mic-release alone is 210 s).
+    journey("warmup-timing", "scripts/audit-warmup-timing.mjs"),
   ],
   "mobile-audit": [journey("mobile-audit", "e2e/run.mjs", "--viewport=mobile-375", json("mobile-audit"))],
   "desktop-audit": [journey("desktop-audit", "e2e/run.mjs", "--viewport=desktop-1280", json("desktop-audit"))],
@@ -107,16 +110,17 @@ export const SUITES = {
     journey("breath-gate", "e2e/breath-gate.mjs", json("breath-gate")),
     journey("vibrato-drill", "e2e/vibrato-drill.mjs", json("vibrato-drill")),
     journey("song-loop-scoring", "e2e/song-loop-scoring.mjs"),
-    journey("warmup-timing", "scripts/audit-warmup-timing.mjs"),
   ],
-  // The 25 browser launches split in two by measured time, not by count
-  // (CI run 40798206122): each full-route phone pass takes about 240 s and
-  // every other run 6-38 s, so the two full passes go one to each shard. This
-  // one holds every route as a newcomer and the states a singer mid-program
-  // carries, about 480 s; layout-shift-returning about 500 s.
+  // The 25 browser launches split in three by measured time, not by count
+  // (CI run 48209911431, seconds per command in e2e/suite.test.mjs): each
+  // full-route phone pass takes about 240 s, a state run 11-38 s per
+  // viewport. The two full passes go one to each of the first two shards;
+  // each shard is about 390 s. This one holds every route as a newcomer and
+  // the states a newcomer meets first (the free cap, a saved range, an open
+  // program).
   "layout-shift": [
     cls("layout-shift", "--viewport=mobile-375"),
-    ...stateRuns(["capped", "program", "program-capped", "program-capped-open", "program-capped-open-book", "saved-range"]),
+    ...stateRuns(["capped", "program-capped-open", "saved-range"]),
   ],
   "layout-shift-returning": [
     // A plain returning singer (a saved range and a practice history, no cap
@@ -130,21 +134,25 @@ export const SUITES = {
     // reads its address (lib/prepaint.ts data-sing-deeplink).
     cls("layout-shift-deeplinks-desktop-1280", "--viewport=desktop-1280", `--route=${DEEP_LINK_ROUTES}`, json("layout-shift-deeplinks-desktop-1280")),
     cls("layout-shift-deeplinks-returning-desktop-1280", "--returning", "--viewport=desktop-1280", `--route=${DEEP_LINK_ROUTES}`, json("layout-shift-deeplinks-returning-desktop-1280")),
-    ...stateRuns([
-      "rest-day",
-      "finished",
-      "finished-high-notes",
-      "finished-mix",
-      "finished-foundations",
-      "finished-recovery",
-      "finished-vibrato",
-      "finished-belt",
-      "finished-head-voice",
-      "finished-runs",
-      "finished-low-notes",
-      "finished-long-phrases",
-    ]),
+    ...stateRuns(["rest-day", "finished"]),
   ],
+  // A singer mid-program or past its last day: every program's own finished
+  // view and the capped program states.
+  "layout-shift-programs": stateRuns([
+    "program",
+    "program-capped",
+    "program-capped-open-book",
+    "finished-high-notes",
+    "finished-mix",
+    "finished-foundations",
+    "finished-recovery",
+    "finished-vibrato",
+    "finished-belt",
+    "finished-head-voice",
+    "finished-runs",
+    "finished-low-notes",
+    "finished-long-phrases",
+  ]),
 };
 
 /** The argv `node` runs for a command. */

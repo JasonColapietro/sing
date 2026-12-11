@@ -74,6 +74,49 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+  # Saves the Chromium the browser jobs restore, under the same key, from a
+  # push to main: a cache saved on main is readable by every PR, while one
+  # saved on refs/pull/N/merge is readable only by that PR. A hit costs a few
+  # seconds; a miss (a new Playwright version) downloads and saves once.
+  chromium-cache:
+    name: Warm the Chromium cache
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Chromium
+        id: chromium-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      # The exact Playwright the lockfile pins, so the browser build matches
+      # what the PR jobs' `npx playwright` expects.
+      - name: Install Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          npx playwright install --no-shell chromium
+
+      - name: Save Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
   browser:
     name: Browser (${{ matrix.suite }})
     # Pull requests only; a push to main re-runs the static checks and build.
@@ -87,7 +130,7 @@ jobs:
       matrix:
         # The suites are defined in e2e/suite.mjs; e2e/suite.test.mjs keeps
         # this list equal to them.
-        suite: [journeys, mobile-audit, desktop-audit, audio, layout-shift, layout-shift-returning]
+        suite: [journeys, mobile-audit, desktop-audit, audio, layout-shift, layout-shift-returning, layout-shift-programs]
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       SING_BASE_URL: http://127.0.0.1:3100
@@ -121,13 +164,17 @@ jobs:
 
       # The ~150 MB Chromium download is cached per Playwright version; the
       # cold install swung between 17 s and 582 s per job on the CDN alone.
+      # Restore only: Actions caches are scoped by ref, so one saved from a PR
+      # merge ref is invisible to every other PR, and six jobs racing to save
+      # it failed five times a run. The chromium-cache job saves it on main,
+      # where every PR can read it.
       - name: Playwright version
         id: playwright
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Chromium
+      - name: Restore Chromium
         id: chromium-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}

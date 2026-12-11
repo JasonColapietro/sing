@@ -29,6 +29,34 @@ describe("the CI browser suites", () => {
     ]);
   });
 
+  // Seconds per command in CI run 48209911431 (a state run is per viewport;
+  // warmup-timing ran in audio then). Unlisted commands count as 30 s, so a
+  // new command still moves the balance. The suites that run in parallel
+  // with the heavy ones must stay under about 500 s each, and the three
+  // layout-shift shards within 10 % of each other.
+  const MEASURED_SEC = {
+    "layout-shift": 238, "layout-shift-returning": 240, "layout-shift-singers-tall": 6,
+    "layout-shift-deeplinks-desktop-1280": 27, "layout-shift-deeplinks-returning-desktop-1280": 27,
+    capped: 37, program: 32, "program-capped": 32, "program-capped-open": 22, "program-capped-open-book": 22,
+    "saved-range": 16, "rest-day": 22, finished: 21, "finished-*": 11,
+    "mic-preferences": 6, "mic-startup": 15, "ear-mic-interruption": 36, "ear-keyboard": 17, "mic-release": 210,
+    "pitch-precision": 73, "breath-gate": 94, "vibrato-drill": 28, "song-loop-scoring": 7, "warmup-timing": 51,
+    "mobile-audit": 120, "desktop-audit": 120,
+  };
+  const seconds = (command) => {
+    const state = command.args.find((a) => a.startsWith("--state="))?.slice("--state=".length);
+    if (state) return MEASURED_SEC[state] ?? (state.startsWith("finished-") ? MEASURED_SEC["finished-*"] : 30);
+    return MEASURED_SEC[command.label] ?? 30;
+  };
+  const suiteSec = (name) => SUITES[name].reduce((sum, c) => sum + seconds(c), 0);
+
+  it("keep every shard under about 500 s and the layout-shift shards level", () => {
+    for (const name of Object.keys(SUITES)) expect(suiteSec(name), name).toBeLessThan(500);
+    const layout = Object.keys(SUITES).filter((n) => n.startsWith("layout-shift")).map(suiteSec);
+    expect(layout).toHaveLength(3);
+    expect(Math.max(...layout) / Math.min(...layout)).toBeLessThan(1.1);
+  });
+
   // Each command's log and JSON land under its label, so two with one label
   // would overwrite each other's evidence.
   it("give every command of a suite its own label", () => {
