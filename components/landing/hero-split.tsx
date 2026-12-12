@@ -7,6 +7,7 @@ import { SeeWhatProAdds } from "./pro-teaser-link";
 import { AUTHOR_NAME } from "@/lib/author";
 import { COOL } from "@/lib/chart-colors";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
+import { APP_STORE_URL, CHROME_WEB_STORE_URL } from "@/lib/app-store";
 
 /**
  * The settling trace (the curve family of components/v2-glyph.tsx), drawn in
@@ -100,6 +101,14 @@ export function HeroSplit() {
             Find my vocal range
           </LinkButton>
         </div>
+        <nav aria-label="App downloads" className="mt-3 flex flex-wrap gap-2">
+          <LinkButton href={APP_STORE_URL} variant="outline" size="sm" fullLoad>
+            Download for iPhone
+          </LinkButton>
+          <LinkButton href={CHROME_WEB_STORE_URL} variant="outline" size="sm" fullLoad>
+            Add to Chrome
+          </LinkButton>
+        </nav>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mut sm:text-xl">
           Hear a note, sing it back, and watch where your voice lands. The
           pitch meter and range test are free with no time limit; guided
@@ -110,7 +119,7 @@ export function HeroSplit() {
           <span className="mx-2 text-line2">·</span>No ads
           <span className="mx-2 text-line2">·</span>Audio stays on your device
         </p>
-        {/* Tertiary on purpose: the two buttons above stay the hero's actions. */}
+        {/* Keep browser practice and app downloads ahead of the Pro teaser. */}
         <SeeWhatProAdds className="mt-1" />
       </div>
 

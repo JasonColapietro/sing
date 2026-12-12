@@ -1,5 +1,5 @@
 /**
- * Official Suede Voice mobile listings.
+ * Official store listings for Suede Voice and Suede Sing.
  *
  * The app ships as **Suede Voice** (App Store "Suede Voice: Singing Coach",
  * renamed from "Suede Voice: Vocal Range Test" in November 2026; Google Play
@@ -22,7 +22,9 @@ export const IOS_STORE_NAME = "Suede Voice: Singing Coach";
 /** The Android app's Google Play listing name. */
 export const PLAY_STORE_NAME = "Suede Voice: Vocal Range Test";
 export const APP_STORE_URL =
-  "https://apps.apple.com/us/app/suede-voice-vocal-range-test/id6767763231";
+  "https://apps.apple.com/us/app/suede-voice-singing-coach/id6767763231";
+export const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/suede-sing-vocal-coach-pi/dbimnmcokgmibdenmonoafhmdbjhpicd";
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=ai.suedeai.suedevoice";
 export const VOICE_PAGE_PATH = "/voice";
