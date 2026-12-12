@@ -57,11 +57,11 @@ export async function generateMetadata({
   const band = REFERENCE_BANDS[voice];
   const count = singersByVoiceType(voice).length;
   const range = `${midiToLabel(band.low)}–${midiToLabel(band.high)}`;
-  const title = voice === "Contralto"
-    ? `${count} ${copy.titleTag} | Suede Sing`
-    : EXAMPLE_SLUGS[voice]
-      ? `${copy.titleTag} | Compare ${count} Singers`
-      : `Famous ${voice} Vocal Ranges: ${copy.titleTag}`;
+  const countedTitle = `${count} ${copy.titleTag}`;
+  const branded = `${countedTitle} | Suede Sing`;
+  const title = EXAMPLE_SLUGS[voice]
+    ? (branded.length <= 60 ? branded : countedTitle)
+    : `Famous ${voice} Vocal Ranges: ${copy.titleTag}`;
   const description = EXAMPLE_SLUGS[voice]
     ? `Compare reported catalog ranges for ${count} ${voice.toLowerCase()} singers with the conventional ${range} range. ${copy.summary}`
     : `${copy.summary} Conventional band ${range}; catalog ranges for ${count} famous ${pluralVoice(voice.toLowerCase())}.`;

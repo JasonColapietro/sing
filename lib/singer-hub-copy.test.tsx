@@ -201,7 +201,7 @@ describe("hub snippets, next steps and structured data", () => {
   ] as const)("counts %s profiles and links reported examples before the chart", async (voice, band, slugs) => {
     const list = singersByVoiceType(voice);
     const page = (await allHubs()).get(`/singers/voice-type/${voiceTypeSlug(voice)}`)!;
-    expect(page.title).toContain(String(list.length));
+    expect(page.title.toLowerCase()).toContain(`${list.length} ${voice.toLowerCase()} singers`);
     expect(page.title.length).toBeLessThanOrEqual(60);
     expect(page.description).toContain(`conventional ${band}`);
     expect(page.description).toContain(`reported catalog ranges for ${list.length}`);

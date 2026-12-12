@@ -527,7 +527,7 @@ export const VOICE_TYPE_HUB_COPY: Record<VoiceKind, HubCopy> = {
     neighbour: "baritone",
     contrast:
       "A {link} works lower, with the transition arriving earlier and the weight of the voice in the middle.",
-    titleTag: "Tenor Vocal Range",
+    titleTag: "Tenor Singers and Their Vocal Ranges",
     summary:
       "See how tenors differ from baritones.",
   },
@@ -559,7 +559,7 @@ export const VOICE_TYPE_HUB_COPY: Record<VoiceKind, HubCopy> = {
     neighbour: "soprano",
     contrast:
       "A {link} has more headroom above that, where a mezzo's strength is a fuller middle and lower range.",
-    titleTag: "Mezzo-Soprano Vocal Range",
+    titleTag: "Mezzo-Soprano Singers and Their Vocal Ranges",
     summary:
       "See how mezzos differ from sopranos.",
   },
