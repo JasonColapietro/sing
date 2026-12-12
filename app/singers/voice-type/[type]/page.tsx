@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLdScriptProps } from "@/lib/json-ld";
 import { singerVoiceTypeKeywords } from "@/lib/keywords";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +7,7 @@ import { VOICE_TYPES, midiToLabel } from "@/lib/audio/notes";
 import {
   SINGERS,
   VOICE_KINDS,
+  type VoiceKind,
   joinNames,
   pluralVoice,
   rangeLabel,
@@ -15,6 +17,7 @@ import {
   voiceTypeSlug,
 } from "@/lib/singers";
 import { REFERENCE_BANDS, statsFor } from "@/lib/singers-analysis";
+import { getSingerEvidence } from "@/lib/singer-evidence";
 import { withCanonicalOpenGraph } from "@/lib/og";
 import { VOICE_TYPE_NOTES, VOICE_TYPE_PASSAGGIO } from "@/lib/voice-types";
 import { HUB_FIGURES_NOTE, VOICE_TYPE_HUB_COPY, fillTokens, splitContrast } from "@/lib/singer-hub-copy";
@@ -27,6 +30,14 @@ import { Card, LinkButton, PageShell, SectionLabel, Stat } from "@/components/ui
 interface Params {
   type: string;
 }
+
+// Pick contrasting examples editorially. Only show profiles still in the
+// category, and always read their notes and evidence from the current data.
+const EXAMPLE_SLUGS: Partial<Record<VoiceKind, string[]>> = {
+  Contralto: ["amy-winehouse", "nina-simone"],
+  "Mezzo-soprano": ["adele", "olivia-rodrigo"],
+  Tenor: ["jeff-buckley", "luciano-pavarotti"],
+};
 
 export const dynamicParams = false;
 
@@ -45,15 +56,15 @@ export async function generateMetadata({
   const copy = VOICE_TYPE_HUB_COPY[voice];
   const band = REFERENCE_BANDS[voice];
   const count = singersByVoiceType(voice).length;
-  // The keyword lead stays in front; what follows it is this category's own, so
-  // no two hubs share a title or a description (lib/singer-hub-copy.test.tsx).
-  const title = voice === "Contralto"
-    ? `Contralto Singers and Vocal Ranges: ${copy.titleTag}`
+  const range = `${midiToLabel(band.low)}–${midiToLabel(band.high)}`;
+  const countedTitle = `${count} ${copy.titleTag}`;
+  const branded = `${countedTitle} | Suede Sing`;
+  const title = EXAMPLE_SLUGS[voice]
+    ? (branded.length <= 60 ? branded : countedTitle)
     : `Famous ${voice} Vocal Ranges: ${copy.titleTag}`;
-  // Short enough that fitDescription never drops it (longest hub: 152
-  // characters). The longer sentence was cut whole on four hubs, leaving a
-  // snippet with no band, no singer count and, on some, no "vocal range".
-  const description = `${copy.summary} Conventional band ${midiToLabel(band.low)}–${midiToLabel(band.high)}; catalog ranges for ${count} famous ${pluralVoice(voice.toLowerCase())}.`;
+  const description = EXAMPLE_SLUGS[voice]
+    ? `Compare reported catalog ranges for ${count} ${voice.toLowerCase()} singers with the conventional ${range} range. ${copy.summary}`
+    : `${copy.summary} Conventional band ${range}; catalog ranges for ${count} famous ${pluralVoice(voice.toLowerCase())}.`;
   return withCanonicalOpenGraph({
     title: { absolute: title },
     description,
@@ -73,6 +84,7 @@ export default async function VoiceTypePage({
   if (!voice) notFound();
 
   const list = singersByVoiceType(voice);
+  const examples = list.filter((s) => EXAMPLE_SLUGS[voice]?.includes(s.slug));
   const stats = statsFor(list);
   if (!stats) notFound();
   const note = VOICE_TYPE_NOTES[voice];
@@ -177,25 +189,56 @@ export default async function VoiceTypePage({
           ? "Famous contralto singers and the contralto vocal range"
           : `${voice} vocal range and famous ${lower} singers`
       }
-      subtitle={`A ${lower}'s conventional range runs from about ${midiToLabel(band.low)} to ${midiToLabel(band.high)}. Below are reported catalog ranges for ${list.length} singers labeled ${pluralVoice(lower)}: ${note.summary}.`}
+      subtitle={EXAMPLE_SLUGS[voice]
+        ? `The conventional ${lower} range is about ${midiToLabel(band.low)} to ${midiToLabel(band.high)}. Compare the reported ranges of ${list.length} singers in this category. A singer’s highest and lowest notes alone can’t establish voice type.`
+        : `A ${lower}'s conventional range runs from about ${midiToLabel(band.low)} to ${midiToLabel(band.high)}. Below are reported catalog ranges for ${list.length} singers labeled ${pluralVoice(lower)}: ${note.summary}.`}
       actions={
         // Own wrapping row: two md buttons are wider than a 320px phone.
         <div className="flex flex-wrap items-center gap-2">
           <LinkButton href={rangeTestHref()} size="md">
             Find my vocal range →
           </LinkButton>
+          {EXAMPLE_SLUGS[voice] && (
+            <LinkButton href="#range-chart" variant="outline" size="md" fullLoad>
+              See all {list.length} singers ↓
+            </LinkButton>
+          )}
           <LinkButton href="/singers" prefetch={false} variant="outline" size="md">
             ← All singers
           </LinkButton>
         </div>
       }
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script {...jsonLdScriptProps(jsonLd)} />
 
       <div className="space-y-6">
+        {examples.length > 0 && (
+          <section aria-labelledby="range-examples">
+            <h2 id="range-examples" className="text-xl">Reported {lower} ranges</h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {examples.map((singer) => {
+                const evidence = getSingerEvidence(singer.slug);
+                return (
+                  <li key={singer.slug}>
+                    <Link
+                      href={`/singers/${singer.slug}`}
+                      prefetch={false}
+                      className="flex h-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-xl border border-line bg-panel px-4 py-3 hover:border-violet"
+                    >
+                      <span className="font-medium">{singer.name}</span>
+                      <span className="font-mono text-sm">{rangeLabel(singer)}</span>
+                      <span className="w-full text-sm text-mut">
+                        {evidence.status === "disputed" && "Evidence disputed · "}
+                        {evidence.sources.length > 0 ? "See sources and limitations" : "Catalog estimate · See limitations"}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         <Card>
           <h2 className="text-xl">The {lower} voice at a glance</h2>
           <p className="mt-3 max-w-3xl text-mut">{intro}</p>
@@ -341,7 +384,7 @@ export default async function VoiceTypePage({
         </Card>
 
         <Card>
-          <h2>
+          <h2 id={EXAMPLE_SLUGS[voice] ? "range-chart" : undefined}>
             <SectionLabel>Every {lower} on one axis</SectionLabel>
           </h2>
           <div className="mt-4">

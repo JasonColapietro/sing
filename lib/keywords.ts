@@ -389,8 +389,8 @@ export function singerGenreKeywords(genre: string): string[] {
 export function singerVoiceTypeKeywords(voice: string): string[] {
   return pageKeywords(
     [
-      ...(voice === "Contralto"
-        ? ["contralto singers", "contralto vocal range"]
+      ...(["Contralto", "Mezzo-soprano", "Tenor"].includes(voice)
+        ? [`${voice} singers`, `${voice} vocal range`]
         : [`${voice} vocal range`, `famous ${voice} singers`]),
       `${voice} voice type`,
       `${voice} range chart`,

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import SingersPage from "@/app/singers/page";
+import SingersPage, { metadata } from "@/app/singers/page";
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { hasDocumentedSourceReview, singerReviewLabel } from "@/lib/singer-evidence";
 import { SINGERS, rangeLabel } from "@/lib/singers";
@@ -35,6 +35,19 @@ const REVIEWED_SLUGS = SINGERS.filter((s) => hasDocumentedSourceReview(s.slug)).
 describe("/singers hub schema and crawl discovery", () => {
   const html = renderToStaticMarkup(<SingersPage />);
   const graph = graphFrom(html);
+
+  it("offers the entire chart directly and counts the same catalog in search and on page", () => {
+    const title = `Vocal Range Chart | Compare ${SINGERS.length} Famous Singers`;
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.openGraph?.title).toBe(title);
+    expect(graph["@graph"].find((node) => node["@type"] === "CollectionPage")).toMatchObject({
+      name: title, description: metadata.description,
+    });
+    const header = html.slice(0, html.indexOf("<script"));
+    expect(header).toContain(`${SINGERS.length} singers on one keyboard`);
+    expect(header).toContain('href="#singer-chart"');
+    expect(html.match(/id="singer-chart"/g)).toHaveLength(1);
+  });
 
   // The hub used to carry no Organization at all, on the reasoning that a
   // second copy of the estate entity would duplicate the canonical one. What

@@ -22,7 +22,7 @@ import { BOOK_CONTENTS } from "@/lib/book-data";
 import { RELEASE_DATE as CHANGELOG_RELEASE_DATE } from "@/app/changelog/page";
 import {
   getSingerEvidence,
-  getSingerPageLastModified,
+  getSingerListingLastModified,
   hasDocumentedSourceReview,
 } from "@/lib/singer-evidence";
 import {
@@ -165,19 +165,23 @@ describe("public singer page indexing", () => {
 
 describe("sitemap lastmod", () => {
   const latest = (singers: readonly Singer[]) =>
-    singers.map((s) => getSingerPageLastModified(s.slug)).sort().at(-1);
+    singers.map((s) => getSingerListingLastModified(s.slug)).sort().at(-1);
   const entry = (path: string) => sitemap().find(({ url }) => url === `${SITE_URL}${path}`);
 
-  it("dates each singer hub by the latest page date among the singers it lists", () => {
+  it("dates each singer hub by its own edits and the singers it lists", () => {
     const catalog = latest(SINGERS);
     expect(catalog).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(entry("/singers")?.lastModified).toBe(catalog);
+    expect(entry("/singers")?.lastModified).toBe([catalog, "2026-12-12"].sort().at(-1));
     // The records ranking is computed against the whole catalog.
     expect(entry("/singers/records")?.lastModified).toBe(catalog);
     expect(VOICE_KINDS.length).toBeGreaterThan(0);
     for (const v of VOICE_KINDS) {
       const path = `/singers/voice-type/${voiceTypeSlug(v)}`;
-      expect(entry(path)?.lastModified, path).toBe(latest(singersByVoiceType(v)));
+      const changed = ["Contralto", "Mezzo-soprano", "Tenor"].includes(v);
+      const latestRow = latest(singersByVoiceType(v));
+      expect(entry(path)?.lastModified, path).toBe(
+        changed ? [latestRow, "2026-12-12"].sort().at(-1) : latestRow,
+      );
     }
     expect(HUB_GENRES.length).toBeGreaterThan(0);
     for (const g of HUB_GENRES) {

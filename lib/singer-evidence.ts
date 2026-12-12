@@ -348,8 +348,18 @@ export const SINGER_DATA_REVISED: Readonly<Record<string, string>> = {
   "arijit-singh": "2026-10-13", // span rank 552 → 553; Pop rank 268 → 269
 };
 
-/** Sitemap lastmod / dateModified: the latest of review, template, data and confirmation dates. */
+/** Changes to a profile's search copy do not change its row on other pages. */
+const SNIPPET_REVISED: Readonly<Record<string, string>> = {
+  "olivia-rodrigo": "2026-12-12",
+  "celine-dion": "2026-12-12",
+};
+
 export function getSingerPageLastModified(slug: string): string {
+  const listed = getSingerListingLastModified(slug);
+  return SNIPPET_REVISED[slug] > listed ? SNIPPET_REVISED[slug] : listed;
+}
+
+export function getSingerListingLastModified(slug: string): string {
   const dates = [SINGER_PAGE_REVISED, getSingerLastModified(slug), SINGER_DATA_REVISED[slug],
     getSingerEvidence(slug).reviewConfirmation?.confirmedAt];
   return dates.filter((date): date is string => Boolean(date)).sort().at(-1)!;

@@ -500,18 +500,10 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
           <Card>
             <h2 className="text-xl">How to find your vocal range</h2>
             <ol className="mt-3 max-w-xl list-decimal space-y-2 pl-5 text-sm text-mut">
-              <li>
-                Sing a comfortable note out loud and hold it for two seconds.
-              </li>
-              <li>
-                Slide down gradually. Each note you hold clearly counts toward
-                your lowest.
-              </li>
-              <li>Slide up the same way. Falsetto counts.</li>
-              <li>
-                Get your range, a voice-type estimate, and how you compare to
-                famous singers.
-              </li>
+              <li>Hold a comfortable note for two seconds.</li>
+              <li>Slide down to your lowest clear note.</li>
+              <li>Slide up to your highest. Falsetto counts.</li>
+              <li>See your range and compare it with singers.</li>
             </ol>
             <p className="mt-3 text-sm text-dim">
               Takes about two minutes. Works best in a quiet room.

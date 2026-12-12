@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLdScriptProps } from "@/lib/json-ld";
 import { singerKeywords } from "@/lib/keywords";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -65,7 +66,7 @@ type SearchIntent = "voice-type" | "vocal-range";
 
 type SingerRecord = (typeof SINGERS)[number];
 
-/** September 27 CTR pilot; keep these titles stable. */
+/** September comparison CTA cohort. Celine retains the CTA with a new search snippet. */
 const COMPARISON_SEARCH_SLUGS: ReadonlySet<string> = new Set([
   "celine-dion",
   "peter-steele",
@@ -110,12 +111,16 @@ const TITLE_MAX = 60;
 
 /** "{Singer} Vocal Range" leads (the query), then the longest tail that fits. */
 function queryAlignedTitle(s: SingerRecord): string {
+  if (s.slug === "celine-dion" || s.slug === "olivia-rodrigo") {
+    const low = midiToLabel(s.lowMidi).replace("#", "♯");
+    const high = midiToLabel(s.highMidi).replace("#", "♯");
+    return `${s.name} Vocal Range | Reported ${low} to ${high}`;
+  }
   if (COMPARISON_SEARCH_SLUGS.has(s.slug)) {
     return `${s.name} Vocal Range & Voice Type | Compare Yours`;
   }
   // Reviewed corrections dispute the catalog label, so these never print it as settled.
   const reviewedTitles: Record<string, string> = {
-    "olivia-rodrigo": "Olivia Rodrigo Vocal Range & Voice Type | Test Yours",
     "reba-mcentire": "Reba McEntire Vocal Range & Voice Type: Classifications Vary",
     "alex-warren": "Alex Warren Vocal Range & Voice Type: No Definitive Type",
     "sam-smith": "Sam Smith Vocal Range & Voice Type: Baritone-to-Tenor",
@@ -152,7 +157,10 @@ function queryAlignedDescription(s: SingerRecord): string {
 /** The search snippet: span, size and catalog voice type, then the offer; "Reported" carries the caveat. */
 function snippetDescription(s: SingerRecord): string {
   if (s.slug === "olivia-rodrigo") {
-    return "Explore Olivia Rodrigo's reported vocal range, disputed voice-type labels, and song-level sources. Take the free range test to compare your notes.";
+    return "Explore Olivia Rodrigo’s reported notes, GUTS sheet music and disputed voice type. Compare your notes with the free range test.";
+  }
+  if (s.slug === "celine-dion") {
+    return `Celine Dion’s reported span covers about ${spanOctaves(s.highMidi - s.lowMidi)} octaves. See her catalog voice type, check the limits of the evidence and compare your range for free.`;
   }
   if (COMPARISON_SEARCH_SLUGS.has(s.slug)) {
     return `Explore ${s.name}'s reported vocal range and catalog voice type. Take the free range test to compare yours.`;
@@ -389,10 +397,7 @@ export default async function SingerPage({
         </>
       }
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script {...jsonLdScriptProps(jsonLd)} />
 
       <div className="space-y-6">
         <nav aria-label="Breadcrumb" className="font-mono text-xs text-mut">

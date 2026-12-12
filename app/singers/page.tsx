@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLdScriptProps } from "@/lib/json-ld";
 import Link from "next/link";
 import { SingersDirectory } from "@/components/singers/directory";
 import { SingerCrawlIndex } from "@/components/singers/crawl-index";
@@ -23,7 +24,8 @@ import { OG_LOCALE, OG_SITE_NAME } from "@/lib/og";
 import { SITE_URL, rangeTestHref } from "@/lib/site";
 import { routeKeywords } from "@/lib/keywords";
 
-const DESCRIPTION = `Reported catalog ranges for famous singers on one keyboard. Check each profile's evidence status and compare your own range free.`;
+const TITLE = `Vocal Range Chart | Compare ${SINGERS.length} Famous Singers`;
+const DESCRIPTION = "Compare reported low and high notes on one keyboard, check each singer’s evidence status and try the free vocal range test.";
 
 /** Profiles whose sources a person has reviewed; every profile is also indexable and in the A–Z list. */
 const REVIEWED_SINGERS = SINGERS.filter((s) => hasDocumentedSourceReview(s.slug)).sort(
@@ -67,11 +69,11 @@ function buildFaq() {
 
 export const metadata: Metadata = {
   keywords: routeKeywords("/singers"),
-  title: "Famous Singers' Vocal Ranges: Vocal Range Chart",
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/singers` },
   openGraph: {
-    title: `Famous Singers' Vocal Ranges and Vocal Range Chart: each voice on one keyboard`,
+    title: TITLE,
     description: DESCRIPTION,
     type: "website",
     url: `${SITE_URL}/singers`,
@@ -90,7 +92,7 @@ export default function SingersPage() {
       {
         "@type": "CollectionPage",
         "@id": `${SITE_URL}/singers#collection`,
-        name: "Famous Singers' Vocal Ranges",
+        name: TITLE,
         url: `${SITE_URL}/singers`,
         description: DESCRIPTION,
         isPartOf: { "@id": `${SITE_URL}/#website` },
@@ -120,27 +122,25 @@ export default function SingersPage() {
     <PageShell
       kicker="Reference"
       title="Famous singers' vocal ranges on one chart"
-      subtitle={`A vocal range chart of ${SINGERS.length} famous singers: each reported catalog range, lowest note to highest, drawn on the same keyboard so you can compare voices, and your own range, at a glance.`}
+      subtitle={`Compare the reported low and high notes of ${SINGERS.length} singers on one keyboard. Filter the chart by voice type or genre and overlay your own range.`}
       actions={
-        <LinkButton href={rangeTestHref()} size="md">
-          Test my vocal range →
-        </LinkButton>
+        <>
+          <LinkButton href="#singer-chart" variant="outline" fullLoad>
+            Search the chart ↓
+          </LinkButton>
+          <LinkButton href={rangeTestHref()} size="md">
+            Test my vocal range →
+          </LinkButton>
+        </>
       }
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* This page is the chart, the Voice Atlas the book; the line says which answers what. */}
+      <script {...jsonLdScriptProps(jsonLd)} />
       <p className="max-w-3xl text-mut">
-        This page is the chart: every reported catalog range on one keyboard, filterable,
-        with your own range overlaid on top of them. It reports the figures
-        rather than explaining them. The{" "}
+        Open a profile to see what the evidence supports. For a closer look at
+        how singers use their range, read the{" "}
         <Link href="/atlas" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
           Voice Atlas
-        </Link>{" "}
-        is the book that explains them, voice by voice. Come here for the number.
-        Go there for how the voice does it.
+        </Link>.
       </p>
 
       {/* No button of its own: the hero's "Test my vocal range" sits just above. */}
