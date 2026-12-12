@@ -34,6 +34,35 @@ function SettlingTrace() {
   );
 }
 
+function StoreDownload({
+  id,
+  href,
+  label,
+  benefit,
+}: {
+  id: string;
+  href: string;
+  label: string;
+  benefit: string;
+}) {
+  return (
+    <a
+      href={href}
+      aria-labelledby={`${id}-label`}
+      aria-describedby={`${id}-benefit`}
+      className="group inline-flex min-h-11 flex-col justify-center rounded-sm py-0.5 text-sm"
+    >
+      <span
+        id={`${id}-label`}
+        className="font-semibold text-violet-ink underline decoration-violet/50 underline-offset-4 group-hover:decoration-violet-ink"
+      >
+        {label}
+      </span>
+      <span id={`${id}-benefit`} className="text-mut">{benefit}</span>
+    </a>
+  );
+}
+
 /** The original paper-and-portrait presentation with current product copy. */
 export function HeroSplit() {
   return (
@@ -101,13 +130,19 @@ export function HeroSplit() {
             Find my vocal range
           </LinkButton>
         </div>
-        <nav aria-label="App downloads" className="mt-3 flex flex-wrap gap-2">
-          <LinkButton href={APP_STORE_URL} variant="outline" size="sm" fullLoad>
-            Download for iPhone
-          </LinkButton>
-          <LinkButton href={CHROME_WEB_STORE_URL} variant="outline" size="sm" fullLoad>
-            Add to Chrome
-          </LinkButton>
+        <nav aria-label="App downloads" className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+          <StoreDownload
+            id="hero-iphone"
+            href={APP_STORE_URL}
+            label="Download for iPhone"
+            benefit="Test your range in Suede Voice"
+          />
+          <StoreDownload
+            id="hero-chrome"
+            href={CHROME_WEB_STORE_URL}
+            label="Add to Chrome"
+            benefit="See your pitch as you sing along"
+          />
         </nav>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mut sm:text-xl">
           Hear a note, sing it back, and watch where your voice lands. The
