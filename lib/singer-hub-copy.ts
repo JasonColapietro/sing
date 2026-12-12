@@ -523,13 +523,13 @@ export const VOICE_TYPE_HUB_COPY: Record<VoiceKind, HubCopy> = {
   },
   Tenor: {
     intro:
-      "The tenor is the highest standard male voice, conventionally {low} to {high}, and the voice most popular songwriting is pitched for. Its transition sits around {pLow} to {pHigh}, and how a tenor crosses that zone matters more than the top note.",
+      "Tenor is the highest standard male voice, with a conventional range of {low} to {high}. Listen for how the singer changes register around {pLow} to {pHigh}.",
     neighbour: "baritone",
     contrast:
       "A {link} works lower, with the transition arriving earlier and the weight of the voice in the middle.",
-    titleTag: "Top Standard Male Voice",
+    titleTag: "Tenor Vocal Range",
     summary:
-      "The highest standard male voice and the one most popular songs are pitched for.",
+      "See how tenors differ from baritones.",
   },
   Countertenor: {
     intro:
@@ -549,19 +549,19 @@ export const VOICE_TYPE_HUB_COPY: Record<VoiceKind, HubCopy> = {
     neighbour: "mezzo-soprano",
     contrast:
       "A {link} covers similar ground but sits higher, with less weight at the bottom and more ease above the staff.",
-    titleTag: "The Lowest Female Voice",
+    titleTag: "Contralto Singers and Their Vocal Ranges",
     summary:
-      "The lowest female voice, with a full, dark tone where others thin out.",
+      "See how contraltos differ from low mezzos.",
   },
   "Mezzo-soprano": {
     intro:
-      "The mezzo-soprano is the middle female voice, conventionally {low} to {high}, and the category where most women in popular music, and most modern pop belting, sit. Its belt-or-mix transition falls around {pLow} to {pHigh}, above an earlier, lighter shift out of chest voice that most women meet around E4 to G4.",
+      "The mezzo-soprano sits between contralto and soprano, with a conventional range of {low} to {high}. Its belt-or-mix transition falls around {pLow} to {pHigh}, above an earlier, lighter shift out of chest voice that most women meet around E4 to G4.",
     neighbour: "soprano",
     contrast:
       "A {link} has more headroom above that, where a mezzo's strength is a fuller middle and lower range.",
-    titleTag: "The Middle Female Voice",
+    titleTag: "Mezzo-Soprano Vocal Range",
     summary:
-      "The middle female voice, and home to most modern pop belting.",
+      "See how mezzos differ from sopranos.",
   },
   Soprano: {
     intro:

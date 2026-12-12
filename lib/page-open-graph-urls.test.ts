@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The voice-type hub reads the server-only evidence catalog for example links.
+vi.mock("server-only", () => ({}));
 import { metadata as analyzeMetadata } from "@/app/analyze/page";
 import { metadata as atlasMetadata } from "@/app/atlas/page";
 import { generateMetadata as atlasChapterMetadata } from "@/app/atlas/[slug]/page";
@@ -53,6 +56,7 @@ describe("canonical Open Graph URLs", () => {
 
   it.each([
     ["genre hub", () => genreMetadata({ params: Promise.resolve({ genre: "grunge" }) })],
+    ["voice-type hub with examples", () => voiceTypeMetadata({ params: Promise.resolve({ type: "tenor" }) })],
     ["voice-type hub", () => voiceTypeMetadata({ params: Promise.resolve({ type: "soprano" }) })],
     ["song detail", () => songMetadata({ params: Promise.resolve({ slug: "amazing-grace" }) })],
     ["Atlas chapter", () => atlasChapterMetadata({ params: Promise.resolve({ slug: "how-to-read-an-entry" }) })],

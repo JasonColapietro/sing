@@ -36,7 +36,7 @@ async function pageFingerprint(slug: string): Promise<string> {
 
 /**
  * Each reviewed page pinned to what it said on its lastmod day. When this
- * fails, date the change (SINGER_DATA_REVISED or SINGER_PAGE_REVISED) and
+ * fails, date the change (SNIPPET_REVISED, SINGER_DATA_REVISED or SINGER_PAGE_REVISED) and
  * re-pin the fingerprint and date together.
  */
 const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
@@ -53,7 +53,7 @@ const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
   // round 18: similar voices picked by nearest endpoints, the span histogram captioned;
   // round 20: similar voices ranked by range distance first, the label only breaking ties;
   // round 21: the similar-range FAQ states that rule, the songs card names the range pages and counts what it lists, and the closing line names what the comparison chart draws.
-  "olivia-rodrigo": { fingerprint: "9902cd5a8cc736ab", lastModified: "2026-11-30" },
+  "olivia-rodrigo": { fingerprint: "e9782506384e7ec5", lastModified: "2026-12-12" },
   "reba-mcentire": { fingerprint: "3ab23059214ef556", lastModified: "2026-11-30" },
   "alex-warren": { fingerprint: "30b9225e201d0114", lastModified: "2026-11-30" },
   "sam-smith": { fingerprint: "426b4fe7053527be", lastModified: "2026-11-30" },
@@ -71,7 +71,7 @@ describe("reviewed singer page freshness", () => {
     it(`moves ${slug}'s lastmod when its content changes`, async () => {
       expect(
         await pageFingerprint(slug),
-        `/singers/${slug} changed: date the change in SINGER_DATA_REVISED or SINGER_PAGE_REVISED, then re-pin`,
+        `/singers/${slug} changed: date the change in SNIPPET_REVISED, SINGER_DATA_REVISED or SINGER_PAGE_REVISED, then re-pin`,
       ).toBe(pinned.fingerprint);
       expect(getSingerPageLastModified(slug)).toBe(pinned.lastModified);
     });

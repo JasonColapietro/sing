@@ -38,10 +38,10 @@ export const VOICE_TYPE_NOTES: Record<VoiceKind, VoiceTypeNote> = {
   },
   Tenor: {
     summary:
-      "the highest standard male category, and the default voice of recorded popular music",
-    body: "Tenor is by far the largest group in this library, partly because the category is genuinely common and partly because the last seventy years of popular songwriting has been pitched for it. The interest in a tenor is usually not the top note but the transition: how a singer negotiates the passage out of chest voice around D4 to G4.",
+      "the highest standard male category",
+    body: "A tenor and a baritone may reach the same high note. Listen to a whole chorus and notice how often the melody returns to the upper notes and how long the singer stays there.",
     challenge:
-      "Because so much repertoire sits right at that transition, tenors carry the most audible strain when they are singing tired or in the wrong key.",
+      "When choosing a key, try the repeated high phrases as well as the highest note.",
   },
   Countertenor: {
     summary:
@@ -59,10 +59,10 @@ export const VOICE_TYPE_NOTES: Record<VoiceKind, VoiceTypeNote> = {
   },
   "Mezzo-soprano": {
     summary:
-      "the middle female category, and the home of most modern pop belting",
-    body: "Mezzo-soprano is where the majority of women in popular music sit, and where the belt-driven pop of the last three decades lives. The interesting figure for a mezzo is rarely the highest note reached but the highest note held in full voice, which is why this library tracks the two separately.",
+      "the middle female category between contralto and soprano",
+    body: "A mezzo-soprano can share high notes with a soprano and low notes with a contralto. The tessitura, the stretch of notes where the singer can sustain a melody comfortably, helps distinguish the voices.",
     challenge:
-      "Belting near the top of the range is not dangerous in itself; pushing it, or repeating it without rest, is what wears a voice down. The cited ceilings here are peaks rather than sustainable nightly territory.",
+      "A high note in a brief run tells you little about how a singer would handle a whole chorus in that register.",
   },
   Soprano: {
     summary:

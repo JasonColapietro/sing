@@ -18,7 +18,7 @@ import VoiceTypePage, {
   generateMetadata as voiceMetadata,
 } from "@/app/singers/voice-type/[type]/page";
 import { GENRE_HUB_COPY, VOICE_TYPE_HUB_COPY, type HubCopy } from "@/lib/singer-hub-copy";
-import { HUB_GENRES, VOICE_KINDS, genreSlug, singersByGenre, voiceTypeSlug } from "@/lib/singers";
+import { HUB_GENRES, VOICE_KINDS, genreSlug, rangeLabel, singersByGenre, singersByVoiceType, voiceTypeSlug } from "@/lib/singers";
 import { SITE_URL } from "@/lib/site";
 
 const GENRE_SLUGS = HUB_GENRES.map(genreSlug);
@@ -194,6 +194,38 @@ describe("rendered hubs", () => {
 });
 
 describe("hub snippets, next steps and structured data", () => {
+  it.each([
+    ["Contralto", "F3–F5", ["amy-winehouse", "nina-simone"]],
+    ["Mezzo-soprano", "A3–A5", ["adele", "olivia-rodrigo"]],
+    ["Tenor", "C3–C5", ["jeff-buckley", "luciano-pavarotti"]],
+  ] as const)("counts %s profiles and links reported examples before the chart", async (voice, band, slugs) => {
+    const list = singersByVoiceType(voice);
+    const page = (await allHubs()).get(`/singers/voice-type/${voiceTypeSlug(voice)}`)!;
+    expect(page.title).toContain(String(list.length));
+    expect(page.title.length).toBeLessThanOrEqual(60);
+    expect(page.description).toContain(`conventional ${band}`);
+    expect(page.description).toContain(`reported catalog ranges for ${list.length}`);
+    expect(page.html.match(/id="range-chart"/g)).toHaveLength(1);
+    const beforeChart = page.html.slice(0, page.html.indexOf('id="range-chart"'));
+    expect(beforeChart).toContain('href="#range-chart"');
+    expect(beforeChart).toContain(`See all ${list.length} singers`);
+    const examples = beforeChart.split('id="range-examples"')[1].split("</section>")[0];
+    for (const slug of slugs) {
+      const singer = list.find((s) => s.slug === slug)!;
+      expect(examples).toContain(`href="/singers/${slug}"`);
+      expect(examples).toContain(singer.name);
+      expect(examples).toContain(rangeLabel(singer));
+    }
+    if (voice === "Mezzo-soprano") expect(examples).toContain("Evidence disputed");
+    if (voice === "Contralto") expect(examples).toContain("Catalog estimate");
+  });
+
+  it("leaves the soprano comparison page out of the title test", async () => {
+    const page = (await allHubs()).get("/singers/voice-type/soprano")!;
+    expect(page.title).toBe("Famous Soprano Vocal Ranges: The Highest Female Voice");
+    expect(page.html).not.toContain('id="range-examples"');
+  });
+
   it(
     "keeps the singer count and note span in every description",
     async () => {

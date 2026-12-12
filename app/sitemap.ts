@@ -15,20 +15,24 @@ import {
 } from "@/lib/singers";
 import { POP_SONGS } from "@/lib/pop-songs";
 import { COMPARE_PATH, COMPARISONS_CHECKED, comparisonPages } from "@/lib/comparisons";
-import { getSingerPageLastModified } from "@/lib/singer-evidence";
+import { getSingerListingLastModified, getSingerPageLastModified } from "@/lib/singer-evidence";
 import { bookActionPath, LIBRARY_BOOKS } from "@/lib/library-schema";
 import { SITE_URL } from "@/lib/site";
 import { BLOG_PATH, POSTS as BLOG_POSTS, latestPostDate, postPath } from "@/lib/blog";
 import { VOICE_LEARN_PATH, coursePaths } from "@/lib/voice-lessons";
 
-/**
- * A hub's lastmod: the latest page date among the singers it lists, since a
- * hub changes when one of its rows does. Each date is the hand-set content
- * date getSingerPageLastModified returns ("YYYY-MM-DD", so the string sort is
- * the date sort), never the build time.
- */
-function latestSingerPageDate(singers: readonly Singer[]): string | undefined {
-  return singers.map((s) => getSingerPageLastModified(s.slug)).sort().at(-1);
+/** Include the hub's own edits, without re-dating unchanged hubs for a profile title edit. */
+const HUB_REVISED: Readonly<Record<string, string>> = {
+  "/singers": "2026-12-12",
+  "/singers/voice-type/contralto": "2026-12-12",
+  "/singers/voice-type/mezzo-soprano": "2026-12-12",
+  "/singers/voice-type/tenor": "2026-12-12",
+};
+
+function singerHubDate(path: string, singers: readonly Singer[]): string | undefined {
+  const dates = singers.map((s) => getSingerListingLastModified(s.slug));
+  if (HUB_REVISED[path]) dates.push(HUB_REVISED[path]);
+  return dates.sort().at(-1);
 }
 
 /**
@@ -40,7 +44,7 @@ function latestSingerPageDate(singers: readonly Singer[]): string | undefined {
  */
 const PAGE_LAST_MODIFIED: Readonly<Record<string, string | undefined>> = {
   // /singers lists every profile in its chart and A-Z index.
-  "/singers": latestSingerPageDate(SINGERS),
+  "/singers": singerHubDate("/singers", SINGERS),
   "/changelog": CHANGELOG_RELEASE_DATE,
   // The comparison hub's facts were checked on one recorded date.
   [COMPARE_PATH]: COMPARISONS_CHECKED,
@@ -118,7 +122,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       singers: singersByGenre(g),
     })),
   ].map(({ singers, ...h }) => {
-    const lastModified = latestSingerPageDate(singers);
+    const lastModified = singerHubDate(h.url.slice(SITE_URL.length), singers);
     return {
       ...h,
       changeFrequency: "monthly" as const,

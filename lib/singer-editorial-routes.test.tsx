@@ -17,6 +17,7 @@ import {
   SINGER_DATA_REVISED,
   SINGER_PAGE_REVISED,
   getSingerLastModified,
+  getSingerListingLastModified,
   getSingerPageLastModified,
   getSingerEvidence,
 } from "@/lib/singer-evidence";
@@ -159,15 +160,17 @@ describe("singer sitemap editorial freshness", () => {
       const floor = review > SINGER_PAGE_REVISED ? review : SINGER_PAGE_REVISED;
       const dataRevised = SINGER_DATA_REVISED[singer.slug];
       expect(entry.lastModified).toBe(getSingerPageLastModified(singer.slug));
-      expect(entry.lastModified).toBe(dataRevised && dataRevised > floor ? dataRevised : floor);
+      expect(getSingerListingLastModified(singer.slug)).toBe(dataRevised && dataRevised > floor ? dataRevised : floor);
     }
-    // The template revision is later than every data revision, so it is every reviewed page's lastmod.
+    // The template revision is later than every data revision.
     for (const slug of ["alex-warren", "reba-mcentire", "sam-smith", "arijit-singh"]) {
       expect(SINGER_DATA_REVISED[slug]).toBe("2026-10-13");
       expect(getSingerPageLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
-    for (const slug of ["adele", "olivia-rodrigo"]) {
-      expect(getSingerPageLastModified(slug)).toBe(SINGER_PAGE_REVISED);
+    expect(getSingerPageLastModified("adele")).toBe(SINGER_PAGE_REVISED);
+    for (const slug of ["olivia-rodrigo", "celine-dion"]) {
+      expect(getSingerPageLastModified(slug)).toBe("2026-12-12");
+      expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
     for (const date of Object.values(SINGER_DATA_REVISED)) {
       expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -181,7 +184,7 @@ describe("singer sitemap editorial freshness", () => {
       expect(entry.lastModified).toBe(getSingerPageLastModified(singer.slug));
       const confirmedAt = getSingerEvidence(singer.slug).reviewConfirmation?.confirmedAt ?? "";
       expect(confirmedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(entry.lastModified).toBe(confirmedAt > SINGER_PAGE_REVISED ? confirmedAt : SINGER_PAGE_REVISED);
+      expect(getSingerListingLastModified(singer.slug)).toBe(confirmedAt > SINGER_PAGE_REVISED ? confirmedAt : SINGER_PAGE_REVISED);
     }
 
     const sitemapSource = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");

@@ -15,7 +15,7 @@ const ARTIST_INTENT_CASES = [
     slug: "celine-dion",
     name: "Celine Dion",
     opening: "Celine Dion’s reported vocal range is A#2 to C6, about 3.2 octaves (38 semitones). That is a reported reference span, not an independently verified physiological limit. The catalog lists Celine Dion as a soprano; this is a reported reference classification.",
-    title: "Celine Dion Vocal Range & Voice Type | Compare Yours",
+    title: "Celine Dion Vocal Range | Reported A♯2 to C6",
     heading: "Celine Dion Vocal Range: Reported A#2–C6",
   },
   {
@@ -64,7 +64,7 @@ const ARTIST_INTENT_CASES = [
     slug: "olivia-rodrigo",
     name: "Olivia Rodrigo",
     opening: "Olivia Rodrigo’s reported vocal range is B2 to A#5, about 2.9 octaves (35 semitones). That is a reported reference span, not an independently verified physiological limit. Olivia Rodrigo's voice type is disputed in the reviewed sources; this review does not establish a definitive classical classification.",
-    title: "Olivia Rodrigo Vocal Range & Voice Type | Test Yours",
+    title: "Olivia Rodrigo Vocal Range | Reported B2 to A♯5",
     heading: "Olivia Rodrigo Voice Type and Vocal Range",
   },
   {
@@ -120,11 +120,11 @@ const ORIGINAL_PRIORITY_SLUGS: ReadonlySet<string> = new Set([
   "celine-dion", "peter-steele", "michael-jackson",
 ]);
 const COMPARISON_SNIPPETS: Readonly<Record<string, string>> = {
-  "celine-dion": "Explore Celine Dion's reported vocal range and catalog voice type. Take the free range test to compare yours.",
+  "celine-dion": "Celine Dion’s reported span covers about 3.2 octaves. See her catalog voice type, check the limits of the evidence and compare your range for free.",
   "peter-steele": "Explore Peter Steele's reported vocal range and catalog voice type. Take the free range test to compare yours.",
   "michael-jackson": "Explore Michael Jackson's reported vocal range and catalog voice type. Take the free range test to compare yours.",
 };
-const OLIVIA_SNIPPET = "Explore Olivia Rodrigo's reported vocal range, disputed voice-type labels, and song-level sources. Take the free range test to compare your notes.";
+const OLIVIA_SNIPPET = "Explore Olivia Rodrigo’s reported notes, GUTS sheet music and disputed voice type. Compare your notes with the free range test.";
 const VOICE_TYPE_CORRECTION_SLUGS: ReadonlySet<string> = new Set([
   "olivia-rodrigo", "reba-mcentire", "alex-warren", "sam-smith", "arijit-singh",
 ]);

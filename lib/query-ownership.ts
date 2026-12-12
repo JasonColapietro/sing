@@ -104,7 +104,7 @@ export const QUERY_OWNERSHIP: readonly QueryCluster[] = [
         href: "/singers",
         question: "What range does the catalog report for this singer, and how does mine compare?",
         scopeLine:
-          "This page is the chart: every reported catalog range on one keyboard, filterable, with your own range overlaid on top of them.",
+          "Filter the chart by voice type or genre and overlay your own range.",
         descriptionMark: "on one keyboard",
       },
       {
