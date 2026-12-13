@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ATLAS_CONTENTS } from "@/lib/atlas-data";
 import { BOOK_CONTENTS } from "@/lib/book-data";
+import { bookActionPath } from "@/lib/library-schema";
 import { PRO_PERKS } from "@/lib/pro";
 import workbooks from "@/lib/workbooks.json";
 import { ATLAS_PROFILES_NOTE, BOOKS, PRO_PROGRAM_COUNT } from "@/lib/pro-inventory";
@@ -64,6 +65,16 @@ describe("the unlock stack on /pro", () => {
     state.hydrated = true;
     const after = render();
     expect(after.replace(/ data-prepaint-plan="not-pro"/g, "")).toBe(html.replace(/ data-prepaint-plan="not-pro"/g, ""));
+  });
+
+  it("links each public PDF detail page from its library card and keeps the reading links", () => {
+    state.ready = false;
+    const html = render();
+    for (const { slug } of [...BOOKS, ...workbooks]) {
+      const card = html.split(`<article id="${slug}"`)[1]?.split("</article>")[0];
+      expect(card, slug).toContain(`href="${bookActionPath(slug)}"`);
+    }
+    for (const { href } of BOOKS) expect(html).toContain(`href="${href}"`);
   });
 
   it("lists all five volumes and offers each PDF only to a verified member", () => {

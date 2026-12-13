@@ -115,6 +115,21 @@ function nodesOf(payload: unknown): Array<Record<string, unknown>> {
   ]);
 }
 
+describe("the author entity", () => {
+  it.each(["/atlas", "/book", "/glossary", "/pro"])(
+    "%s links directly to the author’s Studio profile",
+    (path) => {
+      const html = ROUTES.find(([url]) => url === path)![1];
+      const links = structuredData(html)
+        .flatMap(nodesOf)
+        .filter((node) => node["@type"] === "Person" && node["@id"] === "https://suedeai.ai/founder#person")
+        .flatMap((node) => Array.isArray(node.sameAs) ? node.sameAs : []);
+      expect(links).toContain("https://suedeai.app/founder");
+      expect(links).not.toContain("https://agents.suedeai.ai/founder");
+    },
+  );
+});
+
 describe("the publisher entity", () => {
   it("is named the same thing the canonical node on suedeai.ai is named", () => {
     expect(ORG_NAME).toBe(CANONICAL_NAME);
