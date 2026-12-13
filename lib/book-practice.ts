@@ -1,0 +1,48 @@
+// Public examples for the PDF detail pages. Keep the member files and lesson text private.
+export const BOOK_PRACTICE = [
+  {
+    slug: "the-measured-voice",
+    updated: "2026-12-13",
+    heading: "Build a 12-week vocal practice plan",
+    focus: "A range test tells you which notes you reached today. Which ones could you sing through a whole verse? The book starts with a baseline, works through the middle of your range and brings the exercises into songs in the final two weeks.",
+    example: "Choose one verse and record it in a comfortable key. Mark the words where your voice changes register. Come back to the same verse as you work through the plan.",
+    href: "/book/reading-the-range-test",
+    link: "Read the range test chapter",
+  },
+  {
+    slug: "the-voice-atlas",
+    updated: "2026-12-13",
+    heading: "Listen beyond a singer’s vocal range",
+    focus: "Two singers can reach the same high note and sound completely different. The Atlas pairs reported ranges with signature songs and listening notes across genres, from soul and country to opera and pop.",
+    example: "Pick two recordings you know. Listen to the last line before each chorus. Does the singer change the vowel, slide up to a note or leave a beat of silence? Try one of those choices in your own key.",
+    href: "/atlas/how-to-read-an-entry",
+    link: "Read the Voice Atlas guide",
+  },
+  {
+    slug: "finding-the-note",
+    updated: "2026-12-13",
+    heading: "Hear the intervals in a chorus",
+    focus: "If the first note feels easy but the next leap is a guess, start here. The lessons move from matching a single piano key to hearing thirds and fifths, then carrying a chorus into a second key.",
+    example: "Play two notes on a keyboard. Sing the first, pause, then sing the second from memory. Check it against the key. Try the same distance from a different starting note.",
+    href: "/ear-training",
+    link: "Practice pitch and intervals",
+  },
+  {
+    slug: "inside-the-beat",
+    updated: "2026-12-13",
+    heading: "Keep the rhythm through a rest",
+    focus: "A pause in the lyrics can make the next entrance tricky. This workbook covers pickups, offbeats and rests, then asks you to hold the pulse when the metronome goes quiet.",
+    example: "Set a slow click and count four beats aloud. On the next pass, leave beat three silent. Land the last word of a short line on four. Turn off the click and try again.",
+    href: "/tools",
+    link: "Open the metronome",
+  },
+  {
+    slug: "making-a-song-your-own",
+    updated: "2026-12-13",
+    heading: "Give the same lyrics a second meaning",
+    focus: "A repeated chorus gives you a second chance to tell the story. The exercises explore who you’re singing to, which syllable gets the longest note and how a pause can change a line. The final performance brings those decisions together in “Porch Light.”",
+    example: "Sing “I thought you knew” twice. Lean on “I” the first time and “you” the second. Play back both takes. Which take sounds more like an accusation?",
+    href: "/recorder",
+    link: "Record and compare two takes",
+  },
+];

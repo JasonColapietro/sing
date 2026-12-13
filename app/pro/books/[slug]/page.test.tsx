@@ -36,6 +36,29 @@ describe("Book Actions landing pages", () => {
     expect(owned).not.toContain("Subscribe for $4.99/month");
   });
 
+  it.each([
+    ["the-measured-voice", "vocal practice", "/book/reading-the-range-test"],
+    ["the-voice-atlas", "vocal range", "/atlas/how-to-read-an-entry"],
+    ["finding-the-note", "intervals", "/ear-training"],
+    ["inside-the-beat", "rhythm", "/tools"],
+    ["making-a-song-your-own", "lyrics", "/recorder"],
+  ])("helps a singer try %s with the matching public resource", async (slug, topic, href) => {
+    const page = await BookActionPage({ params: Promise.resolve({ slug }) });
+    for (const active of [false, true]) {
+      member.active = active;
+      const markup = renderToStaticMarkup(page);
+      const section = markup.match(/<section[^>]*aria-labelledby="practice-title"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+      expect(section).toBeDefined();
+      expect(section).toMatch(/<h2 id="practice-title"/);
+      expect(section?.toLowerCase()).toContain(topic);
+      expect(section).toContain(`href="${href}"`);
+      expect(section).not.toContain("/api/");
+      expect(markup.indexOf('id="practice-title"')).toBeGreaterThan(
+        markup.indexOf(active ? "Download the PDF" : 'id="buy"'),
+      );
+    }
+  });
+
   it("keeps the lifetime action when monthly signup closes", async () => {
     vi.spyOn(Date, "now").mockReturnValue(MONTHLY_SIGNUP_END);
     const page = await BookActionPage({ params: Promise.resolve({ slug: LIBRARY_BOOKS[0].slug }) });

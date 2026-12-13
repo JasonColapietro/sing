@@ -751,7 +751,7 @@ export function ProClient({
   /** The showcase's pro pack card, rendered on the server (app/pro/page.tsx). */
   pack?: ReactNode;
   /** A title-specific landing page uses the same purchase and restore controls. */
-  book?: { details: ReactNode; download: ReactNode };
+  book?: { details: ReactNode; download: ReactNode; practice: ReactNode };
   initialMonthlyOpen?: boolean;
 }) {
   const pro = useProState();
@@ -1641,7 +1641,7 @@ export function ProClient({
       </section>
   );
 
-  if (book) return <main>{plans}</main>;
+  if (book) return <main>{plans}{book.practice}</main>;
 
   return (
     <main>
