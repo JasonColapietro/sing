@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ATLAS_CONTENTS, ATLAS_TITLE } from "@/lib/atlas-data";
 import { BOOK_CONTENTS, BOOK_TITLE } from "@/lib/book-data";
+import { bookActionPath } from "@/lib/library-schema";
 import { ATLAS_PROFILES_NOTE, BOOKS, countWord, LIBRARY_PDF_COUNT, PRO_PROGRAM_COUNT, WORKBOOK_LESSONS } from "@/lib/pro-inventory";
 
 const PDFS = countWord(LIBRARY_PDF_COUNT);
@@ -190,7 +191,17 @@ function LibraryTitle({
           ) : title}
         </h3>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-mut">{description}</p>
-        {children && <div className="relative mt-4">{children}</div>}
+        {children ? (
+          <div className="relative mt-4">{children}</div>
+        ) : (
+          <Link
+            href={bookActionPath(slug)}
+            prefetch={false}
+            className="relative mt-2 inline-flex min-h-11 items-center self-start text-sm text-violet-ink underline underline-offset-4"
+          >
+            View PDF details<span className="sr-only"> for {title}</span>
+          </Link>
+        )}
       </div>
     </article>
   );

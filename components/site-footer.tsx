@@ -276,7 +276,7 @@ export default function SiteFooter() {
           </a>{" "}
           in West Palm Beach, Florida. Jason is an{" "}
           <a
-            href="https://seo.suedeai.ai/evidence#open-source"
+            href="https://suedeai.ai/seo/evidence#open-source"
             className={proseLinkClass}
           >
             open-source contributor with 54 pull requests merged across 46

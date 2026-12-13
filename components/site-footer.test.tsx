@@ -47,6 +47,7 @@ describe("the footer's hub columns", () => {
 
   it("keeps the open-source credentials line", () => {
     expect(html).toContain("open-source contributor with 54 pull requests merged across 46");
+    expect(html).toMatch(/href="https:\/\/suedeai\.ai\/seo\/evidence#open-source"[^>]*>\s*open-source contributor/);
   });
 
   // The phone footer's "All genres" lands on the genre list, not the top of a

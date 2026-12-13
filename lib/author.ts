@@ -34,7 +34,7 @@ export const AUTHOR_NODE = {
     "https://jasoncolapietro.com/",
     "https://johnnysuede.com/",
     "https://suedeai.org/jason-colapietro/",
-    "https://agents.suedeai.ai/founder",
+    "https://suedeai.app/founder",
     "https://github.com/JasonColapietro",
     "https://www.linkedin.com/in/jasoncolapietro",
     "https://x.com/johnnysuede",
