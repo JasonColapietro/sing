@@ -16,6 +16,7 @@ import {
 import { POP_SONGS } from "@/lib/pop-songs";
 import { COMPARE_PATH, COMPARISONS_CHECKED, comparisonPages } from "@/lib/comparisons";
 import { getSingerListingLastModified, getSingerPageLastModified } from "@/lib/singer-evidence";
+import { BOOK_PRACTICE } from "@/lib/book-practice";
 import { bookActionPath, LIBRARY_BOOKS } from "@/lib/library-schema";
 import { SITE_URL } from "@/lib/site";
 import { BLOG_PATH, POSTS as BLOG_POSTS, latestPostDate, postPath } from "@/lib/blog";
@@ -48,6 +49,7 @@ const PAGE_LAST_MODIFIED: Readonly<Record<string, string | undefined>> = {
   "/changelog": CHANGELOG_RELEASE_DATE,
   // The comparison hub's facts were checked on one recorded date.
   [COMPARE_PATH]: COMPARISONS_CHECKED,
+  ...Object.fromEntries(BOOK_PRACTICE.map(({ slug, updated }) => [bookActionPath(slug), updated])),
   // The column index changes when a post does.
   [BLOG_PATH]: latestPostDate(),
   // Every post carries its own hand-set content date.

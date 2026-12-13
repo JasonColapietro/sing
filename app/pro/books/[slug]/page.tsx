@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BookCover } from "@/components/book/cover";
 import { PdfDownload } from "@/components/book/pdf-download";
 import { ProClient } from "@/components/pro/pro-client";
+import { BOOK_PRACTICE } from "@/lib/book-practice";
 import { AUTHOR_NODE } from "@/lib/author";
 import { normalizeKeywords } from "@/lib/keywords";
 import { bookActionPath, LIBRARY_BOOKS, LIBRARY_NODES } from "@/lib/library-schema";
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function BookActionPage({ params }: Props) {
   const { book, edition } = titleFor((await params).slug);
+  const practice = BOOK_PRACTICE.find(({ slug }) => slug === book.slug);
   // One URL per @id, as /book and /atlas do: the edition keeps the @id and
   // url it has everywhere else (its reading page or its /pro card), and this
   // lander is a WebPage of its own, at its own address, about that edition.
@@ -104,6 +106,18 @@ export default async function BookActionPage({ params }: Props) {
                 </Link>
               )}
             </>
+          ),
+          practice: practice && (
+            <section aria-labelledby="practice-title" className="border-t border-line bg-panel/40">
+              <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+                <h2 id="practice-title" className="text-2xl sm:text-3xl">{practice.heading}</h2>
+                <p className="mt-4 leading-relaxed text-mut">{practice.focus}</p>
+                <p className="mt-4 leading-relaxed">{practice.example}</p>
+                <Link href={practice.href} className="mt-5 inline-block text-violet-ink underline underline-offset-4">
+                  {practice.link}
+                </Link>
+              </div>
+            </section>
           ),
           download: "download" in book
             ? <PdfDownload book={book.download} filename={`${book.slug}.pdf`} title={book.title} />

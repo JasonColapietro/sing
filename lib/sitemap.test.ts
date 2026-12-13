@@ -195,6 +195,12 @@ describe("sitemap lastmod", () => {
     expect(entry("/changelog")?.lastModified).toBe(CHANGELOG_RELEASE_DATE);
   });
 
+  it("dates the five PDF descriptions when the practice guides were added", () => {
+    const editions = sitemap().filter(({ url }) => url.startsWith(`${SITE_URL}/pro/books/`));
+    expect(editions).toHaveLength(5);
+    for (const { url, lastModified } of editions) expect(lastModified, url).toBe("2026-12-13");
+  });
+
   it("leaves lastmod off pages with no recorded content date, rather than inventing one", () => {
     for (const path of ["", "/studio", "/pro", "/singers/methodology", "/songs", "/can-you-sing"]) {
       expect(entry(path), path).toBeDefined();
