@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bookActionPath, LIBRARY_BOOKS, LIBRARY_NODES } from "@/lib/library-schema";
 import { MONTHLY_SIGNUP_END } from "@/lib/pro-shared";
@@ -16,6 +17,15 @@ describe("Book Actions landing pages", () => {
   afterEach(() => {
     member.active = false;
     vi.restoreAllMocks();
+  });
+
+  it.each(LIBRARY_BOOKS)("uses the actual cover dimensions for $slug in Open Graph", async ({ slug, title }) => {
+    const cover = `/covers/${slug}.webp`;
+    const { width, height } = await sharp(`public${cover}`).metadata();
+    const metadata = await generateMetadata({ params: Promise.resolve({ slug }) });
+    expect(metadata.openGraph?.images).toEqual([
+      { url: `${SITE_URL}${cover}`, alt: title, width, height },
+    ]);
   });
 
   it.each(LIBRARY_BOOKS)("offers $title directly and unlocks its own PDF for members", async ({ slug, title }) => {
