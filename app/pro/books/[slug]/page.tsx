@@ -30,17 +30,21 @@ function titleFor(slug: string) {
 
 export async function generateMetadata({ params }: Props) {
   const { book, edition } = titleFor((await params).slug);
+  const isWorkbook = "topic" in book;
   return withCanonicalOpenGraph({
     title: `${book.title} PDF with Suede Pro`,
     description: book.description,
     keywords: normalizeKeywords([
       book.title,
-      "topic" in book ? book.topic : "singing technique book",
+      isWorkbook ? book.topic : "singing technique book",
       "singing PDF",
       "Suede Sing",
     ]),
     alternates: { canonical: `${SITE_URL}${bookActionPath(book.slug)}` },
-    openGraph: { type: "book", images: [{ url: edition.image, alt: book.title }] },
+    openGraph: {
+      type: "book",
+      images: [{ url: edition.image, alt: book.title, width: isWorkbook ? 735 : 670, height: 950 }],
+    },
   });
 }
 
