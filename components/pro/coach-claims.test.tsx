@@ -27,6 +27,7 @@ import { ProWhisper } from "./gate";
 import { PRO_FAQ } from "@/lib/pro-shared";
 import { PLAN_ROWS, PRO_PERKS } from "@/lib/pro";
 import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/llms-txt";
+import { APP_STORE_URL } from "@/lib/app-store";
 
 const NONE: ProState = {
   active: false,
@@ -135,7 +136,8 @@ describe("Pro descriptions never sell the coach itself as Pro-only", () => {
   it("names the coach on a Pro surface only as the full plan, free's first steps, or the report", () => {
     const offenders: string[] = [];
     for (const [name, t] of all) {
-      for (const sentence of t.split(/(?<=[.!?])\s+|\n/)) {
+      // The official iPhone URL includes the product name, not a Pro claim.
+      for (const sentence of t.replaceAll(APP_STORE_URL, "").split(/(?<=[.!?])\s+|\n/)) {
         if (!/coach/i.test(sentence)) continue;
         if (ALLOWED.some((ok) => ok.test(sentence))) continue;
         offenders.push(`${name}: ${sentence.trim()}`);
