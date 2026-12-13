@@ -10,7 +10,7 @@
  * the app, so the app's own brand term is searchable somewhere on the web.
  *
  * The URL uses Apple's own canonical slug for this listing, taken from the
- * iTunes lookup API's `trackViewUrl` for id 6767763231 (re-checked 2026-08-31).
+ * iTunes lookup API's `trackViewUrl` for id 6767763231 (re-checked 2026-12-05).
  * It previously used `suede-studio-voice`, a retired working name — a third
  * name for the same app, and the one thing on this page that still implied the
  * app had ever been called anything else. Apple has since moved the slug to
@@ -22,7 +22,7 @@ export const IOS_STORE_NAME = "Suede Voice: Singing Coach";
 /** The Android app's Google Play listing name. */
 export const PLAY_STORE_NAME = "Suede Voice: Vocal Range Test";
 export const APP_STORE_URL =
-  "https://apps.apple.com/us/app/suede-voice-vocal-range-test/id6767763231";
+  "https://apps.apple.com/us/app/suede-voice-singing-coach/id6767763231";
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=ai.suedeai.suedevoice";
 export const VOICE_PAGE_PATH = "/voice";
