@@ -16,6 +16,13 @@ describe("UpgradeCard purchase terms", () => {
     expect(html).toContain('href="/pro#buy"');
     expect(html).not.toContain("Cancel anytime ·");
   });
+
+  it("tags its link with the place that asked, still landing on the buy card", () => {
+    const html = renderToStaticMarkup(
+      <UpgradeCard title="Your range" body="Every note." context="Range" from="range-result" />,
+    );
+    expect(html).toContain('href="/pro?from=range-result#buy"');
+  });
 });
 
 describe("LockedPanel preview strength", () => {

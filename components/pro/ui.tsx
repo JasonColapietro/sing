@@ -10,6 +10,7 @@ import {
   proAsk,
 } from "./price";
 import { ProAskLabel, ProTerms } from "./price-label";
+import { proBuyHref, type ProSource } from "@/lib/pro-source";
 
 export {
   ASK_GO_PRO,
@@ -81,6 +82,7 @@ export function UpgradeCard({
   body,
   ask = ASK_GO_PRO,
   context,
+  from,
   className = "",
 }: {
   title: string;
@@ -92,6 +94,8 @@ export function UpgradeCard({
   ask?: string;
   /** Mono tape-label context, e.g. "Coach" or "Take 4 of 3". */
   context: string;
+  /** Tags the link so a purchase records where it was asked for (lib/pro-source.ts). */
+  from?: ProSource;
   className?: string;
 }) {
   return (
@@ -113,7 +117,7 @@ export function UpgradeCard({
       </div>
       <p className="mt-1.5 max-w-xl text-sm text-mut">{body}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <LinkButton href="/pro#buy" variant="violet" size="sm">
+        <LinkButton href={proBuyHref(from)} variant="violet" size="sm">
           <ProAskLabel ask={ask} />
         </LinkButton>
         <span className="text-sm text-dim">
