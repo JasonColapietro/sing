@@ -4,7 +4,7 @@ import {
   getMonitoring,
   type Monitoring,
 } from "./devices";
-import { requireAccountToUse, toolGateMessage } from "@/lib/account-gate";
+import { requireAccountToUse } from "@/lib/account-gate";
 import { MIC_BLOCKED_MESSAGE } from "./mic-blocked";
 
 /**
@@ -158,11 +158,10 @@ export async function openMic(
 > {
   const cancelled = () => opts.isCancelled?.() ?? false;
   if (cancelled()) return { stream: null, error: "Microphone request canceled." };
-  // Using a tool needs an account, or an email address while accounts are
-  // off; this starts the redirect to sign-in, or opens the email dialog,
-  // before the browser's mic prompt can appear.
+  // Using a tool needs an account; this starts the redirect to sign-in before
+  // the browser's mic prompt can appear.
   if (!requireAccountToUse()) {
-    return { stream: null, error: toolGateMessage() };
+    return { stream: null, error: "Sign in to use the practice tools." };
   }
 
   // No getUserMedia at all: an insecure origin (plain http beyond localhost)
