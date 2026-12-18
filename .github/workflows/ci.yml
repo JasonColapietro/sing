@@ -61,6 +61,12 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+          # The browser jobs reuse this build and press start on every room
+          # in fresh contexts that hold no email pass. NEXT_PUBLIC_ values
+          # are fixed at build time, so the gate is turned off here rather
+          # than in those jobs. Production builds leave this unset, which
+          # leaves the gate on (lib/email-gate.ts).
+          NEXT_PUBLIC_EMAIL_GATE: 'off'
 
       - name: Save production build
         if: github.event_name == 'pull_request'
