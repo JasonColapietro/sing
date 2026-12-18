@@ -147,7 +147,10 @@ const nextConfig: NextConfig = {
           destination: "/programs/:program",
         },
       ],
-      afterFiles: [],
+      // Paths are case-sensitive, and app/ cannot hold both agents.md and
+      // AGENTS.md on a case-insensitive disk, so the upper-case probe is a
+      // rewrite to the one route.
+      afterFiles: [{ source: "/AGENTS.md", destination: "/agents.md" }],
       fallback: [],
     };
   },
