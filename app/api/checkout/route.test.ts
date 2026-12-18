@@ -21,12 +21,12 @@ vi.mock("@/lib/stripe", () => ({
 
 const { POST } = await import("./route");
 
-function checkout(plan: unknown) {
+function checkout(plan: unknown, from?: unknown) {
   return POST(
     new Request("https://sing.suedeai.ai/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ plan }),
+      body: JSON.stringify(from === undefined ? { plan } : { plan, from }),
     }),
   );
 }
@@ -161,6 +161,28 @@ describe("POST /api/checkout", () => {
         expect(part.message.length).toBeLessThanOrEqual(1200);
         expect(part.message).not.toContain("\u2014");
       }
+    }
+  });
+
+  it("records which of our buttons sent the buyer, and nothing unlisted", async () => {
+    await checkout("lifetime", "range-result");
+    const tagged = stripe.createSession.mock.calls[0][0];
+    expect(tagged.metadata).toEqual({
+      app: "suede-sing",
+      offer: "early-access",
+      plan: "lifetime",
+      source: "range-result",
+    });
+    expect(tagged.payment_intent_data.metadata.source).toBe("range-result");
+
+    await checkout("monthly", "practice");
+    expect(stripe.createSession.mock.calls[1][0].subscription_data.metadata.source).toBe("practice");
+
+    for (const junk of ["https://evil.example/", "/singers/adele", 42, { x: 1 }]) {
+      stripe.createSession.mockClear();
+      const response = await checkout("lifetime", junk);
+      expect(response.status).toBe(200);
+      expect(stripe.createSession.mock.calls[0][0].metadata).not.toHaveProperty("source");
     }
   });
 

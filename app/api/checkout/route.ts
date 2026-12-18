@@ -11,6 +11,7 @@ import {
   type CheckoutPlan,
 } from "@/lib/pro-shared";
 import { SITE_URL } from "@/lib/site";
+import { isProSource } from "@/lib/pro-source";
 import { rateLimit } from "@/lib/rate-limit";
 import {
   getStripe,
@@ -81,9 +82,11 @@ export async function POST(request: Request) {
   if (limited) return noStore(limited);
 
   let plan: unknown;
+  let from: unknown;
   try {
-    const body = (await request.json()) as { plan?: unknown };
+    const body = (await request.json()) as { plan?: unknown; from?: unknown };
     plan = body?.plan;
+    from = body?.from;
   } catch {
     return json({ error: "Expected a JSON body." }, { status: 400 });
   }
@@ -114,6 +117,9 @@ export async function POST(request: Request) {
       app: "suede-sing",
       offer: plan === "lifetime" ? LIFETIME_OFFER : "holiday-2026",
       plan,
+      // Which of our own buttons led here (lib/pro-source.ts), so purchases
+      // can be counted by the page that asked. Anything unlisted is dropped.
+      ...(isProSource(from) ? { source: from } : {}),
     };
     const common = {
       line_items: [{ price: priceId, quantity: 1 }],

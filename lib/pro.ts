@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { accountsReady } from "./accounts";
 import { FREE_DAILY_MINUTES } from "./practice-limits";
 import { MAX_RANGE_HISTORY, MAX_SESSIONS } from "./progress-shape";
+import { proSourceFromSearch } from "./pro-source";
 import {
   INACTIVE,
   type CheckoutPlan,
@@ -257,7 +258,14 @@ function stateFrom(
 
 /** Hands the singer off to Stripe Checkout. Only returns if the redirect fails. */
 export async function startCheckout(plan: CheckoutPlan): Promise<void> {
-  const { url, id } = await post<{ url: string; id?: unknown }>("/api/checkout", { plan });
+  // The ?from= tag on the /pro link that brought the singer here, if it is
+  // one of ours (lib/pro-source.ts); the route records it on the session.
+  const from =
+    typeof window === "undefined" ? null : proSourceFromSearch(window.location.search);
+  const { url, id } = await post<{ url: string; id?: unknown }>(
+    "/api/checkout",
+    from ? { plan, from } : { plan },
+  );
   // Parked before leaving. Stripe's return used to be the only place the
   // session id existed, so a return that never arrived (a tab closed on the
   // receipt page, a phone asleep, a dropped redirect) left a paid singer with

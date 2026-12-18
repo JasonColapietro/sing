@@ -18,7 +18,8 @@ import type { RangeEntry } from "@/lib/analytics";
 import { useIsPro, useProReady } from "@/lib/pro";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { Button, Card, LinkButton, Pill, SectionLabel, Stat } from "@/components/ui";
-import { LockedPanel, ProChip } from "@/components/pro/ui";
+import { LockedPanel, ProChip, UpgradeCard } from "@/components/pro/ui";
+import { LIBRARY_LINE } from "@/lib/pro-inventory";
 import { RangeHistoryChart } from "@/components/progress/pro-charts";
 import {
   AMBER,
@@ -821,16 +822,20 @@ export function ResultView({
           </Link>
           , then start warmups there and keep songs inside it.
         </p>
-        {/* Both cards lead into capped practice; say so before the click
-            rather than at the paywall. */}
-        {proReady && !isPro && (
-          <p className="mt-4 text-xs text-dim">
-            On the free plan, warmups and songs count toward{" "}
-            {FREE_DAILY_MINUTES} minutes of guided practice a day, and Pro
-            removes that limit. The range test has no daily limit.
-          </p>
-        )}
       </Card>
+
+      {/* The one place a range result mentions Pro. Every singer profile's
+          range test ends here, and this used to be an 11px footnote. Both
+          cards above lead into capped practice, so the limit is stated here,
+          before the click rather than at the paywall. Hidden for members. */}
+      {proReady && !isPro && (
+        <UpgradeCard
+          context="Your range, every day"
+          title="Practice inside this range with a daily plan"
+          body={`Pro adds every step of the adaptive daily plan, no daily limit on guided practice (the free plan counts warmups and songs toward ${FREE_DAILY_MINUTES} minutes a day) and per-note analytics, plus ${LIBRARY_LINE}. The range test stays free.`}
+          from="range-result"
+        />
+      )}
 
       {/* Save summary. After the next step, not before it: on a phone it
           pushed "Start this warmup" about a screen and a half down. */}

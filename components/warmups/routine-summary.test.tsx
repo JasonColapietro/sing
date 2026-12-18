@@ -137,7 +137,8 @@ describe("the Pro nudge under a routine's result", () => {
     stored.progress = cardProgress();
     const html = render(allSung);
     expect(html).toContain("these included");
-    expect(html).toMatch(/href="\/pro#buy"/);
+    // Tagged so a purchase records that a practice result asked (lib/pro-source.ts).
+    expect(html).toMatch(/href="\/pro\?from=practice#buy"/);
   });
 
   it("is left off a run where nothing was sung, which scored and logged nothing", () => {
@@ -147,10 +148,10 @@ describe("the Pro nudge under a routine's result", () => {
     expect(html).toContain("Nothing was scored this run");
     expect(html).toContain("Sing again");
     expect(html).not.toContain("these included");
-    expect(html).not.toContain("/pro#buy");
+    expect(html).not.toContain('href="/pro');
     // Nor the quiet one-line form on an odd count.
     stored.progress = { ...cardProgress(), sessions: cardProgress().sessions.slice(1) };
-    expect(render(silent)).not.toContain("/pro#buy");
+    expect(render(silent)).not.toContain('href="/pro');
     expect(render(allSung)).toContain("/pro#buy");
   });
 });

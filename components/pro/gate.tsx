@@ -133,6 +133,7 @@ export function ProCrescendoNudge({
       title={title}
       body={body}
       context={context}
+      from="practice"
     />
   );
 }
