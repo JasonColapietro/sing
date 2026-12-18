@@ -153,6 +153,16 @@ export default function RootLayout({
         {/* Shared Light / Dark / AI agent view switch (suedeai.ai), its
             phone tab narrowed to the page gutter by AgentViewFit. */}
         <script src="https://suedeai.ai/agent-view.js" defer />
+        {/* Email sign-up card (public/email-signup.js): a small card that invites a visitor to get updates by email. It never blocks the page and one press closes it. Its options are listed at the top of that file. */}
+        <script
+          src="/email-signup.js"
+          defer
+          data-site="sing.suedeai.ai"
+          data-name="Suede Sing"
+          data-privacy="https://suedeai.org/privacy/"
+          data-title="Get new singing tools and warm-ups by email"
+          data-pass-if="__session*"
+        />
         <AgentViewFit />
       </body>
     </html>
