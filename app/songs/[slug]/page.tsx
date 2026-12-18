@@ -33,6 +33,7 @@ import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { ASK_UNLOCK_PRO_SONGBOOK, PRO_BUY_HREF, ProAskLabel } from "@/components/pro/ui";
 import { pageRobots } from "@/lib/robots-meta";
+import { canonicalSongSlug } from "@/lib/song-canonical";
 import { SITE_URL, rangeTestHref } from "@/lib/site";
 import { freeLessonsUsingSong } from "@/lib/lesson-readings";
 import { LessonList } from "@/components/learn/lesson-list";
@@ -198,7 +199,9 @@ export async function generateMetadata({
     description,
     // Form-aware: a phrase page leads with "sing <song>", not "<song> lyrics".
     keywords: songKeywords(song),
-    alternates: { canonical: `${SITE_URL}/songs/${song.slug}` },
+    // A longer arrangement of a melody already in the book names that
+    // melody's page as the one search should keep (lib/song-canonical.ts).
+    alternates: { canonical: `${SITE_URL}/songs/${canonicalSongSlug(song)}` },
     // Title and description come from withCanonicalOpenGraph, already fitted;
     // the image is this route's own opengraph-image file.
     openGraph: { type: "article" },

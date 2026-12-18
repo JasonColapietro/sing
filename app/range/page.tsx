@@ -49,6 +49,24 @@ export default function RangePage() {
           it on a phone.
         </p>
       </section>
+      <section className="mx-auto max-w-4xl px-4 py-8" aria-label="Voice types and famous singers">
+        <p className="rounded-2xl border border-line bg-panel p-5 leading-relaxed text-mut">
+          The result includes a voice-type estimate. To see the recorded voices
+          listed under each type, open{" "}
+          <Link href="/singers" prefetch={false} className="text-violet-ink underline underline-offset-4">
+            famous singers&apos; vocal ranges
+          </Link>
+          , which groups the singer library into eight voice-type pages from{" "}
+          <Link href="/singers/voice-type/bass" prefetch={false} className="text-violet-ink underline underline-offset-4">
+            bass singers
+          </Link>{" "}
+          to{" "}
+          <Link href="/singers/voice-type/soprano" prefetch={false} className="text-violet-ink underline underline-offset-4">
+            soprano singers
+          </Link>
+          .
+        </p>
+      </section>
       <section className="mx-auto max-w-4xl px-4 py-8" aria-label="Singing with guitar">
         <p className="rounded-2xl border border-line bg-panel p-5 leading-relaxed text-mut">
           Singing with a guitarist? Once you know the most comfortable key for your voice, use{" "}

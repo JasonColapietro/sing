@@ -10,6 +10,7 @@ import {
   SING_GLOSSARY_TERMS,
   termId,
 } from "@/lib/glossary";
+import { glossaryTermPage } from "@/lib/glossary-pages";
 import { courseModuleForTerm } from "@/lib/lesson-glossary";
 import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
@@ -153,6 +154,8 @@ export default function GlossaryPage() {
               {section.entries.map((entry) => {
                 const drill = drillFor(entry.drill);
                 const lessons = courseModuleForTerm(entry.term);
+                // A term with enough quoted uses across the site has its own page.
+                const termPage = glossaryTermPage(termId(entry.term));
                 return (
                   <div
                     key={entry.term}
@@ -163,6 +166,14 @@ export default function GlossaryPage() {
                       <h3 className="text-lg text-ink">
                         {entry.term}
                       </h3>
+                      {termPage && (
+                        <Link
+                          href={termPage.path}
+                          className="text-sm text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet"
+                        >
+                          {entry.term} in use{"\u00a0→"}
+                        </Link>
+                      )}
                       {entry.aka && (
                         <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-dim">
                           also {entry.aka.join(" · ")}

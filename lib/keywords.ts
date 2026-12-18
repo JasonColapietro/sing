@@ -491,3 +491,18 @@ export function lessonKeywords(page: { name: string; skill?: string; group?: str
 export function blogPostKeywords(post: { slug: string; keywords: readonly string[] }): string[] {
   return pageKeywords([...post.keywords], `/guides/${post.slug}`);
 }
+
+/** /glossary/<term>: the definition queries for one term; the hub keeps the head term. */
+export function glossaryTermKeywords(term: string, aka: readonly string[] = []): string[] {
+  const t = term.toLowerCase();
+  return pageKeywords(
+    [
+      `${t} in singing`,
+      `${t} definition`,
+      `what is ${t} in singing`,
+      `${t} meaning`,
+      ...aka.map((name) => `${name.toLowerCase()} singing`),
+    ],
+    `/glossary/${term}`,
+  );
+}

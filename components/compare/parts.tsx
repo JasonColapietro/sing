@@ -6,6 +6,7 @@ import {
   COMPARISONS_CHECKED,
   COMPARISONS_CHECKED_LABEL,
   COMPARE_PATH,
+  COMPETITORS,
   PRICING_VARIES,
   ROW_KEYS,
   ROW_LABELS,
@@ -331,13 +332,30 @@ export function SourceList({ sources }: { sources: readonly Source[] }) {
 
 /** Where the next comparison is: the hub and the sibling pages. */
 export function KeepComparing({ exclude }: { exclude?: string }) {
+  // The alternatives pages were linked only from the hub and their own "vs"
+  // page; every comparison page now names the other apps' roundups too.
+  const others = COMPETITORS.filter((c) => c.name !== exclude);
   return (
-    <p className="max-w-3xl text-sm text-mut">
-      <Link href={COMPARE_PATH} prefetch={false} className={LINK_CLASS}>
-        Every singing app comparison
-      </Link>
-      {exclude ? ` puts ${exclude} and five more apps side by side with Suede Sing.` : " puts six apps side by side with Suede Sing."}
-    </p>
+    <div className="max-w-3xl space-y-2 text-sm text-mut">
+      <p>
+        <Link href={COMPARE_PATH} prefetch={false} className={LINK_CLASS}>
+          Every singing app comparison
+        </Link>
+        {exclude ? ` puts ${exclude} and five more apps side by side with Suede Sing.` : " puts six apps side by side with Suede Sing."}
+      </p>
+      <p>
+        Alternatives roundups for the other apps:{" "}
+        {others.map((c, i) => (
+          <span key={c.slug}>
+            {i > 0 && ", "}
+            <Link href={alternativesPath(c)} prefetch={false} className={LINK_CLASS}>
+              {c.name} alternatives
+            </Link>
+          </span>
+        ))}
+        .
+      </p>
+    </div>
   );
 }
 

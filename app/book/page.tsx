@@ -179,6 +179,13 @@ export default function BookPage() {
             </Link>
             .
           </p>
+          <p className="mt-3 max-w-2xl text-sm text-mut">
+            The PDF of this book is part of the same library:{" "}
+            <Link href="/pro/books/the-measured-voice" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              The Measured Voice PDF details
+            </Link>
+            .
+          </p>
         </Card>
 
         {/* The contents end on a next step: the header's pair again. */}

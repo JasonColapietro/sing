@@ -21,6 +21,8 @@ import { bookActionPath, LIBRARY_BOOKS } from "@/lib/library-schema";
 import { SITE_URL } from "@/lib/site";
 import { BLOG_PATH, POSTS as BLOG_POSTS, latestPostDate, postPath } from "@/lib/blog";
 import { VOICE_LEARN_PATH, coursePaths } from "@/lib/voice-lessons";
+import { canonicalSongSlug } from "@/lib/song-canonical";
+import { GLOSSARY_TERM_PAGES } from "@/lib/glossary-pages";
 
 /** Include the hub's own edits, without re-dating unchanged hubs for a profile title edit. */
 const HUB_REVISED: Readonly<Record<string, string>> = {
@@ -145,7 +147,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // singer leaves get. PRO_SONGS pages are robots-noindexed for the same reason
   // the gated atlas chapters are, and so stay out of the sitemap — listing a
   // noindexed URL only asks a crawler to fetch a page we told it to drop.
-  const songs = SONGS.map((s) => ({
+  // A longer arrangement that canonicalises to its melody's page is not listed:
+  // the sitemap names only the URL each page declares canonical.
+  const songs = SONGS.filter((s) => canonicalSongSlug(s) === s.slug).map((s) => ({
     url: `${SITE_URL}/songs/${s.slug}`,
     changeFrequency: "monthly" as const,
     priority: 0.6,
@@ -180,5 +184,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: COMPARISONS_CHECKED,
   }));
 
-  return [...pages, ...hubs, ...singers, ...songs, ...popSongs, ...course, ...comparisons];
+  // One page per glossary term with enough quoted uses to stand alone; the
+  // rest stay on the /glossary hub. No recorded content date, so no lastmod.
+  const glossaryTerms = GLOSSARY_TERM_PAGES.map((p) => ({
+    url: `${SITE_URL}${p.path}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
+  return [...pages, ...hubs, ...singers, ...songs, ...popSongs, ...course, ...comparisons, ...glossaryTerms];
 }
