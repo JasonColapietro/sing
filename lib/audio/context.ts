@@ -5,6 +5,11 @@ import { canUseTools, requireAccountToUse } from "@/lib/account-gate";
 let _ctx: AudioContext | null = null;
 let _appliedSinkId: string | null = null;
 let _output: AudioNode | null = null;
+/**
+ * The context handed back while the gate was shut. It is suspended, its output
+ * goes nowhere, and it is never resumed: see getAudioContext.
+ */
+let _gated: AudioContext | null = null;
 
 /**
  * An AudioContext that can be pointed at a chosen pair of speakers.
@@ -45,7 +50,7 @@ function wake(ctx: AudioContext): void {
  */
 function keepRunning(ctx: AudioContext): void {
   const retry = () => {
-    if (_ctx === ctx && canUseTools()) wake(ctx);
+    if (_ctx === ctx && ctx !== _gated && canUseTools()) wake(ctx);
   };
   for (const type of ["pointerdown", "touchend", "keydown"] as const) {
     document.addEventListener(type, retry, { capture: true, passive: true });
@@ -66,6 +71,17 @@ export function getAudioContext(): AudioContext {
   if (typeof window === "undefined") {
     throw new Error("getAudioContext is client-only");
   }
+  // The gate has opened since a context was handed back shut. Whatever its
+  // caller scheduled is still queued on it, and resuming would play all of
+  // that at once on top of the note just asked for, so it is closed and a
+  // fresh one made below.
+  if (_ctx && _ctx === _gated && canUseTools()) {
+    void _ctx.close().catch(() => {
+      // Already closing; the fresh context below replaces it either way.
+    });
+    _ctx = null;
+    _gated = null;
+  }
   if (!_ctx || _ctx.state === "closed") {
     _ctx = new AudioContext();
     _output = null;
@@ -73,9 +89,19 @@ export function getAudioContext(): AudioContext {
     keepRunning(_ctx);
     preloadPiano(_ctx);
   }
-  // Signed out: start the trip to sign-in and leave the context silent, rather
-  // than throwing through whatever start handler called this.
-  if (!requireAccountToUse()) return _ctx;
+  // The gate is shut: start the trip to sign-in, or open the email dialog,
+  // and hand back a context that cannot make a sound, rather than throwing
+  // through whatever start handler called this. A context made inside a click
+  // starts out running, and the sign-in redirect used to end the page before
+  // that mattered; the email dialog leaves the page up, so the context is
+  // suspended here and getOutput gives it nowhere to play.
+  if (!requireAccountToUse()) {
+    _gated = _ctx;
+    void _ctx.suspend().catch(() => {
+      // Closed under us: a closed context is as silent as a suspended one.
+    });
+    return _ctx;
+  }
   wake(_ctx);
   // Re-applied on every access rather than once at construction: the context is
   // a module singleton created on the first tone the app ever plays, which is
@@ -106,6 +132,13 @@ export function getAudioContext(): AudioContext {
 export function getOutput(): AudioNode {
   const ctx = getAudioContext();
   if (_output && _output.context === ctx) return _output;
+  // Shut at the gate: a node that leads nowhere. suspend() settles a moment
+  // after it is called, and a note started in that moment would otherwise
+  // sound.
+  if (ctx === _gated) {
+    _output = ctx.createGain();
+    return _output;
+  }
   const limiter = ctx.createDynamicsCompressor();
   limiter.threshold.value = -12;
   limiter.knee.value = 6;
