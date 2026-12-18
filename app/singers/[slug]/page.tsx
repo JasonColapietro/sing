@@ -587,7 +587,7 @@ export default async function SingerPage({
                           </a>
                           <p className="mt-1">Supports: {source.supportedClaim}</p>
                           <p className="mt-1">Scope: {source.scope}</p>
-                          <p className="mt-1 text-xs">Confidence: {source.confidence}</p>
+                          <p className="mt-1 text-xs">Confidence: {source.confidence} · Checked {source.accessedAt}</p>
                           {source.octaveConvention && (
                             <p className="mt-1 text-xs">Octave convention: {source.octaveConvention}</p>
                           )}
@@ -625,7 +625,7 @@ export default async function SingerPage({
                         </a>
                         <p className="mt-1">Supports: {source.supportedClaim}</p>
                         <p className="mt-1">Scope: {source.scope}</p>
-                        <p className="mt-1 text-xs">Confidence: {source.confidence}</p>
+                        <p className="mt-1 text-xs">Confidence: {source.confidence} · Checked {source.accessedAt}</p>
                         {source.octaveConvention && (
                           <p className="mt-1 text-xs">Octave convention: {source.octaveConvention}</p>
                         )}

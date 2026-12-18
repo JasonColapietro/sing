@@ -144,7 +144,7 @@ export default function SingerMethodologyPage() {
             was reviewed and does not support a settled catalog claim. Records marked Review
             confirmed carry an owner confirmation of an earlier catalog review: they name the
             editor and confirmation date and do not verify either endpoint against a recording
-            or score. A few also list individual sources, each shown with the limited claim it
+            or score. Some also list individual sources, each shown with the limited claim it
             supports and a confidence level; those sources do not verify the endpoints either. A
             profile marked Individual review pending has had no individual review yet.
           </p>

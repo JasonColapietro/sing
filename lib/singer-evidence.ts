@@ -15,6 +15,7 @@ export type EvidenceSourceKind =
   | "expert-profile"
   | "first-person-statement"
   | "licensed-score"
+  | "press-description"
   | "producer-interview"
   | "song-analysis";
 
@@ -69,6 +70,7 @@ const SOURCE_KINDS = new Set<EvidenceSourceKind>([
   "expert-profile",
   "first-person-statement",
   "licensed-score",
+  "press-description",
   "producer-interview",
   "song-analysis",
 ]);
@@ -354,9 +356,18 @@ const SNIPPET_REVISED: Readonly<Record<string, string>> = {
   "celine-dion": "2026-12-12",
 };
 
+/** Day the source cards began showing the date each source was checked; moves only pages that list sources. */
+export const SOURCE_CARDS_REVISED = "2026-12-18";
+
+/** A profile's source list is on its own page only, so a newly checked source moves that page and no listing row. */
 export function getSingerPageLastModified(slug: string): string {
-  const listed = getSingerListingLastModified(slug);
-  return SNIPPET_REVISED[slug] > listed ? SNIPPET_REVISED[slug] : listed;
+  const sources = getSingerEvidence(slug).sources;
+  const dates = [
+    getSingerListingLastModified(slug),
+    SNIPPET_REVISED[slug],
+    ...(sources.length ? [SOURCE_CARDS_REVISED, ...sources.map((source) => source.accessedAt)] : []),
+  ];
+  return dates.filter((date): date is string => Boolean(date)).sort().at(-1)!;
 }
 
 export function getSingerListingLastModified(slug: string): string {
