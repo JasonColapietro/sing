@@ -213,6 +213,19 @@ export default function SingersPage() {
             </li>
           ))}
         </ul>
+        {/* The reference table those eight bands come from, and the tool that
+            places a reader among them. */}
+        <p className="mt-4 max-w-3xl text-sm text-mut">
+          For the conventional band and passaggio zone of each type, see{" "}
+          <Link href="/atlas/vocal-range-by-voice-type" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+            vocal range by voice type
+          </Link>
+          . To see which band your own notes fall in,{" "}
+          <Link href={rangeTestHref()} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+            take the free vocal range test
+          </Link>
+          .
+        </p>
       </section>
 
       {/* The chart is the page's main content, so it has its own heading; the

@@ -109,6 +109,20 @@ export default async function BookActionPage({ params }: Props) {
                   Read the free chapters
                 </Link>
               )}
+              {/* The five PDF pages were reachable only from /pro; each now
+                  names the other four. */}
+              <p className="mt-4 text-sm text-mut">
+                Also in the library:{" "}
+                {LIBRARY_BOOKS.filter((other) => other.slug !== book.slug).map((other, i) => (
+                  <span key={other.slug}>
+                    {i > 0 && ", "}
+                    <Link href={bookActionPath(other.slug)} prefetch={false} className="text-violet-ink underline underline-offset-4">
+                      {other.title}
+                    </Link>
+                  </span>
+                ))}
+                .
+              </p>
             </>
           ),
           practice: practice && (

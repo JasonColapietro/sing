@@ -264,11 +264,12 @@ export default async function VoiceTypePage({
             <LinkButton href={rangeTestHref()} variant="outline" size="sm">
               Estimate my voice type
             </LinkButton>
-            {voice === "Contralto" && (
-              <LinkButton href="/atlas/vocal-range-by-voice-type" variant="outline" size="sm">
-                Compare contralto, mezzo-soprano and soprano ranges
-              </LinkButton>
-            )}
+            {/* Every hub links the reference table its band comes from. */}
+            <LinkButton href="/atlas/vocal-range-by-voice-type" variant="outline" size="sm">
+              {voice === "Contralto"
+                ? "Compare contralto, mezzo-soprano and soprano ranges"
+                : `Compare ${lower} with every vocal range by voice type`}
+            </LinkButton>
           </div>
           {!rangeTestCanName && (
             <p className="mt-2 max-w-3xl text-xs text-dim">

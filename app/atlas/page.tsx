@@ -311,6 +311,13 @@ export default function AtlasPage() {
             </Link>
             .
           </p>
+          <p className="mt-3 max-w-2xl text-sm text-mut">
+            The PDF of this book is part of the same library:{" "}
+            <Link href="/pro/books/the-voice-atlas" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              The Voice Atlas PDF details
+            </Link>
+            .
+          </p>
         </Card>
 
         <p className="max-w-3xl text-xs text-dim">
