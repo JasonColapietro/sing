@@ -244,37 +244,6 @@ annual prohibition with a single POST containing `{ "plan": "annual" }`; the
 route must return 409 before Stripe is called. Do not create a live Checkout
 Session merely as a deployment smoke test.
 
-## Email gate
-
-While accounts are off (no `pk_live_` Clerk key, see `lib/accounts.ts`), an
-email address is what opens the practice tools. Every page stays readable;
-pressing start, play or enable opens a one-field dialog
-(`components/account/email-gate.tsx`), `/api/email-pass` logs the address, and
-the browser keeps a pass so it is asked once. The gate sits where the sign-in
-gate sits (`lib/account-gate.ts`: the microphone, the audio context, and every
-routine start), and a shut gate hands back an audio context that cannot sound.
-
-Addresses go to one table shared by every Suede property,
-`public.email_gate_signups` in the Supabase project named in
-`lib/email-capture.ts`, through the insert-only function
-`public.email_gate_capture()`. To read them:
-
-```sql
-select email, first_path, referrer_host, first_seen_at, hits
-from public.email_gate_signups
-where site = 'sing.suedeai.ai'
-order by first_seen_at desc;
-```
-
-If that project cannot be reached, the address is queued in Redis
-(`sing:email-gate:pending:v1`) and delivered after a later success; the visitor
-is let in only once one of the two holds it.
-
-The gate is on unless a build sets `NEXT_PUBLIC_EMAIL_GATE=off`. CI builds that
-way so the browser suites can press start; production leaves it unset. To turn
-the gate off in production, set that variable on the Vercel project and
-redeploy.
-
 ## Deploy
 
 Production is **https://sing.suedeai.ai**, served by the Vercel project `sing`

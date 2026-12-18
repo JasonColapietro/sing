@@ -1,5 +1,4 @@
 import { accountsReady } from "./accounts";
-import { emailGateOn, hasEmailPass, openEmailGate } from "./email-gate";
 
 /**
  * Sign-in is required to *use* the practice tools, never to see them.
@@ -10,15 +9,10 @@ import { emailGateOn, hasEmailPass, openEmailGate } from "./email-gate";
  * start, play or enable is what asks a signed-out visitor to sign in, and they
  * come straight back to the page they were on.
  *
- * The famous-singer range pages are exempt from the sign-in.
- *
- * While accounts are not configured on this deployment (see accountsReady)
- * nobody can sign in on the production domain, so a sign-in gate there would
- * lock every visitor out of every tool. The same two entry points ask for an
- * email address instead (lib/email-gate.ts): the dialog opens over the page
- * the visitor is on, and one address opens every tool in that browser. That
- * gate has no exempt pages: nothing on the site plays or listens until an
- * address is logged.
+ * The famous-singer range pages are exempt, as is everything while accounts
+ * are not configured on this deployment (see accountsReady): with development
+ * keys nobody can sign in on the production domain, so a gate there would lock
+ * every visitor out of every tool.
  */
 
 const OPEN_PATHS = ["/singers", "/sign-in", "/sign-up"];
@@ -35,7 +29,7 @@ function clerk(): ClerkGlobal | undefined {
 /** True when this visitor may use the tools right now. */
 export function canUseTools(): boolean {
   if (typeof window === "undefined") return true;
-  if (!accountsReady()) return !emailGateOn() || hasEmailPass();
+  if (!accountsReady()) return true;
   const path = window.location.pathname;
   if (OPEN_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) return true;
   const c = clerk();
@@ -61,19 +55,10 @@ export function goSignIn(): void {
 
 /**
  * The check used at each point of use: true to proceed, or false after
- * starting the redirect to sign-in, or after opening the email dialog when
- * accounts are off.
+ * starting the redirect to sign-in.
  */
 export function requireAccountToUse(): boolean {
   if (canUseTools()) return true;
-  if (accountsReady()) goSignIn();
-  else openEmailGate();
+  goSignIn();
   return false;
-}
-
-/** What a room shows in place of its mic error when the gate stopped it. */
-export function toolGateMessage(): string {
-  return accountsReady()
-    ? "Sign in to use the practice tools."
-    : "Enter your email to use the practice tools, then press start again.";
 }

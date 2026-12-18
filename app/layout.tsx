@@ -9,8 +9,6 @@ import { SITE_URL } from "@/lib/site";
 import ProMoments from "@/components/pro/moments";
 import ProSync from "@/components/pro/sync";
 import ClerkShell from "@/components/account/clerk-shell";
-import EmailGate from "@/components/account/email-gate";
-import { emailGateOn } from "@/lib/email-gate";
 import { AccountBackupSync } from "@/components/progress/account-backup-sync";
 import WeeklyReportCard from "@/components/weekly-report-card";
 import { InPageJumps } from "@/components/in-page-jumps";
@@ -122,10 +120,6 @@ export default function RootLayout({
           only after a visit to /progress or the recorder. Rendered only when
           accounts are live: with them off it has nothing to do. */}
       {accountsReady() && <AccountBackupSync />}
-      {/* The other half of that switch: with accounts off, an email address
-          is what opens the tools (lib/email-gate.ts). The dialog renders
-          nothing until a start, play or enable button asks for it. */}
-      {!accountsReady() && emailGateOn() && <EmailGate />}
       <ProMoments />
       <div id="content" tabIndex={-1} className="min-h-[70dvh] outline-none">
         {/* The Monday summary. Inside #content so the skip link lands on it,
