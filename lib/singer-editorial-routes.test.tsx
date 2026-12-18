@@ -16,6 +16,7 @@ import { SINGER_RANGE_DISCLAIMER } from "@/lib/singer-editorial";
 import {
   SINGER_DATA_REVISED,
   SINGER_PAGE_REVISED,
+  SOURCE_CARDS_REVISED,
   getSingerLastModified,
   getSingerListingLastModified,
   getSingerPageLastModified,
@@ -162,16 +163,22 @@ describe("singer sitemap editorial freshness", () => {
       expect(entry.lastModified).toBe(getSingerPageLastModified(singer.slug));
       expect(getSingerListingLastModified(singer.slug)).toBe(dataRevised && dataRevised > floor ? dataRevised : floor);
     }
-    // The template revision is later than every data revision.
+    // The template revision is later than every data revision; pages that list
+    // sources moved again when their cards began showing the date checked.
     for (const slug of ["alex-warren", "reba-mcentire", "sam-smith", "arijit-singh"]) {
       expect(SINGER_DATA_REVISED[slug]).toBe("2026-10-13");
-      expect(getSingerPageLastModified(slug)).toBe(SINGER_PAGE_REVISED);
+      expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
+      expect(getSingerPageLastModified(slug)).toBe(SOURCE_CARDS_REVISED);
     }
-    expect(getSingerPageLastModified("adele")).toBe(SINGER_PAGE_REVISED);
+    expect(getSingerPageLastModified("adele")).toBe(SOURCE_CARDS_REVISED);
+    expect(getSingerPageLastModified("olivia-rodrigo")).toBe(SOURCE_CARDS_REVISED);
+    expect(getSingerPageLastModified("celine-dion")).toBe("2026-12-18");
     for (const slug of ["olivia-rodrigo", "celine-dion"]) {
-      expect(getSingerPageLastModified(slug)).toBe("2026-12-12");
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
+    // A profile with no sources keeps the shared template date.
+    expect(getSingerEvidence("aaliyah").sources).toEqual([]);
+    expect(getSingerPageLastModified("aaliyah")).toBe(SINGER_PAGE_REVISED);
     for (const date of Object.values(SINGER_DATA_REVISED)) {
       expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }

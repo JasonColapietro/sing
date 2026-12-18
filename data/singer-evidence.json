@@ -425,5 +425,722 @@
         "kind": "artist-study"
       }
     ]
+  },
+  "whitney-houston": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Whitney Houston, the greatest voice of her generation",
+        "publisher": "The Independent",
+        "url": "https://www.the-independent.com/arts-entertainment/music/features/whitney-houston-the-greatest-voice-of-her-generation-6988653.html",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "Andy Gill's 2012 appreciation describes Houston's singing as having a soaring mezzo-soprano confidence.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "The 200 Greatest Singers of All Time: Whitney Houston (No. 2)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/whitney-houston-11-1234643211/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry says Houston possessed a soprano that was as powerful as it was tender.",
+        "scope": "Journalistic voice description that differs from the catalog's mezzo-soprano label; it is not a formal classification and does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "mariah-carey": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Mariah Carey (No. 5)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/mariah-carey-14-1234643208/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Carey's voice moving across five octaves, up to a whistle tone.",
+        "scope": "An approximate overall span in a published profile; it names no endpoints and does not verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Mariah Carey biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/mariah-carey",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile credits Carey's early success in part to a five-octave range.",
+        "scope": "An approximate overall span in a published profile; it names no endpoints and does not verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "ariana-grande": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Ariana Grande (No. 43)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/ariana-grande-8-1234643145/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Grande's voice as spanning four octaves, with a whistle tone.",
+        "scope": "An approximate overall span in a published profile; it names no endpoints and does not verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Ariana Grande: The diva with a heart",
+        "publisher": "BBC News",
+        "url": "https://www.bbc.com/news/entertainment-arts-40005064",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile says Grande has a four-octave vocal range.",
+        "scope": "An approximate overall span in a published profile; it names no endpoints and does not verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "bruno-mars": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Album Review: Bruno Mars - 24K Magic",
+        "publisher": "Consequence",
+        "url": "https://consequence.net/2016/11/album-review-bruno-mars-24k-magic/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The 24K Magic album review describes Mars' voice as a clear, unapologetic tenor.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "axl-rose": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Guns N' Roses Frontman Axl Rose Leads 'Greatest Singers' Chart",
+        "publisher": "Loudwire",
+        "url": "https://loudwire.com/guns-n-roses-axl-rose-greatest-singers-chart/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "Loudwire reports that a 2014 ConcertHotels chart lists Rose from F1 on There Was a Time to B flat 6 on Ain't It Fun.",
+        "scope": "A news report of a booking company's chart of recorded notes. B flat 6 is the same pitch as this catalog's A#6. The report does not independently measure either note or establish a voice type.",
+        "confidence": "limited",
+        "kind": "song-analysis"
+      },
+      {
+        "title": "Official: Rose is king of the singers",
+        "publisher": "Louder",
+        "url": "https://www.loudersound.com/news/official-rose-is-king-of-the-singers",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "Louder reports that ConcertHotels research into singers' highest and lowest recorded notes put Rose's range at more than five octaves, the widest in its chart.",
+        "scope": "A news report of a booking company's chart; the article names no endpoints and does not independently measure the notes.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "dolly-parton": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Dolly Parton inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/dolly-parton/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The inductee page describes Parton as singing with a shimmering soprano.",
+        "scope": "An institutional biography's voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "nina-simone": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Nina Simone inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/nina-simone/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The inductee page describes Simone as a classically trained pianist gifted with a powerful alto.",
+        "scope": "An institutional biography's voice description. It says alto, the choral name for the low female part, and does not use the word contralto or identify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "bobby-hatfield": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Righteous Brothers inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/righteous-brothers/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The Righteous Brothers inductee page says Hatfield's tenor floated above Bill Medley's bass.",
+        "scope": "An institutional biography's description of the duo's two parts, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "ella-fitzgerald": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Ella Fitzgerald biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/ella-fitzgerald",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile says Fitzgerald is known for a three-octave range.",
+        "scope": "An approximate overall span in a published profile; it names no endpoints and does not verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "frank-sinatra": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Frank Sinatra biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/frank-sinatra",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile describes Sinatra's 1940s solo voice as a dreamy baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "andrea-bocelli": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Andrea Bocelli biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/andrea-bocelli",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile identifies Bocelli as an Italian tenor.",
+        "scope": "A biographical description of his professional voice category; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "chappell-roan": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Sabrina Carpenter Covers Chappell Roan's 'Good Luck, Babe!' for BBC Radio",
+        "publisher": "Variety",
+        "url": "https://variety.com/2024/music/news/sabrina-carpenter-covers-chappell-roan-good-luck-babe-bbc-1236041275/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The report on a cover of Good Luck, Babe! describes Roan's sky-scraping soprano on the song's second chorus.",
+        "scope": "Journalistic description of one song performance, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "song-analysis",
+        "song": "Good Luck, Babe!"
+      },
+      {
+        "title": "Chappell Roan enraptures a sold-out crowd of Madison mermaids",
+        "publisher": "The Capital Times",
+        "url": "https://captimes.com/entertainment/music/chappell-roan-enraptures-a-sold-out-crowd-of-madison-mermaids/article_364043e8-1e8a-11ef-99b9-03f11d2d2dfa.html",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The concert review describes Roan's perfectly pitched soprano on the ballad Kaleidoscope.",
+        "scope": "Journalistic description of one live performance, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "sabrina-carpenter": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Sabrina Carpenter's Short and Sweet has no ideas, no integrity and no identity",
+        "publisher": "The i Paper",
+        "url": "https://inews.co.uk/culture/music/sabrina-carpenter-short-and-sweet-review-3241770",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The Short n' Sweet album review describes Carpenter's effortless soprano runs.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "harry-styles": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The essential Harry Styles song book",
+        "publisher": "Rolling Stone UK",
+        "url": "https://www.rollingstone.co.uk/music/lists/harry-styles-essential-songs-solo-one-direction-22241/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The songs guide describes Styles' silky baritone and calls his natural voice a lyric baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Harry Styles' story through his songs from One Direction to pop superstardom",
+        "publisher": "The Herald",
+        "url": "https://www.heraldscotland.com/news/23326706.harry-styles-evolution-one-direction-king-pop/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The career retrospective refers to Styles' baritone voice at his 2010 audition.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "stevie-nicks": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The Resurgent Appeal of Stevie Nicks",
+        "publisher": "The New Yorker",
+        "url": "https://www.newyorker.com/magazine/2016/11/28/the-resurgent-appeal-of-stevie-nicks",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "Amanda Petrusich describes Nicks' voice as a strange, quivering contralto.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "idina-menzel": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Concert review: Idina Menzel nice, naughty, always entertaining at Benedum",
+        "publisher": "Pittsburgh Post-Gazette",
+        "url": "https://www.post-gazette.com/ae/music-reviews/2015/08/26/Idina-Menzel-nice-naughty-always-entertaining-at-Pittsburgh-s-Benedum-Center/stories/201508260176/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The concert review says Menzel is usually labeled a mezzo-soprano.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Here's precisely why 'Let It Go' has been stuck in your head for five years",
+        "publisher": "Classic FM",
+        "url": "https://www.classicfm.com/discover-music/let-it-go-analysis/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The song analysis says the opening of Let It Go sits at the bottom of the song's range for Menzel, scooping down to an F3.",
+        "scope": "One identified song performance only; it does not establish a full-career range or voice type.",
+        "confidence": "limited",
+        "kind": "song-analysis",
+        "song": "Let It Go"
+      }
+    ]
+  },
+  "the-weeknd": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Is The Weeknd a good singer, and what is his vocal range?",
+        "publisher": "Classic FM",
+        "url": "https://www.classicfm.com/discover-music/is-the-weeknd-good-singer-vocal-range/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The analysis calls The Weeknd's voice type a lyric tenor and describes head-voice notes in the fifth octave.",
+        "scope": "A broadcaster's analysis; it names no exact endpoints that verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "expert-analysis"
+      }
+    ]
+  },
+  "dimash-kudaibergen": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "'The World's Best': The 'Six-Octave Man' Wows the Judges",
+        "publisher": "Entertainment Tonight",
+        "url": "https://www.etonline.com/the-worlds-best-the-six-octave-man-wows-the-judges-with-an-incredible-performance-119061",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The report says Kudaibergen's range earned him the title The Six-Octave Man on the CBS show The World's Best in 2019.",
+        "scope": "A television billing reported by an entertainment outlet; it names no endpoints and does not measure or verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "celine-dion": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Céline Dion chante de l'opéra pour Kent Nagano",
+        "publisher": "La Presse",
+        "url": "https://www.lapresse.ca/arts/musique/200809/08/01-658078-celine-dion-chante-de-lopera-pour-kent-nagano.php",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "In a 2008 interview in French, Dion says she told conductor Kent Nagano she was a mezzo-soprano and he replied that everything she had just sung was soprano.",
+        "scope": "A first-person account of one audition; the singer and the conductor name different voice types, and neither identifies this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "first-person-statement"
+      }
+    ]
+  },
+  "barbra-streisand": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Barbra Streisand (No. 147)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/barbra-streisand-5-1234642944/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Streisand's voice as an unconventional mezzo-soprano that can span octaves.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "merle-haggard": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Merle Haggard (No. 138)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/merle-haggard-12-1234642962/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Haggard's rich, expressive baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "eddie-vedder": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Eddie Vedder (No. 105)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/eddie-vedder-15-1234643035/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Vedder's brawny baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "aaron-neville": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Aaron Neville (No. 104)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/aaron-neville-6-1234643036/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes the fluttery edges of Neville's tenor.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "joan-baez": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Joan Baez (No. 189)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/joan-baez-13-1234642337/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Baez's mighty, vibrato-laced soprano.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "joni-mitchell": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Joni Mitchell (No. 50)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/joni-mitchell-9-1234643121/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry quotes Mitchell telling Rolling Stone in 1969 that she used to be a breathy little soprano and then found she could sing low.",
+        "scope": "A first-person remark quoted by the magazine about a voice that changed; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "linda-ronstadt": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Linda Ronstadt (No. 47)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/linda-ronstadt-3-1234643128/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry refers to Ronstadt as a soprano who would not be pigeonholed in one genre.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "etta-james": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Etta James (No. 41)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/etta-james-4-1234643130/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes James' buttery, versatile contralto.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "david-bowie": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: David Bowie (No. 32)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/david-bowie-21-1234643157/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Bowie's rich baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "luther-vandross": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Luther Vandross (No. 31)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/luther-vandross-3-1234643158/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Vandross' smooth, supple tenor.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "mahalia-jackson": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Mahalia Jackson (No. 28)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/mahalia-jackson-1234643165/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry refers to Jackson's voice as a contralto.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "patsy-cline": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Patsy Cline (No. 13)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/patsy-cline-14-1234643197/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry refers to the richness of Cline's contralto.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "sam-cooke": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Sam Cooke (No. 3)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/sam-cooke-5-1234643210/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry refers to Cooke's tenor on You Send Me.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "vicente-fernandez": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Vicente Fernández (No. 95)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/vicente-fernandez-1234643052/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry describes Fernández's unmistakable tenor.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "roy-orbison": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Roy Orbison (No. 71)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/roy-orbison-6-1234643086/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The list entry credits Orbison with a three-octave range.",
+        "scope": "An approximate overall span in a published profile; it names no endpoints and does not verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "bruce-springsteen": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Bruce Springsteen biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/bruce-springsteen",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile refers to Springsteen's gravelly baritone voice.",
+        "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "celia-cruz": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Celia Cruz inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/celia-cruz/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The inductee page describes Cruz's commanding contralto.",
+        "scope": "An institutional biography's voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "cher": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Cher inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/cher/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The inductee page describes Cher's distinctive contralto voice.",
+        "scope": "An institutional biography's voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "david-ruffin": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "David Ruffin biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/david-ruffin",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile says Ruffin joined the Temptations as tenor vocalist.",
+        "scope": "A biographical description of his part in the group, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "jackie-wilson": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Jackie Wilson biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/jackie-wilson",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile says Wilson was known for his appealing tenor voice.",
+        "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "marvin-gaye": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Marvin Gaye inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/marvin-gaye/",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The inductee page describes Gaye's honeyed tenor.",
+        "scope": "An institutional biography's voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "kristin-chenoweth": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Kristin Chenoweth biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/actors/kristin-chenoweth",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile describes Chenoweth's glass-rattling soprano.",
+        "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "nat-king-cole": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Nat King Cole biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/nat-king-cole",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile says Cole is best known for his soft baritone voice.",
+        "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "stevie-wonder": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Stevie Wonder biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/stevie-wonder",
+        "accessedAt": "2026-12-18",
+        "supportedClaim": "The profile says Wonder's voice matured into a shining tenor.",
+        "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
   }
 }
