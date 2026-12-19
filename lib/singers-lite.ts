@@ -645,7 +645,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "avril-lavigne",
     "name": "Avril Lavigne",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "Pop",
       "Punk",
@@ -886,7 +886,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "billie-eilish",
     "name": "Billie Eilish",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "Pop",
       "Alternative",
@@ -1774,7 +1774,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "chris-cornell",
     "name": "Chris Cornell",
-    "voiceType": "Tenor",
+    "voiceType": "Baritone",
     "genres": [
       "Grunge",
       "Hard Rock",
@@ -2791,7 +2791,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "faith-evans",
     "name": "Faith Evans",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "R&B",
       "Soul",
@@ -3118,7 +3118,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "george-michael",
     "name": "George Michael",
-    "voiceType": "Baritone",
+    "voiceType": "Tenor",
     "genres": [
       "Pop",
       "Soul"
@@ -3839,7 +3839,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "jazmine-sullivan",
     "name": "Jazmine Sullivan",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Contralto",
     "genres": [
       "R&B",
       "Soul"
@@ -4767,7 +4767,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "kelly-clarkson",
     "name": "Kelly Clarkson",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "Pop",
       "Rock"
@@ -8943,7 +8943,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "willie-nelson",
     "name": "Willie Nelson",
-    "voiceType": "Tenor",
+    "voiceType": "Baritone",
     "genres": [
       "Country",
       "Folk"

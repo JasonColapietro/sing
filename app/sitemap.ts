@@ -28,7 +28,8 @@ import { GLOSSARY_TERM_PAGES } from "@/lib/glossary-pages";
 const HUB_REVISED: Readonly<Record<string, string>> = {
   "/singers": "2026-12-12",
   "/singers/voice-type/contralto": "2026-12-12",
-  "/singers/voice-type/mezzo-soprano": "2026-12-12",
+  // 2026-12-19: five profiles left this list when their catalog voice type changed.
+  "/singers/voice-type/mezzo-soprano": "2026-12-19",
   "/singers/voice-type/tenor": "2026-12-12",
 };
 

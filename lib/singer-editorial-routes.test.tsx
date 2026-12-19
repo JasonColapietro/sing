@@ -170,7 +170,10 @@ describe("singer sitemap editorial freshness", () => {
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
       expect(getSingerPageLastModified(slug)).toBe(SOURCE_CARDS_REVISED);
     }
-    expect(getSingerPageLastModified("adele")).toBe(SOURCE_CARDS_REVISED);
+    // adele's own words moved again when five profiles left the mezzo-soprano group.
+    expect(SINGER_DATA_REVISED.adele).toBe("2026-12-19");
+    expect(getSingerPageLastModified("adele")).toBe("2026-12-19");
+    expect(getSingerListingLastModified("adele")).toBe("2026-12-19");
     expect(getSingerPageLastModified("olivia-rodrigo")).toBe(SOURCE_CARDS_REVISED);
     expect(getSingerPageLastModified("celine-dion")).toBe("2026-12-18");
     for (const slug of ["olivia-rodrigo", "celine-dion"]) {
@@ -191,8 +194,12 @@ describe("singer sitemap editorial freshness", () => {
       expect(entry.lastModified).toBe(getSingerPageLastModified(singer.slug));
       const confirmedAt = getSingerEvidence(singer.slug).reviewConfirmation?.confirmedAt ?? "";
       expect(confirmedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(getSingerListingLastModified(singer.slug)).toBe(confirmedAt > SINGER_PAGE_REVISED ? confirmedAt : SINGER_PAGE_REVISED);
+      // A catalog figure that changed after both (a corrected voice type) moves the row again.
+      const floor = confirmedAt > SINGER_PAGE_REVISED ? confirmedAt : SINGER_PAGE_REVISED;
+      const dataRevised = SINGER_DATA_REVISED[singer.slug];
+      expect(getSingerListingLastModified(singer.slug)).toBe(dataRevised && dataRevised > floor ? dataRevised : floor);
     }
+    expect(getSingerListingLastModified("willie-nelson")).toBe("2026-12-19");
 
     const sitemapSource = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
     expect(sitemapSource).not.toMatch(/Date\.now|new Date\(/);

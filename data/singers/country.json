@@ -39,7 +39,7 @@
   },
   {
     "name": "Willie Nelson",
-    "voiceType": "Tenor",
+    "voiceType": "Baritone",
     "genres": [
       "Country",
       "Folk"
@@ -53,7 +53,7 @@
     "signatureSong": "On the Road Again",
     "lowSource": null,
     "highSource": null,
-    "blurb": "Light nasal tenor that lags behind the beat and slides into notes instead of landing on them.",
+    "blurb": "Light nasal voice that lags behind the beat and slides into notes instead of landing on them.",
     "technique": "Almost everything here is timing. Notes arrive late, behind where the band puts them, then slide up or down into pitch instead of starting there. Tone stays light and nasal, close to speech, with very little vibrato and no push at the F4 ceiling. Copy the drag but resolve early and you land back on the beat too soon; the phrase should only catch up at the very end of the line."
   },
   {

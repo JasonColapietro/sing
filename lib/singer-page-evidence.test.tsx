@@ -79,7 +79,7 @@ describe("singer-page evidence and provenance", () => {
   });
 
   it("shows confirmed prior review without inventing a source review date", async () => {
-    const html = await rendered("rihanna");
+    const html = await rendered("aaliyah");
     const graph = graphFrom(html);
     const page = graph["@graph"].find((node) => node["@type"] === "WebPage")!;
 
@@ -87,12 +87,12 @@ describe("singer-page evidence and provenance", () => {
     expect(html).not.toMatch(/review is pending|review awaiting/i);
     expect(html).toContain("reported reference span, not an independently verified physiological limit");
     expect(html).toContain("Reported reference span");
-    expect(page.dateModified).toBe(getSingerPageLastModified("rihanna"));
+    expect(page.dateModified).toBe(getSingerPageLastModified("aaliyah"));
     expect(page).not.toHaveProperty("lastReviewed");
     expect(page).not.toHaveProperty("reviewedBy");
     expect(page).not.toHaveProperty("citation");
-    expect(html).toContain("Rihanna Vocal Range: Reported");
-    expect(html).not.toContain("Rihanna’s highest note is commonly cited as");
+    expect(html).toContain("Aaliyah Vocal Range: Reported");
+    expect(html).not.toContain("Aaliyah’s highest note is commonly cited as");
     expect(html).not.toContain("Full voice to");
   });
 

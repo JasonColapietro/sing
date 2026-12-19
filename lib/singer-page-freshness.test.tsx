@@ -59,7 +59,8 @@ const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
   "alex-warren": { fingerprint: "fc695a444681a2bc", lastModified: "2026-12-18" },
   "sam-smith": { fingerprint: "c868a36267ba3d1b", lastModified: "2026-12-18" },
   "arijit-singh": { fingerprint: "d97dbd5f3c11d793", lastModified: "2026-12-18" },
-  adele: { fingerprint: "ade190bd3c6aa5d7", lastModified: "2026-12-18" },
+  // 2026-12-19: five profiles left the mezzo-soprano group, so adele's group size and span rank moved.
+  adele: { fingerprint: "aeb4cfe23ee67105", lastModified: "2026-12-19" },
 };
 
 describe("reviewed singer page freshness", () => {

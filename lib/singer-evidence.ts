@@ -340,7 +340,7 @@ export function getSingerLastModified(slug: string): string | undefined {
 /** Hand-set date of the last shared-template content change; never a build timestamp. */
 export const SINGER_PAGE_REVISED = "2026-11-30";
 
-/** Days a reviewed page's words moved after SINGER_PAGE_REVISED because catalog figures moved (not a review date). */
+/** Days a page's words or its row on other pages moved after SINGER_PAGE_REVISED because catalog figures moved (not a review date). */
 export const SINGER_DATA_REVISED: Readonly<Record<string, string>> = {
   // Round 8: Alex Warren A2–F#4 → G2–A4 from the cited Musicnotes scores,
   // which moved his own page and three other reviewed pages' catalog facts.
@@ -348,6 +348,18 @@ export const SINGER_DATA_REVISED: Readonly<Record<string, string>> = {
   "reba-mcentire": "2026-10-13", // span rank 539 → 540 of 636
   "sam-smith": "2026-10-13", // "also listed from G2" 67 → 68, now naming Alex Warren
   "arijit-singh": "2026-10-13", // span rank 552 → 553; Pop rank 268 → 269
+  // Eight catalog voice types changed to the type their cited sources name. Each
+  // changed profile's row moved on every list that shows it; adele is the one
+  // reviewed page whose own words moved with its voice-type group.
+  "billie-eilish": "2026-12-19", // mezzo-soprano → soprano
+  "kelly-clarkson": "2026-12-19", // mezzo-soprano → soprano
+  "avril-lavigne": "2026-12-19", // mezzo-soprano → soprano
+  "faith-evans": "2026-12-19", // mezzo-soprano → soprano
+  "jazmine-sullivan": "2026-12-19", // mezzo-soprano → contralto
+  "george-michael": "2026-12-19", // baritone → tenor
+  "willie-nelson": "2026-12-19", // tenor → baritone
+  "chris-cornell": "2026-12-19", // tenor → baritone
+  adele: "2026-12-19", // 133 → 128 mezzo-sopranos; span rank in that group 46 → 42
 };
 
 /** Changes to a profile's search copy do not change its row on other pages. */
