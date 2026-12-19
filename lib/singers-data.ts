@@ -918,7 +918,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "avril-lavigne",
     "name": "Avril Lavigne",
-    "voiceType": "Soprano",
+    "voiceType": "Mezzo-soprano",
     "genres": [
       "Pop",
       "Punk",
@@ -933,7 +933,7 @@ export const SINGERS: Singer[] = [
     "signatureSong": "Complicated",
     "lowSource": null,
     "highSource": null,
-    "blurb": "Nasal tone with flat, speech-like phrasing and a hard chest belt she rarely lifts to head voice.",
+    "blurb": "Nasal mezzo with flat, speech-like phrasing and a hard chest belt she rarely lifts to head voice.",
     "technique": "Flat and speech-like by design: phrasing tracks how a sentence would be spoken, vowels stay nasal and forward, vibrato is nearly absent. Notes get approached with a slur or scoop from below, then held dead straight. Chest weight dominates the climb and she rarely lifts into head voice, which keeps the sound blunt and young. Placement is forward rather than clamped, so the nasality is where the tone sits, not a squeezed throat."
   },
   {
