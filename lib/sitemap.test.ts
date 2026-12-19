@@ -177,10 +177,11 @@ describe("sitemap lastmod", () => {
     expect(VOICE_KINDS.length).toBeGreaterThan(0);
     for (const v of VOICE_KINDS) {
       const path = `/singers/voice-type/${voiceTypeSlug(v)}`;
-      const changed = ["Contralto", "Mezzo-soprano", "Tenor"].includes(v);
+      // The hub's own edits; the mezzo-soprano list lost five profiles on 2026-12-19.
+      const own = ({ Contralto: "2026-12-12", "Mezzo-soprano": "2026-12-19", Tenor: "2026-12-12" } as Record<string, string>)[v];
       const latestRow = latest(singersByVoiceType(v));
       expect(entry(path)?.lastModified, path).toBe(
-        changed ? [latestRow, "2026-12-12"].sort().at(-1) : latestRow,
+        own ? [latestRow, own].sort().at(-1) : latestRow,
       );
     }
     expect(HUB_GENRES.length).toBeGreaterThan(0);

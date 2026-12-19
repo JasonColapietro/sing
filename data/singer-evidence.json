@@ -1080,6 +1080,16 @@
         "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
         "confidence": "limited",
         "kind": "artist-biography"
+      },
+      {
+        "title": "The 200 Greatest Singers of All Time: Jackie Wilson (No. 121)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/jackie-wilson-3-1234642996/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry credits Wilson with a four-octave range.",
+        "scope": "An approximate overall span in a magazine list entry; it names no lowest or highest note. It is wider than the span listed here, A2 to C#6, about 3.3 octaves, and does not verify either catalog endpoint.",
+        "confidence": "limited",
+        "kind": "press-description"
       }
     ]
   },
@@ -1140,6 +1150,411 @@
         "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
         "confidence": "limited",
         "kind": "artist-biography"
+      }
+    ]
+  },
+  "billie-eilish": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "10 New Albums to Stream Now: Rolling Stone Editors' Picks",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-news/10-new-albums-to-stream-now-rolling-stone-editors-picks-11-195582/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2017 editors' picks column says Eilish's four-song collection foregrounds her whispery soprano.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Robert Christgau Reviews Billie Eilish's Teen Goth Angst",
+        "publisher": "Vice",
+        "url": "https://www.vice.com/en/article/robert-christgau-reviews-billie-eilishs-when-we-fall-asleep-where-do-we-go/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "Robert Christgau's 2019 album review calls Eilish's voice a soprano too diminutive for vocal calisthenics.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Watch Billie Eilish Set Fire to a Bad Relationship in New Video for \"watch\"",
+        "publisher": "Vice",
+        "url": "https://www.vice.com/en/article/watch-billie-eilish-set-fire-to-a-bad-relationship-in-new-video-for-watch/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2017 report describes Eilish's delicate soprano on her first single, Ocean Eyes.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "kelly-clarkson": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Q&A: Kelly Clarkson on Loving Whitney Houston, Adele and More",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-news/qa-kelly-clarkson-on-loving-whitney-houston-adele-and-more-190857/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2012 interview introduction says Clarkson captured her fierce pop soprano on record with the album Stronger.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Kelly Clarkson: 'Stronger' review",
+        "publisher": "Digital Spy",
+        "url": "https://www.digitalspy.com/music/album-reviews/a347180/kelly-clarkson-stronger-album-review/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The album review describes Clarkson's flawless spinto soprano range on the title track.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "avril-lavigne": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Avril Lavigne's Disappointing Return",
+        "publisher": "Stereogum",
+        "url": "https://stereogum.com/2032478/avril-lavigne-head-above-water-review/columns/the-week-in-pop",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2019 column describes Lavigne's early records as an air-raid siren soprano over crunchy electric guitars.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Love Sux by Avril Lavigne",
+        "publisher": "Apple Music",
+        "url": "https://music.apple.com/us/album/love-sux/1604367016",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The editors' note on the 2022 album Love Sux describes Lavigne's soaring lyric soprano on the song Bite Me.",
+        "scope": "A streaming service's editorial album note, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "faith-evans": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Faith Evans biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/faith-evans",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The profile describes Evans' powerful, honeyed soprano.",
+        "scope": "A biographical voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      },
+      {
+        "title": "Faith Evans",
+        "publisher": "Encyclopedia.com",
+        "url": "https://www.encyclopedia.com/people/literature-and-arts/music-popular-and-jazz-biographies/faith-evans",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The reference entries quote critic Craig Seymour describing Evans' airy yet strong soprano in a 1998 Village Voice review and her angelic yet hearty soprano in the Washington Post.",
+        "scope": "Reference biographies quoting two newspaper reviews, not a formal classification; they do not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "jazmine-sullivan": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Jazmine Sullivan (No. 182)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/jazmine-sullivan-3-1234642335/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry describes Sullivan's powerful alto.",
+        "scope": "Journalistic voice description. It says alto, the choral name for the low female part, and does not use the word contralto or identify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Jazmine Sullivan Is a Frontrunner in the Grammy Awards' R&B Race, But She's Rooting for the Underdog",
+        "publisher": "Variety",
+        "url": "https://variety.com/2022/music/news/jazmine-sullivan-grammy-awards-interview-1235219373/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2022 interview introduces Sullivan as a soulful contralto vocalist, composer and producer.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "george-michael": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: George Michael (No. 62)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/george-michael-8-1234643105/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry says Michael had a supple yet strong tenor.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "George Michael Was an Underrated Pop Virtuoso: An Appreciation of His Musical Genius",
+        "publisher": "W Magazine",
+        "url": "https://www.wmagazine.com/story/george-michael-was-an-underrated-pop-virtuoso-an-appreciation-of-his-musical-genius",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2016 appreciation calls Michael's voice a kind of alpine tenor.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "willie-nelson": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Willie Nelson (No. 54)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/willie-nelson-29-1234643115/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry describes Nelson's unique baritone as plain-spoken yet complex and slightly nasal.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Willie Nelson",
+        "publisher": "Country Music Hall of Fame and Museum",
+        "url": "https://www.countrymusichalloffame.org/hall-of-fame/willie-nelson",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The Hall of Fame biography describes Nelson's wiry baritone and his rustic yet fluid baritone.",
+        "scope": "An institutional biography's voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "chris-cornell": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Chris Cornell has a mellow new sound garden",
+        "publisher": "New York Post",
+        "url": "https://nypost.com/2011/11/29/chris-cornell-has-a-mellow-new-sound-garden/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2011 review of the live album Songbook describes Cornell's gritty baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Soundgarden: Rock's Heavy Alternative",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-news/soundgarden-rocks-heavy-alternative-243780/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 1992 feature refers to Cornell's sleepy baritone and to bloodcurdling upper-register vocals when he leaves it.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "The 200 Greatest Singers of All Time: Chris Cornell (No. 80)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/chris-cornell-7-1234643073/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry credits Cornell with a nearly four-octave range that moved from a raw baritone to a wailing falsetto.",
+        "scope": "An approximate overall span in a magazine list entry; it names no lowest or highest note. It is wider than the span listed here, E2 to A5, about 3.4 octaves, and does not verify either catalog endpoint.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "lady-gaga": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "We asked a classical singer to appraise Lady Gaga's Oscars performance",
+        "publisher": "Classic FM",
+        "url": "https://www.classicfm.com/events/oscars/news/lady-gaga-oscars-performance/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "Classical soprano and Classic FM presenter Catherine Bott says of Gaga's 2015 Oscars medley that she has the vocal quality of a mezzo.",
+        "scope": "A classical singer's comment on one televised performance, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "expert-analysis"
+      },
+      {
+        "title": "Lady Gaga and Bradley Cooper Soar in the Rich, Rapturous A Star Is Born",
+        "publisher": "Vanity Fair",
+        "url": "https://www.vanityfair.com/hollywood/2018/09/review-lady-gaga-and-bradley-cooper-soar-in-the-rich-rapturous-a-star-is-born",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2018 film review refers to Gaga's famous contralto bellow.",
+        "scope": "Journalistic voice description that differs from the catalog's mezzo-soprano label; it is not a formal classification and does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "Lady Gaga sings and shines in the latest 'Star Is Born'",
+        "publisher": "Pittsburgh Post-Gazette",
+        "url": "https://www.post-gazette.com/ae/movies/2018/10/05/Lady-Gaga-sings-and-shines-in-the-latest-Star-Is-Born/stories/201810040131/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2018 film review describes Gaga's terrific natural contralto.",
+        "scope": "Journalistic voice description that differs from the catalog's mezzo-soprano label; it is not a formal classification and does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "rihanna": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Rihanna (No. 68)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/rihanna-57-1234643095/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry calls Rihanna an alto whose range spans three octaves.",
+        "scope": "Journalistic voice description that differs from the catalog's mezzo-soprano label: alto is the choral name for the low female part. It is not a formal classification, and its three-octave span names no endpoints and does not verify this catalog's lowest or highest note.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "alicia-keys": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Biografía de Alicia Keys",
+        "publisher": "¡Hola!",
+        "url": "https://www.hola.com/biografias/alicia-keys/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The Spanish-language biography says Keys' voice is classed as mezzo-soprano.",
+        "scope": "A magazine biography's voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      },
+      {
+        "title": "The Diary of Alicia Keys",
+        "publisher": "Hot Press",
+        "url": "https://www.hotpress.com/music/the-diary-of-alicia-keys-2699328",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2003 album review describes Keys' earthy, street-accented, dark-chocolate contralto.",
+        "scope": "Journalistic voice description that differs from the catalog's mezzo-soprano label; it is not a formal classification and does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "james-taylor": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "James Taylor, National Medal of Arts",
+        "publisher": "National Endowment for the Arts",
+        "url": "https://www.arts.gov/honors/medals/james-taylor",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The National Medal of Arts biography says Taylor's warm baritone is among the most recognized voices in popular music.",
+        "scope": "An institutional biography's voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      },
+      {
+        "title": "Hourglass",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-album-reviews/hourglass-192469/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 1997 album review describes Taylor's mellow, nurturing baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      },
+      {
+        "title": "James Taylor inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/james-taylor/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The inductee page says Taylor delivered his songs in a rich, mellow tenor.",
+        "scope": "An institutional biography's voice description that differs from the catalog's baritone label; it is not a formal classification and does not identify or verify this catalog's range endpoints.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "chris-stapleton": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Chris Stapleton's 'Starting Over' Is a Forward-Looking Throwback",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-album-reviews/chris-stapletons-starting-over-1089434/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The 2020 album review refers to Stapleton's Kentucky baritone.",
+        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "johnny-cash": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Johnny Cash (No. 85)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/johnny-cash-17-1234643057/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry describes Cash's mile-wide, wondrously fluid baritone.",
+        "scope": "Journalistic voice description. It says baritone, the broader category, and does not use the catalog's more specific bass-baritone label or identify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "press-description"
+      }
+    ]
+  },
+  "leonard-cohen": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Leonard Cohen biography",
+        "publisher": "Biography.com",
+        "url": "https://www.biography.com/musicians/leonard-cohen",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The profile says Cohen was known for his baritone voice and describes the distinctive, untrained baritone of his debut album.",
+        "scope": "A biographical voice description. It says baritone, the broader category, and does not use the catalog's more specific bass-baritone label or identify this catalog's range endpoints.",
+        "confidence": "limited",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "cyndi-lauper": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "Cyndi Lauper inductee page",
+        "publisher": "Rock & Roll Hall of Fame",
+        "url": "https://rockhall.com/inductees/cyndi-lauper/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The inductee page credits Lauper with a four-octave voice.",
+        "scope": "An approximate overall span in an institutional biography; it names no lowest or highest note. It is wider than the span listed here, F3 to C6, about 2.6 octaves, and does not verify either catalog endpoint.",
+        "confidence": "moderate",
+        "kind": "artist-biography"
+      }
+    ]
+  },
+  "minnie-riperton": {
+    "status": "pending",
+    "sources": [
+      {
+        "title": "The 200 Greatest Singers of All Time: Minnie Riperton (No. 65)",
+        "publisher": "Rolling Stone",
+        "url": "https://www.rollingstone.com/music/music-lists/best-singers-all-time-1234642307/minnie-riperton-1234643098/",
+        "accessedAt": "2026-12-19",
+        "supportedClaim": "The list entry says Riperton ascended five octaves into a whistle register.",
+        "scope": "An approximate overall span in a magazine list entry; it names no lowest or highest note. It is wider than the span listed here, D3 to F#7, about 4.3 octaves, and does not verify either catalog endpoint.",
+        "confidence": "limited",
+        "kind": "press-description"
       }
     ]
   }

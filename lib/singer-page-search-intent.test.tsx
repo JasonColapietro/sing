@@ -56,8 +56,8 @@ const ARTIST_INTENT_CASES = [
   {
     slug: "billie-eilish",
     name: "Billie Eilish",
-    opening: "Billie Eilish’s reported vocal range is A2 to B5, about 3.2 octaves (38 semitones). That is a reported reference span, not an independently verified physiological limit. The catalog lists Billie Eilish as a mezzo-soprano; this is a reported reference classification.",
-    title: "Billie Eilish Vocal Range: Reported A2–B5, Mezzo-soprano",
+    opening: "Billie Eilish’s reported vocal range is A2 to B5, about 3.2 octaves (38 semitones). That is a reported reference span, not an independently verified physiological limit. The catalog lists Billie Eilish as a soprano; this is a reported reference classification.",
+    title: "Billie Eilish Vocal Range: Reported A2–B5, Soprano",
     heading: "Billie Eilish Vocal Range: Reported A2–B5",
   },
   {

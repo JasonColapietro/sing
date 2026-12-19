@@ -918,7 +918,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "avril-lavigne",
     "name": "Avril Lavigne",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "Pop",
       "Punk",
@@ -933,7 +933,7 @@ export const SINGERS: Singer[] = [
     "signatureSong": "Complicated",
     "lowSource": null,
     "highSource": null,
-    "blurb": "Nasal mezzo with flat, speech-like phrasing and a hard chest belt she rarely lifts to head voice.",
+    "blurb": "Nasal tone with flat, speech-like phrasing and a hard chest belt she rarely lifts to head voice.",
     "technique": "Flat and speech-like by design: phrasing tracks how a sentence would be spoken, vowels stay nasal and forward, vibrato is nearly absent. Notes get approached with a slur or scoop from below, then held dead straight. Chest weight dominates the climb and she rarely lifts into head voice, which keeps the sound blunt and young. Placement is forward rather than clamped, so the nasality is where the tone sits, not a squeezed throat."
   },
   {
@@ -1261,7 +1261,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "billie-eilish",
     "name": "Billie Eilish",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "Pop",
       "Alternative",
@@ -2521,7 +2521,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "chris-cornell",
     "name": "Chris Cornell",
-    "voiceType": "Tenor",
+    "voiceType": "Baritone",
     "genres": [
       "Grunge",
       "Hard Rock",
@@ -2536,7 +2536,7 @@ export const SINGERS: Singer[] = [
     "signatureSong": "Black Hole Sun",
     "lowSource": null,
     "highSource": "Beyond the Wheel",
-    "blurb": "Grit-heavy tenor that stays connected into a high sustained scream; wide vibrato on held notes.",
+    "blurb": "Grit-heavy voice that stays connected into a high sustained scream; wide vibrato on held notes.",
     "technique": "Grit sits on top of a fully connected chest tone rather than replacing it, so the rasp never costs him pitch. Onsets are firm, almost glottal, and vibrato arrives late and wide once a note has been held a while. Above the staff he keeps that F#5 belt in a narrowed vowel with a lot of twang instead of opening the throat. Reach for it as a shout and the squeeze takes the ring away."
   },
   {
@@ -3964,7 +3964,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "faith-evans",
     "name": "Faith Evans",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "R&B",
       "Soul",
@@ -4429,7 +4429,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "george-michael",
     "name": "George Michael",
-    "voiceType": "Baritone",
+    "voiceType": "Tenor",
     "genres": [
       "Pop",
       "Soul"
@@ -4443,7 +4443,7 @@ export const SINGERS: Singer[] = [
     "signatureSong": "Careless Whisper",
     "lowSource": null,
     "highSource": null,
-    "blurb": "Warm baritone with a smoky bottom; slides into a controlled, airy falsetto on hooks.",
+    "blurb": "Warm tone with a smoky bottom; slides into a controlled, airy falsetto on hooks.",
     "technique": "Down at the bottom the tone is thick and smoky, with breath mixed into the onset so lines begin soft-edged instead of struck. Chest carries comfortably to about that C5 belt; everything higher is a deliberate lift into airy falsetto, which is where the A5 lives. Vibrato is slow and enters late, often only on the last beat of a phrase. Imitators drag chest weight above C5 and lose the smoke."
   },
   {
@@ -5450,7 +5450,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "jazmine-sullivan",
     "name": "Jazmine Sullivan",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Contralto",
     "genres": [
       "R&B",
       "Soul"
@@ -6768,7 +6768,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "kelly-clarkson",
     "name": "Kelly Clarkson",
-    "voiceType": "Mezzo-soprano",
+    "voiceType": "Soprano",
     "genres": [
       "Pop",
       "Rock"
@@ -12702,7 +12702,7 @@ export const SINGERS: Singer[] = [
   {
     "slug": "willie-nelson",
     "name": "Willie Nelson",
-    "voiceType": "Tenor",
+    "voiceType": "Baritone",
     "genres": [
       "Country",
       "Folk"
@@ -12716,7 +12716,7 @@ export const SINGERS: Singer[] = [
     "signatureSong": "On the Road Again",
     "lowSource": null,
     "highSource": null,
-    "blurb": "Light nasal tenor that lags behind the beat and slides into notes instead of landing on them.",
+    "blurb": "Light nasal voice that lags behind the beat and slides into notes instead of landing on them.",
     "technique": "Almost everything here is timing. Notes arrive late, behind where the band puts them, then slide up or down into pitch instead of starting there. Tone stays light and nasal, close to speech, with very little vibrato and no push at the F4 ceiling. Copy the drag but resolve early and you land back on the beat too soon; the phrase should only catch up at the very end of the line."
   },
   {
