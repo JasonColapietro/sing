@@ -1222,7 +1222,7 @@
         "url": "https://stereogum.com/2032478/avril-lavigne-head-above-water-review/columns/the-week-in-pop",
         "accessedAt": "2026-12-19",
         "supportedClaim": "The 2019 column describes Lavigne's early records as an air-raid siren soprano over crunchy electric guitars.",
-        "scope": "Journalistic voice description, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "scope": "Journalistic voice description that differs from the catalog's mezzo-soprano label; it is not a formal classification and does not identify or verify this catalog's range endpoints.",
         "confidence": "limited",
         "kind": "press-description"
       },
@@ -1232,7 +1232,7 @@
         "url": "https://music.apple.com/us/album/love-sux/1604367016",
         "accessedAt": "2026-12-19",
         "supportedClaim": "The editors' note on the 2022 album Love Sux describes Lavigne's soaring lyric soprano on the song Bite Me.",
-        "scope": "A streaming service's editorial album note, not a formal classification; it does not identify or verify this catalog's range endpoints.",
+        "scope": "A streaming service's editorial album note that differs from the catalog's mezzo-soprano label; it is not a formal classification and does not identify or verify this catalog's range endpoints.",
         "confidence": "limited",
         "kind": "press-description"
       }

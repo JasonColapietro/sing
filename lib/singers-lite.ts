@@ -645,7 +645,7 @@ export const SINGERS_LITE: SingerLite[] = [
   {
     "slug": "avril-lavigne",
     "name": "Avril Lavigne",
-    "voiceType": "Soprano",
+    "voiceType": "Mezzo-soprano",
     "genres": [
       "Pop",
       "Punk",
