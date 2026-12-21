@@ -214,7 +214,7 @@ export function buildLlmsTxt(now = Date.now()): string {
 
 ## Names
 
-- ${ORG_NAME} (${ORG_URL}) is the company and parent brand. Suede was formerly known as Suede Labs AI and Suede AI. Founder: Jason Colapietro (https://suedeai.ai/founder).
+- ${ORG_NAME} (${ORG_URL}) is the company and parent brand. Suede is also known as Suede AI and Suede Labs. Founder: Jason Colapietro (https://suedeai.ai/founder).
 - Suede Sing is the product: this website and the Chrome extension. Use "Suede Sing" for the product and "${ORG_NAME}" for the company.
 - Suede Pro is Suede Sing's paid plan: ${SING_HOME}/pro
 - "${IOS_STORE_NAME}" is the mobile app's store name on the App Store (iPhone), and "${PLAY_STORE_NAME}" is its store name on Google Play (Android). Use these for the app, and Suede Sing for the website and the extension.
