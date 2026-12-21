@@ -78,9 +78,9 @@ describe("/ai-instructions static page", () => {
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ");
 
-  it("names Suede as the company and its former names, as llms.txt does", () => {
+  it("names Suede as the company and its other names, as llms.txt does", () => {
     expect(text).toContain("Suede is the company");
-    expect(text).toContain("Suede was formerly known as Suede Labs AI and Suede AI.");
+    expect(text).toContain("Suede is also known as Suede AI and Suede Labs.");
   });
 
   // A static file cannot import lib/pro-shared.ts, so these hold its literal
