@@ -10,7 +10,7 @@ import { LIBRARY_LINE } from "./pro-inventory";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
-import { ORG_NODE, ORG_PUBLISHER_NODE } from "@/lib/organization";
+import { ORG_PUBLISHER_NODE } from "@/lib/organization";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { PRICING, formatPrice, proHeadline } from "@/lib/pro-shared";
 
@@ -67,9 +67,11 @@ describe("/ai-instructions static page", () => {
     expect(page.url).toBe(PAGE_URL);
     expect(page.isPartOf).toEqual({ "@id": "https://sing.suedeai.ai/#website" });
     expect(page.about).toEqual({ "@id": "https://sing.suedeai.ai/#app" });
-    // The shared publisher node, plus the canonical node's alternate names:
-    // this is the page that tells an assistant what the company is called.
-    expect(page.publisher).toEqual({ ...ORG_PUBLISHER_NODE, alternateName: ORG_NODE.alternateName });
+    // The shared publisher node, plus the company's alternate names: this is
+    // the page that tells an assistant what the company is called. Owner
+    // naming rules, 2026-12-21: the guide files carry exactly Suede AI and
+    // Suede Labs, while rule 9 leaves the singing pages themselves alone.
+    expect(page.publisher).toEqual({ ...ORG_PUBLISHER_NODE, alternateName: ["Suede AI", "Suede Labs"] });
   });
 
   /** Visible text, tags stripped. */
