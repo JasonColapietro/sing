@@ -16,7 +16,6 @@ import { SINGER_RANGE_DISCLAIMER } from "@/lib/singer-editorial";
 import {
   SINGER_DATA_REVISED,
   SINGER_PAGE_REVISED,
-  SOURCE_CARDS_REVISED,
   getSingerLastModified,
   getSingerListingLastModified,
   getSingerPageLastModified,
@@ -163,19 +162,19 @@ describe("singer sitemap editorial freshness", () => {
       expect(entry.lastModified).toBe(getSingerPageLastModified(singer.slug));
       expect(getSingerListingLastModified(singer.slug)).toBe(dataRevised && dataRevised > floor ? dataRevised : floor);
     }
-    // The template revision is later than every data revision; pages that list
-    // sources moved again when their cards began showing the date checked.
+    // The template revision of December 24 (note song and training cards) is
+    // later than every data revision and than the source card change.
     for (const slug of ["alex-warren", "reba-mcentire", "sam-smith", "arijit-singh"]) {
       expect(SINGER_DATA_REVISED[slug]).toBe("2026-10-13");
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
-      expect(getSingerPageLastModified(slug)).toBe(SOURCE_CARDS_REVISED);
+      expect(getSingerPageLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
-    // adele's own words moved again when five profiles left the mezzo-soprano group.
+    // The template change also postdates adele's December 19 data revision.
     expect(SINGER_DATA_REVISED.adele).toBe("2026-12-19");
-    expect(getSingerPageLastModified("adele")).toBe("2026-12-19");
-    expect(getSingerListingLastModified("adele")).toBe("2026-12-19");
-    expect(getSingerPageLastModified("olivia-rodrigo")).toBe(SOURCE_CARDS_REVISED);
-    expect(getSingerPageLastModified("celine-dion")).toBe("2026-12-18");
+    expect(getSingerPageLastModified("adele")).toBe(SINGER_PAGE_REVISED);
+    expect(getSingerListingLastModified("adele")).toBe(SINGER_PAGE_REVISED);
+    expect(getSingerPageLastModified("olivia-rodrigo")).toBe(SINGER_PAGE_REVISED);
+    expect(getSingerPageLastModified("celine-dion")).toBe(SINGER_PAGE_REVISED);
     for (const slug of ["olivia-rodrigo", "celine-dion"]) {
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
@@ -199,7 +198,7 @@ describe("singer sitemap editorial freshness", () => {
       const dataRevised = SINGER_DATA_REVISED[singer.slug];
       expect(getSingerListingLastModified(singer.slug)).toBe(dataRevised && dataRevised > floor ? dataRevised : floor);
     }
-    expect(getSingerListingLastModified("willie-nelson")).toBe("2026-12-19");
+    expect(getSingerListingLastModified("willie-nelson")).toBe(SINGER_PAGE_REVISED);
 
     const sitemapSource = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8");
     expect(sitemapSource).not.toMatch(/Date\.now|new Date\(/);

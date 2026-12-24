@@ -40,8 +40,14 @@ async function pageFingerprint(slug: string): Promise<string> {
  * re-pin the fingerprint and date together.
  */
 const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
+  // 2026-12-24: highest and lowest note song cards and a closing training card.
   // 2026-12-18: each source card shows the date the source was checked (SOURCE_CARDS_REVISED).
   // 2026-11-30: each profile answers the named range question in its visible FAQ.
+  // 2026-11-04: pages with catalog endpoint songs get a "Hear the highest and lowest notes" card,
+  // the song named in the highest/lowest-note FAQ answers, and the song hook in the search snippet.
+  // 2026-11-04: Olivia Rodrigo's card shows the most cited songs for her top and bottom notes.
+  // 2026-11-04: every page closes on a "Train for this sound" card naming one program or routine.
+  // 2026-11-04: most cited high/low songs for 303 more singers; the rest get a signature-song card.
   // 2026-11-03: the closing card's heading asks how much of the singer's reported range the reader's
   // range covers, instead of repeating the button ("Test my range against ...") below it.
   // 2026-11-03: the nearest-reported-floors row skips voices already shown as similar-voice cards
@@ -54,13 +60,13 @@ const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
   // round 18: similar voices picked by nearest endpoints, the span histogram captioned;
   // round 20: similar voices ranked by range distance first, the label only breaking ties;
   // round 21: the similar-range FAQ states that rule, the songs card names the range pages and counts what it lists, and the closing line names what the comparison chart draws.
-  "olivia-rodrigo": { fingerprint: "6d4495561c8ca15f", lastModified: "2026-12-18" },
-  "reba-mcentire": { fingerprint: "6afd9bb5eb655f76", lastModified: "2026-12-18" },
-  "alex-warren": { fingerprint: "fc695a444681a2bc", lastModified: "2026-12-18" },
-  "sam-smith": { fingerprint: "c868a36267ba3d1b", lastModified: "2026-12-18" },
-  "arijit-singh": { fingerprint: "d97dbd5f3c11d793", lastModified: "2026-12-18" },
+  "olivia-rodrigo": { fingerprint: "8d2e4890045cce2e", lastModified: "2026-12-24" },
+  "reba-mcentire": { fingerprint: "62c87d595cf81b69", lastModified: "2026-12-24" },
+  "alex-warren": { fingerprint: "56c9509dbb450acc", lastModified: "2026-12-24" },
+  "sam-smith": { fingerprint: "c1c4ab3a3c12e655", lastModified: "2026-12-24" },
+  "arijit-singh": { fingerprint: "c6d6d74dc88855c4", lastModified: "2026-12-24" },
   // 2026-12-19: five profiles left the mezzo-soprano group, so adele's group size and span rank moved.
-  adele: { fingerprint: "04e8e7d3899eac7e", lastModified: "2026-12-19" },
+  adele: { fingerprint: "2335a6ef66e2a807", lastModified: "2026-12-24" },
 };
 
 describe("reviewed singer page freshness", () => {
