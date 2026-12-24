@@ -3,13 +3,10 @@ import { FigureFrame, TraceFigure } from "@/components/figures";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import Link from "next/link";
 import { Card, LinkButton, PageShell, Pill, SectionLabel } from "@/components/ui";
-import { APP_NAME, VOICE_PAGE_PATH } from "@/lib/app-store";
+import { APP_NAME, CHROME_WEB_STORE_URL, VOICE_PAGE_PATH } from "@/lib/app-store";
 import { ORG_NODE } from "@/lib/organization";
 import { SITE_URL, rangeTestHref } from "@/lib/site";
 import { routeKeywords } from "@/lib/keywords";
-
-const STORE_URL =
-  "https://chromewebstore.google.com/detail/suede-sing-vocal-coach-pi/dbimnmcokgmibdenmonoafhmdbjhpicd";
 
 /** The page's in-body link style, as on the FAQ and privacy-policy links. */
 const LINK = "text-violet-ink underline underline-offset-4";
@@ -129,8 +126,8 @@ const jsonLd = {
       applicationSubCategory: "Browser Extension",
       operatingSystem: "Chrome 116 or later, Microsoft Edge, Brave, Arc",
       url: `${SITE_URL}/extension`,
-      installUrl: STORE_URL,
-      downloadUrl: STORE_URL,
+      installUrl: CHROME_WEB_STORE_URL,
+      downloadUrl: CHROME_WEB_STORE_URL,
       // No softwareVersion: it is owned by extension/manifest.json in the
       // suede-voice repo, where nothing here can check it, and any value stated
       // here can outrun what the store linked above actually serves. schema.org
@@ -190,7 +187,7 @@ export default function ExtensionPage() {
       title="A pitch detector Chrome extension with a vocal coach built in"
       subtitle="Suede Sing for Chrome shows the note you are singing in real time, measured in cents, and adds a vocal range test, warmups and ear training to the side panel. Free, with no account."
       actions={
-        <LinkButton href={STORE_URL} size="lg">
+        <LinkButton href={CHROME_WEB_STORE_URL} size="lg" fullLoad>
           Add to Chrome, free
         </LinkButton>
       }
