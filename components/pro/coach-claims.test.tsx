@@ -136,10 +136,11 @@ describe("Pro descriptions never sell the coach itself as Pro-only", () => {
   it("names the coach on a Pro surface only as the full plan, free's first steps, or the report", () => {
     const offenders: string[] = [];
     for (const [name, t] of all) {
-      // The official iPhone URL includes the product name, not a Pro claim.
-      for (const sentence of t.replaceAll(APP_STORE_URL, "").split(/(?<=[.!?])\s+|\n/)) {
-        if (!/coach/i.test(sentence)) continue;
-        if (ALLOWED.some((ok) => ok.test(sentence))) continue;
+      for (const sentence of t.split(/(?<=[.!?])\s+|\n/)) {
+        // Apple's canonical URL includes "singing-coach"; the link is not a plan claim.
+        const prose = sentence.replaceAll(APP_STORE_URL, "");
+        if (!/coach/i.test(prose)) continue;
+        if (ALLOWED.some((ok) => ok.test(prose))) continue;
         offenders.push(`${name}: ${sentence.trim()}`);
       }
     }
