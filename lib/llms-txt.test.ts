@@ -9,18 +9,20 @@
  * what fails. It is now generated (lib/llms-txt.ts) and asserted here against
  * the routes it advertises.
  *
- * The extension page is the other place the Web Store URL is hard-coded. The
- * two are asserted against the same literal so they cannot silently diverge —
- * if the store ID ever changes, both files and this test must move together.
+ * The extension page and llms.txt share a store URL. Check both rendered
+ * surfaces against the official listing so a wrong link cannot pass both.
  *
  * Proven non-vacuous: see the PR body for the reintroduce-the-defect /
  * watch-it-fail runs.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import ExtensionPage from "@/app/extension/page";
 import { generateStaticParams as genreParams } from "@/app/singers/genre/[genre]/page";
 import { generateStaticParams as voiceTypeParams } from "@/app/singers/voice-type/[type]/page";
 import { APP_NAME } from "./app-store";
@@ -121,16 +123,13 @@ describe("/llms.txt", () => {
   });
 
   it("uses the same store URL as the extension page", () => {
-    const page = readFileSync(
-      new URL("../app/extension/page.tsx", import.meta.url),
-      "utf8",
-    );
-    expect(page).toContain(STORE_URL);
+    const page = renderToStaticMarkup(createElement(ExtensionPage));
+    expect(page).toContain(`href="${STORE_URL}"`);
   });
 
   it("calls the extension what the Web Store calls it", () => {
-    // Same reasoning as the store URL above: the name is hard-coded in both
-    // files, so they are asserted against one literal or they drift. They did.
+    // The name is written in both files, so assert against one literal to
+    // catch either surface drifting from the official title.
     // The Web Store name field says "Pitch Trainer" while the description, the
     // summary and this page's own title tag all say tuner — and the store
     // ranks a name-field match above body text, so the listing sat at #3 for

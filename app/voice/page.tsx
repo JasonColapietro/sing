@@ -143,9 +143,15 @@ export default function VoicePage() {
 
       <section className="mt-16 border-t border-line pt-12" aria-labelledby="iphone-practice-title">
         <SectionLabel>iPhone app · Version {IOS_APP_VERSION}</SectionLabel>
-        <SectionHeading id="iphone-practice-title">From a range test to a daily singing routine</SectionHeading>
+        <SectionHeading id="iphone-practice-title">See the note you’re singing</SectionHeading>
         <p className="mt-4 max-w-3xl leading-relaxed text-mut">
-          Find the notes you can sing today, then choose what to practice next.
+          Open Note Finder from Home and sing a note. See its name, octave, and
+          how many cents sharp or flat you are. Switch between a musical staff,
+          piano keyboard, and guitar fretboard as you sing.
+        </p>
+        <p className="mt-3 max-w-3xl leading-relaxed text-mut">
+          Start with a range test, or pick up Daily Voice for one short singing
+          lesson a day across a 30-lesson course.
           Range tests are free and unlimited. Suede Voice Pro adds the daily
           plan and practice studio. Audio analysis runs on your iPhone, and
           recordings stay on the device.
@@ -175,8 +181,8 @@ export default function VoicePage() {
               <Image
                 src={shot.src}
                 alt={shot.alt}
-                width={442}
-                height={960}
+                width={538}
+                height={1170}
                 sizes="(max-width: 639px) 280px, (max-width: 1152px) 30vw, 350px"
                 className="h-auto w-full rounded-2xl border border-line"
               />
@@ -186,7 +192,7 @@ export default function VoicePage() {
         </div>
         <p className="mt-5 text-xs text-dim">
           iPhone screenshots from the App Store listing. Feature details checked
-          November 11, 2026. Android features are listed separately below.
+          December 5, 2026.
         </p>
       </section>
 

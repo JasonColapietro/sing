@@ -43,7 +43,12 @@ describe("singing product identity and visible evidence", () => {
     const html = renderToStaticMarkup(<VoicePage />);
     const prose = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     const ios = graph(html).find((n) => String(n.operatingSystem).startsWith("iOS"))!;
-    expect(ios.softwareVersion).toBe("2.0");
+    expect(ios.softwareVersion).toBe("2.2.1");
+    expect(prose).toContain("Open Note Finder from Home");
+    expect(prose).toContain("musical staff, piano keyboard, and guitar fretboard");
+    expect(prose).toContain("30-lesson course");
+    expect(ios.installUrl).toBe("https://apps.apple.com/us/app/suede-voice-singing-coach/id6767763231");
+    expect(ios.description).toContain("Note Finder");
     expect(prose).toContain(`Version ${ios.softwareVersion}`);
     expect(prose).toContain("Free on iPhone");
     expect(prose).toContain("Suede Voice Pro on iPhone");
@@ -66,7 +71,11 @@ describe("singing product identity and visible evidence", () => {
     const ios = nodes.find((n) => String(n.operatingSystem).startsWith("iOS"))!;
     const android = nodes.find((n) => n.operatingSystem === "Android")!;
     expect(ios.image).not.toBe(android.image);
-    expect(ios.screenshot).toHaveLength(3);
+    expect(ios.screenshot).toEqual([
+      `${SITE_URL}/voice/ios-221-vocal-practice.jpg`,
+      `${SITE_URL}/voice/ios-221-sing-in-your-range.jpg`,
+      `${SITE_URL}/voice/ios-221-personalized-exercises.jpg`,
+    ]);
     expect(android).not.toHaveProperty("screenshot");
     for (const url of [ios.image, android.image, ...ios.screenshot as string[]]) {
       const path = String(url).replace(SITE_URL, "");
