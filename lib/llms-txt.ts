@@ -21,7 +21,7 @@
  * is the point; only the parts that can silently disagree with the router are
  * computed.
  */
-import { APP_NAME, APP_STORE_URL, IOS_STORE_NAME, PLAY_STORE_NAME, PLAY_STORE_URL } from "@/lib/app-store";
+import { APP_NAME, APP_STORE_URL, CHROME_WEB_STORE_URL as CHROME_STORE_URL, IOS_STORE_NAME, PLAY_STORE_NAME, PLAY_STORE_URL } from "@/lib/app-store";
 import { IOS_APP_VERSION, IOS_FREE_FEATURES, IOS_PRO_FEATURES } from "@/lib/voice-schema";
 import { ATLAS_CONTENTS, ATLAS_SUBTITLE, ATLAS_TITLE } from "@/lib/atlas-data";
 import { BOOK_CONTENTS, BOOK_SUBTITLE, BOOK_TITLE } from "@/lib/book-data";
@@ -88,9 +88,6 @@ import {
  * behind.
  */
 export const SING_HOME = "https://sing.suedeai.ai";
-
-export const CHROME_STORE_URL =
-  "https://chromewebstore.google.com/detail/suede-sing-vocal-coach-pi/dbimnmcokgmibdenmonoafhmdbjhpicd";
 
 /** One hub page, named the way the library files it and slugged the way the router serves it. */
 export interface HubLink {
