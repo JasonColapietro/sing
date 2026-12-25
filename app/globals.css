@@ -217,6 +217,22 @@ body {
   }
 }
 
+/* The shared Light / Dark / AI agent switch (components/agent-view-fit.tsx)
+   floats above everything, so in a practice session or the open menu its tab
+   sat on the dark stage at the thumb's edge, one stray tap from covering the
+   notes. Hidden while either is open, back when it closes. */
+body:has([data-session-shell]) suede-agent-view,
+body:has([role="dialog"][aria-modal="true"]) suede-agent-view {
+  display: none !important;
+}
+
+/* suedeai.ai/partner-badge.js frames and pads the badge image itself, inside
+   the plate components/GoogleCloudPartnerBadge.tsx already draws. */
+[data-suede-cloud-partner] img {
+  border: 0 !important;
+  padding: 0 !important;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }

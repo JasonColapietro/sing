@@ -84,6 +84,8 @@ const MORE_FROM_SUEDE: FooterLink[] = [
   { href: "https://suedeai.app/features#product-sites-sell", label: "Sell and get paid" },
   { href: "https://suedeai.app/features#product-sites-grow", label: "Market and grow" },
   { href: "https://courses.suedeai.app/", label: "Sell voice lessons online" },
+  { href: "https://suedeai.directory/", label: "Suede Skills Directory" },
+  { href: "https://github.com/JasonColapietro/suede-creator-skills", label: "Suede skills on GitHub" },
 ];
 
 const linkClass =
@@ -138,9 +140,17 @@ function HubCaret() {
 function Column({
   heading,
   links,
+  networkLinks = false,
 }: {
   heading: string;
   links: FooterLink[];
+  /**
+   * Marks the list as the one holding the Suede network links.
+   * suedeai.ai/network-links.js (loaded by the agent switch's partner-badge.js)
+   * otherwise adds the same two links in a blue-grey band under every page;
+   * it leaves a page alone once it finds this attribute.
+   */
+  networkLinks?: boolean;
 }) {
   return (
     <details data-footer-hub className={hubDetailsClass}>
@@ -148,7 +158,7 @@ function Column({
         <h2 className={hubHeadingClass}>{heading}</h2>
         <HubCaret />
       </summary>
-      <ul className={listClass}>
+      <ul className={listClass} data-suede-network-links={networkLinks ? "" : undefined}>
         {links.map((l) => (
           <li key={l.href}>
             {/* next/link is for in-app routes; a sibling property is a plain
@@ -184,7 +194,7 @@ export default function SiteFooter() {
         >
           <Column heading="Reference" links={REFERENCE} />
           <Column heading="Practice" links={PRACTICE} />
-          <Column heading="More from Suede" links={MORE_FROM_SUEDE} />
+          <Column heading="More from Suede" links={MORE_FROM_SUEDE} networkLinks />
 
           {/* Every voice-type hub, one click from any page. */}
           <details data-footer-hub className={hubDetailsClass}>

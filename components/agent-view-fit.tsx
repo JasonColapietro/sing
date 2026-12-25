@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Fits the shared Light / Dark / AI agent switch (suedeai.ai/agent-view.js,
- * loaded at the end of app/layout.tsx) to this site's phone gutter.
+ * loaded at the end of app/layout.tsx) to this site's page gutter.
  *
  * On phones the switch folds to a tab on the left edge at 62% of the window
  * height. It was 28px wide plus its padding and border, about 31px, over a
@@ -15,13 +15,18 @@ import { useEffect } from "react";
  * full switch with its labels; focused from the keyboard, the tab grows back
  * to its own width so its focus ring and glyph are plain; the agent view's
  * docked controls are untouched. The tab keeps the switch's own accessible
- * name and title.
+ * name and title. app/globals.css hides the switch altogether during a
+ * practice session and while a modal dialog is open.
  *
  * Wider than a phone the switch ships expanded at the bottom left (Light,
  * Dark, AI agent and the info button), about 270px wide, and it sat over page
  * text: the "Secure checkout by Stripe" line under /pro's buy buttons and the
  * first characters of /learn's reading column. So it folds to the same tab
- * there too, in its desktop place and size. The tab's own click handler
+ * there too, near the bottom of the window. Up to 1240px the page column fills
+ * the window but for its gutter (24px a side, less than a full tab), so there
+ * the tab is the phone's narrow one, flush with the edge; past that the
+ * margins hold it at its own size. The switch applies its flush edge only up
+ * to 640px, so the rule sets it. The tab's own click handler
  * opens it (it is not phone-only), a click outside or a pick folds it again,
  * and while keyboard focus is on one of the options the options stay shown,
  * because on desktop the switch keeps focus on the option it just picked.
@@ -30,12 +35,12 @@ import { useEffect } from "react";
  * drawn as it ships, so this can only ever be a no-op, never a breakage.
  */
 export const AGENT_VIEW_FIT_CSS =
-  "@media (max-width:640px){" +
-  ".pill.left:not(.open):not(.docked){padding:0;gap:0}" +
+  "@media (max-width:1240px){" +
+  ".pill.left:not(.open):not(.docked){left:0;padding:0;gap:0;border-left:0;border-radius:0 999px 999px 0}" +
   ".pill:not(.open):not(.docked) .tab{width:13px;height:44px;font-size:10px}" +
   ".pill:not(.open):not(.docked) .tab:focus-visible{width:28px}" +
   "}" +
-  // Every width the rule above does not cover: the switch's own phone fold,
+  // Every width the switch's own phone fold does not cover: the same fold,
   // applied in its desktop place.
   "@media not all and (max-width:640px){" +
   ".pill:not(.open):not(.docked) .seg,.pill:not(.open):not(.docked) .info{display:none}" +

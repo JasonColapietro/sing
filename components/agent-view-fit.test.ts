@@ -3,6 +3,7 @@
  * (31px wide on a 16px gutter). AgentViewFit narrows it from inside the
  * switch's open shadow root; these pin what it adds and that it adds it once.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AGENT_VIEW_FIT_CSS, fitAgentView } from "./agent-view-fit";
 
@@ -36,15 +37,27 @@ describe("fitting the view switch to the page", () => {
     expect(root.children[0].textContent).toBe(AGENT_VIEW_FIT_CSS);
   });
 
-  it("narrows only the folded phone tab to inside the 16px gutter, and keeps it 44px tall", () => {
-    expect(AGENT_VIEW_FIT_CSS.startsWith("@media (max-width:640px){")).toBe(true);
+  it("narrows only the folded tab to inside the 16px gutter, up to 1240px, and keeps it 44px tall", () => {
+    expect(AGENT_VIEW_FIT_CSS.startsWith("@media (max-width:1240px){")).toBe(true);
     const width = Number(/\.tab\{width:(\d+)px;height:44px/.exec(AGENT_VIEW_FIT_CSS)![1]);
     // Plus the pill's 1px right border; its left border is already off at the edge.
     expect(width + 1).toBeLessThan(16);
     // Opened, docked in the agent view, or focused from the keyboard, it is the switch as it ships.
-    const phone = /^@media \(max-width:640px\)\{(.*?\})\}/.exec(AGENT_VIEW_FIT_CSS)![1];
-    for (const rule of phone.match(/\.pill[^{]*\{/g)!) expect(rule).toContain(":not(.open):not(.docked)");
+    const narrow = /^@media \(max-width:1240px\)\{(.*?\})\}/.exec(AGENT_VIEW_FIT_CSS)![1];
+    for (const rule of narrow.match(/\.pill[^{]*\{/g)!) expect(rule).toContain(":not(.open):not(.docked)");
     expect(AGENT_VIEW_FIT_CSS).toContain(".tab:focus-visible{width:28px}");
+    // The switch sets its flush edge only up to 640px, so the rule carries it.
+    expect(narrow).toContain("{left:0;padding:0;gap:0;border-left:0;border-radius:0 999px 999px 0}");
+  });
+
+  it("hides the switch while a practice session or a modal dialog is open", () => {
+    const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+    expect(css).toMatch(
+      /body:has\(\[data-session-shell\]\) suede-agent-view,\s*body:has\(\[role="dialog"\]\[aria-modal="true"\]\) suede-agent-view \{\s*display: none !important;/,
+    );
+    // The selector's other half: the session shell still carries the marker.
+    const shell = readFileSync(new URL("./practice/session-shell.tsx", import.meta.url), "utf8");
+    expect(shell).toContain("data-session-shell");
   });
 
   it("folds the switch to its tab wider than a phone too, so it stops covering page text", () => {
