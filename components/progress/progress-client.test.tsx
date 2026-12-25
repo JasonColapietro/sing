@@ -50,7 +50,7 @@ describe("the progress dashboard's first render", () => {
 });
 
 describe("a fresh record", () => {
-  it("shows one empty state, one range-test button, and example figures in the empty chart slots", () => {
+  it("shows one empty state, one range-test button, and one example chart", () => {
     hydration.done = true;
     const html = renderToStaticMarkup(<ProgressClient />);
     expect(html).toContain("Nothing logged yet");
@@ -58,8 +58,12 @@ describe("a fresh record", () => {
       expect(html, dead).not.toContain(dead);
     }
     expect(html.match(/>(Find your range|Take the range test)</g) ?? []).toHaveLength(1);
-    expect(html.match(/Example · yours fills in as you practice/g)).toHaveLength(2);
-    expect(html).toContain('aria-hidden="true" class="pointer-events-none select-none opacity-25"');
+    expect(html.match(/Example · yours fills in as you practice/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-hidden="true" class="pointer-events-none [^"]*opacity-65 /);
+    // No wall of zeros and no second empty state: those wait for a session.
+    for (const later of ['aria-label="Overview"', 'aria-label="Practice calendar"', 'aria-label="Your voice"', "No range on file"]) {
+      expect(html, later).not.toContain(later);
+    }
   });
 });
 
