@@ -599,7 +599,7 @@ export default function Nav() {
             prefetch={false}
             className={`flex min-h-11 shrink-0 items-center rounded-full px-2.5 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors sm:px-3 ${
               proActive
-                ? "bg-violet text-[#241a05] hover:bg-violet"
+                ? "bg-violet-ink text-panel hover:bg-violet-hover"
                 : "border border-violet/60 text-violet-ink hover:border-violet hover:bg-panel2"
             }`}
           >

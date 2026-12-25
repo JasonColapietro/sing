@@ -146,6 +146,12 @@ describe("legibility", () => {
     expect(STRIP_BLACK).not.toBe(STRIP_WHITE);
     expect(contrast(STRIP_BLACK, LINE)).toBeGreaterThan(1.1);
   });
+
+  it("draws the strips as a piano: darker accidentals, paler than a playable black key", () => {
+    expect(contrast(STRIP_BLACK, STRIP_WHITE)).toBeGreaterThan(2);
+    expect(luminance(STRIP_BLACK)).toBeLessThan(luminance(STRIP_WHITE));
+    expect(luminance(STRIP_BLACK)).toBeGreaterThan(luminance(KEY_BLACK_HOVER));
+  });
 });
 
 describe("monoFontStack", () => {
