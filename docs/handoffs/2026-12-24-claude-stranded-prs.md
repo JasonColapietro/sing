@@ -39,3 +39,25 @@ moved. The freshness pins were updated to match.
 
 The App Store notes for 2.2.1 say full Voice training is free through
 December 31, 2026 and needs Pro from January 1. Recheck `/voice` wording then.
+
+## Also done in the same session: internal links (other repos)
+
+Updated 2026-12-25. All merged and checked on the live pages.
+
+- suedeai.ai (`Suede-AI/Suede-AI-App`, `suede-home/`): #2114, #2120 and #2122.
+  #2122 added one sentence each to `/about`, `/books`, `/docs/developers` and
+  `/white-label`.
+- suedeai.org (`Suede-AI/suedeai-org`): #217, #219 and #222. #222 added one
+  sentence each to `/contact`, `/voice/terms` and `/voice/privacy`.
+
+## Open
+
+- `/docs/developers` says "To try these in the browser, open the Suede
+  Terminal" after the MCP section. The owner chose this wording. The Terminal
+  page lists MCP connection details, but its commands do not run the MCP tools.
+- Three suggested links were left out: the Spanish and Portuguese Skydive posts
+  (the English post already links them from its language switcher), the build
+  log (linked from the blog menu) and `/rewards` (no natural place found).
+- In `Suede-AI/suedeai-org`, run `node scripts/sync-lastmod.mjs` after
+  committing page edits. CI fails when a sitemap date is older than the file's
+  last commit.
