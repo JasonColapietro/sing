@@ -21,22 +21,24 @@ export const IOS_PRO_FEATURES = [
   "The Measured Voice book with a PDF to keep",
 ];
 
-/** Unedited images from the current App Store listing; provenance in docs/seo. */
+/**
+ * Unedited, upright images from the App Store listing: the range library from
+ * version 2.0 and the exercises screen from 2.2.1. Provenance in docs/seo.
+ */
 export const IOS_SCREENSHOTS = [
   {
-    src: "/voice/ios-221-vocal-practice.jpg",
-    alt: "Suede Voice App Store artwork reading Vocal practice made easy",
-    caption: "A singing practice studio for iPhone",
-  },
-  {
-    src: "/voice/ios-221-sing-in-your-range.jpg",
-    alt: "Suede Voice range analysis with a piano keyboard, lowest and highest notes, and voice type",
-    caption: "See your range and voice type",
+    src: "/voice/ios-famous-ranges.jpg",
+    width: 442,
+    height: 960,
+    alt: "Suede Voice on iPhone: the Famous ranges screen, singer profiles with their ranges on one scale",
+    caption: "Compare your range with famous singers",
   },
   {
     src: "/voice/ios-221-personalized-exercises.jpg",
+    width: 538,
+    height: 1170,
     alt: "Suede Voice practice screen showing a Mix Finder drill, a daily goal, and the last measured range",
-    caption: "Choose targeted exercises and track your practice",
+    caption: "Start today’s practice from your last range",
   },
 ];
 
