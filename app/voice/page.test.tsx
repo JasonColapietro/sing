@@ -83,7 +83,7 @@ describe("/voice, the app download page", () => {
   });
 
   it("keeps the dated line out of anything cached elsewhere", () => {
-    const jsonLd = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1];
+    const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
     for (const text of [JSON.stringify(metadata), jsonLd, buildLlmsTxt()]) {
       expect(text).not.toMatch(/Every room in the app is free|free through December 31/i);
     }

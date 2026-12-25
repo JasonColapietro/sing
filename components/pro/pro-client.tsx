@@ -77,13 +77,14 @@ const BUY_ANSWER_IDS = ["price", "refund", "stays-free", "devices"];
 const OWNER_ANSWER_IDS = ["voice-uploaded", "devices", "sync"];
 
 /**
- * What Pro is, in one sentence, for a phone, where the hero's price buttons
+ * What Pro is, in two sentences, for a phone, where the hero's price buttons
  * come before the paragraph that says it. Every clause is a claim /pro
- * already makes: no daily limit on guided practice (PLAN_ROWS), the coach's
- * full daily plan (PRO_PERKS "coach"), and the library of books and
+ * already makes, the H1's two answers first: per-note accuracy and the
+ * coach's full daily plan (PRO_PERKS), then no daily limit on guided practice
+ * (PLAN_ROWS) and the library of books and
  * workbooks as PDFs to keep (PRO_FAQ "included", lib/pro-inventory.ts).
  */
-export const PHONE_LEDE = `Pro removes the ${FREE_DAILY_MINUTES}-minute daily limit on guided practice, lays out the coach's full daily plan, and adds ${LIBRARY_LINE}.`;
+export const PHONE_LEDE = `Pro shows your accuracy note by note and lays out the coach's full daily plan. It removes the ${FREE_DAILY_MINUTES}-minute daily limit on guided practice and adds ${LIBRARY_LINE}.`;
 
 /** "two books and three practice workbooks", read from the inventory. */
 const LIBRARY_TITLES = `${countWord(BOOKS.length)} books and ${countWord(WORKBOOK_COUNT)} practice workbooks`;
@@ -91,6 +92,7 @@ const LIBRARY_TITLES = `${countWord(BOOKS.length)} books and ${countWord(WORKBOO
 const PDF_COUNT_WORD = countWord(LIBRARY_PDF_COUNT);
 
 const lifetimePrice = formatPrice(PRICING.lifetime.amount);
+const monthlyPrice = formatPrice(PRICING.monthly.amount);
 const monthlyLabel = `Subscribe for ${MONTHLY_PRICE_LABEL}`;
 // The holiday window's real deadline (MONTHLY_SIGNUP_END in lib/pro-shared.ts
 // is midnight Eastern as January 1 begins), then the renewal terms. Shown
@@ -171,6 +173,19 @@ function PlanPoint({ children, gold }: { children: string; gold?: boolean }) {
       </span>
       {children}
     </li>
+  );
+}
+
+/** A plan's name and price on the buy card, the same size for every plan. */
+function PlanPrice({ name, price, per }: { name: string; price: string; per: string }) {
+  return (
+    <>
+      <h3 className="text-base font-semibold text-ink">{name}</h3>
+      <p className="mt-1 flex items-baseline gap-2">
+        <span className="tabular font-mono text-4xl text-violet-ink sm:text-5xl">{price}</span>
+        <span className="text-sm text-mut">{per}</span>
+      </p>
+    </>
   );
 }
 
@@ -427,11 +442,11 @@ function RedeemPanel({ onUnlocked }: { onUnlocked: () => void }) {
   };
 
   return (
-    <details className="rounded-2xl border border-line bg-panel px-5 py-4">
-      <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.14em] text-mut">
+    <details className="rounded-2xl border border-line bg-panel">
+      <summary className="min-h-11 cursor-pointer px-5 py-4 text-sm text-ink">
         Have a code? Start a 30-day pass
       </summary>
-      <form onSubmit={submit} {...BAR_YIELD} className="mt-4 flex flex-wrap items-center gap-3">
+      <form onSubmit={submit} {...BAR_YIELD} className="flex flex-wrap items-center gap-3 px-5 pt-1">
         <input
           type="text"
           required
@@ -445,7 +460,7 @@ function RedeemPanel({ onUnlocked }: { onUnlocked: () => void }) {
           autoCapitalize="characters"
           spellCheck={false}
           maxLength={64}
-          className="min-w-[12rem] flex-1 rounded-full border border-line2 bg-bg px-4 py-2.5 font-mono text-sm uppercase tracking-[0.08em] text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-dim"
+          className="min-w-[12rem] flex-1 rounded-full border border-line2 bg-bg px-4 py-2.5 font-mono text-base uppercase tracking-[0.08em] text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-dim"
         />
         <Button
           type="submit"
@@ -459,11 +474,11 @@ function RedeemPanel({ onUnlocked }: { onUnlocked: () => void }) {
       {/* An alert, like the checkout error beside the buy button: otherwise
           a screen reader heard only the button's label change back. */}
       {task.kind === "error" && (
-        <p id={errorId} role="alert" className="mt-3 text-sm text-rec">
+        <p id={errorId} role="alert" className="mt-3 px-5 text-sm text-rec">
           {task.message}
         </p>
       )}
-      <p className="mt-3 text-xs text-dim">
+      <p className="px-5 pb-4 pt-3 text-xs text-dim">
         Every Pro feature for 30 days. No card, no charge, and it ends by itself,
         with nothing to cancel.
       </p>
@@ -518,15 +533,15 @@ function RestorePanel({ onUnlocked }: { onUnlocked: () => void }) {
     <details
       id="restore"
       ref={panel}
-      className="scroll-mt-20 rounded-2xl border border-line bg-panel px-5 py-4"
+      className="scroll-mt-20 rounded-2xl border border-line bg-panel"
     >
       {/* "In this browser", as the cap wall's link to here says: Pro unlocks
           per browser (the note below), so a second browser on the same
           device needs the key too. */}
-      <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.14em] text-mut">
+      <summary className="min-h-11 cursor-pointer px-5 py-4 text-sm text-ink">
         Already have Pro? Unlock it in this browser
       </summary>
-      <form onSubmit={submit} {...BAR_YIELD} className="mt-4 flex flex-wrap items-center gap-3">
+      <form onSubmit={submit} {...BAR_YIELD} className="flex flex-wrap items-center gap-3 px-5 pt-1">
         <input
           type="text"
           required
@@ -538,7 +553,7 @@ function RestorePanel({ onUnlocked }: { onUnlocked: () => void }) {
           aria-describedby={failed ? errorId : undefined}
           autoComplete="off"
           spellCheck={false}
-          className="min-w-[12rem] flex-1 rounded-full border border-line2 bg-bg px-4 py-2.5 font-mono text-sm text-ink placeholder:text-dim"
+          className="min-w-[12rem] flex-1 rounded-full border border-line2 bg-bg px-4 py-2.5 font-mono text-base text-ink placeholder:text-dim"
         />
         <Button
           type="submit"
@@ -550,11 +565,11 @@ function RestorePanel({ onUnlocked }: { onUnlocked: () => void }) {
         </Button>
       </form>
       {task.kind === "error" && (
-        <p id={errorId} role="alert" className="mt-3 text-sm text-rec">
+        <p id={errorId} role="alert" className="mt-3 px-5 text-sm text-rec">
           {task.message}
         </p>
       )}
-      <p className="mt-3 text-xs text-dim">
+      <p className="px-5 pb-4 pt-3 text-xs text-dim">
         Pro unlocks per browser. Paste the Pro key
         from the browser where you bought or subscribed. Lost it?
         Email {SUPPORT_EMAIL} and we&apos;ll send a new one.
@@ -1075,34 +1090,12 @@ export function ProClient({
           {checkout.message}
         </p>
       )}
-      {/* Pro unlocks per browser; while Pro is off here the note opens the
-          unlock form (a pass holder has none, so for them it is plain text). */}
-      <p className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-dim">
-        Secure checkout by Stripe
-        <span className="mx-1.5 text-line2">·</span>
-        {pro.active ? (
-          "Your Pro key unlocks other browsers"
-        ) : (
-          // A plain <a>, not next/link: the hash jump scrolls to the form and
-          // RestorePanel's hashchange listener opens it. The click opens it
-          // too, for when the address already ends in #restore and no
-          // hashchange fires, and keeps the history entry (jumpInPage).
-          <a
-            href="#restore"
-            onClick={openRestore}
-            className="underline decoration-line2 underline-offset-4 hover:text-ink"
-          >
-            Already have Pro? Restore access with your key
-          </a>
-        )}
-      </p>
-      {/* The questions a buyer still has at the button, answered once here,
-          in readable sentence case: when Pro opens, where, and what if it is
-          not right for them. Suede's published refund policy sits beside
-          every lifetime button (a free singer, a pass holder and a subscriber
-          whose plan is ending all buy here); the FAQ under the card says how
-          to ask. */}
-      <p className="mt-2 text-center text-xs text-mut">
+      {/* The questions a buyer still has at the button, answered once here:
+          when Pro opens, where, and what if it is not right for them. Suede's
+          published refund policy sits beside every lifetime button (a free
+          singer, a pass holder and a subscriber whose plan is ending all buy
+          here); the FAQ under the card says how to ask. */}
+      <p className="mt-4 text-sm text-mut">
         {!pro.active && (
           <>
             Pro opens here the moment you pay, and your Pro key opens it in a
@@ -1113,6 +1106,22 @@ export function ProClient({
         Not right for you? Suede&apos;s{" "}
         <MoneyBackLink /> gives a full refund.
       </p>
+      <p className="mt-2 text-sm text-mut">Secure checkout by Stripe.</p>
+      {pro.active ? (
+        <p className="mt-2 text-sm text-mut">Your Pro key unlocks other browsers.</p>
+      ) : (
+        // A plain <a>, not next/link: the hash jump scrolls to the form and
+        // RestorePanel's hashchange listener opens it. The click opens it
+        // too, for when the address already ends in #restore and no
+        // hashchange fires, and keeps the history entry (jumpInPage).
+        <a
+          href="#restore"
+          onClick={openRestore}
+          className="inline-flex min-h-11 items-center text-sm text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+        >
+          Already have Pro? Restore access with your key
+        </a>
+      )}
     </>
   );
 
@@ -1208,19 +1217,19 @@ export function ProClient({
               <>
                 {/* Leads with the page's head term, "online vocal coach"
                     (lib/keywords.ts, first on /pro), as the title and
-                    description do. What Pro adds is the coach's full plan:
-                    free already plans the first two steps of each day. */}
+                    description do, then the two things Pro answers: per-note
+                    accuracy and the full daily plan. */}
                 <h1 className="text-4xl sm:text-5xl">
                   Online vocal coach:{" "}
                   <br />
-                  the full plan, on top of the free studio.
+                  know which note to fix and what to sing next.
                 </h1>
                 {/* On a phone the buttons come straight after the headline;
                     nothing in the paragraph is focusable, so tab order holds. */}
                 <div className="flex flex-col">
                   {/* Phones only: the buttons come straight after the
                       headline there (the paragraph below drops under them),
-                      so one sentence says what Pro is before the price does.
+                      so PHONE_LEDE says what Pro is before the price does.
                       Each clause is in the "included" answer and the plan
                       table (lib/pro-shared.ts, lib/pro.ts PLAN_ROWS). */}
                   <p className="mt-4 max-w-xl text-base text-mut sm:hidden">
@@ -1236,10 +1245,12 @@ export function ProClient({
                       what Pro is, and this said it a second time under the
                       buttons (fleet pass 6). */}
                   <p className="order-2 mt-5 hidden max-w-xl text-lg text-mut sm:order-1 sm:mt-4 sm:block">
-                    Free scores every session, charts your weekly trend and
-                    plans the first two steps of each day. Pro charts your range
-                    over months, adds a per-note accuracy chart, and lays out
-                    every step of the daily plan. Every Pro plan includes{" "}
+                    Pro shows your accuracy note by note and lays out the
+                    coach&apos;s full daily plan. Pro charts your range over
+                    months and removes the {FREE_DAILY_MINUTES}-minute daily
+                    limit on guided practice. Free scores every session, charts
+                    your weekly trend and plans the first two steps of each day.
+                    Every Pro plan includes{" "}
                     <a href="#library" onClick={jumpInPage} className="text-violet-ink underline underline-offset-4">
                       {LIBRARY_TITLES}
                     </a>{" "}
@@ -1281,7 +1292,12 @@ export function ProClient({
                       or keep practicing free
                     </Link>
                   </div>
-                  {showMonthly && <p className="order-1 mt-2 text-sm text-mut sm:order-2">{monthlyTerms}</p>}
+                  {/* Before the deadline: what happens if Pro is wrong for
+                      them comes ahead of when the offer ends. */}
+                  <p className="order-1 mt-3 text-sm text-ink sm:order-2">
+                    Not right for you? Suede&apos;s <MoneyBackLink /> gives a full refund.
+                  </p>
+                  {showMonthly && <p className="order-1 mt-1.5 text-sm text-mut sm:order-2">{monthlyTerms}</p>}
                   {checkout.kind === "error" && !checkout.ref && buySpot === "hero" && (
                     <p
                       role="alert"
@@ -1425,10 +1441,6 @@ export function ProClient({
                   ? "Your Suede Pro access"
                   : monthlyOpen ? "Suede Pro plans" : "Suede Pro lifetime"}
               </span>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet via-violet to-violet"
-              />
               <span className="mb-3 inline-flex w-fit items-center rounded bg-violet-ink px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
                 {pro.active ? "Your Pro access" : "Suede Pro · Early Access"}
               </span>
@@ -1459,32 +1471,28 @@ export function ProClient({
                 </>
               ) : (
                 <div id="monthly" className="scroll-mt-24">
+                  {/* Two offers drawn alike: name, price, terms, button. From
+                      January 1 only the second is here. */}
                   {showMonthly && (
-                    <div className="my-4 border-b border-line pb-5">
-                      <p className="text-sm text-mut">{monthlyTerms}</p>
-                      <div className="mt-3">{monthlyButton("card")}</div>
+                    <div className="mb-6 border-b border-line pb-6">
+                      <PlanPrice name="Monthly" price={monthlyPrice} per="a month" />
+                      <p className="mt-2 text-sm text-mut">{monthlyTerms}</p>
+                      <div className="mt-4">{monthlyButton("card")}</div>
                     </div>
                   )}
-                  <div className="mt-3 flex items-baseline gap-2">
-                    <span className="tabular font-mono text-5xl text-violet-ink sm:text-6xl">
-                      {lifetimePrice}
-                    </span>
-                    <span className="text-sm text-mut">one time</span>
-                  </div>
-                  <p className="mt-1.5 text-sm text-mut">One payment. Lifetime Pro. No renewal.</p>
+                  <PlanPrice name="Lifetime" price={lifetimePrice} per="one time" />
+                  <p className="mt-2 text-sm text-mut">One payment. Lifetime Pro. No renewal.</p>
                   {/* Only beside the monthly price it compares against; it
                       leaves with the monthly offer on January 1. */}
                   {showMonthly && lifetimeComparison && (
                     <p className="mt-1 text-sm text-mut">{lifetimeComparison}</p>
                   )}
-                </div>
-              )}
-              {/* The button sits under the price and above the list: every
-                  priced ask on the site lands on this card, and with the
-                  bullets first the button sat below a phone's fold. */}
-              {!pro.active && (
-                <div className="mt-5">
-                  {buyControls(`Get lifetime Pro: ${lifetimePrice} once`)}
+                  {/* The button sits under the price and above the list: every
+                      priced ask on the site lands on this card, and with the
+                      bullets first the button sat below a phone's fold. */}
+                  <div className="mt-4">
+                    {buyControls(`Get lifetime Pro: ${lifetimePrice} once`)}
+                  </div>
                 </div>
               )}
               <p className="mt-6 text-sm text-mut">
@@ -1500,7 +1508,7 @@ export function ProClient({
               {pro.active && (
                 <div className="mt-auto pt-6">
                   <div className="flex flex-col gap-2">
-                    <div className="flex w-full items-center justify-center gap-2 rounded-full bg-violet px-5 py-2.5 font-mono text-sm font-semibold text-[#241a05]">
+                    <div className="flex w-full items-center justify-center gap-2 rounded-full bg-violet-ink px-5 py-2.5 font-mono text-sm font-semibold text-white">
                       {pro.status === "trialing"
                         ? "✓ Active: free pass"
                         : `✓ Active: ${
