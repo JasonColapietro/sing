@@ -25,14 +25,16 @@ describe("singer endpoint songs", () => {
   });
 
   it("says so when one song carries both ends", () => {
-    expect(endpointSongsLead(bySlug("mac-miller"))).toContain("Both ends of Mac Miller’s range come from one song: “Good News.”");
+    expect(endpointSongsLead(bySlug("mac-miller"))).toMatch(
+      /^Both ends of Mac Miller’s reported range, \S+ and \S+, are tied to one song: “Good News\.” Play it and judge for yourself\.$/,
+    );
   });
 
   it("handles a singer with only a high song", () => {
     const s = SINGERS.find((x) => endpointSongs(x).map((e) => e.end).join() === "high")!;
     const [only] = endpointSongs(s);
     expect(endpointSongHook(s)).toBe(`Hear the ${only.note} in “${only.song}”`);
-    expect(endpointSongsLead(s)).toMatch(/highest note|top of/);
+    expect(endpointSongsLead(s)).toMatch(/reported top note|top of/);
   });
 
   it("falls back to the signature song when no song is tied to either end", () => {
@@ -72,8 +74,49 @@ describe("singer endpoint songs", () => {
   it("names only the ends it has songs for in the heading", () => {
     expect(endpointSongsHeading(bySlug("taylor-swift"))).toBe("Hear Taylor Swift’s lowest note");
     const highOnly = SINGERS.find((x) => endpointSongs(x).map((e) => e.end).join() === "high")!;
+    expect(endpointSongs(highOnly)[0].origin).toBe("cited");
     expect(endpointSongsHeading(highOnly)).toBe(`Hear ${highOnly.name}’s highest note`);
-    expect(endpointSongsHeading(bySlug("stevie-wonder"))).toBe("Hear Stevie Wonder’s highest and lowest notes");
+    expect(endpointSongsHeading(bySlug("stevie-wonder"))).toMatch(/Stevie Wonder’s (?:reported )?highest and lowest notes$/);
+  });
+
+  it("calls a catalog endpoint reported, and leaves the judging to the reader", () => {
+    const s = bySlug("freddie-mercury");
+    expect(endpointSongsHeading(s)).toBe("The song tied to Freddie Mercury’s reported highest note");
+    expect(endpointSongsLead(s)).toBe(
+      "The reported top note, F6, is tied to “Get Down, Make Love.” Play it and judge for yourself.",
+    );
+    expect(endpointSongs(s).map(endpointSongLabel)).toEqual(["Reported highest note"]);
+    expect(endpointSongFaqClause(s, "high")).toBe(
+      " The catalog ties it to “Get Down, Make Love.” Play it and judge for yourself.",
+    );
+  });
+
+  it("states no catalog endpoint as fact for any singer, alone or beside a cited song", () => {
+    let checked = 0;
+    for (const s of SINGERS) {
+      const songs = endpointSongs(s);
+      const catalog = songs.filter((x) => x.origin === "catalog");
+      if (catalog.length === 0) continue;
+      checked++;
+      expect(endpointSongsHeading(s), s.slug).toContain("reported");
+      const lead = endpointSongsLead(s)!;
+      expect(lead, s.slug).toContain("judge for yourself");
+      expect(lead, s.slug).not.toMatch(/holds?\b|come from/);
+      for (const item of catalog) {
+        expect(endpointSongLabel(item)).toMatch(/^Reported /);
+        expect(lead, s.slug).toMatch(new RegExp(`reported (?:top|bottom) note, ${item.note},|reported range,.*${item.note}`));
+        expect(lead, s.slug).not.toContain(`listen for the ${item.note} at`);
+        expect(endpointSongFaqClause(s, item.end), s.slug).not.toContain("Listen for it");
+      }
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
+  it("never calls a cited song's note the reported end of a mixed pair", () => {
+    const base = { slug: "bruno-mars", name: "Bruno Mars", lowMidi: 43, highMidi: 86, signatureSong: "", lowSource: null, highSource: "Song A" };
+    expect(endpointSongsLead(base as never)).toBe(
+      "The reported top note, D6, is tied to “Song A.” Play it and judge for yourself. For the bottom of Bruno Mars’s range, listen for the G#2 in “Liquor Store Blues.”",
+    );
   });
 
   it("prefers the catalog's own song over a cited one", () => {
