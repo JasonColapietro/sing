@@ -113,7 +113,8 @@ const listClass = "mt-3 space-y-2.5 text-sm sm:space-y-2";
 
 /* Every column folds into <details> on a phone: the links stay in the HTML
    for crawlers, and the inline script after the nav opens them from sm up
-   before first paint. From sm up the summary is the column's heading, the
+   before first paint, hence suppressHydrationWarning on each: `open` is the
+   script's, not React's. From sm up the summary is the column's heading, the
    mono label, with no caret and no toggle. */
 const hubDetailsClass = "group";
 const hubSummaryClass = `${headingClass} flex min-h-11 cursor-pointer list-none items-center gap-2 sm:pointer-events-none sm:min-h-0 sm:cursor-default [&::-webkit-details-marker]:hidden`;
@@ -153,7 +154,7 @@ function Column({
   networkLinks?: boolean;
 }) {
   return (
-    <details data-footer-hub className={hubDetailsClass}>
+    <details data-footer-hub suppressHydrationWarning className={hubDetailsClass}>
       <summary className={hubSummaryClass}>
         <h2 className={hubHeadingClass}>{heading}</h2>
         <HubCaret />
@@ -197,7 +198,7 @@ export default function SiteFooter() {
           <Column heading="More from Suede" links={MORE_FROM_SUEDE} networkLinks />
 
           {/* Every voice-type hub, one click from any page. */}
-          <details data-footer-hub className={hubDetailsClass}>
+          <details data-footer-hub suppressHydrationWarning className={hubDetailsClass}>
             <summary className={hubSummaryClass}>
               <h2 className={hubHeadingClass}>By voice type</h2>
               <HubCaret />
@@ -218,7 +219,7 @@ export default function SiteFooter() {
           </details>
 
           {/* Every genre hub that clears the singer-count threshold. */}
-          <details data-footer-hub className={`${hubDetailsClass} col-span-2 sm:col-span-1 lg:col-span-2`}>
+          <details data-footer-hub suppressHydrationWarning className={`${hubDetailsClass} col-span-2 sm:col-span-1 lg:col-span-2`}>
             <summary className={hubSummaryClass}>
               <h2 className={hubHeadingClass}>By genre</h2>
               <HubCaret />

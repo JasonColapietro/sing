@@ -105,13 +105,17 @@ export function PageShell({
    * The room is listening. On a phone the header then folds to one row, the
    * small title beside `actions`, so the note and its trace share the first
    * screen; the kicker and subtitle are hidden there but stay in the DOM.
-   * From sm up nothing changes, and without it the markup is what it was.
+   * From sm up the header does not change, and without it the markup is what
+   * it was. app/globals.css also keeps the email card away while it is set.
    */
   live?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className={cn("mx-auto w-full max-w-6xl px-4 py-10 sm:px-6", live && "max-sm:py-3")}>
+    <main
+      className={cn("mx-auto w-full max-w-6xl px-4 py-10 sm:px-6", live && "max-sm:py-3")}
+      data-live-room={live ? "" : undefined}
+    >
       <div
         className={cn(
           "mb-8 flex flex-wrap items-end justify-between gap-4",

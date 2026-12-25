@@ -30,6 +30,8 @@ describe("PageShell", () => {
     expect(html).toMatch(/<span class="[^"]*max-sm:hidden[^"]*">Studio</);
     expect(html).toMatch(/<p class="[^"]*max-sm:hidden[^"]*">About</);
     expect(html).toMatch(/<h1 class="text-4xl sm:text-5xl max-sm:text-2xl">/);
+    // What app/globals.css keeps an open email card away by.
+    expect(html).toMatch(/^<main [^>]*data-live-room=""/);
     // Every class it adds is a phone one, so nothing moves from sm up.
     const added = (html.match(/class="([^"]*)"/g) ?? []).join(" ").match(/\S*(?:py-3|mb-3|nowrap|min-w-0|shrink-0|gap-3|text-2xl|hidden)\b/g) ?? [];
     for (const name of added.filter((n) => n !== "mb-3")) expect(name).toContain("max-sm:");

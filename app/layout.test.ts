@@ -21,6 +21,19 @@ const patterns = skip
   .map((item) => new RegExp("^" + item.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$", "i"));
 const skipped = (path: string) => patterns.some((p) => p.test(path));
 
+describe("an email card that was already open", () => {
+  it("waits while a session, a dialog or a live room is on screen", () => {
+    const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+    const rule = /((?:body:has\([^\n]*\) > \[data-email-signup\],?\s*)+)\{\s*display: none !important;/.exec(css)![1];
+    for (const open of ["[data-session-shell]", '[role="dialog"][aria-modal="true"]', "[data-live-room]"]) {
+      expect(rule).toContain(`body:has(${open}) > [data-email-signup]`);
+    }
+    // The other half: the script still marks its host this way, on <body>.
+    expect(script).toContain('"data-email-signup": ""');
+    expect(script).toContain("document.body.appendChild(ui.host)");
+  });
+});
+
 describe("where the email card stays away", () => {
   it("is what the script tag passes", () => {
     expect(layout).toContain("data-skip={EMAIL_CARD_SKIP}");

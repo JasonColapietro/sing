@@ -226,6 +226,16 @@ body:has([role="dialog"][aria-modal="true"]) suede-agent-view {
   display: none !important;
 }
 
+/* The email card (public/email-signup.js) stays out of the practice rooms by
+   path, but a card already open on a reading page came along on the next link
+   and sat over the notes, and over the open menu. It waits, with anything
+   typed in it, until the session, dialog or live room (PageShell) closes. */
+body:has([data-session-shell]) > [data-email-signup],
+body:has([role="dialog"][aria-modal="true"]) > [data-email-signup],
+body:has([data-live-room]) > [data-email-signup] {
+  display: none !important;
+}
+
 /* suedeai.ai/partner-badge.js frames and pads the badge image itself, inside
    the plate components/GoogleCloudPartnerBadge.tsx already draws. */
 [data-suede-cloud-partner] img {
