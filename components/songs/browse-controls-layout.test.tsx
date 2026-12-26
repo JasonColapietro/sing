@@ -85,9 +85,10 @@ describe("the browse card's chip rows on a first visit", () => {
       expect(out).not.toContain(label);
       expect(folded).toContain(label);
     }
-    // A filter set before the fold closed still says so, with its way out.
+    // A filter set before the fold closed still says so, with its way out below
+    // the fold, where appearing moves no chip.
     const filtered = render({ ...DEFAULT_BROWSE, favoritesOnly: true }, true);
     expect(filtered).toMatch(/<details open=""><summary[^>]*>Sort and filters \(1\)<\/summary>/);
-    expect(filtered.slice(0, filtered.indexOf("<details"))).toContain("Clear all");
+    expect(filtered.slice(filtered.indexOf("</details>"))).toContain("Clear all");
   });
 });

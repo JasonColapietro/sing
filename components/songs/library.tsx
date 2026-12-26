@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PRO_SONGS, SONGS, type Song } from "./data";
 import type { ProgressState } from "@/lib/progress";
 import { useIsPro } from "@/lib/pro";
@@ -427,14 +427,29 @@ export function Library({
   // the other results.
   const newOnPhone = phone && recents.length === 0;
   const songsFirst = newOnPhone && !filtering;
-  // That move changes the height above the field being typed in, so the field
-  // is brought to the top of the screen with its results under it.
+  // That move changes the height above the card being used. Typing brings the
+  // field to the top of the screen with its results under it; a chip tap keeps
+  // the card where it was, so the next chip is not somewhere else.
   const browseRef = useRef<HTMLDivElement | null>(null);
+  const browseTop = useRef<number | null>(null);
+  const changeBrowse = (next: BrowseState) => {
+    browseTop.current = browseRef.current?.getBoundingClientRect().top ?? null;
+    setBrowse(next);
+  };
   const wasFiltering = useRef(filtering);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (wasFiltering.current === filtering) return;
     wasFiltering.current = filtering;
-    if (newOnPhone) browseRef.current?.scrollIntoView({ block: "start" });
+    const card = browseRef.current;
+    const top = browseTop.current;
+    browseTop.current = null;
+    if (!newOnPhone || !card) return;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLInputElement && card.contains(focused)) {
+      card.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (top !== null) {
+      window.scrollBy({ top: card.getBoundingClientRect().top - top, behavior: "instant" });
+    }
   }, [filtering, newOnPhone]);
   const favoriteCount = useMemo(
     () => accessible.filter((s) => favorites.includes(s.id)).length,
@@ -694,7 +709,7 @@ export function Library({
       <div ref={browseRef}>
         <BrowseControls
           state={browse}
-          onChange={setBrowse}
+          onChange={changeBrowse}
           options={options}
           hasRange={hasRange}
           onSurprise={surprise}

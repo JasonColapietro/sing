@@ -369,6 +369,20 @@ export function BrowseControls({
     </>
   );
 
+  const tally = (
+    <span className="ml-auto flex items-center gap-3">
+      <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+        {resultCount} of {totalCount} songs
+        {active > 0 && ` · ${active} filter${active === 1 ? "" : "s"}`}
+      </span>
+      {active > 0 && (
+        <Button variant="ghost" size="sm" onClick={() => onChange({ ...DEFAULT_BROWSE, sort: state.sort })}>
+          Clear all
+        </Button>
+      )}
+    </span>
+  );
+
   return (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
@@ -391,20 +405,10 @@ export function BrowseControls({
         {!compact && sortAndSurprise}
       </div>
 
-      {(!compact || active > 0) && (
+      {!compact && (
         <div className="flex flex-wrap items-center gap-1.5">
-          {!compact && quickChips}
-          <span className="ml-auto flex items-center gap-3">
-            <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-              {resultCount} of {totalCount} songs
-              {active > 0 && ` · ${active} filter${active === 1 ? "" : "s"}`}
-            </span>
-            {active > 0 && (
-              <Button variant="ghost" size="sm" onClick={() => onChange({ ...DEFAULT_BROWSE, sort: state.sort })}>
-                Clear all
-              </Button>
-            )}
-          </span>
+          {quickChips}
+          {tally}
         </div>
       )}
 
@@ -500,6 +504,10 @@ export function BrowseControls({
           )}
         </div>
       </details>
+
+      {/* Under the fold on a phone, next to the results it counts: above it,
+          the first chip tapped pushed every chip row down. */}
+      {compact && active > 0 && <div className="flex flex-wrap items-center">{tally}</div>}
     </Card>
   );
 }
