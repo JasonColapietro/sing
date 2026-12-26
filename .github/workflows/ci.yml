@@ -95,10 +95,12 @@ jobs:
         id: playwright
         run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
 
-      - name: Restore Chromium
+      # This job only seeds the cache. A hit needs no browser download.
+      - name: Check for cached Chromium
         id: chromium-cache
         uses: actions/cache/restore@v4
         with:
+          lookup-only: true
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
