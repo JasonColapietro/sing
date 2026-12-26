@@ -569,6 +569,8 @@ export function ResultView({
   onRetake: () => void;
 }) {
   const [downloadError, setDownloadError] = useState(false);
+  // Share had no sheet to open and saved the card, which the page says.
+  const [savedInstead, setSavedInstead] = useState(false);
   const comparisonSlug = useSyncExternalStore(
     subscribeToLocation,
     comparisonSlugFromLocation,
@@ -668,6 +670,7 @@ export function ResultView({
 
   const saveCard = (url: string | null) => {
     setDownloadError(false);
+    setSavedInstead(false);
     if (!url) {
       setDownloadError(true);
       return;
@@ -686,6 +689,7 @@ export function ResultView({
     if (sharingRef.current) return;
     sharingRef.current = true;
     setDownloadError(false);
+    setSavedInstead(false);
     // Drawn before the first await, so the tap still counts as the gesture
     // the share sheet needs.
     const url = renderCardDataUrl(lowMidi, highMidi);
@@ -695,7 +699,10 @@ export function ResultView({
       file: url ? cardFile(url, cardName) : null,
     });
     sharingRef.current = false;
-    if (outcome === "download") saveCard(url);
+    if (outcome === "download") {
+      saveCard(url);
+      setSavedInstead(url !== null);
+    }
   };
 
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -766,6 +773,14 @@ export function ResultView({
           <Button variant="ghost" size="sm" onClick={onRetake}>
             Retake test
           </Button>
+        </div>
+        {/* The button said Share and a file arrived: say why. */}
+        <div role="status">
+          {savedInstead && (
+            <p className="mt-3 text-sm text-mut">
+              Sharing isn&rsquo;t available here, so your result card was downloaded instead.
+            </p>
+          )}
         </div>
         {downloadError && (
           <p className="mt-3 text-sm text-rec">

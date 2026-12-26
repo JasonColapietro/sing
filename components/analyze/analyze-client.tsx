@@ -164,9 +164,13 @@ export default function AnalyzeClient() {
   useEffect(() => {
     const header = actionsRef.current;
     if (listening) focusIfDropped(header?.querySelector("button"));
-    if (listening && header && header.getBoundingClientRect().top < 0) {
-      header.scrollIntoView({ block: "start" });
-    }
+    // "nearest" moves nothing when it is in view, and counts the space under
+    // the site's sticky bar (scroll-padding) as out of view. A moment later,
+    // because with reduced motion on, every style change is a 0.01ms transition
+    // (globals.css) and the header has not folded yet in this frame.
+    if (!listening) return;
+    const timer = window.setTimeout(() => header?.scrollIntoView({ block: "nearest" }), 60);
+    return () => window.clearTimeout(timer);
   }, [listening]);
 
   const onStop = useCallback(() => {

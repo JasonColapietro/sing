@@ -668,6 +668,12 @@ export function ExercisePlayer({
           const fold = foldRef.current;
           const held = nowPerf - fold.heardAt <= FOLD_SILENCE_MS ? fold.shift : null;
           const shift = scorer.octaveShift ?? stickyFold(sungMidi, foldTargetRef.current, held);
+          // Redrawn in another octave, the voice is a new offset from the note.
+          // Averaged with the old one, a line drawn 7 high and then 5 low read
+          // "1 semitone low", so the readout starts over with the line.
+          if (fold.shift !== null && fold.shift !== shift) {
+            readoutCentreRef.current = createOffsetCentre();
+          }
           foldRef.current = { shift, heardAt: nowPerf };
           midiFloat = sungMidi - 12 * shift;
         }
@@ -1032,8 +1038,8 @@ export function ExercisePlayer({
       onClose={endExercise}
       closeLabel={inRoutine ? ROUTINE_LABELS.finishStep : "Exit exercise"}
       topRight={
-        <div className="text-right leading-tight">
-          <div className="tabular font-mono text-sm text-[var(--s-ink)]">{repLabel}</div>
+        <div className="whitespace-nowrap text-right leading-tight">
+          <div className="tabular font-mono text-sm text-[var(--s-ink)] max-[374px]:text-xs">{repLabel}</div>
           {/* The octave rule is the same on every rep, so it is said with the
               exercise's description and in Adjust, not beside the count. A
               short screen has no description, so it is said here. */}
@@ -1145,10 +1151,11 @@ export function ExercisePlayer({
         liveMidiFloat={liveMidiFloat}
         trace={trace}
         showLive={singing}
-        // On a phone on its side the lane takes what is left between the
-        // banner and the bar: held to 220px there, its lowest third, and any
-        // low target in it, sat under the controls.
-        className="block w-full min-h-[220px] flex-1 [@media(max-height:500px)]:min-h-0"
+        // The lane takes what is left between the banner and the bar. The shell
+        // never scrolls, so any floor here (it was 220px) put the lowest notes
+        // under the controls: on a phone on its side, and on a 667px-tall one
+        // with Adjust open.
+        className="block w-full min-h-0 flex-1"
       />
     </SessionShell>
   );

@@ -436,8 +436,13 @@ export function StudioClient() {
     if (listening) focusIfDropped(stopRef.current?.querySelector("button"));
     // Started from further down the page (a phone's gate, the parts list), the
     // note would open above the screen. The header holds the timer and Stop.
-    const header = stopRef.current;
-    if (listening && header && header.getBoundingClientRect().top < 0) header.scrollIntoView({ block: "start" });
+    // "nearest" moves nothing when it is in view, and counts the space under
+    // the site's sticky bar (scroll-padding) as out of view. A moment later,
+    // because with reduced motion on, every style change is a 0.01ms transition
+    // (globals.css) and the header has not folded yet in this frame.
+    if (!listening) return;
+    const timer = window.setTimeout(() => stopRef.current?.scrollIntoView({ block: "nearest" }), 60);
+    return () => window.clearTimeout(timer);
   }, [listening]);
 
   // Stop goes away with the live view too. Its successor is Sing again, on the
@@ -594,7 +599,7 @@ export function StudioClient() {
               {/* On a phone the readout and the dial share a row, so the note, the
                   cents and the trace below them are on one screen; from sm up
                   the dial sits under the readout. */}
-              <div className="max-sm:mt-2 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_11.5rem] max-sm:items-center max-sm:gap-2">
+              <div className="max-sm:mt-2 max-sm:grid max-sm:grid-cols-[minmax(6.5rem,1fr)_minmax(0,11.5rem)] max-sm:items-center max-sm:gap-2">
                 <div className="text-center sm:mt-4">
                   <div
                     className={`font-mono text-5xl sm:text-6xl tabular tracking-tight ${

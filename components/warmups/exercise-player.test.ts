@@ -515,9 +515,9 @@ describe("the player's control strip on desktop", () => {
     expect(css).toMatch(/body:has\(\[data-session-shell\]\) suede-agent-view[^}]*display: none !important;/);
   });
 
-  it("lets the lane shrink to the space a sideways phone has, so the bar never covers its lowest notes", () => {
+  it("lets the lane shrink to the space it has, so the bar never covers its lowest notes", () => {
     const src = readFileSync(join(__dirname, "exercise-player.tsx"), "utf8");
-    expect(src).toContain('className="block w-full min-h-[220px] flex-1 [@media(max-height:500px)]:min-h-0"');
+    expect(src).toContain('className="block w-full min-h-0 flex-1"');
   });
 });
 
@@ -547,6 +547,20 @@ describe("the live readout centred on the note", () => {
     const next = sing(centre, "0:1", 600, 300, () => -30);
     expect(next[0]).toBeNull();
     expect(next[next.length - 1]).toBe(-30);
+  });
+
+  it("starts over when the lane redraws the voice in another octave, so the two never average", () => {
+    // Drawn 7 semitones high, then 5 low: averaged, that read "1 semitone
+    // low" while the line sat a fourth under the note.
+    const carried = createOffsetCentre();
+    sing(carried, "0:0", 0, 180, () => 700);
+    const blended = sing(carried, "0:0", 180, 180, () => -500).at(-1)!;
+    expect(blended).toBeGreaterThan(-200);
+    const next = sing(createOffsetCentre(), "0:0", 180, 180, () => -500);
+    expect(next[0]).toBeNull();
+    expect(next.at(-1)).toBe(-500);
+    const src = readFileSync(join(__dirname, "exercise-player.tsx"), "utf8");
+    expect(src).toMatch(/if \(fold\.shift !== null && fold\.shift !== shift\) \{\s*readoutCentreRef\.current = createOffsetCentre\(\);/);
   });
 
   it("is a dash with no voice or between notes", () => {
