@@ -41,7 +41,7 @@ const cls = (label, ...args) => journey(label, "e2e/cls.mjs", ...args);
  * measured on /programs and its own view; saved-range loads the singer and
  * song pages whose header action and verdict a saved range swaps in.
  */
-const STATE_ROUTES = {
+export const STATE_ROUTES = {
   capped: "warmups,breath,ear-training,songs,breath-deeplink-box,warmups-deeplink-routine,ear-deeplink-routine",
   program: "programs,program-detail,program-foundations,warmups,progress,warmups-deeplink-routine",
   "program-capped": "programs,program-detail,program-foundations,warmups,breath,ear-training",
@@ -66,10 +66,15 @@ const STATE_ROUTES = {
 const DEEP_LINK_ROUTES =
   "breath-deeplink-box,breath-deeplink-routine,warmups-deeplink-exercise,warmups-deeplink-routine,ear-deeplink-routine";
 
-/** Each state on a phone and a desktop. */
-const stateRuns = (states) =>
+// Send these states' phone passes to the shorter mobile audit. Their
+// desktop passes stay with the corresponding layout-shift jobs.
+const FIRST_STATES = ["capped", "program-capped-open", "saved-range"];
+const RETURNING_STATES = ["rest-day", "finished"];
+const PROGRAM_STATES = ["program", "program-capped"];
+
+const stateRuns = (states, viewports = ["mobile-375", "desktop-1280"]) =>
   states.flatMap((state) =>
-    ["mobile-375", "desktop-1280"].map((viewport) =>
+    viewports.map((viewport) =>
       cls(
         `layout-shift-${state}-${viewport}`,
         `--viewport=${viewport}`,
@@ -94,33 +99,32 @@ export const SUITES = {
     journey("song-first-practice", "e2e/song-first-practice.mjs"),
     journey("songs-modes", "e2e/songs-modes.mjs"),
     journey("song-visit-unlock", "e2e/song-visit-unlock.mjs"),
-    // The warm-up clock against its audio schedule; here rather than in audio
-    // so that shard stays under about 500 s (mic-release alone is 210 s).
-    journey("warmup-timing", "scripts/audit-warmup-timing.mjs"),
   ],
-  "mobile-audit": [journey("mobile-audit", "e2e/run.mjs", "--viewport=mobile-375", json("mobile-audit"))],
-  "desktop-audit": [journey("desktop-audit", "e2e/run.mjs", "--viewport=desktop-1280", json("desktop-audit"))],
+  "mobile-audit": [
+    journey("mobile-audit", "e2e/run.mjs", "--viewport=mobile-375", json("mobile-audit")),
+    ...stateRuns([...FIRST_STATES, ...RETURNING_STATES, ...PROGRAM_STATES], ["mobile-375"]),
+  ],
+  "desktop-audit": [
+    journey("desktop-audit", "e2e/run.mjs", "--viewport=desktop-1280", json("desktop-audit")),
+    // This 1280px fixture took 215 s in run 51894473178. Moving it here
+    // lets it run in parallel with the other real-time audio checks.
+    journey("mic-release", "e2e/mic-release.mjs"),
+  ],
   audio: [
     journey("mic-preferences", "e2e/mic-preferences.mjs"),
     journey("mic-startup", "e2e/mic-startup.mjs"),
     journey("ear-mic-interruption", "e2e/ear-mic-interruption.mjs"),
     journey("ear-keyboard", "e2e/ear-keyboard.mjs"),
-    journey("mic-release", "e2e/mic-release.mjs"),
+    journey("warmup-timing", "scripts/audit-warmup-timing.mjs"),
     journey("pitch-precision", "e2e/pitch-precision.mjs", json("pitch-precision")),
     journey("breath-gate", "e2e/breath-gate.mjs", json("breath-gate")),
     journey("vibrato-drill", "e2e/vibrato-drill.mjs", json("vibrato-drill")),
     journey("song-loop-scoring", "e2e/song-loop-scoring.mjs"),
   ],
-  // The 25 browser launches split in three by measured time, not by count
-  // (CI run 48209911431, seconds per command in e2e/suite.test.mjs): each
-  // full-route phone pass takes about 240 s, a state run 11-38 s per
-  // viewport. The two full passes go one to each of the first two shards;
-  // each shard is about 390 s. This one holds every route as a newcomer and
-  // the states a newcomer meets first (the free cap, a saved range, an open
-  // program).
+  // Keep the two slow full-route passes on separate runners.
   "layout-shift": [
     cls("layout-shift", "--viewport=mobile-375"),
-    ...stateRuns(["capped", "program-capped-open", "saved-range"]),
+    ...stateRuns(FIRST_STATES, ["desktop-1280"]),
   ],
   "layout-shift-returning": [
     // A plain returning singer (a saved range and a practice history, no cap
@@ -134,25 +138,26 @@ export const SUITES = {
     // reads its address (lib/prepaint.ts data-sing-deeplink).
     cls("layout-shift-deeplinks-desktop-1280", "--viewport=desktop-1280", `--route=${DEEP_LINK_ROUTES}`, json("layout-shift-deeplinks-desktop-1280")),
     cls("layout-shift-deeplinks-returning-desktop-1280", "--returning", "--viewport=desktop-1280", `--route=${DEEP_LINK_ROUTES}`, json("layout-shift-deeplinks-returning-desktop-1280")),
-    ...stateRuns(["rest-day", "finished"]),
+    ...stateRuns(RETURNING_STATES, ["desktop-1280"]),
   ],
   // A singer mid-program or past its last day: every program's own finished
   // view and the capped program states.
-  "layout-shift-programs": stateRuns([
-    "program",
-    "program-capped",
-    "program-capped-open-book",
-    "finished-high-notes",
-    "finished-mix",
-    "finished-foundations",
-    "finished-recovery",
-    "finished-vibrato",
-    "finished-belt",
-    "finished-head-voice",
-    "finished-runs",
-    "finished-low-notes",
-    "finished-long-phrases",
-  ]),
+  "layout-shift-programs": [
+    ...stateRuns(PROGRAM_STATES, ["desktop-1280"]),
+    ...stateRuns([
+      "program-capped-open-book",
+      "finished-high-notes",
+      "finished-mix",
+      "finished-foundations",
+      "finished-recovery",
+      "finished-vibrato",
+      "finished-belt",
+      "finished-head-voice",
+      "finished-runs",
+      "finished-low-notes",
+      "finished-long-phrases",
+    ]),
+  ],
 };
 
 /** The argv `node` runs for a command. */

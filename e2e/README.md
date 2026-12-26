@@ -218,17 +218,16 @@ height (`song-verdict` in `app/globals.css`). Measured with
 and from 0.05 to 0.003 at 1280px; the singer pages' header swap was already
 still, both labels of a pair sharing one width.
 
-CI's `layout-shift`, `layout-shift-returning` and `layout-shift-programs`
-jobs (`node e2e/suite.mjs <suite>`) run every route on a 375px phone twice, as
-a newcomer (first job) and with `--returning` (second job), then each state on
-the routes it reshapes at 375 and 1280px, and `/singers` on a
-`desktop-1440-tall` window (1440x1300): the section after its chart starts
-below the first screen of a phone or a 1080px-tall desktop, so only a tall
-screen would see it move when the chart mounts. The two full-route passes take
-about 240 s each and every other run 6-38 s, so the shards are split by
-measured time with one full pass in each of the first two and the program
-states in the third (about 390 s each; `e2e/suite.test.mjs` holds the
-measured seconds and fails a shard over 500 s or a 10 % imbalance).
+The `layout-shift` job checks every route on a 375px phone as a newcomer.
+`layout-shift-returning` repeats the pass with `--returning` and measures
+`/singers` at 1440×1300, where the section after its chart starts on screen.
+These jobs, `layout-shift-programs` and `mobile-audit` share the stored-state
+checks. Every state still runs at both 375 and 1280px over the same routes.
+
+The 1280px microphone release check runs in `desktop-audit`, and the warm-up
+clock check runs in `audio`. Replay any job with `node e2e/suite.mjs <suite>`.
+The timing test in `e2e/suite.test.mjs` budgets 380 seconds of browser commands
+per job and keeps the three layout-shift jobs within 10% of one another.
 
 ## Pitch precision
 
