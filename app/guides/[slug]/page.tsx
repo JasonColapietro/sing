@@ -1,3 +1,4 @@
+import { EmailSignupInline } from "@/components/email/signup-inline";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -234,6 +235,12 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
             ))}
           </ul>
         </section>
+        <EmailSignupInline
+          source="article-end"
+          title="Get the next singing guide by email"
+          body="New guides, warm-ups and practice tools from Suede Sing. Free, unsubscribe any time."
+          cta="Send me new guides"
+        />
       </article>
 
       {more.length > 0 && (

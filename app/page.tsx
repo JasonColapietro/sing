@@ -1,3 +1,4 @@
+import { EmailSignupInline } from "@/components/email/signup-inline";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -576,6 +577,12 @@ export default function Home() {
           <SeeWhatProAdds className="mt-2" />
         </div>
       </section>
+      <EmailSignupInline
+        source="home"
+        title="Get new singing tools and warm-ups by email"
+        body="A short email when a new tool, warm-up or guide is ready. Free, unsubscribe any time."
+        className="mx-auto max-w-[44rem] px-4"
+      />
     </main>
   );
 }

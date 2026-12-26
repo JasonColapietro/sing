@@ -89,14 +89,12 @@ export const viewport: Viewport = {
 
 /**
  * Where the email card stays away. data-skip replaces the script's own list,
- * so its default (sign-in, account and checkout pages) comes first, word for
- * word; then every practice room, where the card would slide over the note a
- * singer is reading. /songs is the player alone: the song pages under it are
- * reading pages and keep the card.
+ * so it is the script's default (sign-in, account and checkout pages), word
+ * for word. Practice rooms keep the card: globals.css hides it while a
+ * session, a dialog or a live room is on screen, so it never covers a drill.
  */
 const EMAIL_CARD_SKIP =
-  "/sign-in*, /signin*, /sign-up*, /signup*, /login*, /log-in*, /register*, /join*, /auth/*, /account*, /checkout*, */login, */login/*, " +
-  "/range*, /studio*, /warmups*, /songs, /ear-training*, /breath*, /recorder*, /analyze*, /tools*";
+  "/sign-in*, /signin*, /sign-up*, /signup*, /login*, /log-in*, /register*, /join*, /auth/*, /account*, /checkout*, */login, */login/*";
 
 /**
  * The account provider lives in components/account/clerk-shell.tsx, which
