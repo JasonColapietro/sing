@@ -37,19 +37,33 @@ describe("the empty progress page", () => {
 
   it("keeps the three ways to start first", () => {
     expect(html).toContain("Nothing logged yet");
-    const start = html.indexOf("Open the studio");
+    const start = html.indexOf("Find your range");
     expect(start).toBeGreaterThan(-1);
-    expect(html.indexOf("Find your range")).toBeGreaterThan(start);
+    expect(html.indexOf("Open the studio")).toBeGreaterThan(start);
     expect(html.indexOf("Try a warmup")).toBeGreaterThan(start);
   });
 
-  it("fills only one start: the studio, or nothing when a program's card leads", () => {
-    const studio = (h: string) => h.match(/<a[^>]*href="\/studio"[^>]*>/)?.[0] ?? "";
-    expect(studio(html)).toContain("bg-rec");
+  it("fills only one start: the range test, or nothing when a program's card leads", () => {
+    const filled = (h: string) =>
+      [...h.matchAll(/<a[^>]*class="[^"]*\bbg-violet-ink\b[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    expect(filled(html)).toEqual(["Find your range"]);
     const running = renderToStaticMarkup(<FreshStart programRunning />);
     expect(running).toContain("Open the studio");
-    expect(studio(running)).not.toContain("bg-rec");
+    expect(running).toContain("Find your range");
+    expect(filled(running)).toEqual([]);
+    // Red starts the mic or erases the record; opening a page is neither.
+    expect(html).not.toContain("bg-rec");
     expect(running).not.toContain("bg-rec");
+  });
+
+  it("offers no range test while Recovery week runs", () => {
+    for (const programRunning of [true, false]) {
+      const week = renderToStaticMarkup(<FreshStart programRunning={programRunning} recovering />);
+      expect(week).not.toContain("Find your range");
+      expect(week).not.toContain("a range test");
+      expect(week).toContain("Open the studio");
+      expect(week).toContain("Try a warmup");
+    }
   });
 
   it("puts a running program's card first, ahead of the empty state and of a returning singer's numbers", () => {

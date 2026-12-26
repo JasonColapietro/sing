@@ -1,11 +1,24 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { APP_STORE_URL, PLAY_STORE_URL } from "@/lib/app-store";
-import VoicePage, { metadata } from "./page";
+import { buildLlmsTxt } from "@/lib/llms-txt";
+
+vi.mock("server-only", () => ({}));
+
+import VoicePage, { metadata, revalidate } from "./page";
 
 const html = renderToStaticMarkup(<VoicePage />);
+
+/** The page as served at a moment on this machine's clock. */
+function htmlAt(...date: [number, number, number, number?, number?]): string {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(...date));
+  return renderToStaticMarkup(<VoicePage />);
+}
+
+afterEach(() => vi.useRealTimers());
 
 /** Every `twitter: { … }` object literal in a source file, braces matched. */
 function twitterBlocks(src: string): string[] {
@@ -42,6 +55,38 @@ describe("/voice, the app download page", () => {
     expect(html).toContain("recorder and tools with no daily clock");
     expect(html).not.toContain("take recorder");
     expect(html).not.toContain("adds its own practice tools, on-device recordings");
+  });
+
+  it("says the app is free through December 31 beside the store buttons, on phones and desktop", () => {
+    const open = htmlAt(2026, 11, 31, 23, 59);
+    const line = "Every room in the app is free through December 31, 2026.";
+    // Once under the phone buttons, once in the desktop store card.
+    expect(open.split(line)).toHaveLength(3);
+    expect(open).toMatch(/<p class="[^"]*lg:hidden[^"]*"><strong[^>]*>Every room in the app is free/);
+    expect(open).toMatch(/<p class="[^"]*hidden lg:block[^"]*"><strong[^>]*>Every room in the app is free/);
+    expect(open).toContain("No purchase, no trial, nothing to cancel. From January 1, the range test and results stay free; the rest needs Suede Voice Pro.");
+    expect(open.indexOf(line)).toBeGreaterThan(open.indexOf(`href="${PLAY_STORE_URL}"`));
+    // Nothing beside it reads as a payment needed today.
+    expect(open).not.toContain("Suede Voice Pro adds the daily plan");
+    expect(open).toContain("All of it is free through December 31, 2026.");
+    expect(open).toContain("From January 1, an optional monthly or annual Suede Voice Pro subscription");
+  });
+
+  it("drops the free window at local midnight and leaves the free and Pro split", () => {
+    const closed = htmlAt(2027, 0, 1, 0, 1);
+    expect(closed).not.toMatch(/Every room in the app is free|through December 31|From January 1/);
+    expect(closed).toContain("Optional monthly or annual Suede Voice Pro subscription unlocks guided practice.");
+    expect(closed).toContain("Suede Voice Pro adds the daily plan and practice studio.");
+    expect(closed).toContain("Free on iPhone");
+    // The served HTML is rebuilt, so readers without scripts lose it too.
+    expect(revalidate).toBe(3600);
+  });
+
+  it("keeps the dated line out of anything cached elsewhere", () => {
+    const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1];
+    for (const text of [JSON.stringify(metadata), jsonLd, buildLlmsTxt()]) {
+      expect(text).not.toMatch(/Every room in the app is free|free through December 31/i);
+    }
   });
 
   it("leaves twitter:image to the versioned file-convention card, with its alt and size", () => {

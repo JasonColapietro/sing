@@ -145,28 +145,40 @@ describe("/singers hub schema and crawl discovery", () => {
     const placeholder = '<div aria-hidden="true" class="min-h-screen"></div>';
     const at = html.indexOf(placeholder);
     expect(at, "SingersDirectory renders a one-screen placeholder before mount").toBeGreaterThan(-1);
-    expect(at).toBeGreaterThan(html.indexOf("Browse by voice type"));
+    expect(at).toBeLessThan(html.indexOf("Browse by voice type"));
     expect(at).toBeLessThan(html.indexOf('data-singer-crawl-index="true"'));
     expect(html.indexOf(placeholder, at + 1)).toBe(-1);
   });
 
-  it("gives the chart its own heading, between the voice-type list and the chart", () => {
-    // Bare, the chart's records strip ran on from the voice-type cards with no
-    // gap and no outline entry. The heading is server HTML above the
+  it("puts the chart first, under its own heading, ahead of every list", () => {
+    // The title promises the chart; it used to sit about 1,900px down a phone,
+    // under a card with no button, the reviewed cards and the voice types.
+    // The heading is server HTML above the
     // placeholder, so it adds nothing that shifts at hydration.
     const placeholder = '<div aria-hidden="true" class="min-h-screen"></div>';
     const heading = html.indexOf('id="singer-chart"');
-    expect(heading).toBeGreaterThan(html.indexOf("Browse by voice type"));
+    const order = [
+      heading,
+      html.indexOf("Browse by voice type"),
+      html.indexOf("Browse by genre"),
+      html.indexOf("How these ranges are sourced"),
+      html.indexOf("Profiles with reviewed sources"),
+      html.indexOf('data-singer-crawl-index="true"'),
+    ];
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(heading).toBeLessThan(html.indexOf(placeholder));
     expect(html).toMatch(
-      /<section aria-labelledby="singer-chart" class="mt-12"><h2 id="singer-chart"[^>]*>Every reported range on one keyboard<\/h2>/,
+      /<section aria-labelledby="singer-chart"><h2 id="singer-chart"[^>]*>Every reported range on one keyboard<\/h2>/,
     );
   });
 
   it("makes the free range test an immediate next step from the hub", () => {
     expect(html).toContain('href="/range?mode=range#start"');
     expect(html).toContain("Test my vocal range");
-    expect(html).toContain("Can you sing it?");
+    expect(html).toContain("take the free vocal range test");
+    // The card that asked the question and had no button is gone.
+    expect(html).not.toContain("Can you sing it?");
   });
 });
 

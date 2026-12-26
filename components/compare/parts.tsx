@@ -32,6 +32,18 @@ export const LINK_CLASS =
 
 const TH_CLASS = "py-3 pr-4 font-mono text-[11px] uppercase tracking-[0.12em] text-dim";
 
+/**
+ * The App column of a wide table stays put while the rest scrolls, so a price
+ * on a phone never loses the name it belongs to. It paints the surface it sits
+ * on: the comparison pages set these tables on a card, the homepage on the page.
+ * The hairline shows where the scrolling columns pass under; it is drawn on
+ * ::after because a collapsed border does not travel with a sticky cell.
+ */
+const APP_CELL =
+  "sticky left-0 z-10 w-28 min-w-28 max-sm:after:absolute max-sm:after:inset-y-0 max-sm:after:right-0 max-sm:after:w-px max-sm:after:bg-line max-sm:[&+*]:pl-3 sm:w-auto sm:min-w-0";
+const APP_CELL_ON_CARD = `${APP_CELL} bg-panel`;
+const APP_CELL_ON_PAGE = `${APP_CELL} bg-bg`;
+
 export interface Crumb {
   name: string;
   path: string;
@@ -91,43 +103,51 @@ export function CompetitorPrice({ competitor: c }: { competitor: Competitor }) {
   );
 }
 
-/** Suede Sing and one competitor, row by row. */
+/**
+ * Suede Sing and one competitor, row by row. Below sm the shared `table-stack`
+ * rule (app/globals.css) turns each row into a card: the feature across the
+ * top, then both products under their own names, so nothing is a swipe away.
+ * The rule changes `display`, which drops a table's own semantics in some
+ * browsers, so the roles are written out.
+ */
 export function SideBySideTable({ competitor: c }: { competitor: Competitor }) {
   return (
-    <TableWrap cue={`Swipe the table sideways for ${c.name}`}>
-      <table className="w-full min-w-[42rem] border-collapse text-left text-sm">
+    <div className="mt-4">
+      <table role="table" className="table-stack w-full border-collapse text-left text-sm">
         <caption className="sr-only">
           Suede Sing compared with {c.name}: platforms, price, free use, practice, range tools,
           songs and lessons.
         </caption>
-        <thead>
-          <tr className="border-b border-line">
-            <th scope="col" className={`${TH_CLASS} w-40`}>
+        <thead role="rowgroup">
+          <tr role="row" className="border-b border-line">
+            <th role="columnheader" scope="col" className={`${TH_CLASS} w-40`}>
               <span className="sr-only">Feature</span>
             </th>
-            <th scope="col" className={`${TH_CLASS} text-violet-ink`}>
+            <th role="columnheader" scope="col" className={`${TH_CLASS} text-violet-ink`}>
               Suede Sing
             </th>
-            <th scope="col" className={TH_CLASS}>
+            <th role="columnheader" scope="col" className={TH_CLASS}>
               {c.name}
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/50">
+        <tbody role="rowgroup" className="sm:divide-y sm:divide-line/50">
           {ROW_KEYS.map((key) => (
-            <tr key={key} className="align-top">
-              <th scope="row" className="py-3 pr-4 font-medium text-ink">
+            <tr key={key} role="row" className="align-top">
+              <th role="rowheader" scope="row" className="px-4 py-3 font-medium text-ink sm:pl-0">
                 {ROW_LABELS[key]}
               </th>
-              <td className="py-3 pr-4 text-ink">{SUEDE_FACTS[key]}</td>
-              <td className="py-3 text-mut">
+              <td role="cell" data-label="Suede Sing" className="px-4 pt-3 text-ink sm:py-3 sm:pl-0">
+                {SUEDE_FACTS[key]}
+              </td>
+              <td role="cell" data-label={c.name} className="px-4 py-3 text-mut sm:px-0">
                 {key === "price" ? <CompetitorPrice competitor={c} /> : c.facts[key]}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </TableWrap>
+    </div>
   );
 }
 
@@ -141,16 +161,17 @@ export function AppsTable({
   competitors: readonly Competitor[];
   caption: string;
   links?: "both" | "vs";
-  /** The homepage states its price once, in the Pro teaser above this table. */
+  /** False on the homepage, which states its price once, in the Pro teaser, and has no card under the table. */
   showSuedePrice?: boolean;
 }) {
+  const appCell = showSuedePrice ? APP_CELL_ON_CARD : APP_CELL_ON_PAGE;
   return (
     <TableWrap cue="Swipe the table sideways for more">
       <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="border-b border-line">
-            <th scope="col" className={TH_CLASS}>App</th>
+            <th scope="col" className={`${TH_CLASS} ${appCell}`}>App</th>
             <th scope="col" className={TH_CLASS}>Built for</th>
             <th scope="col" className={TH_CLASS}>Where it runs</th>
             <th scope="col" className={TH_CLASS}>Price</th>
@@ -159,7 +180,7 @@ export function AppsTable({
         </thead>
         <tbody className="divide-y divide-line/50">
           <tr className="align-top">
-            <th scope="row" className="py-3 pr-4 font-medium text-violet-ink">Suede Sing</th>
+            <th scope="row" className={`py-3 pr-4 font-medium text-violet-ink ${appCell}`}>Suede Sing</th>
             <td className="py-3 pr-4 text-ink">Measuring and training your voice in the browser</td>
             <td className="py-3 pr-4 text-ink">Any modern browser, plus iPhone and Android apps</td>
             <td className="py-3 pr-4 text-ink">{showSuedePrice ? SUEDE_FACTS.price : "Free plan and optional Suede Pro"}</td>
@@ -171,7 +192,7 @@ export function AppsTable({
           </tr>
           {competitors.map((c) => (
             <tr key={c.slug} className="align-top">
-              <th scope="row" className="py-3 pr-4 font-medium text-ink">{c.name}</th>
+              <th scope="row" className={`py-3 pr-4 font-medium text-ink ${appCell}`}>{c.name}</th>
               <td className="py-3 pr-4 text-mut">{c.builtFor}</td>
               <td className="py-3 pr-4 text-mut">{c.facts.platforms}</td>
               <td className="py-3 pr-4 text-mut">
@@ -221,7 +242,7 @@ export function AlternativesTable({
         </caption>
         <thead>
           <tr className="border-b border-line">
-            <th scope="col" className={TH_CLASS}>App</th>
+            <th scope="col" className={`${TH_CLASS} ${APP_CELL_ON_CARD}`}>App</th>
             {rows.map((r) => (
               <th key={r} scope="col" className={TH_CLASS}>{ROW_LABELS[r]}</th>
             ))}
@@ -230,7 +251,7 @@ export function AlternativesTable({
         </thead>
         <tbody className="divide-y divide-line/50">
           <tr className="align-top">
-            <th scope="row" className="py-3 pr-4 font-medium text-violet-ink">
+            <th scope="row" className={`py-3 pr-4 font-medium text-violet-ink ${APP_CELL_ON_CARD}`}>
               <Link href="/pro" prefetch={false} className={LINK_CLASS}>Suede Sing</Link>
             </th>
             {rows.map((r) => (
@@ -240,7 +261,7 @@ export function AlternativesTable({
           </tr>
           {competitors.map((c) => (
             <tr key={c.slug} className="align-top">
-              <th scope="row" className="py-3 pr-4 font-medium text-ink">
+              <th scope="row" className={`py-3 pr-4 font-medium text-ink ${APP_CELL_ON_CARD}`}>
                 <Link href={vsPath(c)} prefetch={false} className={LINK_CLASS}>{c.name}</Link>
               </th>
               {rows.map((r) => (
