@@ -5,19 +5,14 @@ name: IndexNow
 # plus Yandex, Seznam, Naver and Yep. Google does not take part; the sitemap in
 # Search Console covers Google.
 #
-# Four triggers, because no single one is guaranteed to fire:
-#   deployment_status    Vercel's GitHub deployment reached success (Production only)
-#   repository_dispatch  Vercel's newer vercel.deployment.success / promoted events
-#   schedule             weekly safety net, in case neither deploy event arrives
-#   workflow_dispatch    run it by hand from the Actions tab
-#
+# A production deployment generates a deployment_status and two Vercel
+# dispatches. Listen only to the successful production status so the same
+# sitemap is submitted once. Keep weekly and manual recovery.
 # scripts/indexnow-submit.mjs reads the LIVE sitemaps and checks the LIVE key
 # file before it posts, so a run that fires early or twice cannot submit
 # anything wrong; at worst it resubmits unchanged URLs, which IndexNow ignores.
 on:
   deployment_status:
-  repository_dispatch:
-    types: [vercel.deployment.success, vercel.deployment.promoted]
   schedule:
     - cron: "17 10 * * 1"
   workflow_dispatch:
@@ -33,7 +28,7 @@ jobs:
   submit:
     # One Vercel project ("sing") deploys this repo, and its GitHub deployments
     # use the environment "Production". Only a successful Production deploy
-    # counts; the other three triggers always run.
+    # counts; scheduled and manual submissions always run.
     if: >-
       github.event_name != 'deployment_status' ||
       (github.event.deployment_status.state == 'success' &&
