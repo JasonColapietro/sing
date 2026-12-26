@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { focusIfDropped } from "@/lib/audio/mic-focus";
+import { SITE_URL } from "@/lib/site";
 import {
   VOICE_TYPES,
   classifyVoice,
@@ -512,6 +513,44 @@ function renderCardDataUrl(lowMidi: number, highMidi: number): string | null {
   return canvas.toDataURL("image/png");
 }
 
+/** The range test's own page: what a shared result links to. */
+const SHARE_URL = `${SITE_URL}/range`;
+
+/** The words that go with the shared card. The voice type stays on the card, with its hedge. */
+export function shareRangeText(lowMidi: number, highMidi: number): string {
+  return `My vocal range is ${midiToLabel(lowMidi)} to ${midiToLabel(highMidi)}`;
+}
+
+/** The card as a file, from the data URL the canvas gives. Null when that is not a PNG. */
+export function cardFile(dataUrl: string, name: string): File | null {
+  const head = "data:image/png;base64,";
+  if (!dataUrl.startsWith(head)) return null;
+  const bytes = Uint8Array.from(atob(dataUrl.slice(head.length)), (c) => c.charCodeAt(0));
+  return new File([bytes], name, { type: "image/png" });
+}
+
+/**
+ * Hand the result to the device's share sheet: the card image with the words
+ * and the link where files can be shared, the words and the link where they
+ * cannot, and "download" where there is no sheet, or it would not open, so
+ * the caller saves the card instead. Closing the sheet is a choice, not a
+ * failure. The card is a picture of the two notes; no audio is ever in it.
+ */
+export async function shareRange(
+  nav: Partial<Pick<Navigator, "share" | "canShare">>,
+  { text, url, file }: { text: string; url: string; file: File | null },
+): Promise<"shared" | "cancelled" | "download"> {
+  if (!nav.share) return "download";
+  const files = file ? [file] : [];
+  const withFile = files.length > 0 && Boolean(nav.canShare?.({ files }));
+  try {
+    await nav.share(withFile ? { files, text, url } : { text, url });
+    return "shared";
+  } catch (e) {
+    return e instanceof DOMException && e.name === "AbortError" ? "cancelled" : "download";
+  }
+}
+
 export interface SaveSummary {
   xpGained: number;
   newAchievements: Achievement[];
@@ -625,17 +664,38 @@ export function ResultView({
     playTone(highMidi, { dur: 0.6, at: 2.2 });
   };
 
-  const downloadCard = () => {
+  const cardName = `vocal-range-${safeFileLabel(lowMidi)}-${safeFileLabel(highMidi)}.png`;
+
+  const saveCard = (url: string | null) => {
     setDownloadError(false);
-    const url = renderCardDataUrl(lowMidi, highMidi);
     if (!url) {
       setDownloadError(true);
       return;
     }
     const a = document.createElement("a");
     a.href = url;
-    a.download = `vocal-range-${safeFileLabel(lowMidi)}-${safeFileLabel(highMidi)}.png`;
+    a.download = cardName;
     a.click();
+  };
+  const downloadCard = () => saveCard(renderCardDataUrl(lowMidi, highMidi));
+
+  // One sheet at a time: a second share() while one is open is refused, and
+  // the refusal would read as "no sheet here" and save the card as well.
+  const sharingRef = useRef(false);
+  const shareResult = async () => {
+    if (sharingRef.current) return;
+    sharingRef.current = true;
+    setDownloadError(false);
+    // Drawn before the first await, so the tap still counts as the gesture
+    // the share sheet needs.
+    const url = renderCardDataUrl(lowMidi, highMidi);
+    const outcome = await shareRange(navigator, {
+      text: shareRangeText(lowMidi, highMidi),
+      url: SHARE_URL,
+      file: url ? cardFile(url, cardName) : null,
+    });
+    sharingRef.current = false;
+    if (outcome === "download") saveCard(url);
   };
 
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -691,6 +751,14 @@ export function ResultView({
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button variant="outline" size="sm" onClick={playRange}>
             Play my range
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-violet-ink text-violet-ink"
+            onClick={() => void shareResult()}
+          >
+            Share my range
           </Button>
           <Button variant="outline" size="sm" onClick={downloadCard}>
             Download result card

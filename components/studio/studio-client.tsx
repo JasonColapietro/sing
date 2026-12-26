@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePitch } from "@/lib/audio/use-pitch";
 import { tuneZone } from "@/lib/audio/notes";
 import { VIBRATO_NOTE, centredFreq } from "@/lib/audio/centred-pitch";
@@ -18,6 +18,7 @@ import {
   nextInputHint,
 } from "@/components/range/pitch-meter-hint";
 import { Button, Card, LinkButton, MicGate, PageShell, Pill, SectionLabel } from "@/components/ui";
+import { MicAlert, MicBlockedReload } from "@/components/mic-alert";
 import { FigureFrame, TraceFigure } from "@/components/figures";
 import { RangeNextStep, useRangeRetestRule } from "@/components/range/pitch-meter";
 import { rangeTestHref } from "@/lib/site";
@@ -219,7 +220,9 @@ const STUDIO_PARTS = [
  * the /range meter's stopped card, and the same retest rule
  * (components/range/pitch-meter.tsx RangeNextStep): the range test only while
  * one is due, and otherwise the program's note or "retest weeks apart" with
- * practice that uses the saved range.
+ * practice that uses the saved range. Its first button is the one the card
+ * talks about, Sing again (`singAgain`, the page's own start); the other rooms
+ * sit beside it as outlines.
  */
 export function StudioLastSession({
   result,
@@ -227,6 +230,7 @@ export function StudioLastSession({
   retestDue,
   programNote,
   programDayHref,
+  singAgain,
 }: {
   result: StudioResult;
   /** The session clock as it stopped: the logged length, banked time included. */
@@ -234,6 +238,8 @@ export function StudioLastSession({
   retestDue: boolean;
   programNote: string | null;
   programDayHref: string | null;
+  /** The room's own start button, and any microphone error that came from it. */
+  singAgain?: ReactNode;
 }) {
   return (
     <Card className="mx-auto mb-6 max-w-2xl">
@@ -263,12 +269,19 @@ export function StudioLastSession({
       {/* The range test and the warmups need the same mic, so after a silent
           session the next step is the input check and Sing again, as on the
           /range meter's silent card. */}
-      {!result.silent && (
+      {result.silent ? (
+        singAgain && <div className="mt-4">{singAgain}</div>
+      ) : (
         <RangeNextStep
+          lead={singAgain}
           retestDue={retestDue}
           programNote={programNote}
           programDayHref={programDayHref}
-          tryRange={<LinkButton href={rangeTestHref()}>Take the 2-minute range test</LinkButton>}
+          tryRange={
+            <LinkButton href={rangeTestHref()} variant={singAgain ? "outline" : undefined}>
+              Take the 2-minute range test
+            </LinkButton>
+          }
         />
       )}
       {result.log && (
@@ -421,7 +434,18 @@ export function StudioClient() {
   const stopRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (listening) focusIfDropped(stopRef.current?.querySelector("button"));
+    // Started from further down the page (a phone's gate, the parts list), the
+    // note would open above the screen. The header holds the timer and Stop.
+    const header = stopRef.current;
+    if (listening && header && header.getBoundingClientRect().top < 0) header.scrollIntoView({ block: "start" });
   }, [listening]);
+
+  // Stop goes away with the live view too. Its successor is Sing again, on the
+  // Last session card, which can arrive a render after the mic closed.
+  const singAgainRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (toast && !listening) focusIfDropped(singAgainRef.current?.querySelector("button"));
+  }, [toast, listening]);
 
   const note = frame.note;
   // The verdict (note name, pill, cents number) is the pitch meter's: the
@@ -445,6 +469,7 @@ export function StudioClient() {
 
   return (
     <PageShell
+      live={listening}
       kicker="Studio"
       title="Pitch training studio"
       subtitle="This pitch training studio shows singers, in real time, the note they are singing, how many cents sharp or flat it is, and an eight-second trace. It is free with no time limit, and your audio is analyzed on this device."
@@ -460,7 +485,7 @@ export function StudioClient() {
                 Stop mic
               </Button>
             </div>
-            <p className="text-[11px] text-dim">
+            <p className="text-[11px] text-dim max-sm:hidden">
               Sessions under {MIN_LOG_SEC} seconds aren&rsquo;t logged.
             </p>
           </div>
@@ -470,32 +495,48 @@ export function StudioClient() {
       {/* The running program's next range test or Recovery week, read only
           when the retest rule needs it (useRangeRetestRule). */}
       {retestRule.probe}
-      {toast && (
+      {toast && !listening && (
         <StudioLastSession
           result={toast}
           elapsedSec={elapsed}
           retestDue={retestRule.offerRetest}
           programNote={retestRule.programNote}
           programDayHref={retestRule.programDayHref}
+          singAgain={
+            <div ref={singAgainRef}>
+              <Button onClick={handleStart}>{error ? "Try again" : "Sing again"}</Button>
+            </div>
+          }
         />
+      )}
+      {/* The card above is the start button after a session, so the gate, with
+          its own, stays away; what else it carried, the reason a microphone
+          would not open and the input picker, is here. */}
+      {toast && !listening && (
+        <div className="mx-auto max-w-2xl">
+          <MicBlockedReload error={error} className="mb-3" />
+          {error && <MicAlert message={error} className="mb-4 text-sm text-rec" />}
+          <AudioSetup />
+        </div>
       )}
 
       {!listening ? (
         <>
-          <MicGate
-            title="See your pitch live"
-            description="Sing any note to see its name, how far off center it is, and its trace."
-            enableLabel={toast ? "Sing again" : "Enable microphone"}
-            onEnable={handleStart}
-            error={error}
-            footer={
-              <>
-                <AudioSetup className="text-left" />
-                {/* After Stop the Last session card makes the one ask. */}
-                {!toast && <ProWhisper className="mt-4" />}
-              </>
-            }
-          />
+          {!toast && (
+            <MicGate
+              title="See your pitch live"
+              description="Sing any note to see its name, how far off center it is, and its trace."
+              enableLabel="Enable microphone"
+              onEnable={handleStart}
+              error={error}
+              footer={
+                <>
+                  <AudioSetup className="text-left" />
+                  <ProWhisper className="mt-4" />
+                </>
+              }
+            />
+          )}
 
           {/* The room's instrument before the browser prompt: the trace the
               gate describes. Below the gate, as on the /range pitch meter, so
@@ -550,27 +591,40 @@ export function StudioClient() {
                     <Pill tone="rec">{cents > 0 ? "Sharp" : "Flat"}</Pill>
                   ))}
               </div>
-              <div className="mt-4 text-center">
-                <div
-                  className={`font-mono text-5xl sm:text-6xl tabular tracking-tight ${
-                    note ? (inTune ? "text-ok-ink" : "text-ink") : "text-dim"
-                  }`}
-                >
-                  {note ? noteLabel : "--"}
+              {/* On a phone the readout and the dial share a row, so the note, the
+                  cents and the trace below them are on one screen; from sm up
+                  the dial sits under the readout. */}
+              <div className="max-sm:mt-2 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_11.5rem] max-sm:items-center max-sm:gap-2">
+                <div className="text-center sm:mt-4">
+                  <div
+                    className={`font-mono text-5xl sm:text-6xl tabular tracking-tight ${
+                      note ? (inTune ? "text-ok-ink" : "text-ink") : "text-dim"
+                    }`}
+                  >
+                    {note ? noteLabel : "--"}
+                  </div>
+                  <div className="tabular mt-2 font-mono text-sm text-mut">
+                    <span className="max-sm:block">
+                      {hz !== null
+                        ? `${hz.toFixed(1)} Hz`
+                        : "listening"}
+                    </span>
+                    <span className="max-sm:hidden">{" · "}</span>
+                    <span className="max-sm:block max-sm:text-lg max-sm:text-ink">
+                      {note
+                        ? `${cents > 0 ? "+" : ""}${cents} cents`
+                        : "no note"}
+                    </span>
+                  </div>
                 </div>
-                <div className="tabular mt-2 font-mono text-sm text-mut">
-                  {hz !== null
-                    ? `${hz.toFixed(1)} Hz`
-                    : "listening"}
-                  {" · "}
-                  {note
-                    ? `${cents > 0 ? "+" : ""}${cents} cents`
-                    : "no note"}
-                </div>
+                <CentsGauge
+                  className="sm:mt-2"
+                  cents={note ? liveCents : null}
+                  verdictCents={note ? cents : null}
+                />
               </div>
-              <CentsGauge cents={note ? liveCents : null} verdictCents={note ? cents : null} />
-              <p className="mt-1 text-center text-xs text-dim">{VIBRATO_NOTE}</p>
-              <div className="mt-5">
+              <p className="mt-1 text-center text-xs text-dim max-sm:hidden">{VIBRATO_NOTE}</p>
+              <div className="mt-3 sm:mt-5">
                 <LevelMeter volume={frame.volume} />
               </div>
               {/* What the mic hears, and why the note reads "--" when it

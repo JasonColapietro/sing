@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { rangeGrowth, rangeSeries } from "@/lib/analytics";
 import { SONGS } from "@/components/songs/data";
@@ -22,12 +22,15 @@ import {
   FIVE_NOTE_SCALE_SEMIS,
   ResultView,
   SHORT_TOP_NOTE,
+  cardFile,
   comparisonSingerFromSlug,
   narrowRangeCopy,
   rankFamousVoices,
   returnSongHref,
   returnSongSlugFromSearch,
   sampleHistory,
+  shareRange,
+  shareRangeText,
   shareVoiceLine,
   singleBandCopy,
   songCountCopy,
@@ -373,6 +376,56 @@ describe("range result headline stats", () => {
     expect(html).toMatch(
       /<div class="flex flex-wrap[^"]*"><div><div[^>]*>Semitones</,
     );
+  });
+});
+
+describe("sharing a range", () => {
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  const file = cardFile(png, "vocal-range-C3-G4.png");
+  const share = { text: shareRangeText(48, 67), url: "https://sing.suedeai.ai/range", file };
+
+  it("offers it beside the download, above everything else the result says", () => {
+    const html = renderToStaticMarkup(
+      createElement(ResultView, { lowMidi: 48, highMidi: 67, onRetake: () => {} }),
+    );
+    expect(html).toMatch(/>Share my range<\/button><button[^>]*>Download result card</);
+    expect(html.indexOf(">Share my range<")).toBeLessThan(html.indexOf(">What to do with this<"));
+  });
+
+  it("says the two notes, and leaves the voice type to the card and its hedge", () => {
+    expect(shareRangeText(48, 67)).toBe("My vocal range is C3 to G4");
+  });
+
+  it("gives the sheet one PNG, the words and the link, and nothing else", async () => {
+    const nav = { canShare: vi.fn(() => true), share: vi.fn(async () => {}) };
+    expect(await shareRange(nav, share)).toBe("shared");
+    expect(nav.canShare).toHaveBeenCalledWith({ files: [file] });
+    expect(nav.share).toHaveBeenCalledTimes(1);
+    expect(nav.share).toHaveBeenCalledWith({ files: [file], text: share.text, url: share.url });
+    expect(file).toMatchObject({ name: "vocal-range-C3-G4.png", type: "image/png", size: 8 });
+  });
+
+  it("shares the words and the link where files cannot go", async () => {
+    for (const canShare of [undefined, () => false]) {
+      const nav = { canShare, share: vi.fn(async () => {}) };
+      expect(await shareRange(nav, share)).toBe("shared");
+      expect(nav.share).toHaveBeenCalledWith({ text: share.text, url: share.url });
+    }
+  });
+
+  it("falls back to the download without a sheet, or with one that would not open", async () => {
+    expect(await shareRange({}, share)).toBe("download");
+    const refused = { share: vi.fn(async () => Promise.reject(new DOMException("no gesture", "NotAllowedError"))) };
+    expect(await shareRange(refused, share)).toBe("download");
+  });
+
+  it("treats a closed sheet as a choice: no error and no download", async () => {
+    const closed = { share: vi.fn(async () => Promise.reject(new DOMException("closed", "AbortError"))) };
+    expect(await shareRange(closed, share)).toBe("cancelled");
+  });
+
+  it("makes no file from anything but the canvas's PNG", () => {
+    expect(cardFile("data:,", "x.png")).toBeNull();
   });
 });
 

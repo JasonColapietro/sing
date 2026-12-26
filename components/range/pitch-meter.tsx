@@ -144,15 +144,23 @@ function tuneWord(cents: number): string {
  * When the running program's range test is on today's day, its plan comes
  * first, since the note says to take the test there.
  */
-function PracticeActions({ programDayHref }: { programDayHref: string | null }) {
+function PracticeActions({
+  programDayHref,
+  lead,
+}: {
+  programDayHref: string | null;
+  /** The card's own primary button: with one, every room here is an outline. */
+  lead?: ReactNode;
+}) {
   return (
     <div className="mt-3 flex flex-wrap gap-3">
+      {lead}
       {programDayHref && (
-        <LinkButton href={programDayHref} fullLoad>
+        <LinkButton href={programDayHref} variant={lead ? "outline" : undefined} fullLoad>
           Open today’s plan
         </LinkButton>
       )}
-      <LinkButton href="/warmups" variant={programDayHref ? "outline" : undefined}>
+      <LinkButton href="/warmups" variant={lead || programDayHref ? "outline" : undefined}>
         Warm up
       </LinkButton>
       <LinkButton href="/songs" variant="outline">
@@ -175,6 +183,7 @@ export function RangeNextStep({
   programNote,
   programDayHref,
   tryRange,
+  lead,
   explain = false,
 }: {
   retestDue: boolean;
@@ -182,6 +191,8 @@ export function RangeNextStep({
   programDayHref: string | null;
   /** The room's way into the range test; offered only while one is due. */
   tryRange?: ReactNode;
+  /** A primary button of the room's own to put first (the studio's Sing again). */
+  lead?: ReactNode;
   /** Say what the range test adds, beside its button. */
   explain?: boolean;
 }) {
@@ -194,6 +205,7 @@ export function RangeNextStep({
         </p>
       )}
       <div className="mt-3 flex flex-wrap gap-3">
+        {lead}
         {tryRange}
         <LinkButton href="/warmups" variant="outline">
           Warm up first
@@ -206,7 +218,7 @@ export function RangeNextStep({
         {programNote ??
           "Your saved range already fits your warmups and songs. Retest weeks apart, not in the same session."}
       </p>
-      <PracticeActions programDayHref={programDayHref} />
+      <PracticeActions programDayHref={programDayHref} lead={lead} />
     </>
   );
 }
@@ -717,10 +729,10 @@ export function PitchMeter({
     return () => cancelAnimationFrame(raf);
   }, [listening, latest]);
 
-  // "Stop mic" sits at the foot of the live view, so a phone is scrolled well
-  // down when it is pressed. The stopped view is far shorter, and the scroll
-  // position stays where it was: on a 375x667 phone that left the summary
-  // above the screen, with only the gate's lower half in view. Bring the top
+  // A phone can be scrolled well down the live view when the mic stops. The
+  // stopped view is far shorter, and the scroll position stays where it was:
+  // on a 375x667 phone that left the summary above the screen, with only the
+  // gate's lower half in view. Bring the top
   // of the stopped view back, as the range test does on each stage change.
   // Only on a stop, never on the first mount: that is where the page landed.
   const stoppedRef = useRef<HTMLDivElement>(null);
@@ -745,7 +757,7 @@ export function PitchMeter({
 
   // "Enable microphone" goes with the gate as the mic opens, and focus fell to
   // <body>. The live panel takes it: it is where the gate's button was, a
-  // screen reader names it, and Tab goes on to Reset and Stop mic from there
+  // screen reader names it, and Tab goes on to Stop mic and Reset from there
   // (lib/audio/mic-focus.ts).
   const liveRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -851,6 +863,17 @@ export function PitchMeter({
           enableLabel={low !== null ? "Sing again" : undefined}
           onEnable={begin}
           error={error}
+          // The page is headed as a range test and opens here, so a visitor
+          // who came for their range has the way to it beside the mic button,
+          // not only in the tab above. Dead in the prerendered copy, which
+          // has no switch yet, so the card is the same height before and after.
+          secondary={
+            low === null && !lastLog && !silentStop && !error ? (
+              <Button variant="outline" size="lg" onClick={onTryRange} disabled={!onTryRange}>
+                Take the range test
+              </Button>
+            ) : undefined
+          }
         />
         <div ref={audioRef}>
           <AudioSetup className="mx-auto mt-6 max-w-md" />
@@ -893,13 +916,20 @@ export function PitchMeter({
         aria-label="Live pitch meter"
         className="overflow-hidden rounded-2xl border border-line bg-panel outline-none"
       >
-        <div className="flex items-end justify-between gap-4 px-5 pt-5 sm:px-6">
+        {/* Stop sits with the note, on the first screen of the live view: at
+            the foot of it, a phone had to scroll past the whole lane to end. */}
+        <div className="flex items-center justify-between gap-4 px-5 pt-3 sm:px-6 sm:pt-4">
+          <div className="text-label font-extrabold uppercase tracking-[0.12em] text-dim">
+            Your note
+          </div>
+          <Button variant="outline" size="sm" onClick={stop}>
+            Stop mic
+          </Button>
+        </div>
+        <div className="flex items-end justify-between gap-4 px-5 sm:px-6">
           <div>
-            <div className="text-label font-extrabold uppercase tracking-[0.12em] text-dim">
-              Your note
-            </div>
             <div
-              className="tabular mt-1 text-6xl font-extrabold leading-none sm:text-7xl"
+              className="tabular text-6xl font-extrabold leading-none sm:text-7xl"
               style={{ color: color ?? "var(--color-dim)" }}
               aria-live="off"
             >
@@ -1024,9 +1054,6 @@ export function PitchMeter({
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="outline" onClick={reset}>
           Reset
-        </Button>
-        <Button variant="ghost" onClick={stop}>
-          Stop mic
         </Button>
         <span className="text-xs text-dim">
           Singing for {MIN_LOG_SEC} seconds or more saves to your progress.

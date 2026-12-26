@@ -43,6 +43,30 @@ describe("the live studio", () => {
   });
 });
 
+describe("the live studio on a phone", () => {
+  const html = () => renderToStaticMarkup(<StudioClient />);
+
+  it("folds its header while the mic is on, and keeps the description in the page", () => {
+    expect(html()).toMatch(/^<main [^>]*data-live-room=""/);
+    expect(html()).toContain("This pitch training studio shows singers");
+    mic.listening = false;
+    try {
+      expect(html()).not.toContain("data-live-room");
+    } finally {
+      mic.listening = true;
+    }
+  });
+
+  it("holds target practice to the card, so the wide keyboard scrolls inside it", () => {
+    // The implicit phone column grew to the keyboard's 600px and carried
+    // Octave up off the screen.
+    const page = html();
+    const grid = page.slice(page.lastIndexOf("<div", page.indexOf("Hold progress")- 200));
+    expect(page).toContain("grid grid-cols-[minmax(0,1fr)] items-center gap-6 md:grid-cols-[220px_minmax(0,1fr)]");
+    expect(grid).toMatch(/<div class="min-w-0"><div class="-m-1 overflow-x-auto p-1">/);
+  });
+});
+
 describe("closing a studio session", () => {
   it("logs nothing for a session in which no note was heard, however long", () => {
     const clock = runClock(50_000);
@@ -174,6 +198,31 @@ describe("the studio's Stop card", () => {
       expect(links(html)).toEqual([]);
       expect(html).not.toContain("range test");
     }
+  });
+
+  it("leads with Sing again, with every other room an outline beside it", () => {
+    const again = <button type="button">Sing again</button>;
+    for (const retestDue of [true, false]) {
+      const html = renderToStaticMarkup(
+        <StudioLastSession result={short} elapsedSec={30} retestDue={retestDue} programNote={null} programDayHref={null} singAgain={again} />,
+      );
+      expect(html.indexOf(">Sing again</button>")).toBeGreaterThan(-1);
+      expect(html.indexOf(">Sing again</button>")).toBeLessThan(html.indexOf("<a "));
+      for (const [, cls] of html.matchAll(/<a\b[^>]*class="([^"]*)"/g)) expect(cls).not.toContain("bg-violet-ink");
+    }
+    // After a silent session it is the only button, as the card's words say.
+    const silent = renderToStaticMarkup(
+      <StudioLastSession result={{ ...short, silent: true }} elapsedSec={30} retestDue programNote={null} programDayHref={null} singAgain={again} />,
+    );
+    expect(silent).toContain(">Sing again</button>");
+    expect(links(silent)).toEqual([]);
+  });
+
+  it("shows no second start button beside the card, and keeps the microphone's error on the page", () => {
+    const src = readFileSync(new URL("./studio-client.tsx", import.meta.url), "utf8");
+    expect(src).toMatch(/\{!toast && \(\s*<MicGate/);
+    expect(src).toMatch(/\{toast && !listening && \([\s\S]*?<MicAlert message=\{error\}/);
+    expect(src).toContain('if (toast && !listening) focusIfDropped(singAgainRef.current?.querySelector("button"));');
   });
 
   it("sends a singer with a recent saved range to practice, not a retest", () => {

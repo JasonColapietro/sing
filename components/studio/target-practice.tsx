@@ -297,8 +297,13 @@ export function TargetPractice({
         </div>
       </div>
 
-      <div className="mt-5 grid items-center gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
-        <div className="flex items-center gap-4">
+      {/* The phone's one column is minmax(0,1fr) too, and both cells can shrink:
+          left to the implicit auto column, the 600px keyboard below widened the
+          whole row past the screen, cut the instruction off mid-line and put
+          Octave up out of reach. Held to the card, the keyboard scrolls
+          sideways inside its own box, as it was built to. */}
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-center gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="flex min-w-0 items-center gap-4">
           <svg viewBox="0 0 76 76" className="h-20 w-20 shrink-0" role="img"
             aria-label={
               targetMidi === null
@@ -331,7 +336,7 @@ export function TargetPractice({
               {(holdMs / 1000).toFixed(1)}s
             </text>
           </svg>
-          <div>
+          <div className="min-w-0">
             {targetMidi === null ? (
               <p className="text-sm text-mut">
                 Pick a note on the keyboard, then hold it for 3 seconds to lock
@@ -376,7 +381,7 @@ export function TargetPractice({
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <MiniKeyboard
             baseMidi={baseMidi}
             targetMidi={targetMidi}

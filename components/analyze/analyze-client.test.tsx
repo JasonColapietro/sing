@@ -27,6 +27,12 @@ describe("the analyzer before the mic is on", () => {
     expect(page).toContain("Last 7 days · example");
   });
 
+  it("folds its header on a phone only while the mic is on", () => {
+    expect(html()).not.toContain("data-live-room");
+    const src = readFileSync(new URL("./analyze-client.tsx", import.meta.url), "utf8");
+    expect(src).toMatch(/<PageShell\s+live=\{listening\}/);
+  });
+
   it("offers Sing again, not Start again, after a run", () => {
     const src = readFileSync(new URL("./analyze-client.tsx", import.meta.url), "utf8");
     expect(src).toContain("enableLabel={everListened ? ROUTINE_LABELS.singAgain");
