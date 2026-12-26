@@ -32,7 +32,8 @@ try {
   await linkedCard.getByText("Open this visit", { exact: true }).waitFor();
   console.log("PASS visit library: linked card opens after Exit");
   const band = linkedCard.locator("xpath=ancestor::section[@aria-label][1]");
-  assert.ok(await band.getByRole("button", { name: "Locked", exact: true }).count() > 0, "other songs keep their mastery gate");
+  assert.ok(await band.getByRole("img", { name: "Locked", exact: true }).count() > 0, "other songs keep their mastery gate");
+  assert.equal(await band.getByRole("button", { name: "Sing", exact: true }).count(), 1, "only the linked song in that band can start");
   await page.getByRole("button", { name: "Start setlist", exact: true }).click();
   await page.getByRole("heading", { level: 1, name: "Ode to Joy", exact: true }).waitFor();
   await page.getByRole("button", { name: "Performance", exact: true }).click();
@@ -52,7 +53,8 @@ try {
   await page.goto(`${base}/songs`, { waitUntil: "networkidle" });
   // With no song named, the gate's way in without a mic is picking one.
   await page.getByRole("button", { name: "Pick a song first", exact: true }).click();
-  await linkedCard.getByRole("button", { name: "Locked", exact: true }).waitFor();
+  await linkedCard.getByRole("img", { name: "Locked", exact: true }).waitFor();
+  assert.equal(await linkedCard.getByRole("button", { name: "Sing", exact: true }).count(), 0, "the relocked song offers no start");
   assert.deepEqual(errors, []);
   console.log("PASS fresh visit: linked song returns to its normal mastery gate");
 } catch (error) {

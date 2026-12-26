@@ -232,7 +232,9 @@ try {
     assert.equal(await page.getByRole("button", { name: "Pause", exact: true }).first().isVisible(), true, "still running past the planned loops");
     await dismissOverlays(page);
     await page.getByRole("button", { name: "End practice", exact: true }).click();
-    await page.locator("main").getByText("Rehearsal complete").waitFor();
+    // End lands wherever it lands: part-way through a loop that is kept, the
+    // run "ended"; just past a loop line, only whole loops count and it is complete.
+    await page.locator("main").getByText(/^(Practice ended|Rehearsal complete)$/).waitFor();
     // The fake mic's bursts land on the song's notes, so the run is heard, graded and logged.
     assert.match(await page.locator("main").innerText(), /loops sung/i);
     assert.doesNotMatch(await page.locator("main").innerText(), /No sound picked up/i, "the mic heard the bursts");
@@ -277,8 +279,8 @@ try {
     const firstBand = page.getByRole("region", { name: "First songs band" });
     await firstBand.waitFor();
     assert.match(await page.getByRole("region", { name: "Easy going band" }).innerText(), /Locked/, "the second band starts locked");
-    const lockedSing = page.getByRole("button", { name: "Locked", exact: true }).first();
-    assert.equal(await lockedSing.isDisabled(), true, "a locked song does not start");
+    assert.equal(await page.getByRole("region", { name: "Easy going band" }).getByRole("button", { name: "Sing", exact: true }).count(), 0,
+      "a locked song offers no start");
     const firstIds = await firstBand.locator('a[href^="/songs/"]').evaluateAll((links) =>
       links.map((a) => a.getAttribute("href").replace("/songs/", "")).slice(0, 2));
     assert.equal(firstIds.length, 2, `two first-band songs to master; got ${JSON.stringify(firstIds)}`);

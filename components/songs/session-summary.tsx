@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { LinkButton } from "@/components/ui";
 
 import { Button, Card, Pill, ProgressBar, SectionLabel, Stat } from "@/components/ui";
@@ -29,6 +29,7 @@ import {
   type LoopRange,
   type SessionSummaryData,
 } from "./lib";
+import { onPhone } from "./song-player";
 import type { SessionMode, Song } from "./types";
 
 function scoreTone(score: number): "ok" | "violet" | "rec" {
@@ -239,6 +240,16 @@ export function SessionSummary({
   const grade = computeGrade(score, data.maxCombo, data.judgments);
   const scored = !listenMode && !silent && score !== undefined;
   const wholeLoops = perLoopScores.length - (data.partialLastLoop ? 1 : 0);
+  // Stopped part-way through a pass, before one whole pass, or by the day's
+  // cap: the run ended, it was not completed.
+  const endedEarly =
+    data.partialLastLoop === true ||
+    data.capStopped === true ||
+    (mode === "rehearsal" && wholeLoops === 0);
+  // Read once: a phone opens on the score and the next step, with the bars a
+  // press away, and a wider screen opens them. The summary mounts only after
+  // a run, so there is no server markup to disagree with.
+  const [detailOpen] = useState(() => typeof window === "undefined" || !onPhone());
   // Only a run that leaned clearly one way gets the line (pitchTendencyLine).
   const tendency = scored ? pitchTendencyLine(data.centring) : null;
   const totalJudged = JUDGMENTS.reduce((n, j) => n + data.judgments[j], 0);
@@ -249,7 +260,7 @@ export function SessionSummary({
   return (
     <div className="space-y-6">
       <Card>
-        <SectionLabel>{MODE_LABEL[mode]} complete</SectionLabel>
+        <SectionLabel>{endedEarly ? "Practice ended" : `${MODE_LABEL[mode]} complete`}</SectionLabel>
         <h2 className="mt-3 text-2xl [overflow-wrap:anywhere]">{song.title}</h2>
         {/* The rate the song ended on — on Auto the tempo can move mid-session. */}
         <p className="mt-1.5 text-sm text-mut">Finished at {formatTempoPct(data.tempo)} tempo</p>
@@ -343,9 +354,6 @@ export function SessionSummary({
                 <span className="sr-only">{starRatingLabel(grade.stars)}</span>
               </div>
             )}
-            {/* The score keeps no direction, so a run sung steadily flat
-                scored the same as one in tune; this line says which way. */}
-            {tendency && <p className="mt-4 max-w-md text-sm text-ink">{tendency}</p>}
           </>
         )}
 
@@ -357,82 +365,78 @@ export function SessionSummary({
           </p>
         )}
 
-        {scored && perLoopScores.length > 0 && (
-          <div className="mt-6 space-y-2">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-              Per-loop score
-            </div>
-            {perLoopScores.map((s, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <span className="tabular w-14 shrink-0 font-mono text-xs text-dim">
-                  loop {i + 1}
-                </span>
-                <ProgressBar value={s} label={`Loop ${i + 1} score`} tone={scoreTone(s)} className="flex-1" />
-                <span className="tabular w-12 shrink-0 text-right font-mono text-xs">{s}%</span>
-              </div>
-            ))}
-            {data.partialLastLoop && (
-              <p className="text-xs text-dim">
-                You stopped part-way through loop {perLoopScores.length}, so it is scored on the
-                part you sang.
-              </p>
-            )}
-          </div>
-        )}
+        <div className="mt-6 flex flex-wrap gap-3">
+          {/*
+            Mid-setlist, moving on is the primary action and gets the violet
+            button. The score still gets read first either way: chaining
+            straight into the next song would throw away the grade the singer
+            just earned.
+          */}
+          {/* After a silent run the next song would go the same way, so Sing
+              again (what the note above asks for) stays first. */}
+          {nextInSetlist && onNext && silent ? (
+            <>
+              <Button
+                variant={againUnavailable ? "outline" : "violet"}
+                onClick={() => startRun(onAgain)}
+                aria-disabled={againUnavailable ? true : undefined}
+                aria-describedby={againUnavailable ? unavailableId : undefined}
+              >
+                Sing again
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => startRun(onNext)}
+                aria-disabled={againUnavailable ? true : undefined}
+                aria-describedby={againUnavailable ? unavailableId : undefined}
+              >
+                Next: {nextInSetlist}
+              </Button>
+            </>
+          ) : nextInSetlist && onNext ? (
+            <>
+              <Button
+                variant={againUnavailable ? "outline" : "violet"}
+                onClick={() => startRun(onNext)}
+                aria-disabled={againUnavailable ? true : undefined}
+                aria-describedby={againUnavailable ? unavailableId : undefined}
+              >
+                Next: {nextInSetlist}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => startRun(onAgain)}
+                aria-disabled={againUnavailable ? true : undefined}
+                aria-describedby={againUnavailable ? unavailableId : undefined}
+              >
+                Sing again
+              </Button>
+            </>
+          ) : (
+            <Button
+              // One filled button: "Enable microphone and sing again" is it when offered.
+              variant={againUnavailable || (!silent && !scored && onEnableMic) ? "outline" : "violet"}
+              onClick={() => startRun(onAgain)}
+              aria-disabled={againUnavailable ? true : undefined}
+              aria-describedby={againUnavailable ? unavailableId : undefined}
+            >
+              Sing again
+            </Button>
+          )}
+          <Button variant="outline" onClick={leaveToLibrary}>
+            Back to library
+          </Button>
+          {/* The press still scrolls to the wall below; this says why before it is pressed. */}
+          {againUnavailable && (
+            <p id={unavailableId} className="w-full text-sm text-mut">
+              {againUnavailable}
+            </p>
+          )}
+        </div>
 
-        {scored && data.sectionScores.length > 0 && (
-          <div className="mt-6 space-y-2">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-              Section scores
-            </div>
-            {data.sectionScores.map((s, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <span className="w-24 shrink-0 truncate font-mono text-xs text-dim">
-                  {s.label}
-                </span>
-                <ProgressBar
-                  value={s.score}
-                  label={`${s.label} score`}
-                  tone={scoreTone(s.score)}
-                  className="flex-1"
-                />
-                <span className="tabular w-12 shrink-0 text-right font-mono text-xs">
-                  {s.score}%
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {scored && totalJudged > 0 && (
-          <div className="mt-6 space-y-2">
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-              Judgment breakdown
-            </div>
-            {JUDGMENTS.map((j) => {
-              const count = data.judgments[j];
-              const pct = (count / totalJudged) * 100;
-              return (
-                <div key={j} className="flex items-center gap-3">
-                  <span className="w-16 shrink-0 font-mono text-xs capitalize text-dim">{j}</span>
-                  <ProgressBar
-                    value={pct}
-                    label={`Share of notes judged ${j}`}
-                    tone={JUDGMENT_TONE[j]}
-                    className="flex-1"
-                  />
-                  <span className="tabular w-10 shrink-0 text-right font-mono text-xs">{count}</span>
-                </div>
-              );
-            })}
-            <div className="pt-1">
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                Max combo{" "}
-              </span>
-              <span className="tabular font-mono text-xs text-cool">{data.maxCombo}</span>
-            </div>
-          </div>
-        )}
+        {/* The score keeps no direction, so a run sung steadily flat scored
+            the same as one in tune; this line says which way. */}
+        {tendency && <p className="mt-6 max-w-md text-sm text-ink">{tendency}</p>}
 
         {scored && hardest.length > 0 && (
           <div className="mt-6">
@@ -471,6 +475,90 @@ export function SessionSummary({
               })}
             </ul>
           </div>
+        )}
+
+        {scored && (perLoopScores.length > 0 || data.sectionScores.length > 0 || totalJudged > 0) && (
+          <details open={detailOpen} className="mt-6 border-t border-line pt-2">
+            <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-medium text-ink">
+              Score breakdown
+            </summary>
+            {perLoopScores.length > 0 && (
+              <div className="mt-3 space-y-2">
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                  Per-loop score
+                </div>
+                {perLoopScores.map((s, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <span className="tabular w-14 shrink-0 font-mono text-xs text-dim">
+                      loop {i + 1}
+                    </span>
+                    <ProgressBar value={s} label={`Loop ${i + 1} score`} tone={scoreTone(s)} className="flex-1" />
+                    <span className="tabular w-12 shrink-0 text-right font-mono text-xs">{s}%</span>
+                  </div>
+                ))}
+                {data.partialLastLoop && (
+                  <p className="text-xs text-dim">
+                    You stopped part-way through loop {perLoopScores.length}, so it is scored on the
+                    part you sang.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {data.sectionScores.length > 0 && (
+              <div className="mt-6 space-y-2">
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                  Section scores
+                </div>
+                {data.sectionScores.map((s, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <span className="w-24 shrink-0 truncate font-mono text-xs text-dim">
+                      {s.label}
+                    </span>
+                    <ProgressBar
+                      value={s.score}
+                      label={`${s.label} score`}
+                      tone={scoreTone(s.score)}
+                      className="flex-1"
+                    />
+                    <span className="tabular w-12 shrink-0 text-right font-mono text-xs">
+                      {s.score}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {totalJudged > 0 && (
+              <div className="mt-6 space-y-2">
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                  Judgment breakdown
+                </div>
+                {JUDGMENTS.map((j) => {
+                  const count = data.judgments[j];
+                  const pct = (count / totalJudged) * 100;
+                  return (
+                    <div key={j} className="flex items-center gap-3">
+                      <span className="w-16 shrink-0 font-mono text-xs capitalize text-dim">{j}</span>
+                      <ProgressBar
+                        value={pct}
+                        label={`Share of notes judged ${j}`}
+                        tone={JUDGMENT_TONE[j]}
+                        className="flex-1"
+                      />
+                      <span className="tabular w-10 shrink-0 text-right font-mono text-xs">{count}</span>
+                    </div>
+                  );
+                })}
+                <div className="pt-1">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                    Max combo{" "}
+                  </span>
+                  <span className="tabular font-mono text-xs text-cool">{data.maxCombo}</span>
+                </div>
+              </div>
+            )}
+          </details>
         )}
       </Card>
       {capWall}
@@ -546,76 +634,9 @@ export function SessionSummary({
         </Card>
       )}
 
-      <div className="flex flex-wrap gap-3">
-        {/*
-          Mid-setlist, moving on is the primary action and gets the violet
-          button. The score still gets read first either way: chaining
-          straight into the next song would throw away the grade the singer
-          just earned.
-        */}
-        {/* After a silent run the next song would go the same way, so Sing
-            again (what the note above asks for) stays first. */}
-        {nextInSetlist && onNext && silent ? (
-          <>
-            <Button
-              variant={againUnavailable ? "outline" : "violet"}
-              onClick={() => startRun(onAgain)}
-              aria-disabled={againUnavailable ? true : undefined}
-              aria-describedby={againUnavailable ? unavailableId : undefined}
-            >
-              Sing again
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => startRun(onNext)}
-              aria-disabled={againUnavailable ? true : undefined}
-              aria-describedby={againUnavailable ? unavailableId : undefined}
-            >
-              Next: {nextInSetlist}
-            </Button>
-          </>
-        ) : nextInSetlist && onNext ? (
-          <>
-            <Button
-              variant={againUnavailable ? "outline" : "violet"}
-              onClick={() => startRun(onNext)}
-              aria-disabled={againUnavailable ? true : undefined}
-              aria-describedby={againUnavailable ? unavailableId : undefined}
-            >
-              Next: {nextInSetlist}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => startRun(onAgain)}
-              aria-disabled={againUnavailable ? true : undefined}
-              aria-describedby={againUnavailable ? unavailableId : undefined}
-            >
-              Sing again
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant={againUnavailable ? "outline" : "violet"}
-            onClick={() => startRun(onAgain)}
-            aria-disabled={againUnavailable ? true : undefined}
-            aria-describedby={againUnavailable ? unavailableId : undefined}
-          >
-            Sing again
-          </Button>
-        )}
-        <Button variant="outline" onClick={leaveToLibrary}>
-          Back to library
-        </Button>
-        <LinkButton href="/analyze" variant="ghost">
-          See your tone
-        </LinkButton>
-        {/* The press still scrolls to the wall below; this says why before it is pressed. */}
-        {againUnavailable && (
-          <p id={unavailableId} className="w-full text-sm text-mut">
-            {againUnavailable}
-          </p>
-        )}
-      </div>
+      <LinkButton href="/analyze" variant="ghost">
+        See your tone
+      </LinkButton>
     </div>
   );
 }

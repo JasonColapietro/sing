@@ -81,7 +81,8 @@ describe("a song opened by a page link during this visit", () => {
     expect(card(html, locked.title)).not.toContain('aria-label="Locked"');
     expect(card(html, locked.title)).toMatch(/<button[^>]*>Sing<\/button>/);
     expect(card(html, sibling.title)).toContain('aria-label="Locked"');
-    expect(card(html, sibling.title)).toMatch(/<button[^>]*disabled=""[^>]*>Locked<\/button>/);
+    // A locked card draws neither button: there is nothing on it to start.
+    expect(card(html, sibling.title)).not.toMatch(/<button[^>]*>(Sing|Locked|Add to setlist)<\/button>/);
   });
 
   it("keeps the linked song in recently sung and the visible setlist", () => {
@@ -112,6 +113,18 @@ describe("a song opened by a page link during this visit", () => {
     expect(card(html, locked.title)).toContain('aria-label="Locked"');
     expect(html).not.toContain(">Recently sung</span>");
     expect(html).not.toContain("Start setlist");
+  });
+
+  it("says a band is locked once, and keeps a locked song's way out of the setlist", () => {
+    const { html } = render();
+    // The one locked song in the queue keeps its toggle; the rest have none.
+    expect(card(html, locked.title)).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Queued<\/button>/);
+    expect(card(html, locked.title)).not.toMatch(/<button[^>]*disabled=""/);
+    expect(card(html, locked.title)).toContain(`aria-label="Favorite ${locked.title}"`);
+    expect(html).not.toMatch(/<button[^>]*>Locked<\/button>/);
+    // The word itself: the page's one mention per locked band, on its heading.
+    const lockedBands = new Set(SONGS.map(bandForSong).filter((band) => !bandOpen(band, new Set(), SONGS)));
+    expect(html.match(/>Locked</g)).toHaveLength(lockedBands.size);
   });
 
   it("cannot add a song outside the entitled catalog", () => {

@@ -17,7 +17,7 @@ import { SongsMicGate } from "./mic-gate";
 import { ALL_SONGS, SONGS, type Song } from "./data";
 import { getProState } from "@/lib/pro";
 import { Library } from "./library";
-import { SongPlayer } from "./song-player";
+import { SongPlayer, alignPlayer } from "./song-player";
 import { releaseTake, type TakeState } from "./take";
 import { SessionSummary } from "./session-summary";
 import { getMastered, recordMastered, recordSongPlayed } from "./favorites";
@@ -170,11 +170,11 @@ export function SongsClient() {
   // Every start — a library card, the dice, the setlist, "Sing again", a deep
   // link — lands with Play on screen. Switching views kept the library's
   // scroll position, so a phone showed the player's settings with Play and
-  // the piano roll above the viewport, or below the tab bar. Aligning the
-  // transport row to the bottom keeps the piano roll above it in view.
+  // the piano roll above the viewport, or below the tab bar. A run then folds
+  // the phone player to one screen and brings it under the header itself.
   useEffect(() => {
     if (view !== "practice") return;
-    document.getElementById("song-transport")?.scrollIntoView({ block: "end" });
+    alignPlayer();
   }, [view, playToken]);
 
   // The summary inherits the practice view's scroll, which the effect above
@@ -390,6 +390,7 @@ export function SongsClient() {
     <PageShell
       kicker="Songs"
       titleRef={titleRef}
+      live={view === "practice"}
       title={
         view === "practice" && activeSong
           ? activeSong.title
