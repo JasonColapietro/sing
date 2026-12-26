@@ -138,8 +138,9 @@ export function RoutineGrid({
           {routine.pro ? locked ? <ProLockTag /> : <ProChip /> : null}
         </div>
         <p className="mt-2 text-sm text-mut">{routine.tagline}</p>
-        {/* The score shares the length's line, so a card keeps its height when
-            the saved sessions are read after hydration. */}
+        {/* The score shares the length's line, so most cards keep their
+            height when the saved sessions are read after hydration; where the
+            two do not fit side by side the score drops under the length. */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <RoutineMeta routine={routine} />
           {best !== null && (

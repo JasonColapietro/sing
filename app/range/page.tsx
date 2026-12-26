@@ -46,11 +46,11 @@ export default function RangePage() {
         </h2>
         <ul className="mt-3 divide-y divide-line text-mut">
           <li className="py-3">
-            This test runs free in your browser. To take it on your phone, get{" "}
+            This test runs free in your browser. There is a range test in{" "}
             <Link href="/voice" className={LINK}>
               the Suede Voice app
-            </Link>
-            .
+            </Link>{" "}
+            for iPhone and Android too.
           </li>
           <li className="py-3">
             See{" "}
