@@ -18,22 +18,16 @@ import { FamousVoices } from "@/components/landing/famous-voices";
 import { HeroSplit } from "@/components/landing/hero-split";
 import { ProExhibits } from "@/components/landing/pro-exhibits";
 import { PRO_TEASER_ID, SeeWhatProAdds } from "@/components/landing/pro-teaser-link";
+import { RowArrow } from "@/components/landing/row-arrow";
 import { IosBand } from "@/components/landing/ios-band";
 import { StartingPaths } from "@/components/landing/paths";
 import ComparisonTable from "@/components/landing/comparison";
 import { COMPETITORS, vsPath } from "@/lib/comparisons";
 import ProVisual from "@/components/pro/pro-visual";
 import {
-  AnalyzeGlyph,
-  BreathGlyph,
-  EarGlyph,
-  ProgressGlyph,
   RangeGlyph,
-  RecorderGlyph,
-  SingersGlyph,
   SongGlyph,
   StudioGlyph,
-  ToolsGlyph,
   WarmupGlyph,
 } from "@/components/landing/glyphs";
 import { routeKeywords } from "@/lib/keywords";
@@ -42,24 +36,13 @@ import { routeKeywords } from "@/lib/keywords";
 const WARMUP_MINUTES = ROUTINES.filter((r) => !r.pro).map(routineMinutes);
 const WARMUP_SPAN = `${Math.min(...WARMUP_MINUTES)} to ${Math.max(...WARMUP_MINUTES)}`;
 
-const FEATURES = [
-  {
-    href: "/analyze",
-    label: "Voice spectrogram and tone analyzer",
-    desc: "See your voice on a live spectrogram and explore your tone and harmonics.",
-    Glyph: AnalyzeGlyph,
-  },
+/** The four rooms to open first, each a card with its description. */
+const LEAD_ROOMS = [
   {
     href: "/studio",
     label: "Pitch studio",
     desc: "Sing into your mic and watch your pitch trace against target notes, live.",
     Glyph: StudioGlyph,
-  },
-  {
-    href: "/warmups",
-    label: "Warmups",
-    desc: `Warmup routines from ${WARMUP_SPAN} minutes, every exercise scored as you sing.`,
-    Glyph: WarmupGlyph,
   },
   {
     href: rangeTestHref(),
@@ -68,24 +51,10 @@ const FEATURES = [
     Glyph: RangeGlyph,
   },
   {
-    href: "/singers",
-    label: "Famous ranges",
-    desc: "Famous voices on one keyboard. See whose range matches yours.",
-    Glyph: SingersGlyph,
-    // The directory's payload is its whole chart (lib/singer-link-prefetch.test.ts).
-    prefetch: false,
-  },
-  {
-    href: "/ear-training",
-    label: "Ear training",
-    desc: "Interval, pitch-matching, and melody games that sharpen your ear.",
-    Glyph: EarGlyph,
-  },
-  {
-    href: "/breath",
-    label: "Breath control",
-    desc: "Timed breathing and sustain exercises for steadier phrases.",
-    Glyph: BreathGlyph,
+    href: "/warmups",
+    label: "Warmups",
+    desc: `Warmup routines from ${WARMUP_SPAN} minutes, every exercise scored as you sing.`,
+    Glyph: WarmupGlyph,
   },
   {
     href: "/songs",
@@ -94,23 +63,46 @@ const FEATURES = [
     desc: "Real songs, scored line by line. With a range test saved, songs open fitted to your range; without one they open in the written key and are scored in either octave.",
     Glyph: SongGlyph,
   },
+];
+
+/** The rest of the directory, one compact row each; descriptions show from sm. */
+const FEATURES = [
+  {
+    href: "/analyze",
+    label: "Voice analyzer",
+    desc: "See your voice on a live spectrogram and explore your tone and harmonics.",
+  },
+  {
+    href: "/singers",
+    label: "Famous ranges",
+    desc: "Famous voices on one keyboard. See whose range matches yours.",
+    // The directory's payload is its whole chart (lib/singer-link-prefetch.test.ts).
+    prefetch: false,
+  },
+  {
+    href: "/ear-training",
+    label: "Ear training",
+    desc: "Interval, pitch-matching, and melody games that sharpen your ear.",
+  },
+  {
+    href: "/breath",
+    label: "Breath control",
+    desc: "Timed breathing and sustain exercises for steadier phrases.",
+  },
   {
     href: "/recorder",
     label: "Recorder",
     desc: "Record takes, play them back, and hear yourself improve.",
-    Glyph: RecorderGlyph,
   },
   {
     href: "/tools",
     label: "Tools",
     desc: "Metronome, virtual piano, and a drone for pitch reference.",
-    Glyph: ToolsGlyph,
   },
   {
     href: "/progress",
     label: "Progress",
     desc: "XP, streaks, achievements, and a coach that plans your practice.",
-    Glyph: ProgressGlyph,
   },
 ];
 
@@ -265,26 +257,14 @@ const TEASER_PERKS = [
 ];
 
 /**
- * The homepage is prerendered, and its price line names the holiday monthly
- * offer while that is open. Rebuilt hourly, so the line goes away within the
- * hour after signups close (2027-01-01 00:00 Eastern) without a deploy; the
- * client re-reads the clock as well (components/pro/use-monthly-signup.ts).
+ * The homepage is fully static, with no `revalidate`: an hourly one left
+ * router prefetches of "/" hanging under next start and timed out the
+ * navigation journeys (components/landing/pro-claims.test.tsx). Its price line
+ * names the holiday monthly offer while that is open, and the client re-reads
+ * the clock (components/pro/use-monthly-signup.ts), so a visitor never sees it
+ * after signups close (2027-01-01 00:00 Eastern). The server HTML keeps it
+ * until the next deploy.
  */
-
-/** Two rooms at phone width, captured from this site (scripts/render-room-shots.mjs). */
-const SESSION_SHOTS = [
-  {
-    src: "/room-studio.png",
-    alt: "The pitch studio on a phone: the 'See your pitch live' start screen above an example trace",
-    caption: "Studio: see your pitch live",
-  },
-  {
-    src: "/room-progress.png",
-    alt: "The progress room on a phone: today's session plan and a practice calendar",
-    caption: "Progress: what to sing next",
-  },
-];
-
 export default function Home() {
   const monthlyOpen = isMonthlyOfferOpen();
   return (
@@ -296,15 +276,129 @@ export default function Home() {
       {/* 1 — Hero */}
       <HeroSplit />
 
-      {/* 2 — Starting paths, above the grid: a beginner and a working singer
-              need opposite entry points. */}
+      {/* 2 — Starting paths: a beginner and a working singer need opposite
+              entry points. */}
       <StartingPaths />
 
-      {/* 3 — Pro teaser, straight after the paths: the second path ends on
-              what Pro adds, and this shows it. The hero's and the final CTA's
-              quiet links land here. */}
+      {/* 3 — How a first session runs, step by step. */}
+      <section id="how-it-works" className="border-t border-line">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+          <SectionHeading
+            label="How it works"
+            lede="Five steps from a cold voice to a scored song, all in the browser."
+            className="max-sm:[&>p]:hidden"
+          >
+            How online singing practice works on Suede Sing
+          </SectionHeading>
+          <div className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 md:grid-cols-[minmax(0,1fr)_19rem] md:items-start lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+            {/* The start of the first step, big enough to read: the pitch
+                studio's card, cropped from the full-page capture
+                (scripts/render-room-shots.mjs). */}
+            <figure className="w-full max-w-sm max-sm:mx-auto md:order-last">
+              {/* A link, since the drawn button invites a tap. The capture is
+                  780x1688; the frame shows 690x424 of it from (45, 456). */}
+              <Link
+                href="/studio"
+                className="relative block aspect-[690/424] w-full overflow-hidden rounded-2xl border border-line bg-panel transition-colors hover:border-violet/50"
+              >
+                <Image
+                  src="/room-studio.png"
+                  alt="Open the pitch studio. Its start screen reads See your pitch live, above an Enable microphone button"
+                  width={780}
+                  height={1688}
+                  sizes="(max-width: 440px) 104vw, 434px"
+                  className="absolute left-[-6.52%] top-[-107.5%] h-auto w-[113.04%] max-w-none"
+                />
+              </Link>
+              <figcaption className="mt-2 text-sm text-dim">
+                The pitch studio, before you allow the mic
+              </figcaption>
+            </figure>
+            <div>
+              <ol className="divide-y divide-line border-y border-line">
+                {HOW_STEPS.map((step, i) => (
+                  <li key={step.title} className="flex gap-4 py-2.5 sm:py-4">
+                    <span aria-hidden="true" className="tabular w-5 shrink-0 pt-1 font-mono text-sm text-violet-ink">
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h3 className="text-lg text-ink">{step.title}</h3>
+                      <p className="mt-0.5 text-sm text-mut">{step.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <LinkButton
+                href={rangeTestHref({ mode: "pitch" })}
+                variant="violet"
+                size="lg"
+                className="mt-6 max-sm:w-full"
+              >
+                Start singing
+              </LinkButton>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4 — Rooms: four to start in, then the rest as rows. */}
+      <section className="border-t border-line">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+          <SectionHeading
+            label="Singing practice tools"
+            lede="Open a room, allow the mic, and sing. Each one runs in your browser."
+            className="max-sm:[&>p]:hidden"
+          >
+            Open any room and sing
+          </SectionHeading>
+          <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4">
+            {LEAD_ROOMS.map(({ href: room, label, desc, Glyph }) => (
+              <Link
+                key={room}
+                href={room}
+                className="lift group flex gap-4 rounded-2xl border border-line bg-panel p-4 hover:border-violet/50 sm:p-6"
+              >
+                <span className="well inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-violet-ink">
+                  <Glyph width={32} height={32} strokeWidth={1.25} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-lg text-ink group-hover:text-violet-ink sm:text-xl">
+                    {label}
+                  </span>
+                  <span className="mt-1 block text-sm text-mut">{desc}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+          <ul className="mt-6 grid grid-cols-2 gap-x-6 border-t border-line sm:mt-8 sm:grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
+            {FEATURES.map(({ href, label, desc, prefetch }) => (
+              <li key={href} className="border-b border-line">
+                <Link
+                  href={href}
+                  prefetch={prefetch}
+                  className="group flex h-full min-h-12 items-center gap-4 py-2.5 sm:py-3"
+                >
+                  <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-4">
+                    <span className="block font-semibold text-ink group-hover:text-violet-ink sm:w-32 sm:shrink-0">
+                      {label}
+                    </span>
+                    <span className="block text-sm text-mut max-sm:hidden">{desc}</span>
+                  </span>
+                  <RowArrow />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 5 — Famous voices */}
+      <FamousVoices />
+
+      {/* 6 — Pro teaser, after the free rooms: a visitor sees what is free
+              before a price. The final CTA's quiet link lands here. */}
       <section id={PRO_TEASER_ID} className="border-t border-line bg-panel/40">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           {/* Top-aligned: the right column is the taller one, and a centred
               left column floated its heading down beside the second exhibit. */}
           <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
@@ -343,10 +437,10 @@ export default function Home() {
               </NotPro>
               <Link href="/pro#library" prefetch={false} className="mt-7 block max-w-[430px] text-sm font-medium text-violet-ink hover:underline">
                 <span className="mb-4 flex items-end justify-between">
-                  <BookCover slug="the-measured-voice" className="w-[17%]" />
-                  <BookCover slug="the-voice-atlas" className="w-[17%]" />
+                  <BookCover slug="the-measured-voice" className="w-[17%]" sizes="80px" />
+                  <BookCover slug="the-voice-atlas" className="w-[17%]" sizes="80px" />
                   {workbooks.map(({ slug }) => (
-                    <BookCover key={slug} slug={slug} className="w-[18.6%]" />
+                    <BookCover key={slug} slug={slug} className="w-[18.6%]" sizes="80px" />
                   ))}
                 </span>
                 See everything Pro adds, with all {countWord(LIBRARY_PDF_COUNT)} titles{" "}
@@ -356,82 +450,23 @@ export default function Home() {
             <div>
               <ProVisual />
               {/* The take analysis from sm up: on a phone the coach report
-                  above already shows what Pro draws, and a second exhibit
-                  pushed the room directory another screen down. */}
+                  above already shows what Pro draws. */}
               <ProExhibits className="mt-4 max-sm:hidden" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4 — Feature grid */}
-      <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <SectionHeading
-            label="Singing practice tools"
-            lede="Open a room, allow the mic, and sing. Each one runs in your browser."
-          >
-            Open any room and sing
-          </SectionHeading>
-          {/* Two columns on a phone, descriptions held back until sm: the
-              grid is a directory, not a pitch. */}
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-            {FEATURES.map(({ href, label, desc, Glyph, prefetch }) => (
-              <Link
-                key={href}
-                href={href}
-                prefetch={prefetch}
-                className="lift group rounded-2xl border border-line bg-panel p-4 hover:border-violet/50 sm:p-6"
-              >
-                <span className="well inline-flex h-12 w-12 items-center justify-center rounded-xl text-violet-ink">
-                  <Glyph width={32} height={32} strokeWidth={1.25} />
-                </span>
-                <span className="mt-3 block text-lg text-ink group-hover:text-violet-ink sm:mt-4 sm:text-xl">
-                  {label}
-                </span>
-                <span className="mt-1 hidden text-sm text-mut sm:block">{desc}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 7 — The iPhone and Android companion */}
+      <IosBand />
 
-      {/* 4.5 — How a first session runs, step by step. */}
-      <section id="how-it-works" className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-          <SectionHeading
-            label="How it works"
-            lede="Five steps from a cold voice to a scored song, all in the browser."
-          >
-            How online singing practice works on Suede Sing
-          </SectionHeading>
-          {/* A plain numbered list on a phone (number beside the step, no
-              card), cards from sm up: five cards ran to about 1,200px at 375. */}
-          <ol className="mt-6 grid gap-x-4 gap-y-4 sm:mt-8 sm:grid-cols-2 lg:grid-cols-5">
-            {HOW_STEPS.map((step, i) => (
-              <li
-                key={step.title}
-                className="flex gap-3 sm:block sm:rounded-2xl sm:border sm:border-line sm:bg-panel sm:p-5"
-              >
-                <span className="tabular mt-1 font-mono text-label text-violet-ink sm:mt-0">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="text-lg text-ink sm:mt-2">{step.title}</h3>
-                  <p className="mt-1 text-sm text-mut sm:mt-1.5">{step.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* 5 — The same sourced app facts as /compare. */}
+      {/* 8 — The same sourced app facts as /compare. */}
       <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           <SectionHeading
             label="Side by side"
             lede="See what each app is built for, where it runs and how it is priced."
+            className="max-sm:[&>p]:hidden"
           >
             Compare singing apps for your next practice
           </SectionHeading>
@@ -466,24 +501,35 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 6 — Famous voices */}
-      <FamousVoices />
-
-      {/* 7 — The iPhone and Android companion */}
-      <IosBand />
-
-      {/* 7.5 — FAQ: the same words as the FAQPage node. */}
+      {/* 9 — FAQ: the same words as the FAQPage node. Native disclosures,
+              so every answer is in the server HTML. */}
       <section id="faq" className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           <SectionHeading label="Questions">
             Singing practice, pitch and range questions
           </SectionHeading>
-          <div className="mt-8 grid gap-x-10 gap-y-7 md:grid-cols-2">
+          <div className="mt-6 max-w-3xl divide-y divide-line border-y border-line sm:mt-8">
             {HOME_FAQS.map(([question, answer]) => (
-              <div key={question} className="border-t border-line pt-4">
-                <h3 className="text-lg text-ink">{question}</h3>
-                <p className="mt-1.5 text-sm text-mut">{answer}</p>
-              </div>
+              <details key={question} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-ink hover:text-violet-ink [&::-webkit-details-marker]:hidden">
+                  <h3 className="sm:text-lg">{question}</h3>
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="16"
+                    height="16"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="shrink-0 text-dim transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  >
+                    <path d="m4 6 4 4 4-4" />
+                  </svg>
+                </summary>
+                <p className="pb-5 text-mut">{answer}</p>
+              </details>
             ))}
           </div>
           <p className="mt-8 max-w-3xl text-sm text-mut">
@@ -508,9 +554,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 8 — Final CTA */}
+      {/* 10 — Final CTA */}
       <section className="border-t border-line">
-        <div className="mx-auto w-full max-w-6xl px-4 py-14 text-center sm:px-6 sm:py-20">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 text-center sm:px-6 sm:py-20">
           <h2 className="text-3xl sm:text-4xl">
             Your mic is the only equipment
           </h2>
@@ -528,31 +574,6 @@ export default function Home() {
             </LinkButton>
           </div>
           <SeeWhatProAdds className="mt-2" />
-
-          {/* From sm up: at 375 each shot was about 146px wide and every
-              word in it illegible. */}
-          <figure className="mx-auto mt-14 max-w-2xl max-sm:hidden">
-            <figcaption className="font-mono text-label uppercase tracking-[0.14em] text-dim">
-              What a session looks like · sample data
-            </figcaption>
-            <ul className="mt-5 grid grid-cols-2 gap-4 sm:gap-6">
-              {SESSION_SHOTS.map((shot) => (
-                <li key={shot.src} className="flex flex-col items-center">
-                  <span className="figure block w-full max-w-[220px] overflow-hidden rounded-2xl border border-line bg-panel p-2">
-                    <Image
-                      src={shot.src}
-                      alt={shot.alt}
-                      width={390}
-                      height={844}
-                      sizes="(max-width: 640px) 45vw, 220px"
-                      className="h-auto w-full rounded-xl"
-                    />
-                  </span>
-                  <span className="mt-3 text-sm text-mut">{shot.caption}</span>
-                </li>
-              ))}
-            </ul>
-          </figure>
         </div>
       </section>
     </main>

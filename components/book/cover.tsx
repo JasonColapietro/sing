@@ -4,8 +4,12 @@ import Image from "next/image";
  * The finished first page of each PDF. The title also appears as a heading
  * beside the cover. Reserve space before loading the image so the shelf and
  * the chapter links below it stay put.
+ *
+ * `sizes` is the width the cover is drawn at. With it the image optimizer
+ * sends a file that size (the source is about 130KB); without it the source
+ * is sent as it is, which suits the full-size shelf covers.
  */
-export function BookCover({ slug, className = "" }: { slug: string; className?: string }) {
+export function BookCover({ slug, className = "", sizes }: { slug: string; className?: string; sizes?: string }) {
   const isBook = slug === "the-measured-voice" || slug === "the-voice-atlas";
   return (
     <span
@@ -14,7 +18,8 @@ export function BookCover({ slug, className = "" }: { slug: string; className?: 
     >
       <Image
         src={`/covers/${slug}.webp`}
-        unoptimized
+        unoptimized={!sizes}
+        sizes={sizes}
         width={isBook ? 420 : 612}
         height={isBook ? 596 : 792}
         alt=""
