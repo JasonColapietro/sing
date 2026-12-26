@@ -125,7 +125,8 @@ function HeartButton({
       aria-label={`Favorite ${title}`}
       onClick={onClick}
       className={cn(
-        "shrink-0 rounded-full border p-1.5 transition-colors",
+        // 28px to look at, 44px to press.
+        "relative shrink-0 rounded-full border p-1.5 transition-colors before:absolute before:-inset-2",
         active
           ? "border-rec/50 text-rec"
           : "border-line text-dim hover:border-line2 hover:text-mut",
@@ -166,7 +167,7 @@ function MiniButton({
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-mut transition-colors hover:border-line2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+      className="min-h-11 min-w-11 shrink-0 rounded border border-line font-mono text-sm text-mut transition-colors hover:border-line2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
     >
       {children}
     </button>
@@ -299,29 +300,28 @@ function SongCard({
         )}
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+      <div className={cn("mt-auto flex flex-wrap items-center gap-2", locked && !queued ? "pt-1" : "pt-4")}>
         {/* A page or lesson link opens only its song for this visit; the
-            other songs still follow the mastery ladder. */}
-        <Button
-          size="sm"
-          onClick={onStart}
-          disabled={locked}
-          title={locked ? "Master more songs in the band below to open this one" : undefined}
-        >
-          {locked ? "Locked" : "Sing"}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-pressed={queued}
-          onClick={onQueue}
-          disabled={locked && !queued}
-        >
-          {queued ? "Queued" : "Add to setlist"}
-        </Button>
+            other songs still follow the mastery ladder. A locked card draws
+            no buttons it would refuse: its band's heading says what opens it.
+            One already in the setlist keeps the way out of it. */}
+        {!locked && (
+          <Button size="sm" onClick={onStart}>
+            Sing
+          </Button>
+        )}
+        {(!locked || queued) && (
+          <Button variant="outline" size="sm" aria-pressed={queued} onClick={onQueue}>
+            {queued ? "Queued" : "Add to setlist"}
+          </Button>
+        )}
         <Link
           href={`/songs/${song.slug}`}
-          className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+          // Alone on a locked card, it starts the row rather than hanging at its far end.
+          className={cn(
+            "inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet",
+            (!locked || queued) && "ml-auto",
+          )}
         >
           About
         </Link>
@@ -500,6 +500,25 @@ export function Library({
         }}
       />
     ) : null;
+  // Under the first band, like the quiz: a visitor without a range came to pick
+  // a song, and the card stood between them and the first one.
+  const rangeCard = hasRange ? null : (
+    <Card className="border-violet/30">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <SectionLabel>No range saved</SectionLabel>
+          <p className="mt-2 max-w-md text-sm text-mut">
+            Take the range test and each song opens fitted to your
+            measured range, ready to shift a semitone either way, and
+            every card will say whether it fits.
+          </p>
+        </div>
+        <LinkButton href={rangeTestHref()} variant="outline" size="sm">
+          Take the range test
+        </LinkButton>
+      </div>
+    </Card>
+  );
   // A first visit opens on a row of songs; the quiz waits under it. Changing saved answers keeps it at the top.
   const quizFirst = quiz !== null && (editingTaste || taste !== null);
 
@@ -525,24 +544,6 @@ export function Library({
             Answer three questions
           </Button>
         </div>
-      )}
-
-      {!hasRange && (
-        <Card className="border-violet/30">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <SectionLabel>No range saved</SectionLabel>
-              <p className="mt-2 max-w-md text-sm text-mut">
-                Take the range test and each song opens fitted to your
-                measured range, ready to shift a semitone either way, and
-                every card will say whether it fits.
-              </p>
-            </div>
-            <LinkButton href={rangeTestHref()} variant="outline" size="sm">
-              Take the range test
-            </LinkButton>
-          </div>
-        </Card>
       )}
 
       {/* Hidden while filtering: a "recently sung" shortcut row alongside a
@@ -593,12 +594,12 @@ export function Library({
             {queuedSongs.map((song, i) => (
               <li
                 key={song.id}
-                className="flex items-center gap-2 rounded-lg border border-line bg-panel2/60 px-3 py-2"
+                className="flex items-center gap-2 rounded-lg border border-line bg-panel2/60 px-3 py-2 max-sm:flex-wrap"
               >
                 <span className="tabular w-4 font-mono text-[11px] text-dim">
                   {i + 1}
                 </span>
-                <span className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">{song.title}</span>
+                <span className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere] max-sm:basis-3/5">{song.title}</span>
                 {song.id === nowSingingId && <Pill tone="violet">Now</Pill>}
                 <MiniButton
                   label={`Move ${song.title} up`}
@@ -700,6 +701,7 @@ export function Library({
                   ))}
                 </div>
               </section>
+              {i === 0 && rangeCard}
               {i === 0 && !quizFirst && quiz}
               </Fragment>
             ))}
