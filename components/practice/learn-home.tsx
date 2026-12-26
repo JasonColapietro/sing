@@ -587,7 +587,7 @@ function PathRow({
       {item.figure && <span className="shrink-0 text-dim">{item.figure}</span>}
       <span className={`min-w-0 flex-1 ${wide ? "max-sm:contents" : ""}`}>
         <span className={`flex flex-wrap items-center gap-2 ${wide ? "max-sm:min-w-0 max-sm:flex-1" : ""}`}>
-          <span className="truncate font-medium">{item.title}</span>
+          <span className="min-w-0 break-words font-medium">{item.title}</span>
           {isNext && <Pill tone="violet">Next</Pill>}
           {item.recent && <Pill tone="ok">Done recently</Pill>}
           {item.locked && <Pill tone="violet">Pro</Pill>}
@@ -601,8 +601,8 @@ function PathRow({
           <span
             className={`mt-0.5 block text-dim ${wide ? "max-sm:order-last max-sm:basis-full" : ""} ${
               item.meta
-                ? // Set closer on a phone, where "10 rounds · not played yet"
-                  // dropped its last word onto a second line.
+                ? // Set closer on a phone, where a long ladder line dropped
+                  // its last word onto a second line.
                   "font-mono text-[11px] uppercase tracking-[0.14em] max-sm:tracking-normal"
                 : "text-sm"
             }`}

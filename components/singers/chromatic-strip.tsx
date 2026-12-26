@@ -9,6 +9,9 @@ import {
   STRIP_WHITE,
 } from "@/lib/chart-colors";
 
+/** A monospace glyph's advance as a share of its font size; half of "C2" is one. */
+const MONO_ADVANCE = 0.6;
+
 const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
 
 function isBlack(midi: number): boolean {
@@ -57,11 +60,14 @@ export function ChromaticStrip({
   const noteFont = 10 * k;
   const octaveFont = 8 * k;
   const LABEL_H = 18 * k;
+  // An endpoint on the outermost C is wider than its key, so the box is wider
+  // than the keys by the overhang: "C2" and "C7" were cut at the edges.
+  const PAD = Math.max(0, noteFont * MONO_ADVANCE - CW / 2 + 1);
 
   return (
     <div className={className}>
       <svg
-        viewBox={`0 0 ${W} ${KH + LABEL_H}`}
+        viewBox={`${-PAD} 0 ${W + 2 * PAD} ${KH + LABEL_H}`}
         className="h-auto w-full"
         role="img"
         aria-label={

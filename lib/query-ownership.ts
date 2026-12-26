@@ -75,8 +75,7 @@ export const QUERY_OWNERSHIP: readonly QueryCluster[] = [
       {
         href: "/range",
         question: "Can I find out my range right now, in this browser?",
-        scopeLine:
-          "This is the test itself, free in the browser and with nothing to install.",
+        scopeLine: "This test runs free in your browser.",
         descriptionMark: "needs nothing to install",
       },
       {

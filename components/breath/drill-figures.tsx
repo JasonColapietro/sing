@@ -35,7 +35,16 @@ function SustainFigure() {
   return (
     <>
       <defs>
-        <linearGradient id="breath-sustain-fade" x1="0" x2="1" y1="0" y2="0">
+        {/* In user space: a flat line has a zero-height bounding box, and a
+            gradient measured against one is not painted at all. */}
+        <linearGradient
+          id="breath-sustain-fade"
+          gradientUnits="userSpaceOnUse"
+          x1="6"
+          x2="50"
+          y1="28"
+          y2="28"
+        >
           <stop offset="0.55" stopColor={COOL} />
           <stop offset="1" stopColor={COOL} stopOpacity="0" />
         </linearGradient>

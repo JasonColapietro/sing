@@ -40,4 +40,16 @@ describe("the piano strip's labels", () => {
     expect(octaveLabelMidis([74])).toEqual(C);
     expect(octaveLabelMidis([70, 75])).toEqual(C);
   });
+
+  it("fits a label past either end of the strip, which is marked on the last key", () => {
+    const html = renderToStaticMarkup(<PianoStrip markLow={34} markHigh={85} />);
+    const [, left, width] = html.match(/viewBox="(\S+) 0 (\S+) /)!.map(Number);
+    const marks = [...html.matchAll(/<text x="([^"]+)"[^>]*font-size="12"[^>]*>([^<]+)</g)];
+    expect(marks.map((m) => m[2])).toEqual(["A#1", "C#6"]);
+    for (const [, x, text] of marks) {
+      const half = (text.length * 12 * 0.6) / 2;
+      expect(Number(x) - half, text).toBeGreaterThanOrEqual(left);
+      expect(Number(x) + half, text).toBeLessThanOrEqual(left + width);
+    }
+  });
 });
