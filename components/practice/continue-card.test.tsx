@@ -9,6 +9,7 @@
  */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PREPAINT_KEYS } from "@/lib/prepaint";
 import { ContinueCard } from "./learn-home";
 
 const noop = () => {};
@@ -28,13 +29,15 @@ describe("ContinueCard on a phone", () => {
   );
 
   it("orders the start button straight after the title, ahead of the tagline, chips and goal", () => {
-    expect(classOf(html, ">First hum<")).toMatch(/\border-1\b/);
+    // The title's row, which the stars share.
+    const titleRow = html.lastIndexOf("<div", html.indexOf(">First hum<"));
+    expect(/class="([^"]*)"/.exec(html.slice(titleRow))?.[1]).toMatch(/\border-1\b/);
     expect(classOf(html, "Enable mic and start")).toMatch(/\border-2\b/);
     expect(classOf(html, ">A short first exercise.<")).toMatch(/\border-3\b/);
     expect(classOf(html, 'aria-label="What is inside"')).toMatch(/\border-3\b/);
     // The goal ring's row follows the chips on a phone and sits above the
     // button again from sm up.
-    expect(html).toContain('class="order-3 mt-4 flex items-center gap-3 sm:order-none');
+    expect(html).toContain('class="order-3 mt-4 items-center gap-3 sm:order-none');
     expect(html.indexOf("Today&#x27;s goal")).toBeGreaterThan(html.indexOf('aria-label="What is inside"'));
   });
 
@@ -50,26 +53,78 @@ describe("ContinueCard on a phone", () => {
     expect(html.indexOf("A short first exercise.")).toBeLessThan(html.indexOf("Enable mic and start"));
   });
 
-  // The prerender is a newcomer's kicker and "Start a streak today"; a
-  // returning singer hydrates to another kicker and chip. Side by side, the
-  // pair fit on one line or not depending on both texts, so the title and
-  // start button under them moved at hydration (0.085 at 375 on
-  // /ear-training). Stacked on a phone, the row's height cannot depend on
-  // either text.
-  it("stacks the kicker and streak chip on a phone, so the row is one height whatever they say", () => {
-    // The row is the div that opens straight before the kicker's label.
-    const rowOpen = html.lastIndexOf("<div", html.indexOf(">Start here<"));
-    const rowClass = /class="([^"]*)"/.exec(html.slice(rowOpen, html.indexOf(">", rowOpen)))?.[1] ?? "";
-    expect(rowClass).toMatch(/\border-1\b/);
-    expect(rowClass).toMatch(/(^|\s)flex-col(\s|$)/);
-    expect(rowClass).toMatch(/(^|\s)items-start(\s|$)/);
-    expect(rowClass).toMatch(/\bsm:flex-row\b/);
-    expect(rowClass).toMatch(/\bsm:flex-wrap\b/);
-    // No unprefixed flex-wrap: on a phone the pair must never share a line.
-    expect(rowClass.split(/\s+/)).not.toContain("flex-wrap");
-    // Both the kicker and the chip sit inside that row.
-    const rowEnd = html.indexOf("</h2>", rowOpen);
-    expect(html.slice(rowOpen, rowEnd)).toContain("Start a streak today");
+  // The prerender is a newcomer's, with no streak; a returning singer hydrates
+  // to another kicker and a chip. When whether the pair took one line or two
+  // depended on both texts, the title and start button under them moved at
+  // hydration (0.085 at 375 on /ear-training). The row now holds one line for
+  // both from 375px, and two below it, whether or not there is a chip.
+  it("holds the kicker row at one height on a phone, with a streak or without", () => {
+    const rowOf = (page: string) => {
+      const open = page.lastIndexOf("<div", page.indexOf(">Start here<"));
+      return { cls: /class="([^"]*)"/.exec(page.slice(open))?.[1] ?? "", row: page.slice(open, page.indexOf("<h2", open)) };
+    };
+    const streak = renderToStaticMarkup(
+      <ContinueCard kicker="Start here" title="First hum" onStart={noop} micReady error={null} streakDays={4} />,
+    );
+    expect(rowOf(html).cls).toBe(rowOf(streak).cls);
+    expect(rowOf(html).cls).toMatch(/\border-1\b/);
+    expect(rowOf(html).cls).toMatch(/(^|\s)min-h-\[1\.625rem\](\s|$)/);
+    expect(rowOf(html).cls).toContain("max-[374px]:min-h-[3.375rem]");
+    // The chip is in that row, in its short form on a phone, and only once
+    // there is a streak.
+    expect(rowOf(streak).row).toContain("4-day streak");
+    expect(rowOf(streak).row).toContain('<span class="sm:hidden">4 days');
+    expect(html).not.toContain("streak");
+  });
+
+  it("keeps a lapsed singer's best streak off a phone's row, which has no room for the sentence", () => {
+    const lapsed = renderToStaticMarkup(
+      <ContinueCard kicker="Start here" title="First hum" onStart={noop} micReady error={null} streakDays={0} streakBest={12} />,
+    );
+    expect(lapsed).toMatch(/<span class="max-sm:hidden"><span[^>]*>Best streak 12 days, start a new one today</);
+  });
+});
+
+/**
+ * What a card shows for a record it can only guess at until hydration: the
+ * prerender carries the returning singer's parts hidden, and the inline script
+ * marks the card from the stored record before the first paint.
+ */
+describe("ContinueCard for a newcomer", () => {
+  const html = renderToStaticMarkup(
+    <ContinueCard kicker="Start here" title="Quick breath" tagline="Two drills." meta={<p>2 drills</p>}
+      stepTitles={["Box", "Hiss"]} stars={0} started={false} goal={{ doneSec: 0, goalSec: 300 }}
+      onStart={noop} micReady error={null} streakDays={0} streakBest={0} />,
+  );
+  /** The inline script, run against a stored record: the attributes it set. */
+  const marks = (record: unknown): string[] => {
+    const body = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
+    expect(body).toBeDefined();
+    const set: string[] = [];
+    new Function("document", "localStorage", body!)(
+      { currentScript: { parentElement: { setAttribute: (name: string) => set.push(name) } } },
+      { getItem: (key: string) => (key === PREPAINT_KEYS.progress && record !== undefined ? JSON.stringify(record) : null) },
+    );
+    return set;
+  };
+
+  it("paints the name, the button, one line and the length, with nothing at zero", () => {
+    expect(html).toContain(">Quick breath<");
+    expect(html).toContain(">2 drills<");
+    expect(html).not.toContain("0 of 3 stars");
+    expect(html).not.toContain("Not started");
+    expect(classOf(html, 'aria-label="What is inside"')).toContain("hidden group-data-[returning]/continue:flex");
+    expect(html).toMatch(/hidden group-data-\[today\]\/continue:flex"><div[^>]*aria-label="0 of 5 minutes practiced today"/);
+    expect(marks(undefined)).toEqual([]);
+    expect(marks({ sessions: [] })).toEqual([]);
+  });
+
+  it("marks a returning singer's card before the first paint, and today's practice only for today", () => {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    expect(marks({ sessions: [{ day: "2026-01-02" }] })).toEqual(["data-returning"]);
+    expect(marks({ sessions: [{ day: "2026-01-02" }, { day: today }] })).toEqual(["data-returning", "data-today"]);
   });
 });
 
@@ -85,9 +140,11 @@ describe("ContinueCard's star line", () => {
     expect(card(0, true)).not.toContain("Not started");
   });
 
-  it("says Not started only when nothing has been done", () => {
-    expect(card(0, false)).toContain(">Not started<");
-    expect(card(0)).toContain(">Not started<");
+  it("shows stars only once something has been done", () => {
+    for (const untouched of [card(0, false), card(0)]) {
+      expect(untouched).not.toContain("Not started");
+      expect(untouched).not.toContain("of 3 stars");
+    }
     expect(card(1)).toContain(">So far<");
     expect(card(3, true)).toContain(">All three stars<");
   });

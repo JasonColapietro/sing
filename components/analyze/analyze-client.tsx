@@ -7,6 +7,7 @@ import { MicAlert } from "@/components/mic-alert";
 import { ProInlineNudge } from "@/components/pro/gate";
 import { logSession } from "@/lib/progress";
 import { useFlushOnExit } from "@/lib/use-flush-on-exit";
+import { focusIfDropped } from "@/lib/audio/mic-focus";
 import { useAnalyser, type AnalyserFrame } from "@/lib/audio/use-analyser";
 import {
   RING_HI_HZ,
@@ -156,6 +157,22 @@ export default function AnalyzeClient() {
     flush();
   }, [listening, error, flush]);
 
+  // Started from further down the page, the spectrogram would open above the
+  // screen: bring the header, with Stop in it, back. Stop also takes the
+  // focus the gate's button left behind (lib/audio/mic-focus.ts).
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const header = actionsRef.current;
+    if (listening) focusIfDropped(header?.querySelector("button"));
+    // "nearest" moves nothing when it is in view, and counts the space under
+    // the site's sticky bar (scroll-padding) as out of view. A moment later,
+    // because with reduced motion on, every style change is a 0.01ms transition
+    // (globals.css) and the header has not folded yet in this frame.
+    if (!listening) return;
+    const timer = window.setTimeout(() => header?.scrollIntoView({ block: "nearest" }), 60);
+    return () => window.clearTimeout(timer);
+  }, [listening]);
+
   const onStop = useCallback(() => {
     stop();
     flush();
@@ -174,12 +191,19 @@ export default function AnalyzeClient() {
 
   return (
     <PageShell
+      live={listening}
       kicker="Voice analyzer"
       title="Live voice spectrogram and tone analyzer"
       subtitle="A voice analyzer for singers: sing into your microphone to see your harmonics on a live spectrogram, read your tone, and track estimated vocal load. Free, with no time limit."
       actions={
-        <div className="flex items-center gap-2">
-          {xpNote && <Pill tone="ok">{xpNote}</Pill>}
+        <div ref={actionsRef} className="flex items-center gap-2">
+          {/* On a phone the live header is one row, title and Stop, with no
+              room for a sentence: the note sits on the spectrogram there. */}
+          {xpNote && (
+            <span className={listening ? "max-sm:hidden" : undefined}>
+              <Pill tone="ok">{xpNote}</Pill>
+            </span>
+          )}
           {listening && (
             <Button variant="outline" onClick={onStop}>
               Stop mic
@@ -237,12 +261,19 @@ export default function AnalyzeClient() {
           </div>
           {/* A sample painted into the canvas's space until the mic has run once. */}
           {everListened || listening ? (
-            <Spectrogram
-              latest={latest}
-              running={listening}
-              sampleRate={sampleRate}
-              className="block h-[260px] w-full sm:h-[320px]"
-            />
+            <div className="relative">
+              <Spectrogram
+                latest={latest}
+                running={listening}
+                sampleRate={sampleRate}
+                className="block h-[260px] w-full sm:h-[320px]"
+              />
+              {xpNote && listening && (
+                <span className="absolute bottom-2 left-2 rounded-full bg-panel sm:hidden">
+                  <Pill tone="ok">{xpNote}</Pill>
+                </span>
+              )}
+            </div>
           ) : (
             // The caption sits on the sample, so the card is the same height live.
             <div className="relative">

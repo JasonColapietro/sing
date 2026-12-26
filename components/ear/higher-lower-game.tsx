@@ -140,65 +140,70 @@ export function HigherLowerGame({
       onExit={onExit}
       showingResult={answered !== null}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[var(--s-mut)]">
-          Two notes. Was the second one higher{hasSame ? ", lower, or the same" : " or lower"}?
-        </p>
-        <ShellButton onClick={play}>
-          Hear again
-          <KeyHint>R</KeyHint>
-        </ShellButton>
-      </div>
+      {/* On a phone the answers fill the width at the bottom of the screen,
+          under the thumb, with the verdict above them. The height is what the
+          session shell leaves: its top bar and the body's own padding. */}
+      <div className="max-sm:flex max-sm:min-h-[calc(100svh-8.5rem)] max-sm:flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-[var(--s-mut)]">
+            Two notes. Was the second one higher{hasSame ? ", lower, or the same" : " or lower"}?
+          </p>
+          <ShellButton onClick={play}>
+            Hear again
+            <KeyHint>R</KeyHint>
+          </ShellButton>
+        </div>
 
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        {answers.map((a) => {
-          const isRight = answered !== null && a === correctAnswer;
-          const isWrongPick =
-            answered !== null && a === answered && a !== correctAnswer;
-          const arrow = a === "higher" ? "↑" : a === "lower" ? "↓" : "→";
-          const keyHint =
-            a === "higher" ? "Up" : a === "lower" ? "Down" : "Right";
-          return (
-            <AnswerButton
-              key={a}
-              state={
-                isRight
-                  ? "correct"
-                  : isWrongPick
-                    ? "wrong"
-                    : answered !== null
-                      ? "muted"
-                      : "idle"
-              }
-              onClick={() => answer(a)}
-              disabled={answered !== null}
-              ariaLabel={`${LABELS[a]}, shortcut ${keyHint} arrow`}
-              className="min-w-32 flex-col items-center justify-center gap-1 py-6 text-center"
-            >
-              <span className="font-mono text-2xl" aria-hidden="true">
-                {arrow}
-              </span>
-              <span className="text-sm">{LABELS[a]}</span>
-              <kbd className="rounded border border-[var(--s-line)] px-1.5 pointer-coarse:hidden font-mono text-[10px] opacity-70">
-                {keyHint}
-              </kbd>
-            </AnswerButton>
-          );
-        })}
-      </div>
+        <div className="mt-8 flex flex-wrap justify-center gap-3 max-sm:order-last max-sm:mt-0 max-sm:flex-col max-sm:flex-nowrap">
+          {answers.map((a) => {
+            const isRight = answered !== null && a === correctAnswer;
+            const isWrongPick =
+              answered !== null && a === answered && a !== correctAnswer;
+            const arrow = a === "higher" ? "↑" : a === "lower" ? "↓" : "→";
+            const keyHint =
+              a === "higher" ? "Up" : a === "lower" ? "Down" : "Right";
+            return (
+              <AnswerButton
+                key={a}
+                state={
+                  isRight
+                    ? "correct"
+                    : isWrongPick
+                      ? "wrong"
+                      : answered !== null
+                        ? "muted"
+                        : "idle"
+                }
+                onClick={() => answer(a)}
+                disabled={answered !== null}
+                ariaLabel={`${LABELS[a]}, shortcut ${keyHint} arrow`}
+                className="min-w-32 flex-col items-center justify-center gap-1 py-6 text-center"
+              >
+                <span className="font-mono text-2xl" aria-hidden="true">
+                  {arrow}
+                </span>
+                <span className="text-sm">{LABELS[a]}</span>
+                <kbd className="rounded border border-[var(--s-line)] px-1.5 pointer-coarse:hidden font-mono text-[10px] opacity-70">
+                  {keyHint}
+                </kbd>
+              </AnswerButton>
+            );
+          })}
+        </div>
 
-      <div className="mt-6 text-center text-sm" role="status" aria-live="polite">
-        {answered === null ? (
-          <span className="text-[var(--s-dim)]">Answer with the arrow keys for speed.</span>
-        ) : answered === correctAnswer ? (
-          <span style={{ color: "var(--s-ok)" }}>
-            Correct, it was {SAID[correctAnswer]}.
-          </span>
-        ) : (
-          <span className="text-[var(--s-mut)]">
-            It was {SAID[correctAnswer]}.
-          </span>
-        )}
+        <div className="mt-6 text-center text-sm max-sm:my-auto max-sm:py-6 max-sm:text-lg" role="status" aria-live="polite">
+          {answered === null ? (
+            <span className="text-[var(--s-dim)] pointer-coarse:hidden">Answer with the arrow keys for speed.</span>
+          ) : answered === correctAnswer ? (
+            <span style={{ color: "var(--s-ok)" }}>
+              Correct, it was {SAID[correctAnswer]}.
+            </span>
+          ) : (
+            <span className="text-[var(--s-mut)]">
+              It was {SAID[correctAnswer]}.
+            </span>
+          )}
+        </div>
       </div>
     </GameShell>
   );

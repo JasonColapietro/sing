@@ -54,7 +54,8 @@ import {
   type SessionSummaryData,
 } from "./lib";
 import { COUNT_IN_CLICKS, clickTimes, leadSec, planRep, type RepPlan } from "./timeline";
-import { createRepScorer, foldToOctaveOf, referenceMidiAt, type RepScorer } from "./scoring";
+import { createRepScorer, referenceMidiAt, type RepScorer } from "./scoring";
+import { FOLD_SILENCE_MS, stickyFold } from "./voice-fold";
 import {
   createF0Recorder,
   readVibrato,
@@ -380,6 +381,9 @@ export function ExercisePlayer({
   // voice toward, for drawing an either-octave take where it is scored.
   const segsRef = useRef<Segment[]>([]);
   const foldTargetRef = useRef(48);
+  // The octave the voice was last drawn in, and when: the lane holds it
+  // rather than flipping between two equally near ones (./voice-fold).
+  const foldRef = useRef<{ shift: number | null; heardAt: number }>({ shift: null, heardAt: 0 });
   const noteDurRef = useRef(0.55);
   const leadBeatRef = useRef(0);
   const rootRef = useRef(48);
@@ -511,6 +515,7 @@ export function ExercisePlayer({
       : createRepScorer(segs);
     segsRef.current = segs;
     foldTargetRef.current = segs[0]?.startMidi ?? root;
+    foldRef.current = { shift: null, heardAt: 0 };
     f0Ref.current.reset();
     patternSecRef.current = totalSec;
     noteDurRef.current = noteDur;
@@ -655,15 +660,22 @@ export function ExercisePlayer({
         // credits it to: the octave leading the rep once one leads
         // (RepScorer.octaveShift), so a top note dropped an octave is drawn
         // where it was sung; before that, folded toward the target (in a
-        // gap, toward the last target).
+        // gap, toward the last target), holding the octave last drawn.
         let midiFloat = sungMidi;
         if (eitherOctave && sungMidi !== null) {
           const target = targetMidiAt(segsRef.current, drawSec);
           if (target !== null) foldTargetRef.current = target;
-          midiFloat =
-            scorer.octaveShift !== null
-              ? sungMidi - 12 * scorer.octaveShift
-              : foldToOctaveOf(sungMidi, foldTargetRef.current);
+          const fold = foldRef.current;
+          const held = nowPerf - fold.heardAt <= FOLD_SILENCE_MS ? fold.shift : null;
+          const shift = scorer.octaveShift ?? stickyFold(sungMidi, foldTargetRef.current, held);
+          // Redrawn in another octave, the voice is a new offset from the note.
+          // Averaged with the old one, a line drawn 7 high and then 5 low read
+          // "1 semitone low", so the readout starts over with the line.
+          if (fold.shift !== null && fold.shift !== shift) {
+            readoutCentreRef.current = createOffsetCentre();
+          }
+          foldRef.current = { shift, heardAt: nowPerf };
+          midiFloat = sungMidi - 12 * shift;
         }
         setCursorSec(drawSec);
         setLiveMidiFloat(midiFloat);
@@ -868,15 +880,23 @@ export function ExercisePlayer({
     }`;
 
   const panelLabel =
-    "font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--s-dim)]";
+    "font-mono text-xs uppercase tracking-[0.08em] text-[var(--s-mut)]";
 
   const sessionBottom = (
     <div className="space-y-3">
       {adjustOpen && (
         <div
           id={adjustId}
-          className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-[var(--s-line)] bg-[var(--s-bg)] p-3"
+          // Scrolls inside itself on a phone on its side, where the whole
+          // panel is taller than the screen and the shell never scrolls. Held low
+          // enough there that the lane being adjusted stays in view; the root is
+          // already in the header.
+          className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-[var(--s-line)] bg-[var(--s-bg)] p-3 [@media(max-height:500px)]:max-h-[30dvh] [@media(max-height:500px)]:overflow-y-auto"
         >
+          <p className="basis-full text-sm text-[var(--s-mut)] [@media(max-height:500px)]:hidden">
+            Root {midiToLabel(currentRoot)}
+            {eitherOctave && `. ${ANY_OCTAVE_NOTE}.`}
+          </p>
           <div
             className={segGroup}
             title={
@@ -971,11 +991,11 @@ export function ExercisePlayer({
         </div>
       )}
 
-      {/* sm:pl-12 clears the folded Light / Dark / AI tab (agent-view-fit.tsx),
-          which sits over the bottom-left corner from 641px up (x16-54): it
-          covered the left of Reference, the control the coaching sends a
-          low scorer to. On a phone the tab sits higher, beside the body. */}
-      <div className="flex items-center gap-2 sm:pl-12">
+      {/* The labels are read at arm's length, so they are 12px here, set
+          close enough that the four still fit one row at 375px. On a phone on
+          its side the bar is one 44px row, icon beside label: stacked, it took
+          a quarter of the screen from the lane above it. */}
+      <div className="flex items-center gap-2 [&_button]:px-2 sm:[&_button]:px-3 [&_button>span:last-child]:text-xs [&_button>span:last-child]:tracking-normal [@media(max-height:500px)]:-my-1 [@media(max-height:500px)]:[&_button]:flex-row [@media(max-height:500px)]:[&_button]:gap-2 [@media(max-height:500px)]:[&_button]:py-0 [@media(max-height:500px)]:[&_button]:px-3">
         <SessionButton
           label="Reference"
           onClick={() => restartCurrentRep({ teach: true })}
@@ -1018,14 +1038,17 @@ export function ExercisePlayer({
       onClose={endExercise}
       closeLabel={inRoutine ? ROUTINE_LABELS.finishStep : "Exit exercise"}
       topRight={
-        <div className="text-right leading-tight">
-          <div className="font-mono text-[11px] text-[var(--s-dim)]">
-            Root · <span className="text-[var(--s-ink)]">{midiToLabel(currentRoot)}</span>
+        <div className="whitespace-nowrap text-right leading-tight">
+          <div className="tabular font-mono text-sm text-[var(--s-ink)] max-[374px]:text-xs">{repLabel}</div>
+          {/* The octave rule is the same on every rep, so it is said with the
+              exercise's description and in Adjust, not beside the count. A
+              short screen has no description, so it is said here. */}
+          <div className="mt-0.5 font-mono text-xs text-[var(--s-mut)]">
+            Root {midiToLabel(currentRoot)}
+            {eitherOctave && (
+              <span className="hidden [@media(max-height:500px)]:inline"> · {ANY_OCTAVE_NOTE}</span>
+            )}
           </div>
-          <div className="tabular font-mono text-[11px] text-[var(--s-dim)]">{repLabel}</div>
-          {eitherOctave && (
-            <div className="font-mono text-[11px] text-[var(--s-dim)]">{ANY_OCTAVE_NOTE}</div>
-          )}
         </div>
       }
       bottom={sessionBottom}
@@ -1037,9 +1060,9 @@ export function ExercisePlayer({
        * in the editorial face, with the studio's blinking dot to mean "this is
        * recording you".
        */}
-      <div className="flex shrink-0 items-start justify-between gap-4 px-4 pb-3 sm:px-5">
+      <div className="flex shrink-0 items-start justify-between gap-4 px-4 pb-3 [@media(max-height:500px)]:pb-2 sm:px-5">
         <div className="min-w-0">
-          <div className="flex items-center gap-3">
+          <div className="flex min-h-10 items-center gap-3">
             {singing && (
               <span
                 aria-hidden="true"
@@ -1054,7 +1077,16 @@ export function ExercisePlayer({
             </p>
             {stage === "lead" && <CountIn beats={COUNT_IN_CLICKS} beat={leadBeat} />}
           </div>
-          <p className="mt-2 max-w-md text-sm text-[var(--s-mut)]">{ex.tip}</p>
+          {/* Read before the first rep, not during the fifth: from the second
+              on, a phone gives the space to the lane. */}
+          <p
+            className={`mt-2 max-w-md text-sm text-[var(--s-mut)] [@media(max-height:500px)]:hidden ${
+              repIndex > 0 ? "max-sm:hidden" : ""
+            }`}
+          >
+            {ex.tip}
+            {eitherOctave && ` ${ANY_OCTAVE_NOTE}.`}
+          </p>
           {ex.vibrato && (
             <VibratoPanel
               band={ex.vibrato}
@@ -1062,7 +1094,7 @@ export function ExercisePlayer({
               className="mt-3"
               labelClass={panelLabel}
               valueClass="text-[var(--s-ink)]"
-              noteClass="text-[var(--s-mut)]"
+              noteClass="text-[var(--s-mut)] [@media(max-height:500px)]:hidden"
             />
           )}
           {pitch.error && (
@@ -1073,21 +1105,30 @@ export function ExercisePlayer({
         </div>
         <div className="shrink-0 text-right">
           {singing ? (
-            <>
-              <div className={panelLabel}>{readout.label}</div>
-              <div className="tabular mt-1 font-mono text-[clamp(1.5rem,3.5vw,2rem)] leading-none text-[var(--s-ink)]">
-                {readout.value}
-                {readout.unit && (
-                  <>
-                    {" "}
-                    <span className="text-sm text-[var(--s-dim)] sm:text-base">{readout.unit}</span>
-                  </>
-                )}
-              </div>
-              {readout.hint && (
-                <div className="mt-1 text-sm text-[var(--s-mut)]">{readout.hint}</div>
-              )}
-            </>
+            // A semitone out or more, what to do comes first, at the size the
+            // cents are read at, and how far is the small print. Two lines of
+            // the same height either way, so the lane never moves mid-note.
+            readout.hint ? (
+              <>
+                <div className="flex h-8 items-center justify-end gap-1.5 whitespace-nowrap text-2xl leading-none text-[var(--s-ink)]">
+                  <DirectionArrow up={currentCents !== null && currentCents < 0} />
+                  {readout.hint}
+                </div>
+                <div className="tabular mt-1 h-5 text-sm leading-5 text-[var(--s-mut)]">
+                  {readout.value} {readout.unit}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="tabular flex h-8 items-center justify-end font-mono text-[clamp(1.5rem,3.5vw,2rem)] leading-none text-[var(--s-ink)]">
+                  {readout.value}
+                  {readout.unit && (
+                    <span className="ml-1 text-sm text-[var(--s-mut)] sm:text-base">{readout.unit}</span>
+                  )}
+                </div>
+                <div className="mt-1 h-5 text-sm leading-5 text-[var(--s-mut)]">{readout.label}</div>
+              </>
+            )
           ) : lastOutcome === "silent" ? (
             <SessionPill tone="dim">No sound picked up</SessionPill>
           ) : lastOutcome === "scored" && lastResult ? (
@@ -1110,7 +1151,11 @@ export function ExercisePlayer({
         liveMidiFloat={liveMidiFloat}
         trace={trace}
         showLive={singing}
-        className="block w-full min-h-[220px] flex-1"
+        // The lane takes what is left between the banner and the bar. The shell
+        // never scrolls, so any floor here (it was 220px) put the lowest notes
+        // under the controls: on a phone on its side, and on a 667px-tall one
+        // with Adjust open.
+        className="block w-full min-h-0 flex-1"
       />
     </SessionShell>
   );
@@ -1159,6 +1204,26 @@ function VibratoPanel({
         It measures the wobble, not how it sounds.
       </p>
     </div>
+  );
+}
+
+/** The way to move, drawn so it reads without the words beside it. */
+function DirectionArrow({ up }: { up: boolean }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 text-[var(--s-amber)] ${up ? "" : "rotate-180"}`}
+    >
+      <path d="M12 20V5M5 12l7-7 7 7" />
+    </svg>
   );
 }
 

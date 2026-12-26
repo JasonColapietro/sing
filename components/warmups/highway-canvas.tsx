@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { midiToLabel } from "@/lib/audio/notes";
 import { monoFontStack } from "@/lib/chart-colors";
 import type { Segment } from "./exercises";
+import { traceBreaks } from "./voice-fold";
 
 /** One sung sample: pattern seconds and the midi heard, null when unvoiced. */
 export interface TracePoint {
@@ -40,6 +41,9 @@ const PLAYHEAD_FRAC = 0.32;
 const MIN_PX_PER_SEC = 70;
 /** Semitones of headroom above and below the pattern. */
 const LANE_PAD = 2;
+/** Lane names, and the larger one for the note to sing now, in CSS pixels. */
+const LABEL_PX = 13;
+const TARGET_LABEL_PX = 16;
 /** Past this many lanes the notes are too thin to aim at, so stop widening. */
 const MAX_LANES = 30;
 
@@ -239,10 +243,12 @@ export function HighwayCanvas({
           const y = yFor(seg.startMidi) - barH / 2;
           const bw = Math.max(2, x1 - x0);
           roundRect(ctx, x0, y, bw, barH, radius);
-          ctx.fillStyle = active ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.06)";
+          // What is coming has to be read before it arrives, from arm's
+          // length; the note at the line is still plainly the brightest.
+          ctx.fillStyle = active ? "rgba(255,255,255,0.34)" : "rgba(255,255,255,0.16)";
           ctx.fill();
-          ctx.strokeStyle = active ? p.ink : p.line2;
-          ctx.lineWidth = active ? 2 : 1.25;
+          ctx.strokeStyle = active ? p.ink : "rgba(255,255,255,0.45)";
+          ctx.lineWidth = active ? 2.5 : 1.25;
           ctx.stroke();
           if (ratio > 0) {
             ctx.save();
@@ -261,7 +267,7 @@ export function HighwayCanvas({
           const y1 = yFor(seg.endMidi);
           ctx.lineCap = "round";
           ctx.lineWidth = Math.max(6, barH * 0.55);
-          ctx.strokeStyle = active ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.16)";
+          ctx.strokeStyle = active ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.4)";
           ctx.beginPath();
           ctx.moveTo(x0, y0);
           ctx.lineTo(x1, y1);
@@ -283,17 +289,19 @@ export function HighwayCanvas({
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
         ctx.beginPath();
-        let open = false;
+        let prev: number | null = null;
         for (const point of s.trace) {
           if (point.midi === null) {
-            open = false;
+            prev = null;
             continue;
           }
           const x = xFor(point.t);
           const y = yFor(point.midi);
-          if (open) ctx.lineTo(x, y);
-          else ctx.moveTo(x, y);
-          open = true;
+          // An octave between two samples is the line being redrawn in another
+          // octave, not a voice crossing it: lift the pen.
+          if (traceBreaks(prev, point.midi)) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          prev = point.midi;
         }
         ctx.stroke();
       }
@@ -337,19 +345,28 @@ export function HighwayCanvas({
       ctx.lineTo(Math.round(GUTTER) - 1.5, h);
       ctx.stroke();
 
-      ctx.font = `11px ${monoFontStack()}`;
+      ctx.font = `${LABEL_PX}px ${monoFontStack()}`;
       ctx.textBaseline = "middle";
       ctx.textAlign = "right";
-      // Below ~13px a lane the labels start colliding, so a crowded range keeps
+      // The lane to be in now is named larger and brighter, whatever the room.
+      const named = targetMidi === null ? null : Math.round(targetMidi);
+      // Below a label's height a lane the labels start colliding, so a crowded range keeps
       // its octave markers only. Dropping every label would leave the singer
       // with no way to tell which lane is which.
-      const roomy = laneH >= 13;
+      const roomy = laneH >= LABEL_PX;
       for (let i = 0; i < lanes; i++) {
         const midi = hi - i;
         const isC = midi % 12 === 0;
-        if (!roomy && !isC) continue;
+        if (midi === named || (!roomy && !isC)) continue;
+        // A name that would touch the larger one gives way to it.
+        if (named !== null && Math.abs(midi - named) * laneH < TARGET_LABEL_PX * 0.85) continue;
         ctx.fillStyle = isC ? p.mut : p.dim;
         ctx.fillText(midiToLabel(midi), GUTTER - 9, yFor(midi));
+      }
+      if (named !== null) {
+        ctx.font = `600 ${TARGET_LABEL_PX}px ${monoFontStack()}`;
+        ctx.fillStyle = p.ink;
+        ctx.fillText(midiToLabel(named), GUTTER - 9, yFor(named));
       }
     };
 

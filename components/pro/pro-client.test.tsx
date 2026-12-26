@@ -88,10 +88,10 @@ describe("Pro purchase choices", () => {
   it("says what Pro is before the price on a phone", () => {
     const html = renderToStaticMarkup(<ProClient initialMonthlyOpen />).replaceAll("&#x27;", "'");
     expect(PHONE_LEDE).toBe(
-      "Pro removes the 5-minute daily limit on guided practice, lays out the coach's full daily plan, and adds two books and three practice workbooks, five PDFs to keep.",
+      "Pro shows your accuracy note by note and lays out the coach's full daily plan. It removes the 5-minute daily limit on guided practice and adds two books and three practice workbooks, five PDFs to keep.",
     );
     // Said once on a phone: the long paragraph that repeats it is sm-up only.
-    expect(html).toMatch(/<p class="order-2 mt-5 hidden max-w-xl text-lg text-mut sm:order-1 sm:mt-4 sm:block">Free scores every session/);
+    expect(html).toMatch(/<p class="order-2 mt-5 hidden max-w-xl text-lg text-mut sm:order-1 sm:mt-4 sm:block">Pro shows your accuracy note by note/);
     const lede = html.indexOf(`<p class="mt-4 max-w-xl text-base text-mut sm:hidden">${PHONE_LEDE}</p>`);
     expect(lede).toBeGreaterThan(-1);
     // Ahead of the hero's first price button in the phone's order (the
@@ -640,6 +640,33 @@ describe("Pro sales copy on the page", () => {
     );
   });
 
+  it("puts the refund line under the hero buttons, ahead of the deadline, with or without monthly", () => {
+    for (const open of [true, false]) {
+      const html = renderToStaticMarkup(<ProClient initialMonthlyOpen={open} />).replaceAll("&#x27;", "'");
+      const button = html.indexOf(">Get lifetime Pro: $79 once</button>");
+      const refund = html.search(/Not right for you\? Suede's <a[^>]*>90-day money-back policy<\/a> gives a full refund\./);
+      const deadline = html.indexOf("Holiday offer: monthly signups end");
+      expect(refund).toBeGreaterThan(button);
+      expect(refund).toBeLessThan(html.indexOf('id="plans"'));
+      if (open) expect(refund).toBeLessThan(deadline);
+      else expect(deadline).toBe(-1);
+    }
+  });
+
+  it("draws the monthly and lifetime prices alike on the buy card, and only lifetime once monthly closes", () => {
+    const prices = (open: boolean) => {
+      const html = renderToStaticMarkup(<ProClient initialMonthlyOpen={open} />);
+      const card = html.slice(html.indexOf('id="buy"'), html.indexOf("Everything in Free, plus:"));
+      return [...card.matchAll(/<h3 class="([^"]*)">(\w+)<\/h3><p[^>]*><span class="([^"]*)">(\$[\d.]+)<\/span>/g)];
+    };
+    const both = prices(true);
+    expect(both.map((m) => [m[2], m[4]])).toEqual([["Monthly", "$4.99"], ["Lifetime", "$79"]]);
+    expect(both[0][1]).toBe(both[1][1]);
+    expect(both[0][3]).toBe(both[1][3]);
+    expect(prices(false).map((m) => [m[2], m[4]])).toEqual([["Lifetime", "$79"]]);
+    expect(renderToStaticMarkup(<ProClient />)).not.toMatch(/\$4\.99|December 31/);
+  });
+
   it("weighs $79 against the monthly plan only while monthly signups are open", () => {
     // ceil(79 / 4.99) = 16, and 16 x $4.99 = $79.84, more than $79.
     const line = "Less than 16 months of the monthly plan, and yours for good.";
@@ -666,14 +693,14 @@ describe("Pro sales copy on the page", () => {
     expect(button).toBeGreaterThan(-1);
     expect(wrapper).toBeGreaterThan(-1);
     expect(html.slice(wrapper, button)).toContain("sm:order-2");
-    expect(html).toMatch(/<p class="order-2 [^"]*sm:order-1[^"]*">Free scores every session/);
+    expect(html).toMatch(/<p class="order-2 [^"]*sm:order-1[^"]*">Pro shows your accuracy note by note/);
     expect(html).not.toContain("once with no renewal");
   });
 
   it("leads the headline with the page's head term, as the title does, with one priced ask beside it", () => {
     const html = renderToStaticMarkup(<ProClient />);
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<br\/?>/g, "").replace(/\s+/g, " ").trim();
-    expect(h1).toBe("Online vocal coach: the full plan, on top of the free studio.");
+    expect(h1).toBe("Online vocal coach: know which note to fix and what to sing next.");
     expect(ROUTE_KEYWORDS["/pro"][0]).toBe("online vocal coach");
     expect(h1?.toLowerCase().startsWith(ROUTE_KEYWORDS["/pro"][0])).toBe(true);
     // The first screen: from the headline to the end of the hero buttons.

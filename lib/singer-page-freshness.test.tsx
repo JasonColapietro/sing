@@ -62,7 +62,8 @@ const PINNED: Record<string, { fingerprint: string; lastModified: string }> = {
   // round 21: the similar-range FAQ states that rule, the songs card names the range pages and counts what it lists, and the closing line names what the comparison chart draws.
   "olivia-rodrigo": { fingerprint: "8d2e4890045cce2e", lastModified: "2026-12-24" },
   "reba-mcentire": { fingerprint: "62c87d595cf81b69", lastModified: "2026-12-24" },
-  "alex-warren": { fingerprint: "56c9509dbb450acc", lastModified: "2026-12-24" },
+  // 2026-12-26: his catalog endpoint note reads "reported" (CATALOG_ENDPOINTS_REVISED).
+  "alex-warren": { fingerprint: "6600e9db5d1612c0", lastModified: "2026-12-26" },
   "sam-smith": { fingerprint: "c1c4ab3a3c12e655", lastModified: "2026-12-24" },
   "arijit-singh": { fingerprint: "c6d6d74dc88855c4", lastModified: "2026-12-24" },
   // 2026-12-19: five profiles left the mezzo-soprano group, so adele's group size and span rank moved.

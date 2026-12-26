@@ -14,6 +14,7 @@ import sitemap from "@/app/sitemap";
 import SiteFooter from "@/components/site-footer";
 import { SINGER_RANGE_DISCLAIMER } from "@/lib/singer-editorial";
 import {
+  CATALOG_ENDPOINTS_REVISED,
   SINGER_DATA_REVISED,
   SINGER_PAGE_REVISED,
   getSingerLastModified,
@@ -167,6 +168,12 @@ describe("singer sitemap editorial freshness", () => {
     for (const slug of ["alex-warren", "reba-mcentire", "sam-smith", "arijit-singh"]) {
       expect(SINGER_DATA_REVISED[slug]).toBe("2026-10-13");
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
+    }
+    // The December 26 "reported" wording moves only pages with a catalog
+    // endpoint song, and never their rows on other pages.
+    expect(CATALOG_ENDPOINTS_REVISED > SINGER_PAGE_REVISED).toBe(true);
+    expect(getSingerPageLastModified("alex-warren")).toBe(CATALOG_ENDPOINTS_REVISED);
+    for (const slug of ["reba-mcentire", "sam-smith", "arijit-singh"]) {
       expect(getSingerPageLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
     // The template change also postdates adele's December 19 data revision.
@@ -178,9 +185,13 @@ describe("singer sitemap editorial freshness", () => {
     for (const slug of ["olivia-rodrigo", "celine-dion"]) {
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
-    // A profile with no sources keeps the shared template date.
-    expect(getSingerEvidence("aaliyah").sources).toEqual([]);
-    expect(getSingerPageLastModified("aaliyah")).toBe(SINGER_PAGE_REVISED);
+    // A profile with no sources keeps the shared template date, unless the
+    // catalog names a song for one of its endpoints.
+    for (const [slug, date] of [["aaron-tveit", SINGER_PAGE_REVISED], ["aaliyah", CATALOG_ENDPOINTS_REVISED]]) {
+      expect(getSingerEvidence(slug).sources).toEqual([]);
+      expect(getSingerPageLastModified(slug)).toBe(date);
+      expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
+    }
     for (const date of Object.values(SINGER_DATA_REVISED)) {
       expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }

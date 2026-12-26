@@ -93,7 +93,7 @@ import {
   type LoopRange,
   type PlayerSetup,
 } from "./lib";
-import type { GuidePass, SessionMode } from "./types";
+import type { GuidePass, LyricLine, SessionMode } from "./types";
 
 export type Phase = "idle" | "running" | "paused" | "finished";
 
@@ -187,6 +187,73 @@ const SECTION_DRILL_LOOPS = 4;
  * summary and only the most recent passes are shown here.
  */
 const MAX_LOOP_PILLS = 6;
+
+/**
+ * Free time left at which the allowance line comes back into a phone's running
+ * player, which otherwise hides it: from here the day's cap can end this run,
+ * and that must not arrive unannounced.
+ */
+export const CAP_SOON_SEC = 60;
+
+/** The player's root, which a run is scrolled to on a phone (alignPlayer). */
+const PLAYER_ID = "song-player";
+
+/** Below Tailwind's `sm`, where a run folds the player to one screen. */
+export function onPhone(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia("(max-width: 639px)").matches;
+}
+
+/**
+ * Brings the player to where the singer needs it. From `sm` up that is the
+ * transport row on the bottom edge, with the piano roll above it. A phone puts
+ * the top of the player under the sticky header instead, so the title, the
+ * count-in, the lyric, the roll and Pause share the screen; before a run, when
+ * the full player may be taller than that, Play still has to be on it.
+ */
+export function alignPlayer() {
+  const transport = document.getElementById("song-transport");
+  if (!onPhone()) {
+    transport?.scrollIntoView({ block: "end" });
+    return;
+  }
+  document.getElementById(PLAYER_ID)?.scrollIntoView({ block: "start" });
+  // "nearest" moves only when the row is off screen.
+  transport?.scrollIntoView({ block: "nearest" });
+}
+
+/**
+ * A phone wraps a long lyric line, and lines of mixed length moved the roll and
+ * Pause as the song passed from one to the next. A song with a line that wraps
+ * holds the taller height throughout: room for a two-line lyric over the next
+ * line's preview, which wraps too when a line is longer still.
+ */
+function lyricHeight(lines: LyricLine[]): string {
+  if (lines.length < 2) return "";
+  const longest = Math.max(0, ...lines.map((line) => line.text.length));
+  return longest > 38 ? "max-sm:min-h-[9.5rem]" : longest > 20 ? "max-sm:min-h-[7.375rem]" : "";
+}
+
+/** The count, big enough to read at arm's length, over dots for the beats left. */
+function CountInBadge({ beat }: { beat: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-3 rounded-xl border border-line bg-panel px-4 py-2"
+    >
+      <span className="tabular font-mono text-5xl leading-none font-bold text-violet-ink">
+        {COUNT_IN_BEATS - beat}
+      </span>
+      <span className="flex items-center gap-1.5">
+        {Array.from({ length: COUNT_IN_BEATS }, (_, i) => (
+          <span
+            key={i}
+            className={`size-2.5 rounded-full border border-violet-ink ${i <= beat ? "bg-violet-ink" : ""}`}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
 
 /** Transport, shared by the in-page player and stage mode. */
 function Transport({
@@ -296,6 +363,8 @@ export function SongPlayer({
   );
   const [phase, setPhase] = useState<Phase>("idle");
   const phaseRef = useRef<Phase>("idle");
+  /** Where the transport row sat as Pause was pressed on a phone (see below). */
+  const pausedAtTopRef = useRef<number | null>(null);
   const pauseRef = useRef<() => void>(() => {});
   /** The latest `restart`, for a call that lands after an await (enableMic). */
   const restartRef = useRef<(nextPass: GuidePass) => void>(() => {});
@@ -331,7 +400,13 @@ export function SongPlayer({
    */
   const [stageButtonRef] = useState<RefObject<HTMLElement | null>>(() => ({
     get current() {
-      return typeof document === "undefined" ? null : document.getElementById(STAGE_BUTTON_ID);
+      if (typeof document === "undefined") return null;
+      const opener = document.getElementById(STAGE_BUTTON_ID);
+      // A phone's running player hides that button (offsetParent is null), and
+      // focus on a hidden button falls to the body: Pause takes it instead.
+      return opener && opener.offsetParent === null
+        ? document.querySelector<HTMLElement>("#song-transport button")
+        : opener;
     },
   }));
   /** Record the singer's own take this run, for review in the summary. */
@@ -513,6 +588,7 @@ export function SongPlayer({
   // undefined (not null) so the first frame always syncs the label to state.
   const sectionLabelRef = useRef<string | null | undefined>(undefined);
 
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef(0);
   const schedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -1298,6 +1374,10 @@ export function SongPlayer({
     const elapsedGlobal = (audioNow() - t0Ref.current) / spb;
     pausedGlobalBeatsRef.current = elapsedGlobal;
     takeRecorderRef.current?.pause();
+    if (rootRef.current && onPhone()) {
+      pausedAtTopRef.current =
+        document.getElementById("song-transport")?.getBoundingClientRect().top ?? null;
+    }
     setPhase("paused");
   }
 
@@ -1327,6 +1407,20 @@ export function SongPlayer({
   function restart() {
     beginSession(pass);
   }
+
+  // A phone's player folds to the parts a singer reads mid-run. Each start and
+  // resume brings the folded player under the header; Pause unfolds it, and
+  // holds the transport row where the thumb just pressed it.
+  useLayoutEffect(() => {
+    if (!rootRef.current || !onPhone()) return;
+    if (phase === "running") {
+      alignPlayer();
+    } else if (phase === "paused" && pausedAtTopRef.current !== null) {
+      const top = document.getElementById("song-transport")?.getBoundingClientRect().top;
+      if (top !== undefined) window.scrollBy(0, top - pausedAtTopRef.current);
+      pausedAtTopRef.current = null;
+    }
+  }, [phase, stageMode]);
 
   useLayoutEffect(() => { pauseRef.current = pause; });
   useLayoutEffect(() => { restartRef.current = beginSession; });
@@ -1523,6 +1617,15 @@ export function SongPlayer({
    * the top) can be set up without a restart.
    */
   const choosing = phase === "idle" || phase === "paused";
+  /** While a run plays, a phone shows only what the singer reads or presses. */
+  const running = phase === "running";
+  const foldInRun = running ? "max-sm:hidden" : "";
+  // Mid-run a phone keeps Pause, Restart and End practice on one line, at 360px too.
+  const transportRow = `flex scroll-mb-24 flex-wrap items-center gap-3 sm:scroll-mb-6 ${
+    running ? "max-sm:scroll-mb-3 max-sm:justify-between max-sm:gap-0 max-sm:[&_button]:px-2.5" : ""
+  }`;
+  const allowanceLine = typeof allowance === "function" ? allowance(spentSec) : allowance;
+  const capSoon = capLeftSec - spentSec <= CAP_SOON_SEC;
   const micOff = micOffPrompt(phase);
   const modeSwitch =
     choosing ? (
@@ -1642,21 +1745,36 @@ export function SongPlayer({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div
+      id={PLAYER_ID}
+      ref={rootRef}
+      // html's scroll-padding-top keeps this clear of the sticky header; 8px
+      // less of it hides the page title's descenders, which showed below it.
+      className={`-scroll-mt-2 ${running ? "space-y-6 max-sm:space-y-3" : "space-y-6"}`}
+    >
+      <div
+        className={`flex flex-wrap items-center justify-between gap-3 ${running ? "max-sm:flex-nowrap max-sm:gap-2" : ""}`}
+      >
         <button
           type="button"
           onClick={endPractice}
           aria-label="Exit practice"
-          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-mut hover:text-ink"
+          className="inline-flex items-center gap-1.5 min-h-11 shrink-0 rounded-full px-2 text-sm text-mut hover:text-ink"
         >
           <IconArrowLeft />
           Exit
         </button>
-        <div className="flex flex-wrap items-center gap-2">
-          {!listening && <Pill tone="cool">Listen mode</Pill>}
-          <Pill tone="cool">{PASS_LABEL[pass]}</Pill>
-          {sectionPill}
+        {running && (
+          <span className="min-w-0 flex-1 text-center text-sm leading-tight font-medium [overflow-wrap:anywhere] sm:hidden">
+            {song.title}
+          </span>
+        )}
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className={`flex flex-wrap items-center gap-2 ${foldInRun}`}>
+            {!listening && <Pill tone="cool">Listen mode</Pill>}
+            <Pill tone="cool">{PASS_LABEL[pass]}</Pill>
+            {sectionPill}
+          </div>
           {loopPill}
         </div>
       </div>
@@ -1666,11 +1784,13 @@ export function SongPlayer({
         tone="violet"
       />
 
-      <Card>
+      <Card className={running ? "max-sm:p-4" : undefined}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <SectionLabel className="max-w-full [overflow-wrap:anywhere]">{song.title}</SectionLabel>
-            <h2 className="mt-3 text-xl">
+            <SectionLabel className={`max-w-full [overflow-wrap:anywhere] ${foldInRun}`}>
+              {song.title}
+            </SectionLabel>
+            <h2 className={`mt-3 text-xl ${running ? "max-sm:mt-0" : ""}`}>
               {phase === "idle"
                 ? "Ready"
                 : countInBeat >= 0
@@ -1679,9 +1799,9 @@ export function SongPlayer({
                     ? "Sing along"
                     : "Listening back"}
             </h2>
-            <p className="mt-1.5 max-w-md text-sm text-mut">{song.origin}</p>
+            <p className={`mt-1.5 max-w-md text-sm text-mut ${foldInRun}`}>{song.origin}</p>
           </div>
-          <div className="text-right">
+          <div className={`text-right ${foldInRun}`}>
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
               Tempo
             </div>
@@ -1692,12 +1812,16 @@ export function SongPlayer({
           </div>
         </div>
 
-        <div className="mt-6 rounded-xl border border-line bg-panel2 px-4 py-4">
+        <div
+          className={`mt-6 rounded-xl border border-line bg-panel2 px-4 py-4 ${lyricHeight(lines)} ${running ? "max-sm:mt-3 max-sm:py-3" : ""}`}
+        >
           {lyricBand}
         </div>
-        {judgmentReadout && <div className="mt-3">{judgmentReadout}</div>}
+        {judgmentReadout && (
+          <div className={running ? "mt-3 max-sm:mt-2" : "mt-3"}>{judgmentReadout}</div>
+        )}
 
-        <div className="relative mt-4">
+        <div className={`relative mt-4 ${running ? "max-sm:mt-2" : ""}`}>
           <div className="overflow-x-auto rounded-xl border border-line bg-panel2 p-2">
             <PianoRoll
               notes={currentNotes}
@@ -1710,9 +1834,14 @@ export function SongPlayer({
               showLive={listening}
               octaveAgnostic={octaveAgnostic}
               passOctaveRef={passOctaveRef}
-              className="h-48 w-full"
+              // On a phone the roll takes the height the folded player leaves it.
+              className="h-[clamp(9.5rem,25svh,15rem)] w-full sm:h-48"
             />
           </div>
+          {/* The heading's count is above the screen on a short one (a phone
+              on its side), so the beats are also counted where the singer is
+              looking. The heading carries them for a screen reader. */}
+          {running && countInBeat >= 0 && <CountInBadge beat={countInBeat} />}
           {/* Why the live line and the score are not moving, when the mic is
               the reason: over the roll, where the singer looks for their
               line, not in the flow. In the flow it arrived seconds into the
@@ -1727,9 +1856,9 @@ export function SongPlayer({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-6">
+        <div className={`mt-4 flex flex-wrap items-center gap-6 ${running ? "max-sm:mt-3 max-sm:gap-3" : ""}`}>
           {scoring ? (
-            <div>
+            <div className={running ? "max-sm:flex max-sm:items-baseline max-sm:gap-3" : undefined}>
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
                 Running score
               </div>
@@ -1759,7 +1888,7 @@ export function SongPlayer({
             </div>
           )}
           {shownLoopScores.length > 0 && (
-            <div className="flex items-center gap-2">
+            <div className={`flex flex-wrap items-center gap-2 ${foldInRun}`}>
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
                 Per loop
               </span>
@@ -1777,13 +1906,20 @@ export function SongPlayer({
         </div>
       </Card>
 
-      <Card>
-        {typeof allowance === "function" ? allowance(spentSec) : allowance}
+      <Card className={running ? "max-sm:flex max-sm:flex-col max-sm:p-4" : undefined}>
+        {/* Out of a phone's way while a run plays, until the day's free time
+            is nearly gone: then it shows, under the transport so that Pause
+            does not move as it arrives. */}
+        {running && allowanceLine ? (
+          <div className={capSoon ? "max-sm:order-last max-sm:mt-3" : "max-sm:hidden"}>{allowanceLine}</div>
+        ) : (
+          allowanceLine
+        )}
         {/* Anchor for SongsClient, which brings this row into view on every
             start. The bottom scroll margin clears the phone's fixed tab bar. */}
         <div
           id="song-transport"
-          className="flex scroll-mb-24 flex-wrap items-center gap-3 sm:scroll-mb-6"
+          className={transportRow}
         >
           <Transport phase={phase} size="sm" onToggle={togglePlayPause} onRestart={restart} />
           {/* Paused with the mic off, the control sits beside Resume, where
@@ -1793,7 +1929,13 @@ export function SongPlayer({
               <IconMic /> {micOff.control}
             </Button>
           )}
-          <Button id={STAGE_BUTTON_ID} variant="outline" size="sm" onClick={enterStage}>
+          <Button
+            id={STAGE_BUTTON_ID}
+            variant="outline"
+            size="sm"
+            className={foldInRun}
+            onClick={enterStage}
+          >
             <IconExpand /> Stage mode
           </Button>
           {listening && (
@@ -1803,7 +1945,7 @@ export function SongPlayer({
               disabled={!controlsEnabled}
               onClick={() => setRecordTake((on) => !on)}
               title="Record your voice this run, then play it back from the summary"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors disabled:opacity-40 ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors disabled:opacity-40 ${foldInRun} ${
                 recordTake ? "border-rec text-rec" : "border-line2 text-mut hover:text-ink"
               }`}
             >
@@ -1816,7 +1958,7 @@ export function SongPlayer({
               Record my take
             </button>
           )}
-          <span className="flex-1" />
+          <span className={`flex-1 ${foldInRun}`} />
           <Button variant="rec" size="sm" onClick={endSession}>
             End practice
           </Button>
@@ -1837,7 +1979,7 @@ export function SongPlayer({
           </p>
         )}
 
-        <div className="mt-5 border-t border-line pt-5">
+        <div className={`mt-5 border-t border-line pt-5 ${foldInRun}`}>
           <Mixer
             controlsEnabled={controlsEnabled}
             guidePct={guidePct}

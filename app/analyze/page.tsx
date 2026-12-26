@@ -19,18 +19,13 @@ export default function AnalyzePage() {
   return (
     <>
       <AnalyzeClient />
-      <section className="mx-auto max-w-4xl px-4 py-8" aria-label="What this room is">
-        <p className="rounded-2xl border border-line bg-panel p-5 leading-relaxed text-mut">
-          This is the spectrogram room rather than the tools console: it draws
-          the harmonic shape of your own voice and keeps the week of vocal load
-          behind it.{" "}
-          <Link href="/tools" className="text-violet-ink underline underline-offset-4">
-            The practice tools tab
-          </Link>{" "}
-          is where the metronome, keyboard and drone live, and it does not
-          analyze anything you sing.
-        </p>
-      </section>
+      <p className="mx-auto max-w-4xl px-4 py-8 leading-relaxed text-mut">
+        Need a click or a reference note?{" "}
+        <Link href="/tools" className="text-violet-ink underline underline-offset-4">
+          Open the metronome, keyboard and drone
+        </Link>
+        .
+      </p>
       <RoomRailBand current="/analyze" />
       <ToolGuide guide={ANALYZE_GUIDE} />
     </>

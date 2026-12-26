@@ -150,14 +150,14 @@ describe("today's warmup on the free plan", () => {
   it("calls nothing a top-up once today's free practice is used", () => {
     // The button says "Available tomorrow"; the reason line under it keeps
     // its height with a no-break space rather than offering the set now.
-    const blankReason = '<p class="text-xs text-dim sm:text-right"> </p>';
+    const blankReason = /<p class="[^"]*text-xs text-dim[^"]*">\u00a0<\/p>/;
     state.progress = practisedToday();
     state.cap = { isPro: false, usedSec: 330, leftSec: 0, capped: true, capSec: 300 };
     const html = renderToStaticMarkup(<WarmupsClient />);
     expect(html).toContain("Today&#x27;s warmup");
     expect(html).toContain("Available tomorrow");
     expect(html).not.toContain("A short top-up after today&#x27;s practice.");
-    expect(html).toContain(blankReason);
+    expect(html).toMatch(blankReason);
 
     // A newcomer capped by another guided room gets the same "Start here" card.
     const day = localDay();
@@ -171,7 +171,7 @@ describe("today's warmup on the free plan", () => {
     expect(newcomer).toContain("Start here");
     expect(newcomer).toContain("Available tomorrow");
     expect(newcomer).not.toContain("A short top-up after today&#x27;s practice.");
-    expect(newcomer).toContain(blankReason);
+    expect(newcomer).toMatch(blankReason);
   });
 
   it("offers no other exercise for now on the path card once today's free practice is used", () => {
@@ -286,7 +286,11 @@ describe("the first card a newcomer sees", () => {
     expect(starts.filter((m) => m[1].includes("bg-rec"))).toHaveLength(1);
     const path = html.slice(html.indexOf("Continue your path"), html.indexOf("Today&#x27;s warmup"));
     expect(path).toMatch(/<button[^>]*border-field[^>]*>(Enable mic and start|Start exercise)<\/button>/);
-    expect(html.match(/Start a streak today|-day streak|Best streak/g) ?? []).toHaveLength(1);
+    // No streak is running in this record, so nothing is said about one; a
+    // running one is said once.
+    expect(html.match(/Start a streak today|-day streak|Best streak/g) ?? []).toHaveLength(0);
+    state.progress = { ...state.progress, streak: { current: 3, best: 3, lastDay: localDay() } };
+    expect(renderToStaticMarkup(<WarmupsClient />).match(/Start a streak today|-day streak|Best streak/g) ?? []).toHaveLength(1);
   });
 
   it("claims only that the audio stays on the device", () => {

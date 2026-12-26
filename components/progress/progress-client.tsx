@@ -18,6 +18,7 @@ import {
   Button,
   Card,
   EmptyState,
+  FIELD_CLASS_NAME,
   LinkButton,
   Pill,
   PageShell,
@@ -689,7 +690,7 @@ export function DataControls({
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder='Type "erase" to confirm'
-              className="w-48 rounded-full border border-line2 bg-panel2 px-3.5 py-1.5 text-sm text-ink placeholder:text-dim focus-visible:border-rec"
+              className={`w-60 max-w-full ${FIELD_CLASS_NAME}`}
             />
             <Button
               variant="rec"
@@ -705,14 +706,21 @@ export function DataControls({
   );
 }
 
-/** A ghost figure in an empty chart slot: the example faded and hidden from assistive tech, the label not. */
-function Example({ children }: { children: ReactNode }) {
+/**
+ * What the charts will look like, before there is anything to chart: one
+ * sample, dimmed so it is not read as the singer's record, under words at full
+ * strength. The figure and its sample totals are hidden from assistive tech,
+ * and the totals from everyone: they are nobody's practice. On a phone the
+ * axis labels shrink with the figure to about 5px, so they are left out there.
+ */
+function Example({ caption, children }: { caption: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+      <p className="font-mono text-label uppercase tracking-[0.1em] text-mut">
         Example · yours fills in as you practice
       </p>
-      <div aria-hidden="true" className="pointer-events-none select-none opacity-25">
+      <p className="mt-1.5 max-w-xl text-sm text-mut">{caption}</p>
+      <div aria-hidden="true" className="pointer-events-none mt-4 select-none opacity-65 [&_p]:hidden max-sm:[&_text]:hidden">
         {children}
       </div>
     </div>
@@ -758,23 +766,27 @@ function HoldsProSlot({ priority, children }: { priority: number; children: Reac
  * page already say it, and the extra lines put every start button behind a
  * 375×667 phone's tab bar.
  */
-export function FreshStart({ programRunning = false }: {
+export function FreshStart({ programRunning = false, recovering = false }: {
   /** A running program's card leads the page, so its "Open today's plan" is the one filled start. */
   programRunning?: boolean;
+  /** Recovery week runs: a tired voice is not one to measure, so no range test is offered. */
+  recovering?: boolean;
 } = {}) {
   const { paused } = useProgressCloudState();
   return (
     <EmptyState
       title="Nothing logged yet"
-      hint="Finish any exercise (a warmup, a range test, an ear-training round) and it starts filling in your XP, streak, and charts below."
+      hint={`Finish any exercise (a warmup, ${recovering ? "" : "a range test, "}an ear-training round) and it starts filling in your XP, streak, and charts below.`}
       action={
         <div>
           <div className="flex flex-wrap justify-center gap-2.5">
-            <LinkButton href="/studio" variant={programRunning ? "outline" : "rec"}>
+            {!recovering && (
+              <LinkButton href={rangeTestHref()} variant={programRunning ? "outline" : "violet"}>
+                Find your range
+              </LinkButton>
+            )}
+            <LinkButton href="/studio" variant={recovering && !programRunning ? "violet" : "outline"}>
               Open the studio
-            </LinkButton>
-            <LinkButton href={rangeTestHref()} variant="outline">
-              Find your range
             </LinkButton>
             <LinkButton href="/warmups" variant="outline">
               Try a warmup
@@ -936,7 +948,7 @@ export function ProgressClient() {
             returning singer came for. Under the week's numbers and the four
             stat cards it sat about two phone screens down. */}
         {activeProgram && !programPaywalled && <ProgramEntryCard active={activeProgram} />}
-        {isFresh && <FreshStart programRunning={activeProgram !== null && !programPaywalled} />}
+        {isFresh && <FreshStart programRunning={activeProgram !== null && !programPaywalled} recovering={recovering !== null} />}
 
         {!isFresh && (
           <Card>
@@ -960,6 +972,9 @@ export function ProgressClient() {
           </Card>
         )}
 
+        {/* A fresh record has only zeros to show here, so the numbers, like
+            the calendar and the badges, wait for the first session. */}
+        {!isFresh && (
         <section aria-label="Overview">
           <HeaderRow
             xp={state.xp}
@@ -974,11 +989,10 @@ export function ProgressClient() {
           />
           {/* Directly under the numbers it is talking about. The stat row above
               is the whole practice record in four cards, so this is where its
-              loss is legible. `when` is false on a fresh dashboard, which also
-              means this and the empty state above can never both be on
-              screen. */}
-          <AccountSavePrompt when={!isFresh} className="mt-4" />
+              loss is legible. */}
+          <AccountSavePrompt when className="mt-4" />
         </section>
+        )}
 
         {/* The coached session right after the numbers, not six phone
             screens down under the charts (the running program, when there
@@ -998,18 +1012,13 @@ export function ProgressClient() {
 
         {activeProgram && programPaywalled && <ProgramEntryCard active={activeProgram} />}
 
+        {!isFresh && (
         <section aria-label="Practice calendar">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 className="text-lg">Practice calendar</h2>
           </div>
           <Card>
-            {isFresh ? (
-              <Example>
-                <PracticeCalendar sessions={sample} />
-              </Example>
-            ) : (
-              <PracticeCalendar sessions={state.sessions} />
-            )}
+            <PracticeCalendar sessions={state.sessions} />
             {calendarCutoff && (
               <p className="mt-2 text-xs text-dim">
                 Your practice record keeps the latest {MAX_SESSIONS} sessions,
@@ -1018,19 +1027,14 @@ export function ProgressClient() {
             )}
           </Card>
         </section>
+        )}
 
         <section aria-label="Practice charts" className="space-y-4">
           <h2 className="text-lg">Trends</h2>
           {isFresh ? (
             <Card>
-              <Example>
-                <div className="space-y-6">
-                  <MinutesBarChart sessions={sample} />
-                  <div className="grid gap-6 lg:grid-cols-2">
-                    <ScoreTrendChart sessions={sample} />
-                    <PracticeMixChart sessions={sample} />
-                  </div>
-                </div>
+              <Example caption="Minutes you practice each day, over the last two weeks. Your calendar, score trend and practice mix join it after your first session.">
+                <MinutesBarChart sessions={sample} />
               </Example>
             </Card>
           ) : (
@@ -1057,7 +1061,7 @@ export function ProgressClient() {
               </div>
             </>
           )}
-          {isPro ? (
+          {isFresh ? null : isPro ? (
             <div className="grid gap-4 lg:grid-cols-2">
               <Card>
                 <div className="flex items-center justify-between gap-2">
@@ -1078,7 +1082,7 @@ export function ProgressClient() {
                 </div>
               </Card>
             </div>
-          ) : !isFresh ? (
+          ) : (
             <HoldsProSlot priority={3}>
             <LockedPanel label="Accuracy by note" className="mt-4"
               gives="Every note you've sung, with how often you landed it. This is your own chart."
@@ -1092,12 +1096,17 @@ export function ProgressClient() {
               </div>
             </LockedPanel>
             </HoldsProSlot>
-          ) : null}
+          )}
         </section>
 
-        <section aria-label="Your voice">
-          <VoiceCard range={state.range} recovering={recovering} fresh={isFresh} />
-        </section>
+        {/* On an empty record FreshStart already asks for the range test, so
+            the card waits for a range, or for Recovery week's reason why no
+            test is offered. */}
+        {(!isFresh || state.range.lowMidi !== undefined || recovering) && (
+          <section aria-label="Your voice">
+            <VoiceCard range={state.range} recovering={recovering} fresh={isFresh} />
+          </section>
+        )}
 
         {/* Sixteen greyed-out badges are not a start; the gallery waits for
             the first session, when there is something to count toward. */}

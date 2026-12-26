@@ -72,8 +72,7 @@ describe("singing product identity and visible evidence", () => {
     const android = nodes.find((n) => n.operatingSystem === "Android")!;
     expect(ios.image).not.toBe(android.image);
     expect(ios.screenshot).toEqual([
-      `${SITE_URL}/voice/ios-221-vocal-practice.jpg`,
-      `${SITE_URL}/voice/ios-221-sing-in-your-range.jpg`,
+      `${SITE_URL}/voice/ios-famous-ranges.jpg`,
       `${SITE_URL}/voice/ios-221-personalized-exercises.jpg`,
     ]);
     expect(android).not.toHaveProperty("screenshot");
@@ -162,7 +161,7 @@ describe("Android singing app discovery", () => {
       expect(android).toMatchObject({
         "@type": "MobileApplication",
         "@id": "https://sing.suedeai.ai/voice#android",
-        name: "Suede Voice: Vocal Range Test",
+        name: "Suede Voice: Singing Coach",
         identifier: "ai.suedeai.suedevoice",
         installUrl: PLAY_STORE_URL,
         downloadUrl: PLAY_STORE_URL,

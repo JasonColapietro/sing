@@ -36,6 +36,7 @@ const TICKS = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50];
 export function CentsGauge({
   cents,
   verdictCents = cents,
+  className,
 }: {
   /** Where the needle points: this frame's offset. */
   cents: number | null;
@@ -45,6 +46,11 @@ export function CentsGauge({
    * does not change it on every swing. Defaults to `cents`.
    */
   verdictCents?: number | null;
+  /**
+   * The dial's own box, for a room that has to fit it beside other things.
+   * The scale's type steps up below sm, where the dial is drawn smaller.
+   */
+  className?: string;
 }) {
   const active = cents !== null;
   const angle = active ? Math.max(-50, Math.min(50, cents)) : 0;
@@ -59,7 +65,7 @@ export function CentsGauge({
       viewBox="0 0 240 148"
       role="img"
       aria-label={`Cents dial: ${label}`}
-      className="mx-auto mt-2 w-full max-w-[320px]"
+      className={`mx-auto w-full max-w-[320px]${className ? ` ${className}` : ""}`}
     >
       {/* dial face */}
       <path d={arc(-50, 50, 95)} fill="none" stroke={PANEL2} strokeWidth={14} strokeLinecap="round" />
@@ -93,6 +99,7 @@ export function CentsGauge({
             y={y}
             textAnchor="middle"
             fontSize={10}
+            className="max-sm:text-[15px]"
             fill={MUT}
             fontFamily={MONO}
           >
@@ -105,6 +112,7 @@ export function CentsGauge({
         y={CY + 20}
         textAnchor="middle"
         fontSize={9}
+        className="max-sm:text-[13px]"
         fill={DIM}
         fontFamily={MONO}
         letterSpacing={2}

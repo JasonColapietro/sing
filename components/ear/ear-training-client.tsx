@@ -30,8 +30,8 @@ import {
 import { CHASE_DIFFICULTY, chaseSongs } from "./note-catcher";
 import {
   EAR_ROUTINES,
-  GAME_DESC,
   GAME_MIC,
+  GAME_TRAINS,
   earRoutineById,
   earRoutineMinutes,
   earRoutineSeconds,
@@ -41,7 +41,6 @@ import {
 import { EarGameSession, EarRunner } from "./ear-runner";
 import { GameGlyph } from "./game-glyph";
 import { FigureFrame, IntervalFigure } from "@/components/figures";
-import { phraseName } from "@/components/songs/lib";
 
 /** What the room is running right now, if anything. */
 type Active =
@@ -70,6 +69,11 @@ export function routineMeta(routine: EarRoutine): string {
   const micAt = routine.steps.findIndex((s) => GAME_MIC[s.game]);
   const base = `${routine.steps.length} games · ~${earRoutineMinutes(routine)} min`;
   return micAt < 0 ? base : `${base} · mic at step ${micAt + 1}`;
+}
+
+/** A played row's second line; an unplayed row has none. */
+function bestLine(best: number | undefined): string | undefined {
+  return typeof best === "number" ? `Best ${best}/100` : undefined;
 }
 
 /** Stars for a whole routine: the average of its steps' best scores. */
@@ -160,11 +164,9 @@ export default function EarTrainingClient() {
           id: `${game}:${d.id}`,
           title: GAME_NAMES[game],
           figure: <GameGlyph game={game} />,
-          desc: GAME_DESC[game],
-          meta:
-            typeof best === "number"
-              ? `10 rounds · best ${best}/100`
-              : "10 rounds · not played yet",
+          // What the game trains, once: on the first tier. A best score takes
+          // the line over, and an unplayed row further on is just its name.
+          meta: bestLine(best) ?? (d.id === "easy" ? GAME_TRAINS[game] : undefined),
           stars,
           mic: GAME_MIC[game],
           onSelect: () => start({ kind: "game", game, difficulty: d.id }),
@@ -175,19 +177,14 @@ export default function EarTrainingClient() {
       title: "Chase the notes",
       unit: "songs",
       blurb:
-        "Note catcher with a real melody: each song's phrase from the songbook, moved into your saved range, or into C3–E4 until you take the range test. Any octave counts.",
+        `Note catcher with a real melody: each song's phrase from the songbook, moved into your saved range, or into C3–E4 until you take the range test. ${ROUNDS} notes a song, and any octave counts.`,
       items: CHASE_SONGS.map((song) => {
         const best = bests[bestKey("note-catcher", CHASE_DIFFICULTY, `song:${song.id}`)];
         return {
           id: `chase:${song.id}`,
           title: song.title,
           figure: <GameGlyph game="note-catcher" />,
-          // The phrase the intro card names: a short one loops, so never "the first N notes".
-          desc: `Catch ${ROUNDS} notes from the ${phraseName(song)} of ${song.title} as they slide in.`,
-          meta:
-            typeof best === "number"
-              ? `${ROUNDS} notes · best ${best}/100`
-              : `${ROUNDS} notes · not played yet`,
+          meta: bestLine(best),
           stars: starsForScore(typeof best === "number" ? best : null),
           mic: true,
           onSelect: () =>
@@ -277,7 +274,9 @@ export default function EarTrainingClient() {
                 <Card tone="raised" className="h-full">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-lg">{r.name}</h3>
-                    <StarTrio stars={routineStars(r, bests)} />
+                    {r.steps.some((s) => `${s.game}:${s.difficulty}` in bests) && (
+                      <StarTrio stars={routineStars(r, bests)} />
+                    )}
                   </div>
                   <p className="mt-2 text-sm text-mut">{r.tagline}</p>
                   <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">

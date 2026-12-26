@@ -6,7 +6,7 @@ import { Card, Pill, SectionLabel } from "@/components/ui";
 import { MicAlert } from "@/components/mic-alert";
 import { KIND_LABELS, type DailyPick, type DailyThree } from "@/lib/daily-three";
 
-/** The tempo pill's words: the number, and which way it moved from 1x. */
+/** The tempo's words: the number, and which way it moved from 1x. */
 function tempoLabel(p: DailyPick): string {
   const x = `${p.tempo}×`;
   if (p.step === "up") return `${x} · stepped up`;
@@ -73,14 +73,18 @@ export function DailyThreeCard({
                       <span className="font-medium">{p.exercise.title}</span>
                       <span className="sr-only">{sung ? "(done today)" : "(not done yet)"}</span>
                       {/* One flex item, so the pair wraps under the title
-                          together: on a phone the title kept the kind chip
-                          and pushed the tempo chip onto a line of its own. */}
+                          together. The pill is for a tempo that moved; the
+                          usual 1x is said to a screen reader only. */}
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Pill tone={p.role === "confidence" ? "ok" : "mut"}>{KIND_LABELS[p.kind]}</Pill>
-                        <Pill tone={p.step === "up" ? "violet" : p.step === "down" ? "cool" : "mut"}>
-                          <span className="sr-only">Starting tempo </span>
-                          {tempoLabel(p)}
-                        </Pill>
+                        <span className="text-sm text-dim">{KIND_LABELS[p.kind]}</span>
+                        {p.step === "hold" ? (
+                          <span className="sr-only">Starting tempo {tempoLabel(p)}</span>
+                        ) : (
+                          <Pill tone={p.step === "up" ? "violet" : "cool"}>
+                            <span className="sr-only">Starting tempo </span>
+                            {tempoLabel(p)}
+                          </Pill>
+                        )}
                       </span>
                     </span>
                     <span className="mt-1 block text-sm text-dim">{p.why}</span>
@@ -147,9 +151,7 @@ function DailyThreeIntro({ children }: { children?: ReactNode }) {
         {children}
       </div>
       <p className="mt-2 max-w-xl text-sm text-mut">
-        One to warm up on, then two that need you most: picked from your
-        recent scores, or from the start of the path until you have some.
-        Tempo follows how each went last time. The same three all day.
+        One to warm up on, then two that need you most.
       </p>
     </>
   );

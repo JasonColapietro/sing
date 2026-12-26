@@ -722,11 +722,15 @@ export function WarmupsClient() {
               secondary={programDayStartLeads}
               title={recommended.name}
               tagline={recommended.tagline}
-              meta={<RoutineMeta routine={recommended} />}
-              stepTitles={recommended.steps.map((s) => stepExercise(s).title)}
-              stars={recommendedStats.stars}
-              started={recommendedStats.best !== null}
-              goal={{ doneSec: goalDoneSec, goalSec }}
+              // The name, the length and the button. What is inside, stars and
+              // the day's ring wait for a warmup to be on record: the steps
+              // are listed under All routines.
+              meta={
+                <>
+                  <RoutineMeta routine={recommended} />
+                  <p className="mt-2 text-xs text-dim">{recommendedReason}</p>
+                </>
+              }
               streakDays={streakDays}
               streakBest={progress.streak.best}
               micReady={micReady}
@@ -734,11 +738,7 @@ export function WarmupsClient() {
               startLabel={cap.capped ? "Available tomorrow" : micReady ? "Start routine" : "Enable mic and start"}
               error={errorAt.kind === "today" ? pitch.error : null}
               onStart={() => void selectRoutine(recommended, "today")}
-            >
-              <p className="text-xs text-dim sm:text-right">
-                {recommendedReason}
-              </p>
-            </ContinueCard>
+            />
           ) : (
             nextExercise && (
               // Today's warmup, below, is the room's one filled start: the

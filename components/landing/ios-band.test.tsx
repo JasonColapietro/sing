@@ -6,7 +6,8 @@
  */
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import * as freeWindow from "@/components/use-app-free-window";
 import { PLAY_STORE_URL } from "@/lib/app-store";
 import { IosBand } from "./ios-band";
 
@@ -40,7 +41,7 @@ describe("the iOS strip", () => {
     expect(html).toContain("%2Fvoice%2Fios-famous-ranges.jpg");
     expect(html).not.toMatch(/room-range\.png|shot-0\d/);
     expect(html).toMatch(/<figure /);
-    expect(html.match(/<img /g)).toHaveLength(2); // the app screenshot and the badge
+    expect(html.match(/<img /g)).toHaveLength(1); // the app screenshot; both stores are buttons
   });
 
   it("names no second Pro: the app's paid tier is its own in-app subscription", () => {
@@ -77,7 +78,41 @@ describe("the Android claim", () => {
     expect(html).toContain(`href="${PLAY_STORE_URL}"`);
   });
 
+  it("gives both stores the same button", () => {
+    const store = (host: string) => html.match(new RegExp(`<a\\b[^>]*href="[^"]*${host}[^"]*"[^>]*>`))?.[0];
+    const classOf = (tag?: string) => tag?.match(/class="([^"]+)"/)?.[1];
+    expect(classOf(store("apps\\.apple\\.com"))).toBeDefined();
+    expect(classOf(store("apps\\.apple\\.com"))).toBe(classOf(store("play\\.google\\.com")));
+  });
+
+  // An auto grid column gives a lazy image no width until it loads, so the
+  // band used to grow 185px and push a focused link off the screen.
+  it("holds the screenshot's width before the image loads", () => {
+    expect(html).toMatch(/<figure class="[^"]*\bsm:w-\[220px\]/);
+  });
+
   it("still points somewhere real for the companion it does name", () => {
     expect(html).toMatch(/apps\.apple\.com/);
+  });
+});
+
+describe("the phone apps' free window", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("stays out of the static server HTML, which would outlive the date", () => {
+    const spy = vi.spyOn(freeWindow, "useAppFreeWindow");
+    expect(renderToStaticMarkup(<IosBand />)).not.toMatch(/December 31|January 1|free through/);
+    expect(spy).toHaveBeenCalledWith(false);
+  });
+
+  it("is stated in the browser only while the window is open", () => {
+    const spy = vi.spyOn(freeWindow, "useAppFreeWindow");
+    const shown = () => renderToStaticMarkup(<IosBand />).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    spy.mockReturnValue(true);
+    expect(shown()).toContain(
+      "Every room in the iPhone and Android app is free through December 31, 2026. From January 1, the range test and results stay free; the rest needs Suede Voice Pro.",
+    );
+    spy.mockReturnValue(false);
+    expect(shown()).not.toMatch(/December 31|January 1|free through/);
   });
 });

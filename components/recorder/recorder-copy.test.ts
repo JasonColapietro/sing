@@ -29,4 +29,23 @@ describe("recorder copy and the take limit", () => {
       "The mic heard nothing in that take, so it was kept to play back but not logged.",
     );
   });
+
+  it("names the R key only where there is a keyboard, and says tap where there is not", () => {
+    const deck = page.replace(/\s+/g, " ");
+    expect(deck).toMatch(/<span className="pointer-coarse:hidden"> Press REC or\{" "\} <kbd/);
+    expect(deck).toContain('<span className="hidden pointer-coarse:inline">Tap REC to start.</span>');
+    expect(page).not.toContain("(or R)");
+  });
+
+  it("plays the take back before it asks for a rating", () => {
+    const order = ["{/* Record deck */}", "{/* Playback of selected take */}", "{/* Self-review prompt */}", "{/* A/B compare */}", "{/* Where a take goes next"];
+    const at = order.map((marker) => page.indexOf(marker));
+    expect(at.every((i) => i > -1)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+
+  it("keeps Stop mic's place during a take, so REC does not move under the thumb", () => {
+    expect(page).toContain('recPhase !== "idle" && "invisible"');
+    expect(page).not.toMatch(/recPhase === "idle" && \(\s*<button/);
+  });
 });

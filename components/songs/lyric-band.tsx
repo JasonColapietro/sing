@@ -44,6 +44,27 @@ const SIZES = {
 } as const;
 
 /**
+ * The tick singers pencil in where they breathe. Drawn, not typed: as an
+ * apostrophe against the next word it read as a typo ("’holy night").
+ */
+function BreathTick() {
+  return (
+    <svg
+      data-breath=""
+      viewBox="0 0 10 10"
+      className="mr-[0.16em] inline-block size-[0.3em] align-[0.5em] text-dim"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M1.5 1.5 5 8.5 8.5 1.5" />
+    </svg>
+  );
+}
+
+/**
  * Karaoke lyric band: the current line large, the next line previewed under
  * it, and the active syllable wiping violet left-to-right in time with the
  * music.
@@ -159,7 +180,7 @@ export function LyricBand({
                       glyph inside it would slide the two copies of the syllable
                       apart. Inside the word span, so it never wraps alone. */}
                   {breaths.has(syllable.noteIndex) && (
-                    <span className="mr-[0.08em] text-dim">&rsquo;</span>
+                    <BreathTick />
                   )}
                   <span className="relative inline-block">
                     {syllable.text}

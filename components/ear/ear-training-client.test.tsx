@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import EarTrainingClient from "./ear-training-client";
 import { GAME_NAMES, type GameId } from "./lib";
-import { GAME_MIC } from "./routines";
+import { GAME_MIC, GAME_TRAINS } from "./routines";
 import { earGameCredits } from "./session";
 
 describe("the ear room on a deep link's first load", () => {
@@ -80,5 +80,17 @@ describe("the ear room's example figure", () => {
     expect(html).toContain("Example round · Interval ID");
     expect(html).toMatch(/aria-label="Example Interval ID round/);
     expect(html.indexOf("Example round · Interval ID")).toBeLessThan(html.indexOf("Ear training routines"));
+  });
+});
+
+describe("the ear room's path before anything is played", () => {
+  it("says what each game trains once, and draws no empty scores", () => {
+    const html = renderToStaticMarkup(<EarTrainingClient />);
+    expect(html).not.toMatch(/not played yet/i);
+    for (const line of Object.values(GAME_TRAINS)) {
+      expect(html.split(line).length - 1, line).toBe(1);
+    }
+    // Rows keep an invisible placeholder for stars; nothing else may draw them.
+    expect(html.match(/0 of 3 stars/g)?.length).toBe(html.match(/class="invisible"/g)?.length);
   });
 });

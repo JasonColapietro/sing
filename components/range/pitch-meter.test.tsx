@@ -28,6 +28,26 @@ import { finishMeterRun, LastRun, PitchMeter } from "./pitch-meter";
 import { createPracticeClock } from "@/lib/practice-clock";
 import { recoveryRangeNote } from "@/components/practice/program-range-note";
 
+describe("the pitch meter's first screen", () => {
+  it("offers the range test beside the mic button, as an outline", () => {
+    const html = renderToStaticMarkup(<PitchMeter onTryRange={() => {}} />);
+    expect(html).toMatch(/>Enable microphone<\/button><button class="[^"]*border-field[^"]*">Take the range test</);
+  });
+
+  it("holds that button's place, dead, in the prerendered copy that has no tabs to switch", () => {
+    const html = renderToStaticMarkup(<PitchMeter />);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Take the range test</);
+  });
+
+  it("keeps Stop mic in the note's own row, above the lane", () => {
+    const src = readFileSync(new URL("./pitch-meter.tsx", import.meta.url), "utf8");
+    const live = src.slice(src.indexOf('aria-label="Live pitch meter"'));
+    expect(live.match(/onClick=\{stop\}/g)).toHaveLength(1);
+    expect(live.indexOf("onClick={stop}")).toBeGreaterThan(live.indexOf("Your note"));
+    expect(live.indexOf("onClick={stop}")).toBeLessThan(live.indexOf("<canvas"));
+  });
+});
+
 describe("the pitch meter after Stop mic", () => {
   it("opens cold on the first-visit gate, with no run to report", () => {
     const html = renderToStaticMarkup(<PitchMeter onTryRange={() => {}} />);
@@ -254,8 +274,8 @@ describe("the pitch meter after Stop mic", () => {
   });
 
   it("brings the stopped view on screen after a stop, and only after a stop", () => {
-    // Stop mic is at the foot of the tall live view; without this a phone is
-    // left scrolled past the summary it just produced.
+    // The live view is taller than the stopped one; without this a phone
+    // scrolled down it is left past the summary it just produced.
     const src = readFileSync(new URL("./pitch-meter.tsx", import.meta.url), "utf8");
     expect(src).toMatch(/if \(was && !listening\) stoppedRef\.current\?\.scrollIntoView\(\{ block: "start" \}\);/);
     expect(src).toContain("const wasListeningRef = useRef(false);");

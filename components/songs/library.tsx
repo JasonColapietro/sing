@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PRO_SONGS, SONGS, type Song } from "./data";
 import type { ProgressState } from "@/lib/progress";
 import { useIsPro } from "@/lib/pro";
@@ -76,6 +76,16 @@ function cn(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
 
+/** Below Tailwind's `sm`. */
+const PHONE = "(max-width: 639px)";
+function subscribePhone(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const phoneNow = () => typeof window.matchMedia === "function" && window.matchMedia(PHONE).matches;
+
 function difficultyTone(label: "Easy" | "Medium" | "Hard"): "ok" | "violet" | "rec" {
   if (label === "Easy") return "ok";
   if (label === "Medium") return "violet";
@@ -125,7 +135,8 @@ function HeartButton({
       aria-label={`Favorite ${title}`}
       onClick={onClick}
       className={cn(
-        "shrink-0 rounded-full border p-1.5 transition-colors",
+        // 28px to look at, 44px to press.
+        "relative shrink-0 rounded-full border p-1.5 transition-colors before:absolute before:-inset-2",
         active
           ? "border-rec/50 text-rec"
           : "border-line text-dim hover:border-line2 hover:text-mut",
@@ -166,7 +177,7 @@ function MiniButton({
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-mut transition-colors hover:border-line2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+      className="min-h-11 min-w-11 shrink-0 rounded border border-line font-mono text-sm text-mut transition-colors hover:border-line2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
     >
       {children}
     </button>
@@ -299,29 +310,28 @@ function SongCard({
         )}
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+      <div className={cn("mt-auto flex flex-wrap items-center gap-2", locked && !queued ? "pt-1" : "pt-4")}>
         {/* A page or lesson link opens only its song for this visit; the
-            other songs still follow the mastery ladder. */}
-        <Button
-          size="sm"
-          onClick={onStart}
-          disabled={locked}
-          title={locked ? "Master more songs in the band below to open this one" : undefined}
-        >
-          {locked ? "Locked" : "Sing"}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          aria-pressed={queued}
-          onClick={onQueue}
-          disabled={locked && !queued}
-        >
-          {queued ? "Queued" : "Add to setlist"}
-        </Button>
+            other songs still follow the mastery ladder. A locked card draws
+            no buttons it would refuse: its band's heading says what opens it.
+            One already in the setlist keeps the way out of it. */}
+        {!locked && (
+          <Button size="sm" onClick={onStart}>
+            Sing
+          </Button>
+        )}
+        {(!locked || queued) && (
+          <Button variant="outline" size="sm" aria-pressed={queued} onClick={onQueue}>
+            {queued ? "Queued" : "Add to setlist"}
+          </Button>
+        )}
         <Link
           href={`/songs/${song.slug}`}
-          className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+          // Alone on a locked card, it starts the row rather than hanging at its far end.
+          className={cn(
+            "inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet",
+            (!locked || queued) && "ml-auto",
+          )}
         >
           About
         </Link>
@@ -410,6 +420,37 @@ export function Library({
   );
 
   const active = activeFilterCount(browse);
+  const filtering = active > 0;
+  const phone = useSyncExternalStore(subscribePhone, phoneNow, () => false);
+  // A phone singer with no history came to pick a first song, so the open band
+  // goes above the search field. While they filter it goes back under it with
+  // the other results.
+  const newOnPhone = phone && recents.length === 0;
+  const songsFirst = newOnPhone && !filtering;
+  // That move changes the height above the card being used. Typing brings the
+  // field to the top of the screen with its results under it; a chip tap keeps
+  // the card where it was, so the next chip is not somewhere else.
+  const browseRef = useRef<HTMLDivElement | null>(null);
+  const browseTop = useRef<number | null>(null);
+  const changeBrowse = (next: BrowseState) => {
+    browseTop.current = browseRef.current?.getBoundingClientRect().top ?? null;
+    setBrowse(next);
+  };
+  const wasFiltering = useRef(filtering);
+  useLayoutEffect(() => {
+    if (wasFiltering.current === filtering) return;
+    wasFiltering.current = filtering;
+    const card = browseRef.current;
+    const top = browseTop.current;
+    browseTop.current = null;
+    if (!newOnPhone || !card) return;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLInputElement && card.contains(focused)) {
+      card.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (top !== null) {
+      window.scrollBy({ top: card.getBoundingClientRect().top - top, behavior: "instant" });
+    }
+  }, [filtering, newOnPhone]);
   const favoriteCount = useMemo(
     () => accessible.filter((s) => favorites.includes(s.id)).length,
     [accessible, favorites],
@@ -500,8 +541,63 @@ export function Library({
         }}
       />
     ) : null;
+  // Under the first band, like the quiz: a visitor without a range came to pick
+  // a song, and the card stood between them and the first one.
+  const rangeCard = hasRange ? null : (
+    <Card className="border-violet/30">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <SectionLabel>No range saved</SectionLabel>
+          <p className="mt-2 max-w-md text-sm text-mut">
+            Take the range test and each song opens fitted to your
+            measured range, ready to shift a semitone either way, and
+            every card will say whether it fits.
+          </p>
+        </div>
+        <LinkButton href={rangeTestHref()} variant="outline" size="sm">
+          Take the range test
+        </LinkButton>
+      </div>
+    </Card>
+  );
   // A first visit opens on a row of songs; the quiz waits under it. Changing saved answers keeps it at the top.
   const quizFirst = quiz !== null && (editingTaste || taste !== null);
+
+  const bandSection = ({ band, songs: bandSongs, open, unlock }: (typeof bandSections)[number]) => (
+    <section aria-label={`${BAND_LABEL[band]} band`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <SectionLabel>{BAND_LABEL[band]}</SectionLabel>
+        <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+          {bandSongs.length} song{bandSongs.length === 1 ? "" : "s"}
+        </span>
+        {!open && <Pill>Locked</Pill>}
+      </div>
+      {!open && <p className="mt-1.5 text-sm text-mut">{unlock}</p>}
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {bandSongs.map((song) => (
+          <SongCard
+            key={song.id}
+            song={song}
+            best={bestScoreForSong(progress.sessions, song.title)}
+            fit={rangeFit(song, progress.range, songTranspose(song, progress.range, null))}
+            favorite={favorites.includes(song.id)}
+            queued={setlist.ids.includes(song.id)}
+            mastered={mastered.has(song.id)}
+            locked={!startableIds.has(song.id)}
+            visitUnlocked={!open && song.id === visitUnlockedSongId}
+            pro={isPro && !SONGS.some((s) => s.id === song.id)}
+            onStart={() => start(song, true)}
+            onFavorite={() => toggleFavorite(song.id)}
+            onQueue={() =>
+              setlist.ids.includes(song.id)
+                ? removeFromSetlist(song.id)
+                : addToSetlist(song.id)
+            }
+          />
+        ))}
+      </div>
+    </section>
+  );
 
   return (
     <div className="space-y-8">
@@ -525,24 +621,6 @@ export function Library({
             Answer three questions
           </Button>
         </div>
-      )}
-
-      {!hasRange && (
-        <Card className="border-violet/30">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <SectionLabel>No range saved</SectionLabel>
-              <p className="mt-2 max-w-md text-sm text-mut">
-                Take the range test and each song opens fitted to your
-                measured range, ready to shift a semitone either way, and
-                every card will say whether it fits.
-              </p>
-            </div>
-            <LinkButton href={rangeTestHref()} variant="outline" size="sm">
-              Take the range test
-            </LinkButton>
-          </div>
-        </Card>
       )}
 
       {/* Hidden while filtering: a "recently sung" shortcut row alongside a
@@ -593,12 +671,12 @@ export function Library({
             {queuedSongs.map((song, i) => (
               <li
                 key={song.id}
-                className="flex items-center gap-2 rounded-lg border border-line bg-panel2/60 px-3 py-2"
+                className="flex items-center gap-2 rounded-lg border border-line bg-panel2/60 px-3 py-2 max-sm:flex-wrap"
               >
                 <span className="tabular w-4 font-mono text-[11px] text-dim">
                   {i + 1}
                 </span>
-                <span className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">{song.title}</span>
+                <span className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere] max-sm:basis-3/5">{song.title}</span>
                 {song.id === nowSingingId && <Pill tone="violet">Now</Pill>}
                 <MiniButton
                   label={`Move ${song.title} up`}
@@ -626,16 +704,21 @@ export function Library({
         </Card>
       )}
 
-      <BrowseControls
-        state={browse}
-        onChange={setBrowse}
-        options={options}
-        hasRange={hasRange}
-        onSurprise={surprise}
-        resultCount={visible.length}
-        totalCount={accessible.length}
-        favoriteCount={favoriteCount}
-      />
+      {songsFirst && bandSections[0] && bandSection(bandSections[0])}
+
+      <div ref={browseRef}>
+        <BrowseControls
+          state={browse}
+          onChange={changeBrowse}
+          options={options}
+          hasRange={hasRange}
+          onSurprise={surprise}
+          resultCount={visible.length}
+          totalCount={accessible.length}
+          favoriteCount={favoriteCount}
+          compact={phone}
+        />
+      </div>
 
       <section>
         <span className="flex items-center gap-2">
@@ -665,41 +748,10 @@ export function Library({
           </div>
         ) : (
           <div className="mt-4 space-y-8">
-            {bandSections.map(({ band, songs: bandSongs, open, unlock }, i) => (
-              <Fragment key={band}>
-              <section aria-label={`${BAND_LABEL[band]} band`}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <SectionLabel>{BAND_LABEL[band]}</SectionLabel>
-                  <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                    {bandSongs.length} song{bandSongs.length === 1 ? "" : "s"}
-                  </span>
-                  {!open && <Pill>Locked</Pill>}
-                </div>
-                {!open && <p className="mt-1.5 text-sm text-mut">{unlock}</p>}
-                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {bandSongs.map((song) => (
-                    <SongCard
-                      key={song.id}
-                      song={song}
-                      best={bestScoreForSong(progress.sessions, song.title)}
-                      fit={rangeFit(song, progress.range, songTranspose(song, progress.range, null))}
-                      favorite={favorites.includes(song.id)}
-                      queued={setlist.ids.includes(song.id)}
-                      mastered={mastered.has(song.id)}
-                      locked={!startableIds.has(song.id)}
-                      visitUnlocked={!open && song.id === visitUnlockedSongId}
-                      pro={isPro && !SONGS.some((s) => s.id === song.id)}
-                      onStart={() => start(song, true)}
-                      onFavorite={() => toggleFavorite(song.id)}
-                      onQueue={() =>
-                        setlist.ids.includes(song.id)
-                          ? removeFromSetlist(song.id)
-                          : addToSetlist(song.id)
-                      }
-                    />
-                  ))}
-                </div>
-              </section>
+            {bandSections.map((section, i) => (
+              <Fragment key={section.band}>
+              {!(songsFirst && i === 0) && bandSection(section)}
+              {i === 0 && rangeCard}
               {i === 0 && !quizFirst && quiz}
               </Fragment>
             ))}

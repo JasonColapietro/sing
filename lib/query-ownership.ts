@@ -75,8 +75,7 @@ export const QUERY_OWNERSHIP: readonly QueryCluster[] = [
       {
         href: "/range",
         question: "Can I find out my range right now, in this browser?",
-        scopeLine:
-          "This is the test itself, free in the browser and with nothing to install.",
+        scopeLine: "This test runs free in your browser.",
         descriptionMark: "needs nothing to install",
       },
       {
@@ -130,20 +129,21 @@ export const QUERY_OWNERSHIP: readonly QueryCluster[] = [
         href: "/tools",
         question: "Where are the metronome, the keyboard and the drone?",
         scopeLine:
-          "This tab is the metronome, the keyboard and the drone. The recorder and the spectrogram are separate rooms with pages of their own,",
+          "A metronome, an online piano keyboard and a drone tone for pitch reference: the three tools a practice session leans on.",
         descriptionMark: "an on-screen keyboard",
       },
       {
         href: "/recorder",
         question: "Can I cut a take, compare two and keep the good one?",
         scopeLine:
-          "This is the recorder: one room with one job, which is cutting a take, comparing two of them and keeping the ones worth keeping.",
+          "Record yourself singing in takes of up to five minutes, listen back, A/B two takes and star the ones worth keeping.",
         descriptionMark: "voice recorder for singers",
       },
       {
         href: "/analyze",
         question: "What does my own voice look like as harmonics?",
-        scopeLine: "This is the spectrogram room rather than the tools console:",
+        scopeLine:
+          "A voice analyzer for singers: sing into your microphone to see your harmonics on a live spectrogram,",
         descriptionMark: "live spectrogram",
       },
     ],

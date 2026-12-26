@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SingersDirectory } from "@/components/singers/directory";
 import { SingerCrawlIndex } from "@/components/singers/crawl-index";
 import { RangeMini } from "@/components/singers/range-mini";
-import { Card, LinkButton, PageShell, SectionLabel } from "@/components/ui";
+import { LinkButton, PageShell } from "@/components/ui";
 import {
   HUB_GENRES,
   SINGERS,
@@ -135,102 +135,10 @@ export default function SingersPage() {
       }
     >
       <script {...jsonLdScriptProps(jsonLd)} />
-      <p className="max-w-3xl text-mut">
-        Open a profile to see what the evidence supports. For a closer look at
-        how singers use their range, read the{" "}
-        <Link href="/atlas" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
-          Voice Atlas
-        </Link>.
-      </p>
-
-      {/* No button of its own: the hero's "Test my vocal range" sits just above. */}
-      <Card className="mt-8 border-violet/40">
-        <div className="max-w-2xl">
-          <SectionLabel>Compare your voice</SectionLabel>
-          <h2 className="mt-3 text-2xl">Can you sing it?</h2>
-          <p className="mt-2 text-sm text-mut">
-            Find your lowest and highest notes in about two minutes, then open
-            any singer to see exactly how your range overlaps theirs. Free in
-            your browser, nothing to install.
-          </p>
-        </div>
-      </Card>
-
-      {REVIEWED_SINGERS.length > 0 && (
-        <section
-          data-singer-reviewed="true"
-          aria-labelledby="reviewed-singer-profiles"
-          className="mt-10"
-        >
-          <h2 id="reviewed-singer-profiles" className="text-xl">
-            Profiles with reviewed sources
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-mut">
-            A person has checked the sources behind each of these profiles.
-            Open one to see what those sources support.
-          </p>
-          {/* prefetch off on every link list here: each link fetched its payload on scroll. */}
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {REVIEWED_SINGERS.map((singer) => (
-              <li key={singer.slug}>
-                <Link
-                  href={`/singers/${singer.slug}`}
-                  prefetch={false}
-                  className="flex h-full flex-col gap-1 rounded-xl border border-line bg-panel px-4 py-3 transition-colors hover:border-violet"
-                >
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-sm font-medium">{singer.name}</span>
-                    <span className="tabular shrink-0 font-mono text-[11px] text-mut">
-                      {rangeLabel(singer)}
-                    </span>
-                  </span>
-                  <RangeMini low={singer.lowMidi} high={singer.highMidi} />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
-                    {singerReviewLabel(singer.slug)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {/* Real voice-type destinations stay ahead of the long singer directory. */}
-      <section className="mt-12">
-        <h2 className="text-xl">Browse by voice type</h2>
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {VOICE_KINDS.map((v) => (
-            <li key={v}>
-              <Link
-                href={`/singers/voice-type/${voiceTypeSlug(v)}`}
-                prefetch={false}
-                className="flex min-h-11 flex-col gap-1.5 rounded-xl border border-line bg-panel px-4 py-3 transition-colors hover:border-violet"
-              >
-                <span className="text-sm font-medium">{v === "Contralto" ? "Contralto singers and their vocal ranges" : `${v} singers`}</span>
-                {/* The conventional band, so the eight tiles read as a chart. */}
-                <RangeMini low={REFERENCE_BANDS[v].low} high={REFERENCE_BANDS[v].high} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {/* The reference table those eight bands come from, and the tool that
-            places a reader among them. */}
-        <p className="mt-4 max-w-3xl text-sm text-mut">
-          For the conventional band and passaggio zone of each type, see{" "}
-          <Link href="/atlas/vocal-range-by-voice-type" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
-            vocal range by voice type
-          </Link>
-          . To see which band your own notes fall in,{" "}
-          <Link href={rangeTestHref()} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
-            take the free vocal range test
-          </Link>
-          .
-        </p>
-      </section>
-
-      {/* The chart is the page's main content, so it has its own heading; the
-          heading is static server HTML above the directory's placeholder. */}
-      <section aria-labelledby="singer-chart" className="mt-12">
+      {/* The chart is what the title promises, so it comes straight after it.
+          Its heading is static server HTML above the directory's one-screen
+          placeholder, so nothing in view moves when the chart mounts. */}
+      <section aria-labelledby="singer-chart">
         <h2 id="singer-chart" className="text-xl">
           Every reported range on one keyboard
         </h2>
@@ -238,30 +146,124 @@ export default function SingersPage() {
           <SingersDirectory />
         </div>
       </section>
-      <SingerCrawlIndex />
 
-      {/* data-singer-return: a Back target the directory restores (RETURN_SCOPES). */}
-      <section id="genres" data-singer-return="browse" className="mt-12 scroll-mt-20">
-        <h2 className="mt-8 text-xl">Browse by genre</h2>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {HUB_GENRES.map((g) => (
-            <li key={g}>
-              <Link
-                href={`/singers/genre/${genreSlug(g)}`}
-                prefetch={false}
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-sm transition-colors hover:border-violet"
-              >
-                {g}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-8">
-          <LinkButton href="/singers/records" prefetch={false} variant="outline" size="sm">
-            Widest vocal ranges and catalog extremes, ranked →
-          </LinkButton>
+      {/* data-singer-return: a Back target the directory restores
+          (RETURN_SCOPES), one element per name, so both lists share it. */}
+      <section aria-label="Browse the chart by group" data-singer-return="browse" className="mt-14">
+        <div>
+          <h2 className="text-xl">Browse by voice type</h2>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {VOICE_KINDS.map((v) => (
+              <li key={v}>
+                <Link
+                  href={`/singers/voice-type/${voiceTypeSlug(v)}`}
+                  prefetch={false}
+                  className="flex min-h-11 flex-col gap-1.5 rounded-xl border border-line bg-panel px-4 py-3 transition-colors hover:border-violet"
+                >
+                  <span className="text-sm font-medium">{v === "Contralto" ? "Contralto singers and their vocal ranges" : `${v} singers`}</span>
+                  {/* The conventional band, so the eight tiles read as a chart. */}
+                  <RangeMini low={REFERENCE_BANDS[v].low} high={REFERENCE_BANDS[v].high} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {/* The reference table those eight bands come from, and the tool that
+              places a reader among them. */}
+          <p className="mt-4 max-w-3xl text-sm text-mut">
+            For the conventional band and passaggio zone of each type, see{" "}
+            <Link href="/atlas/vocal-range-by-voice-type" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              vocal range by voice type
+            </Link>
+            . To see which band your own notes fall in,{" "}
+            <Link href={rangeTestHref()} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              take the free vocal range test
+            </Link>
+            .
+          </p>
         </div>
+
+        <section id="genres" className="mt-12 scroll-mt-20">
+          <h2 className="text-xl">Browse by genre</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {HUB_GENRES.map((g) => (
+              <li key={g}>
+                <Link
+                  href={`/singers/genre/${genreSlug(g)}`}
+                  prefetch={false}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-sm transition-colors hover:border-violet"
+                >
+                  {g}
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8">
+            <LinkButton href="/singers/records" prefetch={false} variant="outline" size="sm">
+              Widest vocal ranges and catalog extremes, ranked →
+            </LinkButton>
+          </div>
+        </section>
+      </section>
+
+      {/* The sourcing note beside the profiles that have been through it.
+          First in the source, so a phone reads the rule before the cards. */}
+      <section data-singer-return="method" id="method" className="mt-14 grid scroll-mt-20 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
+        <div>
+          <h2 className="text-xl">How these ranges are sourced</h2>
+          <p className="mt-3 text-sm text-mut">{SINGER_RANGE_DISCLAIMER}</p>
+          <Link
+            href="/singers/methodology"
+            className="mt-1 inline-flex min-h-11 items-center text-sm text-violet-ink underline underline-offset-4"
+          >
+            Read the source and review methodology
+          </Link>
+          <p className="text-sm text-mut">
+            For a closer look at how singers use their range, read the{" "}
+            <Link href="/atlas" prefetch={false} className="text-violet-ink underline decoration-violet/40 underline-offset-2 hover:decoration-violet">
+              Voice Atlas
+            </Link>
+            .
+          </p>
+        </div>
+        {REVIEWED_SINGERS.length > 0 && (
+          <section
+            data-singer-reviewed="true"
+            aria-labelledby="reviewed-singer-profiles"
+            className="min-w-0"
+          >
+            <h2 id="reviewed-singer-profiles" className="text-xl">
+              Profiles with reviewed sources
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-mut">
+              A person has checked the sources behind each of these profiles.
+              Open one to see what those sources support.
+            </p>
+            {/* prefetch off on every link list here: each link fetched its payload on scroll. */}
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+              {REVIEWED_SINGERS.map((singer) => (
+                <li key={singer.slug}>
+                  <Link
+                    href={`/singers/${singer.slug}`}
+                    prefetch={false}
+                    className="flex h-full flex-col gap-1 rounded-xl border border-line bg-panel px-4 py-3 transition-colors hover:border-violet"
+                  >
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className="text-sm font-medium">{singer.name}</span>
+                      <span className="tabular shrink-0 font-mono text-[11px] text-mut">
+                        {rangeLabel(singer)}
+                      </span>
+                    </span>
+                    <RangeMini low={singer.lowMidi} high={singer.highMidi} />
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-dim">
+                      {singerReviewLabel(singer.slug)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </section>
 
       {/* The same words as the FAQPage markup above, computed from SINGERS. */}
@@ -277,16 +279,7 @@ export default function SingersPage() {
         </div>
       </section>
 
-      <section data-singer-return="method" className="mt-12" id="method">
-        <h2 className="text-xl">How these ranges are sourced</h2>
-        <p className="mt-3 max-w-2xl text-sm text-mut">{SINGER_RANGE_DISCLAIMER}</p>
-        <Link
-          href="/singers/methodology"
-          className="mt-3 inline-block text-sm text-violet-ink underline underline-offset-4"
-        >
-          Read the source and review methodology
-        </Link>
-      </section>
+      <SingerCrawlIndex />
     </PageShell>
   );
 }

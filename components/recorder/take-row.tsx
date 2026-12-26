@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ProgressBar } from "@/components/ui";
+import { Button, ProgressBar } from "@/components/ui";
 import type { TakeRecord } from "./db";
 import { IconDownload, IconPause, IconPlay, IconStar, IconTrash } from "./icons";
 
@@ -96,9 +96,9 @@ export function TakeRow({
         <button
           type="button"
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors",
+            "flex size-11 shrink-0 items-center justify-center rounded-full border transition-colors",
             playing
-              ? "border-violet bg-violet text-[#241a05]"
+              ? "border-violet-ink bg-violet-ink text-panel"
               : "border-line2 text-ink hover:border-violet hover:text-violet-ink",
           )}
           aria-label={playing ? `Pause ${take.name}` : `Play ${take.name}`}
@@ -132,7 +132,8 @@ export function TakeRow({
           ) : (
             <button
               type="button"
-              className="tabular block max-w-full truncate rounded font-mono text-sm text-ink hover:text-violet-ink"
+              // 44px to press, 20px to look at: the padding is taken back in margin.
+              className="tabular -my-3 block min-h-11 max-w-full truncate rounded py-3 font-mono text-sm text-ink hover:text-violet-ink"
               title="Rename take"
               aria-label={`Rename ${take.name}`}
               onClick={(e) => {
@@ -167,7 +168,7 @@ export function TakeRow({
         <button
           type="button"
           className={cn(
-            "shrink-0 rounded-full p-1.5 transition-colors",
+            "flex size-11 shrink-0 items-center justify-center rounded-full transition-colors",
             take.starred ? "text-violet-ink" : "text-dim hover:text-violet-ink",
           )}
           aria-label={take.starred ? `Unstar ${take.name}` : `Star ${take.name}`}
@@ -182,23 +183,23 @@ export function TakeRow({
       </div>
 
       {take.note && (
-        <p className="mt-1.5 truncate pl-12 text-xs text-mut" title={take.note}>
+        <p className="mt-1.5 truncate pl-14 text-xs text-mut" title={take.note}>
           &ldquo;{take.note}&rdquo;
         </p>
       )}
 
       {progress > 0 && (
-        <div className="mt-2 pl-12">
+        <div className="mt-2 pl-14">
           <ProgressBar value={progress * 100} label={`Playback of ${take.name}`} tone="violet" />
         </div>
       )}
 
       {armed ? (
-        <div className="mt-2 flex flex-wrap items-center gap-2 pl-12 text-xs">
-          <span className="text-rec">Delete take? This can&rsquo;t be undone.</span>
-          <button
-            type="button"
-            className="rounded-full bg-rec px-2.5 py-1 font-medium text-[#fffaf2] hover:bg-[#b5493d]"
+        <div className="mt-2 flex flex-wrap items-center gap-3 pl-14 text-xs">
+          <span className="basis-full text-rec">Delete take? This can&rsquo;t be undone.</span>
+          <Button
+            variant="rec"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               setArmed(false);
@@ -206,24 +207,24 @@ export function TakeRow({
             }}
           >
             Delete
-          </button>
-          <button
-            type="button"
-            className="rounded-full border border-line2 px-2.5 py-1 text-ink hover:border-violet"
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               setArmed(false);
             }}
           >
             Keep
-          </button>
+          </Button>
         </div>
       ) : (
-        <div className="mt-2 flex items-center gap-1.5 pl-12">
+        <div className="mt-1 flex flex-wrap items-center gap-1 pl-14">
           <button
             type="button"
             className={cn(
-              "rounded-full border px-2 py-0.5 font-mono text-[11px] transition-colors",
+              "min-h-11 min-w-11 rounded-full border px-3 font-mono text-[11px] transition-colors",
               abLabel
                 ? "border-cool/60 text-cool"
                 : abDisabled
@@ -245,7 +246,7 @@ export function TakeRow({
           <span className="flex-1" />
           <button
             type="button"
-            className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] text-dim hover:text-ink"
+            className="flex min-h-11 items-center gap-1 rounded-full px-2 text-[11px] text-dim hover:text-ink"
             aria-label={`Download ${take.name} original`}
             title="Download original"
             onClick={(e) => {
@@ -258,7 +259,7 @@ export function TakeRow({
           </button>
           <button
             type="button"
-            className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] text-dim hover:text-ink disabled:opacity-50"
+            className="flex min-h-11 items-center gap-1 rounded-full px-2 text-[11px] text-dim hover:text-ink disabled:opacity-50"
             aria-label={`Download ${take.name} as WAV`}
             title="Download WAV"
             disabled={wavBusy}
@@ -272,7 +273,7 @@ export function TakeRow({
           </button>
           <button
             type="button"
-            className="rounded-full p-1.5 text-dim hover:text-rec"
+            className="flex size-11 items-center justify-center rounded-full text-dim hover:text-rec"
             aria-label={`Delete ${take.name}`}
             onClick={(e) => {
               e.stopPropagation();

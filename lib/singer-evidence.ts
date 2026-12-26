@@ -2,6 +2,7 @@ import "server-only";
 
 import rawEvidence from "@/data/singer-evidence.json";
 import rawReviewConfirmation from "@/data/singer-review-confirmation.json";
+import { endpointSongs } from "@/lib/singer-endpoint-songs";
 import { SINGERS, type Singer } from "@/lib/singers-data";
 
 /** Server-only provenance for individually reviewed singer profiles. */
@@ -374,12 +375,20 @@ const SNIPPET_REVISED: Readonly<Record<string, string>> = {
 /** Day the source cards began showing the date each source was checked; moves only pages that list sources. */
 export const SOURCE_CARDS_REVISED = "2026-12-18";
 
-/** A profile's source list is on its own page only, so a newly checked source moves that page and no listing row. */
+/** Day the catalog's own high and low notes began reading "reported"; moves only pages with a catalog endpoint song. */
+export const CATALOG_ENDPOINTS_REVISED = "2026-12-26";
+
+const CATALOG_ENDPOINT_SLUGS: ReadonlySet<string> = new Set(
+  SINGERS.filter((singer) => endpointSongs(singer).some((song) => song.origin === "catalog")).map((singer) => singer.slug),
+);
+
+/** A profile's source list and endpoint songs are on its own page only, so a change to them moves that page and no listing row. */
 export function getSingerPageLastModified(slug: string): string {
   const sources = getSingerEvidence(slug).sources;
   const dates = [
     getSingerListingLastModified(slug),
     SNIPPET_REVISED[slug],
+    CATALOG_ENDPOINT_SLUGS.has(slug) ? CATALOG_ENDPOINTS_REVISED : undefined,
     ...(sources.length ? [SOURCE_CARDS_REVISED, ...sources.map((source) => source.accessedAt)] : []),
   ];
   return dates.filter((date): date is string => Boolean(date)).sort().at(-1)!;

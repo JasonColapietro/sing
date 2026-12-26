@@ -291,3 +291,12 @@ describe("the phone menu's groups", () => {
     expect(src).toMatch(/role="group" aria-labelledby=\{`menu-group-\$\{g\.id\}`\}/);
   });
 });
+
+describe("the header's Pro pill", () => {
+  it("draws the active plan in the violet button's readable pair", () => {
+    const source = readFileSync(new URL("./nav.tsx", import.meta.url), "utf8");
+    expect(source).toContain('"bg-violet-ink text-panel hover:bg-violet-hover"');
+    // Dark brown on the violet fill read 4.05:1 at 12px.
+    expect(source).not.toContain("#241a05");
+  });
+});

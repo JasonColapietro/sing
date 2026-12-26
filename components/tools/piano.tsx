@@ -301,7 +301,7 @@ export function Piano({ onActive }: { onActive: (active: boolean) => void }) {
           type="button"
           aria-pressed={sustain}
           onClick={() => setSustain((s) => !s)}
-          className={`rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
+          className={`min-h-11 rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
             sustain
               ? "border-violet bg-panel2 text-violet-ink"
               : "border-line text-mut hover:border-line2 hover:text-ink"
@@ -349,7 +349,7 @@ export function Piano({ onActive }: { onActive: (active: boolean) => void }) {
               type="button"
               aria-pressed={labelMode === o.id}
               onClick={() => setLabelMode(o.id)}
-              className={`rounded-full border px-2.5 py-1 font-mono text-xs transition-colors ${
+              className={`min-h-11 min-w-11 rounded-full border px-2.5 py-1 font-mono text-xs transition-colors ${
                 labelMode === o.id
                   ? "border-violet bg-panel2 text-violet-ink"
                   : "border-line text-mut hover:border-line2 hover:text-ink"
@@ -361,8 +361,8 @@ export function Piano({ onActive }: { onActive: (active: boolean) => void }) {
         </fieldset>
       </div>
 
-      {/* Keyboard legend */}
-      <div className="mt-4 rounded-xl border border-line bg-panel2 px-4 py-3 text-xs text-mut">
+      {/* Keyboard legend, only where there is a keyboard to press. */}
+      <div className="mt-4 pointer-coarse:hidden rounded-xl border border-line bg-panel2 px-4 py-3 text-xs text-mut">
         <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
           Keyboard
         </span>{" "}

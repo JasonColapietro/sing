@@ -169,12 +169,14 @@ const REP_SCORE = /^Rep \d+%$/;
 async function readoutReacts(page, timeout = 30_000) {
   const handle = await page.waitForFunction(
     () => {
-      const label = [...document.querySelectorAll('[role="dialog"] div')].find(
-        // "Off by" replaces "Cents off" once the sung note is a semitone or more
-        // from the target; a "—" between target notes is not a reading yet.
-        (el) => ["Cents off", "Off by"].includes(el.textContent?.trim() ?? ""),
-      );
-      const text = label?.nextElementSibling?.textContent ?? "";
+      const line = (words) =>
+        [...document.querySelectorAll('[role="dialog"] div')].find((el) => words.includes(el.textContent?.trim() ?? ""));
+      // The cents sit above their "Cents off" label. A semitone or more from the
+      // target, "Sing higher" or "Sing lower" leads instead, with how far beneath
+      // it; a "—" between target notes is not a reading yet.
+      const reading =
+        line(["Cents off"])?.previousElementSibling ?? line(["Sing higher", "Sing lower"])?.nextElementSibling;
+      const text = reading?.textContent ?? "";
       return /[+-]?\d+/.exec(text)?.[0] ?? false;
     },
     null,

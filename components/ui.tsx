@@ -87,6 +87,7 @@ export function PageShell({
   subtitle,
   actions,
   titleRef,
+  live = false,
   children,
 }: {
   kicker?: string;
@@ -100,23 +101,58 @@ export function PageShell({
    * moves focus to it after the control that was pressed went away.
    */
   titleRef?: Ref<HTMLHeadingElement>;
+  /**
+   * The room is listening. On a phone the header then folds to one row, the
+   * small title beside `actions`, so the note and its trace share the first
+   * screen; the kicker and subtitle are hidden there but stay in the DOM.
+   * From sm up the header does not change, and without it the markup is what
+   * it was. app/globals.css also keeps the email card away while it is set.
+   */
+  live?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          {kicker && <SectionLabel boxed className="mb-3">{kicker}</SectionLabel>}
+    <main
+      className={cn("mx-auto w-full max-w-6xl px-4 py-10 sm:px-6", live && "max-sm:py-3")}
+      data-live-room={live ? "" : undefined}
+    >
+      <div
+        className={cn(
+          "mb-8 flex flex-wrap items-end justify-between gap-4",
+          live && "max-sm:mb-3 max-sm:flex-nowrap max-sm:items-center max-sm:gap-3",
+        )}
+      >
+        <div className={cn("max-w-2xl", live && "max-sm:min-w-0")}>
+          {kicker && (
+            <SectionLabel boxed className={cn("mb-3", live && "max-sm:hidden")}>
+              {kicker}
+            </SectionLabel>
+          )}
           {titleRef ? (
-            <h1 ref={titleRef} tabIndex={-1} className="text-4xl outline-none sm:text-5xl">
+            <h1
+              ref={titleRef}
+              tabIndex={-1}
+              className={cn("text-4xl outline-none sm:text-5xl", live && "max-sm:text-2xl")}
+            >
               {title}
             </h1>
           ) : (
-            <h1 className="text-4xl sm:text-5xl">{title}</h1>
+            <h1 className={cn("text-4xl sm:text-5xl", live && "max-sm:text-2xl")}>{title}</h1>
           )}
-          {subtitle && <p className="mt-3 max-w-prose text-mut">{subtitle}</p>}
+          {subtitle && (
+            <p className={cn("mt-3 max-w-prose text-mut", live && "max-sm:hidden")}>{subtitle}</p>
+          )}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && (
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-2",
+              live && "max-sm:shrink-0 max-sm:flex-nowrap",
+            )}
+          >
+            {actions}
+          </div>
+        )}
       </div>
       {children}
     </main>

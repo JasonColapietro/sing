@@ -105,7 +105,7 @@ const FAQ = [
   },
   {
     q: "What is the difference between Suede Sing and Suede Voice?",
-    a: "Suede Sing is the web app and the Chrome extension. Suede Voice is the mobile app, available for iPhone (Suede Voice: Singing Coach on the App Store) and Android (Suede Voice: Vocal Range Test on Google Play). Both are vocal training tools from Suede, founded by Jason Colapietro.",
+    a: "Suede Sing is the web app and the Chrome extension. Suede Voice is the mobile app, available for iPhone and Android as Suede Voice: Singing Coach on the App Store and Google Play. Both are vocal training tools from Suede, founded by Jason Colapietro.",
   },
 ];
 

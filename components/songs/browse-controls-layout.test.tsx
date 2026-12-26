@@ -44,7 +44,7 @@ describe("the browse card's chip rows", () => {
 });
 
 describe("the browse card's chip rows on a first visit", () => {
-  const render = (state: typeof DEFAULT_BROWSE) =>
+  const render = (state: typeof DEFAULT_BROWSE, compact = false) =>
     renderToStaticMarkup(
       <BrowseControls
         state={state}
@@ -55,6 +55,7 @@ describe("the browse card's chip rows on a first visit", () => {
         resultCount={ALL_SONGS.length}
         totalCount={ALL_SONGS.length}
         favoriteCount={0}
+        compact={compact}
       />,
     );
 
@@ -71,5 +72,23 @@ describe("the browse card's chip rows on a first visit", () => {
     const genre = browseOptions(ALL_SONGS).genre[0];
     const html = render({ ...DEFAULT_BROWSE, genre: [genre] });
     expect(html).toMatch(/<details open=""><summary[^>]*>More filters \(1\)<\/summary>/);
+  });
+
+  it("leave only the search field out on a phone, with every other control in one fold", () => {
+    const html = render(DEFAULT_BROWSE, true);
+    const fold = html.indexOf("<details");
+    const out = html.slice(0, fold);
+    const folded = html.slice(fold);
+    expect(out).toContain('type="search"');
+    expect(folded).toMatch(/^<details><summary[^>]*>Sort and filters<\/summary>/);
+    for (const label of ["<select", "Surprise me", ">Favorites<", ">Fits my range<"]) {
+      expect(out).not.toContain(label);
+      expect(folded).toContain(label);
+    }
+    // A filter set before the fold closed still says so, with its way out below
+    // the fold, where appearing moves no chip.
+    const filtered = render({ ...DEFAULT_BROWSE, favoritesOnly: true }, true);
+    expect(filtered).toMatch(/<details open=""><summary[^>]*>Sort and filters \(1\)<\/summary>/);
+    expect(filtered.slice(filtered.indexOf("</details>"))).toContain("Clear all");
   });
 });

@@ -66,15 +66,10 @@ export default function ToolsPage() {
         <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
           <SectionLabel>Also in this tab</SectionLabel>
           <h2 className="mt-4 max-w-2xl text-2xl sm:text-3xl">
-            The recorder and voice analyzer: two rooms that listen
+            Recorder and voice analyzer
           </h2>
           <p className="mt-3 max-w-2xl text-mut">
-            This tab is the metronome, the keyboard and the drone. The recorder
-            and the spectrogram are separate rooms with pages of their own,
-            because each does considerably more than a console module and each
-            answers a question this tab does not. The three above only need
-            speakers. These two read your microphone and draw what they hear.
-            No audio is uploaded.
+            Both use your microphone. No audio is uploaded.
           </p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {MIC_ROOMS.map(({ href, label, desc, Glyph, inside }) => (
