@@ -30,6 +30,11 @@ const MARK_FONT = 12;
 const MONO_ADVANCE = 0.6;
 /** Clear space kept between an octave label and an edge label. */
 const LABEL_GAP = 2;
+/**
+ * Paper either side of the keys. An edge past C2 or C6 is marked on the last
+ * key, and a three-character name there ("A#1") is wider than the key.
+ */
+const SIDE_PAD = 2;
 
 function isBlack(midi: number): boolean {
   return BLACK_PCS.has(((midi % 12) + 12) % 12);
@@ -131,7 +136,7 @@ export function PianoStrip({
 
   return (
     <svg
-      viewBox={`0 0 ${STRIP_W} ${WHITE_H + LABEL_H}`}
+      viewBox={`${-SIDE_PAD} 0 ${STRIP_W + 2 * SIDE_PAD} ${WHITE_H + LABEL_H}`}
       className={className ?? "w-full"}
       role="img"
       aria-label={ariaLabel}

@@ -206,12 +206,13 @@ export function SessionShell({
           {/* The title keeps its room first. On a 375px phone the subtitle
               and the slot on the right never gave way, so the title alone did
               ("M…" for Morning reset). This column now keeps half the row, the
-              slot on the right wraps instead, and the subtitle gives way
-              before the title loses a letter. */}
-          <div className="flex min-w-0 items-baseline gap-2">
+              slot on the right wraps instead, and a subtitle that does not
+              fit beside the title drops to a line of its own under it: cut
+              short, "Step 1 of 6" lost its count at 320px. */}
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <span className="max-w-full shrink-0 truncate text-sm font-semibold">{title}</span>
             {subtitle && (
-              <span className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--s-dim)]">
+              <span className="min-w-0 max-w-full truncate font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--s-dim)]">
                 {subtitle}
               </span>
             )}

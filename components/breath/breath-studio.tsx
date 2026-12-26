@@ -286,12 +286,12 @@ export function BreathStudio() {
           </SectionHeading>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {BREATH_ROUTINES.map((r) => {
-              const stars = routineStars(r, bests);
+              const tried = r.steps.some((st) => drillTried(st.drill, bests));
               return (
                 <Card key={r.id} tone="raised" className="flex flex-col">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="text-lg">{r.name}</h3>
-                    <StarTrio stars={stars} />
+                    {tried && <StarTrio stars={routineStars(r, bests)} />}
                   </div>
                   <p className="mt-2 flex-1 text-sm text-mut">{r.tagline}</p>
                   <p className="tabular mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">

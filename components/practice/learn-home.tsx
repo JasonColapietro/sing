@@ -601,8 +601,8 @@ function PathRow({
           <span
             className={`mt-0.5 block text-dim ${wide ? "max-sm:order-last max-sm:basis-full" : ""} ${
               item.meta
-                ? // Set closer on a phone, where "10 rounds · not played yet"
-                  // dropped its last word onto a second line.
+                ? // Set closer on a phone, where a long ladder line dropped
+                  // its last word onto a second line.
                   "font-mono text-[11px] uppercase tracking-[0.14em] max-sm:tracking-normal"
                 : "text-sm"
             }`}

@@ -93,7 +93,6 @@ export function RoutineMeta({ routine }: { routine: Routine }) {
     <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
       {routine.steps.length} exercises
       <span className="mx-2 text-line2">·</span>~{routineMinutes(routine)} min
-      <span className="mx-2 text-line2">·</span>Scored as you sing
     </p>
   );
 }
@@ -139,14 +138,18 @@ export function RoutineGrid({
           {routine.pro ? locked ? <ProLockTag /> : <ProChip /> : null}
         </div>
         <p className="mt-2 text-sm text-mut">{routine.tagline}</p>
-        <div className="mt-3 flex items-center gap-2">
-          <StarTrio stars={stars} />
-          <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-            {best === null ? "Not played yet" : `Best ${best}%`}
-          </span>
-        </div>
-        <div className="mt-4">
+        {/* The score shares the length's line, so a card keeps its height when
+            the saved sessions are read after hydration. */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <RoutineMeta routine={routine} />
+          {best !== null && (
+            <span className="flex items-center gap-2">
+              <StarTrio stars={stars} />
+              <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+                Best {best}%
+              </span>
+            </span>
+          )}
         </div>
         <StepStrip routine={routine} />
       </Card>
