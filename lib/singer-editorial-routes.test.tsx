@@ -14,6 +14,7 @@ import sitemap from "@/app/sitemap";
 import SiteFooter from "@/components/site-footer";
 import { SINGER_RANGE_DISCLAIMER } from "@/lib/singer-editorial";
 import {
+  CATALOG_ENDPOINTS_REVISED,
   SINGER_DATA_REVISED,
   SINGER_PAGE_REVISED,
   getSingerLastModified,
@@ -167,6 +168,12 @@ describe("singer sitemap editorial freshness", () => {
     for (const slug of ["alex-warren", "reba-mcentire", "sam-smith", "arijit-singh"]) {
       expect(SINGER_DATA_REVISED[slug]).toBe("2026-10-13");
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
+    }
+    // The December 26 "reported" wording moves only pages with a catalog
+    // endpoint song, and never their rows on other pages.
+    expect(CATALOG_ENDPOINTS_REVISED > SINGER_PAGE_REVISED).toBe(true);
+    expect(getSingerPageLastModified("alex-warren")).toBe(CATALOG_ENDPOINTS_REVISED);
+    for (const slug of ["reba-mcentire", "sam-smith", "arijit-singh"]) {
       expect(getSingerPageLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
     // The template change also postdates adele's December 19 data revision.
