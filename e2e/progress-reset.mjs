@@ -92,7 +92,10 @@ async function erased(page) {
     "#your-data",
     "the empty state links to the import",
   );
-  await page.getByText("No range on file", { exact: true }).waitFor();
+  // An empty record asks for the range once, in the start buttons; the voice
+  // card, which would still show an unerased range, is gone.
+  await page.getByRole("link", { name: "Find your range", exact: true }).waitFor();
+  assert.equal(await page.getByRole("region", { name: "Your voice", exact: true }).count(), 0, "no voice card on an erased record");
   await page.getByRole("button", { name: "Resume sync and restore", exact: true }).waitFor();
   await sessionRows(page, empty);
   const state = await stored(page);
