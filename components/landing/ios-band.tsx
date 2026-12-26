@@ -39,8 +39,10 @@ export function IosBand() {
         </div>
         {/* The app itself: a real iPhone screenshot from the /voice page
             (public/voice), not the web room, so the band shows the product
-            it names. The shot carries its own phone frame. */}
-        <figure className="mx-auto w-full max-w-[136px] sm:mx-0 sm:max-w-[220px]">
+            it names. The shot carries its own phone frame. The figure has a
+            set width from sm: in an auto column a lazy image is 0 wide until
+            it loads, and the band then grew 185px under the reader. */}
+        <figure className="mx-auto w-full max-w-[136px] sm:mx-0 sm:w-[220px] sm:max-w-none">
           <Image
             src="/voice/ios-famous-ranges.jpg"
             alt="Suede Voice on iPhone: the Famous ranges screen, singer profiles with their ranges on one scale"

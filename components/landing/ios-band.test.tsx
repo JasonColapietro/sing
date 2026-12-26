@@ -85,6 +85,12 @@ describe("the Android claim", () => {
     expect(classOf(store("apps\\.apple\\.com"))).toBe(classOf(store("play\\.google\\.com")));
   });
 
+  // An auto grid column gives a lazy image no width until it loads, so the
+  // band used to grow 185px and push a focused link off the screen.
+  it("holds the screenshot's width before the image loads", () => {
+    expect(html).toMatch(/<figure class="[^"]*\bsm:w-\[220px\]/);
+  });
+
   it("still points somewhere real for the companion it does name", () => {
     expect(html).toMatch(/apps\.apple\.com/);
   });
