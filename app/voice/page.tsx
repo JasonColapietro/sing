@@ -4,7 +4,7 @@ import Image from "next/image";
 import { LinkButton, SectionHeading, SectionLabel } from "@/components/ui";
 import { DuringFreeWindow, FreeWindowNote } from "@/components/voice/free-window-note";
 import { isAppFreeWindowOpen } from "@/lib/app-free-window";
-import { APP_STORE_URL, PLAY_STORE_URL, VOICE_PAGE_PATH } from "@/lib/app-store";
+import { APP_STORE_URL, PLAY_STORE_NAME, PLAY_STORE_URL, VOICE_PAGE_PATH } from "@/lib/app-store";
 import { ORG_NODE } from "@/lib/organization";
 import { SITE_URL } from "@/lib/site";
 import { AUTHOR_NODE } from "@/lib/author";
@@ -15,7 +15,7 @@ import {
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
 import { routeKeywords } from "@/lib/keywords";
 
-// Deliberately not "Suede Voice: Vocal Range Test", which is the store name:
+// Deliberately not "Suede Voice: Vocal Range Test", the old store name:
 // that exact string is also the title of /range, the free browser test, and the
 // two pages were bidding against each other for one query while answering two
 // different intents. This page is the install; /range is the test.
@@ -156,8 +156,8 @@ export default function VoicePage() {
           </div>
           <p className="mt-5 text-xs leading-relaxed text-dim">
             This page is the app download rather than the test itself. The App
-            Store lists it as Suede Voice: Singing Coach and Google Play as Suede
-            Voice: Vocal Range Test; both list Jason Colapietro as the developer.
+            Store and Google Play both list it as {PLAY_STORE_NAME}, with Jason
+            Colapietro as the developer.
             Features and purchase options can differ between platforms, and each
             store lists the current details.
           </p>
