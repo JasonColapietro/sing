@@ -43,4 +43,9 @@ describe("recorder copy and the take limit", () => {
     expect(at.every((i) => i > -1)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
+
+  it("keeps Stop mic's place during a take, so REC does not move under the thumb", () => {
+    expect(page).toContain('recPhase !== "idle" && "invisible"');
+    expect(page).not.toMatch(/recPhase === "idle" && \(\s*<button/);
+  });
 });

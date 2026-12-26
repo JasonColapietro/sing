@@ -300,7 +300,7 @@ function SongCard({
         )}
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+      <div className={cn("mt-auto flex flex-wrap items-center gap-2", locked && !queued ? "pt-1" : "pt-4")}>
         {/* A page or lesson link opens only its song for this visit; the
             other songs still follow the mastery ladder. A locked card draws
             no buttons it would refuse: its band's heading says what opens it.
@@ -317,7 +317,11 @@ function SongCard({
         )}
         <Link
           href={`/songs/${song.slug}`}
-          className="ml-auto inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+          // Alone on a locked card, it starts the row rather than hanging at its far end.
+          className={cn(
+            "inline-flex min-h-11 items-center font-mono text-[11px] uppercase tracking-[0.14em] text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet",
+            (!locked || queued) && "ml-auto",
+          )}
         >
           About
         </Link>

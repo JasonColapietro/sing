@@ -93,7 +93,7 @@ import {
   type LoopRange,
   type PlayerSetup,
 } from "./lib";
-import type { GuidePass, SessionMode } from "./types";
+import type { GuidePass, LyricLine, SessionMode } from "./types";
 
 export type Phase = "idle" | "running" | "paused" | "finished";
 
@@ -219,6 +219,18 @@ export function alignPlayer() {
   document.getElementById(PLAYER_ID)?.scrollIntoView({ block: "start" });
   // "nearest" moves only when the row is off screen.
   transport?.scrollIntoView({ block: "nearest" });
+}
+
+/**
+ * A phone wraps a long lyric line, and lines of mixed length moved the roll and
+ * Pause as the song passed from one to the next. A song with a line that wraps
+ * holds the taller height throughout: room for a two-line lyric over the next
+ * line's preview, which wraps too when a line is longer still.
+ */
+function lyricHeight(lines: LyricLine[]): string {
+  if (lines.length < 2) return "";
+  const longest = Math.max(0, ...lines.map((line) => line.text.length));
+  return longest > 38 ? "max-sm:min-h-[9.5rem]" : longest > 20 ? "max-sm:min-h-[7.375rem]" : "";
 }
 
 /** The count, big enough to read at arm's length, over dots for the beats left. */
@@ -388,7 +400,13 @@ export function SongPlayer({
    */
   const [stageButtonRef] = useState<RefObject<HTMLElement | null>>(() => ({
     get current() {
-      return typeof document === "undefined" ? null : document.getElementById(STAGE_BUTTON_ID);
+      if (typeof document === "undefined") return null;
+      const opener = document.getElementById(STAGE_BUTTON_ID);
+      // A phone's running player hides that button (offsetParent is null), and
+      // focus on a hidden button falls to the body: Pause takes it instead.
+      return opener && opener.offsetParent === null
+        ? document.querySelector<HTMLElement>("#song-transport button")
+        : opener;
     },
   }));
   /** Record the singer's own take this run, for review in the summary. */
@@ -1795,7 +1813,7 @@ export function SongPlayer({
         </div>
 
         <div
-          className={`mt-6 rounded-xl border border-line bg-panel2 px-4 py-4 ${running ? "max-sm:mt-3 max-sm:py-3" : ""}`}
+          className={`mt-6 rounded-xl border border-line bg-panel2 px-4 py-4 ${lyricHeight(lines)} ${running ? "max-sm:mt-3 max-sm:py-3" : ""}`}
         >
           {lyricBand}
         </div>

@@ -839,16 +839,19 @@ export default function RecorderPageClient() {
                   />
                   Count-in (4 clicks)
                 </button>
-                {/* Stop mic, as in the studio and analyzer; only between takes. */}
-                {recPhase === "idle" && (
-                  <button
-                    type="button"
-                    className="flex min-h-11 items-center rounded-full border border-line px-3 text-xs text-mut transition-colors hover:border-line2 hover:text-ink"
-                    onClick={releaseMic}
-                  >
-                    Stop mic
-                  </button>
-                )}
+                {/* Stop mic, as in the studio and analyzer; only between takes.
+                    It keeps its place during one: on a phone the row wraps with
+                    it, and REC jumped up under the thumb when it went. */}
+                <button
+                  type="button"
+                  className={cn(
+                    "flex min-h-11 items-center rounded-full border border-line px-3 text-xs text-mut transition-colors hover:border-line2 hover:text-ink",
+                    recPhase !== "idle" && "invisible",
+                  )}
+                  onClick={releaseMic}
+                >
+                  Stop mic
+                </button>
                 </div>
               </div>
             )}

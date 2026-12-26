@@ -216,9 +216,10 @@ export function PianoRoll({
 
       // Target note blocks — draw the current loop and a preview of the next.
       const hitRatios = hitRatioRef.current;
-      // 12px where the lane holds it; a wide song on a short roll shrinks it
-      // rather than running it over the block's outline.
-      const lyricPx = Math.max(9.5, Math.min(LYRIC_PX, laneH - 2));
+      // Inside its block where the lane holds the text. A wide song on a short
+      // roll has lanes too thin for it, and the outline struck the words
+      // through, so there each sits just above its own block.
+      const lyricInside = laneH >= LYRIC_PX + 2;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       notes.forEach((n, i) => {
@@ -253,8 +254,9 @@ export function PianoRoll({
 
           if (bw > 14) {
             ctx.fillStyle = C.ink;
-            ctx.font = `${lyricPx}px ${monoFontStack()}`;
-            ctx.fillText(n.lyric, x0 + bw / 2 + 1.5, y0 + bh / 2 + 0.5, Math.max(4, bw - 4));
+            ctx.font = `${LYRIC_PX}px ${monoFontStack()}`;
+            const lyricY = lyricInside ? y0 + bh / 2 + 0.5 : y0 - LYRIC_PX / 2 - 1.5;
+            ctx.fillText(n.lyric, x0 + bw / 2 + 1.5, lyricY, Math.max(4, bw - 4));
           }
         }
       });
