@@ -11,7 +11,6 @@ import { TAKE_SAMPLE_LABEL } from "@/components/pro/take-sample";
 import { HeroSplit } from "./hero-split";
 import { ProExhibits } from "./pro-exhibits";
 import { PRO_TEASER_ID } from "./pro-teaser-link";
-import { CURRENT_RELEASE } from "@/lib/release";
 
 const read = (html: string) => html.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
 const text = (html: string) => read(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ");
@@ -50,7 +49,7 @@ describe("the homepage teaser shows what Pro adds", () => {
     const home = renderToStaticMarkup(<Home />);
     expect(home).not.toContain("See Pro on a sample voice");
     expect(anchors(home).filter((a) => a.href === PRO_SHOWCASE_HREF)).toHaveLength(0);
-    const teaser = home.slice(home.indexOf(`id="${PRO_TEASER_ID}"`), home.indexOf("Open any room and sing"));
+    const teaser = home.slice(home.indexOf(`id="${PRO_TEASER_ID}"`), home.indexOf("Singing app for iPhone and Android"));
     const asks = anchors(teaser);
     expect(asks.map((a) => a.href)).toEqual(["/pro#buy", "/pro#library"]);
   });
@@ -75,33 +74,41 @@ describe("the homepage's route to the Pro teaser", () => {
   const home = renderToStaticMarkup(<Home />);
   const hero = renderToStaticMarkup(<HeroSplit />);
 
-  it("puts the teaser straight after the starting paths, above the room grid", () => {
+  it("puts the teaser after the free rooms and the famous voices, above the phone apps", () => {
     const paths = home.indexOf("Start where you are");
     const teaser = home.indexOf(`id="${PRO_TEASER_ID}"`);
     const grid = home.indexOf("Open any room and sing");
+    const order = [
+      paths,
+      home.indexOf('id="how-it-works"'),
+      grid,
+      home.indexOf("Start with a voice you already know"),
+      teaser,
+      home.indexOf('id="app"'),
+      home.indexOf("Compare singing apps for your next practice"),
+      home.indexOf('id="faq"'),
+      home.indexOf("Your mic is the only equipment"),
+    ];
     expect(paths).toBeGreaterThan(-1);
-    expect(teaser).toBeGreaterThan(paths);
-    expect(grid).toBeGreaterThan(teaser);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(home.split(`id="${PRO_TEASER_ID}"`).length - 1).toBe(1);
-    // The exhibits sit inside the teaser, before the grid.
+    // The exhibits sit inside the teaser, before the phone apps.
     expect(home.indexOf(TAKE_SAMPLE_LABEL)).toBeGreaterThan(teaser);
-    expect(home.indexOf(TAKE_SAMPLE_LABEL)).toBeLessThan(grid);
+    expect(home.indexOf(TAKE_SAMPLE_LABEL)).toBeLessThan(home.indexOf('id="app"'));
   });
 
   it("keeps the hero's two actions first and as its only buttons", () => {
-    const links = anchors(hero).filter((a) => !a.href.startsWith("http") && a.href !== "/changelog");
-    expect(links.map((a) => a.label)).toEqual(["Start singing", "Find my vocal range", "See what Pro adds to this"]);
-    // The Pro link is text, not a button: no fill, no border.
-    expect(links[2].tag).not.toMatch(/\bbg-|\bborder\b|rounded-/);
-    expect(links[2].tag).toContain("min-h-11");
+    const links = anchors(hero).filter((a) => !a.href.startsWith("http"));
+    expect(links.map((a) => a.label)).toEqual(["Start singing", "Find my vocal range"]);
   });
 
-  it("offers the quiet link twice, unpriced, hidden from a Pro browser before first paint", () => {
+  it("offers the quiet link once, by the final call to action, unpriced, hidden from a Pro browser before first paint", () => {
     const quiet = anchors(home).filter((a) => a.label === "See what Pro adds to this");
-    expect(quiet).toHaveLength(2);
+    expect(quiet).toHaveLength(1);
+    expect(home.indexOf("See what Pro adds to this")).toBeGreaterThan(home.indexOf("Your mic is the only equipment"));
     for (const link of quiet) expect(link.href).toBe(`#${PRO_TEASER_ID}`);
     const marked = [...home.matchAll(/<p class="mt-[12]" data-prepaint-plan="not-pro"><a href="#pro"/g)];
-    expect(marked).toHaveLength(2);
+    expect(marked).toHaveLength(1);
   });
 
   it("previews all five covers in one link to the library", () => {
@@ -109,7 +116,9 @@ describe("the homepage's route to the Pro teaser", () => {
     expect(links).toHaveLength(1);
     expect(links[0].label).toContain("See everything Pro adds, with all five titles");
     const shelf = home.split('href="/pro#library"')[1].split("</a>")[0];
-    expect(shelf.match(/src="\/covers\/[^"]+\.webp"/g)).toHaveLength(5);
+    // Through the image optimizer at thumbnail size: the sources are 130KB each.
+    expect(shelf.match(/src="\/_next\/image\?url=%2Fcovers%2F[^"]+\.webp&amp;/g)).toHaveLength(5);
+    expect(shelf.match(/sizes="80px"/g)).toHaveLength(5);
   });
 
   it("takes visitors from both prices to the plan chooser", () => {
@@ -121,12 +130,20 @@ describe("the homepage's route to the Pro teaser", () => {
   });
 });
 
-describe("the hero's What's new chip", () => {
-  it("names the release /changelog leads with", () => {
-    const hero = renderToStaticMarkup(<HeroSplit />);
-    // React separates adjacent text nodes with <!-- -->; the accessible name
-    // has no break there, so drop the markers before reading the text.
-    const chip = anchors(hero.replace(/<!-- -->/g, "")).find((a) => a.href === "/changelog");
-    expect(chip?.label).toBe(`v${CURRENT_RELEASE} · What's new`);
+describe("the hero and the changelog", () => {
+  it("leaves the release notes to the footer", () => {
+    expect(anchors(renderToStaticMarkup(<HeroSplit />)).map((a) => a.href)).not.toContain("/changelog");
+    expect(readFileSync(join(process.cwd(), "components/site-footer.tsx"), "utf8")).toContain("/changelog");
+  });
+});
+
+describe("the homepage FAQ", () => {
+  it("prints every FAQPage answer in the server HTML, word for word, inside a native disclosure", () => {
+    const home = renderToStaticMarkup(<Home />);
+    const graph = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1])["@graph"];
+    const faq = graph.find((node: { "@type": string }) => node["@type"] === "FAQPage").mainEntity;
+    const shown = [...home.matchAll(/<details\b[^>]*>[\s\S]*?<h3[^>]*>([\s\S]*?)<\/h3>[\s\S]*?<p class="[^"]*">([\s\S]*?)<\/p><\/details>/g)]
+      .map((m) => [read(m[1]), read(m[2])]);
+    expect(shown).toEqual(faq.map((q: { name: string; acceptedAnswer: { text: string } }) => [q.name, q.acceptedAnswer.text]));
   });
 });
