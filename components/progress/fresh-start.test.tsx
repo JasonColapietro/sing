@@ -60,6 +60,7 @@ describe("the empty progress page", () => {
     for (const programRunning of [true, false]) {
       const week = renderToStaticMarkup(<FreshStart programRunning={programRunning} recovering />);
       expect(week).not.toContain("Find your range");
+      expect(week).not.toContain("a range test");
       expect(week).toContain("Open the studio");
       expect(week).toContain("Try a warmup");
     }

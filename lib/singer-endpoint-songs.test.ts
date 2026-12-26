@@ -81,6 +81,7 @@ describe("singer endpoint songs", () => {
 
   it("calls a catalog endpoint reported, and leaves the judging to the reader", () => {
     const s = bySlug("freddie-mercury");
+    expect(endpointSongHook(s)).toBe("Hear the reported F6 in “Get Down, Make Love”");
     expect(endpointSongsHeading(s)).toBe("The song tied to Freddie Mercury’s reported highest note");
     expect(endpointSongsLead(s)).toBe(
       "The reported top note, F6, is tied to “Get Down, Make Love.” Play it and judge for yourself.",

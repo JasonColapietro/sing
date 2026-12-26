@@ -36,9 +36,11 @@ const TH_CLASS = "py-3 pr-4 font-mono text-[11px] uppercase tracking-[0.12em] te
  * The App column of a wide table stays put while the rest scrolls, so a price
  * on a phone never loses the name it belongs to. It paints the surface it sits
  * on: the comparison pages set these tables on a card, the homepage on the page.
+ * The hairline shows where the scrolling columns pass under; it is drawn on
+ * ::after because a collapsed border does not travel with a sticky cell.
  */
 const APP_CELL =
-  "sticky left-0 z-10 w-28 min-w-28 max-sm:[&+*]:pl-3 sm:w-auto sm:min-w-0";
+  "sticky left-0 z-10 w-28 min-w-28 max-sm:after:absolute max-sm:after:inset-y-0 max-sm:after:right-0 max-sm:after:w-px max-sm:after:bg-line max-sm:[&+*]:pl-3 sm:w-auto sm:min-w-0";
 const APP_CELL_ON_CARD = `${APP_CELL} bg-panel`;
 const APP_CELL_ON_PAGE = `${APP_CELL} bg-bg`;
 
@@ -111,7 +113,7 @@ export function CompetitorPrice({ competitor: c }: { competitor: Competitor }) {
 export function SideBySideTable({ competitor: c }: { competitor: Competitor }) {
   return (
     <div className="mt-4">
-      <table role="table" className="table-stack w-full border-collapse text-left text-sm sm:min-w-[42rem]">
+      <table role="table" className="table-stack w-full border-collapse text-left text-sm">
         <caption className="sr-only">
           Suede Sing compared with {c.name}: platforms, price, free use, practice, range tools,
           songs and lessons.

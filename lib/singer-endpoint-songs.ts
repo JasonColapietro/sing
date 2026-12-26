@@ -129,7 +129,8 @@ export function endpointSongFaqClause(s: EndpointFields, end: "high" | "low"): s
 
 /**
  * The search-snippet hook: "Hear the D6 in “Grace”". The top note wins
- * when both are known. Null when no song is tied to either end.
+ * when both are known, and a catalog note is called reported, as it is on the
+ * page. Null when no song is tied to either end.
  */
 export function endpointSongHook(s: EndpointFields): string | null {
   const [first] = endpointSongs(s);
@@ -137,9 +138,10 @@ export function endpointSongHook(s: EndpointFields): string | null {
     const sig = clean(s.signatureSong);
     return sig ? `Hear “${sig}”` : null;
   }
+  const reported = first.origin === "catalog" ? "reported " : "";
   return first.end === "high"
-    ? `Hear the ${first.note} in “${first.song}”`
-    : `Hear the low ${first.note} in “${first.song}”`;
+    ? `Hear the ${reported}${first.note} in “${first.song}”`
+    : `Hear the ${reported}low ${first.note} in “${first.song}”`;
 }
 
 /**

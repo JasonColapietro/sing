@@ -710,7 +710,8 @@ export function DataControls({
  * What the charts will look like, before there is anything to chart: one
  * sample, dimmed so it is not read as the singer's record, under words at full
  * strength. The figure and its sample totals are hidden from assistive tech,
- * and the totals from everyone: they are nobody's practice.
+ * and the totals from everyone: they are nobody's practice. On a phone the
+ * axis labels shrink with the figure to about 5px, so they are left out there.
  */
 function Example({ caption, children }: { caption: string; children: ReactNode }) {
   return (
@@ -719,7 +720,7 @@ function Example({ caption, children }: { caption: string; children: ReactNode }
         Example · yours fills in as you practice
       </p>
       <p className="mt-1.5 max-w-xl text-sm text-mut">{caption}</p>
-      <div aria-hidden="true" className="pointer-events-none mt-4 select-none opacity-65 [&_p]:hidden">
+      <div aria-hidden="true" className="pointer-events-none mt-4 select-none opacity-65 [&_p]:hidden max-sm:[&_text]:hidden">
         {children}
       </div>
     </div>
@@ -775,7 +776,7 @@ export function FreshStart({ programRunning = false, recovering = false }: {
   return (
     <EmptyState
       title="Nothing logged yet"
-      hint="Finish any exercise (a warmup, a range test, an ear-training round) and it starts filling in your XP, streak, and charts below."
+      hint={`Finish any exercise (a warmup, ${recovering ? "" : "a range test, "}an ear-training round) and it starts filling in your XP, streak, and charts below.`}
       action={
         <div>
           <div className="flex flex-wrap justify-center gap-2.5">
