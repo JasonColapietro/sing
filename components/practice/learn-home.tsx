@@ -637,7 +637,7 @@ function PathRow({
   );
 
   const rowClass =
-    `${wide ? "max-sm:flex-wrap " : ""}flex min-h-[3.5rem] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-panel2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-ink`;
+    `${wide ? "max-sm:flex-wrap max-sm:gap-y-1 " : ""}flex min-h-[3.5rem] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-panel2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-ink`;
 
   if (item.locked && item.href) {
     return (
