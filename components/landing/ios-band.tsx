@@ -28,7 +28,7 @@ export function IosBand() {
           <AppFreeNote />
           {/* Two equal buttons: the repo holds no approved Google Play badge
               to stand beside Apple's. */}
-          <div className="mt-6 flex flex-wrap gap-3 max-sm:grid max-sm:grid-cols-2">
+          <div className="mt-6 grid gap-3 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap">
             <LinkButton href={APP_STORE_URL} variant="outline" fullLoad className="whitespace-nowrap max-sm:px-2">
               Download for iPhone
             </LinkButton>

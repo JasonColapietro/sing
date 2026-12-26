@@ -53,7 +53,7 @@ export function HeroTrace() {
   return (
     <div className="figure overflow-hidden rounded-2xl border border-line bg-panel">
       <div className="flex items-center gap-x-2.5 px-4 pt-3 sm:gap-x-3">
-        <p className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 sm:gap-x-3 font-mono">
+        <p className="flex min-w-0 items-baseline gap-x-2.5 font-mono max-[359px]:flex-col sm:gap-x-3">
           <span className="text-[2.75rem] font-semibold leading-none tracking-[-0.03em] text-ok-ink">C4</span>
           <span className="tabular whitespace-nowrap text-sm text-ink sm:text-base">+{CENTS} cents</span>
         </p>
@@ -63,7 +63,7 @@ export function HeroTrace() {
           </svg>
           In tune
         </span>
-        <span className="ml-auto self-start rounded-full border border-line px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-dim">
+        <span className="ml-auto self-start rounded-full border border-line px-2 py-0.5 font-mono text-xs uppercase tracking-[0.04em] text-dim">
           Example
         </span>
       </div>
@@ -94,7 +94,7 @@ export function HeroTrace() {
         <line x1={X0} y1={AXIS_Y} x2={X1} y2={AXIS_Y} stroke={LINE} strokeWidth="1" />
         <rect x={X0} y={BAND_TOP} width={X1 - X0} height={LANE_H} fill={OK} opacity="0.2" />
         <line x1={X0} y1={CENTER} x2={X1} y2={CENTER} stroke={OK} strokeWidth="1" strokeDasharray="3 5" />
-        <text x={X0} y={AXIS_Y + 16} fontFamily={MONO} fontSize="12" fill={DIM}>
+        <text x={X0} y={AXIS_Y + 16} fontFamily={MONO} fontSize="12" fill={OK_INK}>
           target note
         </text>
         <text x={X1} y={AXIS_Y + 16} textAnchor="end" fontFamily={MONO} fontSize="12" fill={COOL}>

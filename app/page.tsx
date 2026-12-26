@@ -285,15 +285,16 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           <SectionHeading
             label="How it works"
-            lede={<span className="max-sm:hidden">Five steps from a cold voice to a scored song, all in the browser.</span>}
+            lede="Five steps from a cold voice to a scored song, all in the browser."
+            className="max-sm:[&>p]:hidden"
           >
             How online singing practice works on Suede Sing
           </SectionHeading>
-          <div className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-16">
+          <div className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 md:grid-cols-[minmax(0,1fr)_19rem] md:items-start lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
             {/* The start of the first step, big enough to read: the pitch
                 studio's card, cropped from the full-page capture
                 (scripts/render-room-shots.mjs). */}
-            <figure className="mx-auto w-full max-w-sm lg:order-last lg:mx-0">
+            <figure className="w-full max-w-sm max-sm:mx-auto md:order-last">
               {/* A link, since the drawn button invites a tap. The capture is
                   780x1688; the frame shows 690x424 of it from (45, 456). */}
               <Link
@@ -345,7 +346,8 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           <SectionHeading
             label="Singing practice tools"
-            lede={<span className="max-sm:hidden">Open a room, allow the mic, and sing. Each one runs in your browser.</span>}
+            lede="Open a room, allow the mic, and sing. Each one runs in your browser."
+            className="max-sm:[&>p]:hidden"
           >
             Open any room and sing
           </SectionHeading>
@@ -374,7 +376,7 @@ export default function Home() {
                 <Link
                   href={href}
                   prefetch={prefetch}
-                  className="group flex h-full min-h-12 items-center gap-4 py-2.5 transition-colors hover:bg-panel sm:py-3"
+                  className="group flex h-full min-h-12 items-center gap-4 py-2.5 sm:py-3"
                 >
                   <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-4">
                     <span className="block font-semibold text-ink group-hover:text-violet-ink sm:w-32 sm:shrink-0">
@@ -463,7 +465,8 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
           <SectionHeading
             label="Side by side"
-            lede={<span className="max-sm:hidden">See what each app is built for, where it runs and how it is priced.</span>}
+            lede="See what each app is built for, where it runs and how it is priced."
+            className="max-sm:[&>p]:hidden"
           >
             Compare singing apps for your next practice
           </SectionHeading>
@@ -509,7 +512,7 @@ export default function Home() {
             {HOME_FAQS.map(([question, answer]) => (
               <details key={question} className="group">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-ink hover:text-violet-ink [&::-webkit-details-marker]:hidden">
-                  <h3 className="text-lg">{question}</h3>
+                  <h3 className="sm:text-lg">{question}</h3>
                   <svg
                     viewBox="0 0 16 16"
                     width="16"

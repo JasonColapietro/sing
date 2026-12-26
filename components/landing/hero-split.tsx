@@ -59,8 +59,10 @@ export function HeroSplit() {
             </span>
             {/* Read without layout, the two lines would run together. */}
             <span className="sr-only">. </span>
-            <span className="mt-3 block max-w-[19ch] text-[clamp(2.375rem,5.6vw,4.25rem)] leading-[1.04] tracking-[-0.025em] sm:mt-4">
-              Sing one note. See exactly what came out.
+            {/* One sentence a line; each size fits the second in its column. */}
+            <span className="mt-3 block text-[min(2.375rem,10.6vw)] leading-[1.04] tracking-[-0.025em] sm:mt-4 sm:text-[clamp(2.375rem,5.6vw,4.25rem)] lg:text-[clamp(3rem,5vw,4.25rem)]">
+              Sing one note.{" "}
+              <span className="inline-block">See exactly what came out.</span>
             </span>
           </h1>
           <p className="mt-3 max-w-xl text-mut sm:mt-5 sm:text-xl sm:leading-relaxed">

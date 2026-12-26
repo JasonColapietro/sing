@@ -12,8 +12,8 @@ export function AppFreeNote() {
   if (!useAppFreeWindow(false)) return null;
   return (
     <p className="mt-4 font-medium text-ink">
-      Every room in the iPhone and Android app is free through December 31,
-      2026. From January 1, the range test and results stay free; the rest
+      Every room in the iPhone and Android app is free through December&nbsp;31,
+      2026. From January&nbsp;1, the range test and results stay free; the rest
       needs Suede Voice Pro.
     </p>
   );

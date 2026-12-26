@@ -105,7 +105,7 @@ export function StartingPaths() {
                   <li key={step.href}>
                     <Link
                       href={step.href}
-                      className="group flex min-h-14 items-center gap-3 py-2.5 transition-colors hover:bg-panel sm:gap-4 sm:py-3.5"
+                      className="group flex min-h-14 items-center gap-3 py-2.5 sm:gap-4 sm:py-3.5"
                     >
                       <span aria-hidden className="tabular w-5 shrink-0 self-start pt-0.5 font-mono text-sm text-violet-ink">
                         {i + 1}
