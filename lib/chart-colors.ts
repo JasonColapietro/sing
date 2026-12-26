@@ -70,12 +70,14 @@ export const KEY_LABEL_ON_BLACK = LINE2;
 /**
  * Read-only miniature strips — the range keyboard, the singers chromatic
  * strip, the progress voice card, the share card. These are diagrams, not
- * instruments: the accidentals are drawn as pale slivers over a tan body
- * rather than as black keys, which is what keeps a 9px-per-semitone strip
- * legible. Kept distinct from the playable values on purpose.
+ * instruments: the accidentals are a mid warm brown over cream, dark enough to
+ * read as a piano (they were paler than the naturals, a photographic negative
+ * of one) and pale enough that a 9px-per-semitone strip stays legible and the
+ * range band over it still leads. Kept distinct from the playable values on
+ * purpose.
  */
-export const STRIP_WHITE = "#e9e2d3";
-export const STRIP_BLACK = PANEL;
+export const STRIP_WHITE = "#f3ebdb";
+export const STRIP_BLACK = "#ad9e85";
 
 /* ------------------------------------------------------------------ */
 /* Type face                                                           */

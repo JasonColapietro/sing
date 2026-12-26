@@ -41,6 +41,16 @@ describe("the footer's hub columns", () => {
     }
   });
 
+  // suedeai.ai/network-links.js adds a blue-grey band of these two links to the
+  // end of every page unless it finds this attribute.
+  it("holds the Suede network links itself, in one marked list", () => {
+    expect(html.match(/data-suede-network-links/g)).toHaveLength(1);
+    const list = html.slice(html.indexOf("data-suede-network-links"));
+    const own = list.slice(0, list.indexOf("</ul>"));
+    expect(own).toMatch(/href="https:\/\/suedeai\.directory\/"[^>]*>Suede Skills Directory</);
+    expect(own).toMatch(/href="https:\/\/github\.com\/JasonColapietro\/suede-creator-skills"[^>]*>Suede skills on GitHub</);
+  });
+
   it("credits the founder's books on suedeai.ai/books once", () => {
     expect(html.match(/href="https:\/\/suedeai\.ai\/books"[^>]*>\s*Books on working with AI/g)).toHaveLength(1);
   });

@@ -88,6 +88,17 @@ export const viewport: Viewport = {
 };
 
 /**
+ * Where the email card stays away. data-skip replaces the script's own list,
+ * so its default (sign-in, account and checkout pages) comes first, word for
+ * word; then every practice room, where the card would slide over the note a
+ * singer is reading. /songs is the player alone: the song pages under it are
+ * reading pages and keep the card.
+ */
+const EMAIL_CARD_SKIP =
+  "/sign-in*, /signin*, /sign-up*, /signup*, /login*, /log-in*, /register*, /join*, /auth/*, /account*, /checkout*, */login, */login/*, " +
+  "/range*, /studio*, /warmups*, /songs, /ear-training*, /breath*, /recorder*, /analyze*, /tools*";
+
+/**
  * The account provider lives in components/account/clerk-shell.tsx, which
  * renders ClerkProvider only when accounts are live on this deployment.
  * Consumers read auth through useAccountAuth, which answers "signed out" when
@@ -151,7 +162,7 @@ export default function RootLayout({
       <body className="min-h-dvh antialiased">
         <ClerkShell>{shell}</ClerkShell>
         {/* Shared Light / Dark / AI agent view switch (suedeai.ai), its
-            phone tab narrowed to the page gutter by AgentViewFit. */}
+            folded tab narrowed to the page gutter by AgentViewFit. */}
         <script src="https://suedeai.ai/agent-view.js" defer />
         {/* Email sign-up card (public/email-signup.js): a small card that invites a visitor to get updates by email. It never blocks the page and one press closes it. Its options are listed at the top of that file. */}
         <script
@@ -162,6 +173,7 @@ export default function RootLayout({
           data-privacy="https://suedeai.org/privacy/"
           data-title="Get new singing tools and warm-ups by email"
           data-pass-if="__session*"
+          data-skip={EMAIL_CARD_SKIP}
         />
         <AgentViewFit />
       </body>
