@@ -80,7 +80,7 @@ const FAQ = [
     q: "How do I test my vocal range with the Chrome extension?",
     a: "Open the Suede Sing side panel, choose Range, and siren slowly from your lowest comfortable note to your highest and back down. Sixty seconds is enough. The extension reports your lowest and highest notes, your span in semitones, and an estimated voice type for that range. To test without installing anything, the free range test at sing.suedeai.ai/range runs in any browser tab.",
     // The quoted answer names the canonical URL; on the page it is a link, and
-    // straight to the range tab (bare /range opens on the pitch meter).
+    // straight to the range tab (bare /range opens on it too).
     link: { text: "sing.suedeai.ai/range", href: rangeTestHref() },
   },
   {

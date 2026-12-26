@@ -38,8 +38,8 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "Vocal range test",
         short_name: "Range",
-        // The range test itself, at its start button: bare /range opens the
-        // pitch meter, which never finds a lowest or highest note.
+        // The range test itself, at its start button: bare /range opens on the
+        // headline above it.
         url: rangeTestHref(),
         description: "Find your lowest and highest notes",
       },

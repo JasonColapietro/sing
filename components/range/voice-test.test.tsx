@@ -24,14 +24,14 @@ import { rangeTestHref, type RangeTestLink } from "@/lib/site";
 
 describe("voice-tool deep links", () => {
   it.each([
-    ["", "pitch"],
+    ["", "range"],
     ["?mode=pitch", "pitch"],
     ["?mode=range", "range"],
     ["?compare=bruno-mars", "range"],
     ["?mode=range&compare=bruno-mars", "range"],
     ["?mode=pitch&compare=bruno-mars", "pitch"],
-    ["?mode=unknown", "pitch"],
-    ["?compare=", "pitch"],
+    ["?mode=unknown", "range"],
+    ["?compare=", "range"],
   ])("opens %s in the promised %s tool", (search, expected) => {
     location.search = search;
     const html = renderToStaticMarkup(<VoiceTest />);
@@ -47,7 +47,7 @@ describe("voice-tool deep links", () => {
     }
   });
 
-  it("prerenders the pitch meter's card as the fallback, so hydration does not grow the box", () => {
+  it("prerenders the range test's card as the fallback, so hydration does not grow the box", () => {
     // A one-line "Loading voice tools…" here was ~400px shorter than the
     // meter, and the swap shifted the page (CLS 0.17 at 375px, e2e/cls.mjs).
     location.search = "";
@@ -56,7 +56,7 @@ describe("voice-tool deep links", () => {
       const html = renderToStaticMarkup(<VoiceTest />);
       // The fallback's tabs are inert until the live tree replaces it.
       expect(html).toMatch(/<button[^>]*role="tab"[^>]*disabled/);
-      expect(html).toContain('data-tool="pitch"');
+      expect(html).toContain('data-tool="range"');
       expect(html).not.toContain("Loading voice tools");
       expect(html).toMatch(/<div[^>]*id="start"[^>]*role="tablist"/);
     } finally {
@@ -65,7 +65,7 @@ describe("voice-tool deep links", () => {
   });
 
   it("brings the range test's start button into view when the tab opens it", () => {
-    // The intro says "Choose Range test to start"; at 375px the start button
+    // At 375px the start button
     // that tab reveals sat below the fold until the page scrolled.
     const change = vi.fn();
     const scroll = vi.fn();
@@ -169,7 +169,7 @@ describe("voice-tool deep links", () => {
    */
   it.each<[RangeTestLink, string, string]>([
     [{}, "/range?mode=range#start", "range"],
-    [{ mode: "pitch" }, "/range#start", "pitch"],
+    [{ mode: "pitch" }, "/range?mode=pitch#start", "pitch"],
     [{ compare: "adele" }, "/range?compare=adele#start", "range"],
     [{ compare: "adele", mode: "pitch" }, "/range?mode=pitch&compare=adele#start", "pitch"],
     [{ check: "espresso" }, "/range?mode=range&check=espresso#start", "range"],
