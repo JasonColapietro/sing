@@ -185,9 +185,13 @@ describe("singer sitemap editorial freshness", () => {
     for (const slug of ["olivia-rodrigo", "celine-dion"]) {
       expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
     }
-    // A profile with no sources keeps the shared template date.
-    expect(getSingerEvidence("aaliyah").sources).toEqual([]);
-    expect(getSingerPageLastModified("aaliyah")).toBe(SINGER_PAGE_REVISED);
+    // A profile with no sources keeps the shared template date, unless the
+    // catalog names a song for one of its endpoints.
+    for (const [slug, date] of [["aaron-tveit", SINGER_PAGE_REVISED], ["aaliyah", CATALOG_ENDPOINTS_REVISED]]) {
+      expect(getSingerEvidence(slug).sources).toEqual([]);
+      expect(getSingerPageLastModified(slug)).toBe(date);
+      expect(getSingerListingLastModified(slug)).toBe(SINGER_PAGE_REVISED);
+    }
     for (const date of Object.values(SINGER_DATA_REVISED)) {
       expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
