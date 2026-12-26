@@ -1,8 +1,8 @@
 /**
- * The email card (public/email-signup.js) opens 20 seconds after any control
- * is pressed, so it covered a third of a phone in the middle of a warmup. The
- * layout keeps it out of the practice rooms through the script's data-skip,
- * which replaces the script's own list rather than adding to it.
+ * The email card (public/email-signup.js) opens a few seconds after any
+ * control is pressed. globals.css hides it while a session, a dialog or a live
+ * room is on screen, so it never covers a drill; the layout's data-skip only
+ * keeps it off sign-in, account and checkout pages.
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -46,12 +46,12 @@ describe("where the email card stays away", () => {
     }
   });
 
-  it.each(["/range", "/studio", "/warmups", "/songs", "/ear-training", "/breath", "/recorder", "/analyze", "/tools"])(
-    "covers the practice room %s",
+  it.each(["/sign-in", "/account", "/checkout"])(
+    "covers %s",
     (path) => expect(skipped(path)).toBe(true),
   );
 
-  it.each(["/", "/guides", "/learn", "/singers/freddie-mercury", "/songs/amazing-grace", "/pro"])(
+  it.each(["/", "/guides", "/learn", "/singers/freddie-mercury", "/songs/amazing-grace", "/pro", "/range", "/studio", "/warmups", "/tools"])(
     "leaves the card on %s",
     (path) => expect(skipped(path)).toBe(false),
   );
