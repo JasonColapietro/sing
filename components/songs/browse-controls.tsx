@@ -280,6 +280,7 @@ export function BrowseControls({
   resultCount,
   totalCount,
   favoriteCount,
+  compact = false,
 }: {
   state: BrowseState;
   onChange: (next: BrowseState) => void;
@@ -290,12 +291,18 @@ export function BrowseControls({
   resultCount: number;
   totalCount: number;
   favoriteCount: number;
+  /**
+   * On a phone: only the search field stays out, and sort, Surprise me and the
+   * quick filters fold in with the chip rows, so the songs start higher.
+   */
+  compact?: boolean;
 }) {
   const searchId = useId();
   const sortId = useId();
   const active = activeFilterCount(state);
-  /** Chips chosen in the rows under "More filters". */
-  const chipFilters =
+  /** Filters chosen inside the fold. */
+  const foldedFilters =
+    (compact ? Number(state.fitsRange) + Number(state.favoritesOnly) : 0) +
     state.band.length +
     state.difficulty.length +
     state.form.length +
@@ -311,7 +318,70 @@ export function BrowseControls({
    * the rows away under their finger.
    */
   const [moreOpen, setMoreOpen] = useState<boolean | null>(null);
-  const showMore = moreOpen ?? chipFilters > 0;
+  const showMore = moreOpen ?? foldedFilters > 0;
+
+  const sortAndSurprise = (
+    <>
+      <div className="min-w-0 flex-1 sm:flex-none">
+        <label
+          htmlFor={sortId}
+          className="font-mono text-label uppercase tracking-[0.14em] text-dim"
+        >
+          Sort
+        </label>
+        <select
+          id={sortId}
+          value={state.sort}
+          onChange={(e) => onChange({ ...state, sort: e.target.value as SortKey })}
+          className={`mt-1.5 w-full ${FIELD_CLASS_NAME}`}
+        >
+          {SORT_LABELS.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <Button variant="outline" size="sm" onClick={onSurprise}>
+        Surprise me
+      </Button>
+    </>
+  );
+  const quickChips = (
+    <>
+      <Chip
+        label={favoriteCount > 0 ? `Favorites (${favoriteCount})` : "Favorites"}
+        active={state.favoritesOnly}
+        disabled={favoriteCount === 0 && !state.favoritesOnly}
+        title={favoriteCount === 0 ? "Star a song first" : undefined}
+        onClick={() => onChange({ ...state, favoritesOnly: !state.favoritesOnly })}
+      />
+      <Chip
+        label="Fits my range"
+        active={state.fitsRange}
+        disabled={!hasRange}
+        title={hasRange ? undefined : "Take the range test to use this filter"}
+        onClick={() => onChange({ ...state, fitsRange: !state.fitsRange })}
+      />
+      {!hasRange && (
+        <span className="text-xs text-dim">Range test needed for range filtering</span>
+      )}
+    </>
+  );
+
+  const tally = (
+    <span className="ml-auto flex items-center gap-3">
+      <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+        {resultCount} of {totalCount} songs
+        {active > 0 && ` · ${active} filter${active === 1 ? "" : "s"}`}
+      </span>
+      {active > 0 && (
+        <Button variant="ghost" size="sm" onClick={() => onChange({ ...DEFAULT_BROWSE, sort: state.sort })}>
+          Clear all
+        </Button>
+      )}
+    </span>
+  );
 
   return (
     <Card className="space-y-4">
@@ -332,66 +402,27 @@ export function BrowseControls({
             className={`mt-1.5 w-full ${FIELD_CLASS_NAME}`}
           />
         </div>
-        <div className="min-w-0 flex-1 sm:flex-none">
-          <label
-            htmlFor={sortId}
-            className="font-mono text-label uppercase tracking-[0.14em] text-dim"
-          >
-            Sort
-          </label>
-          <select
-            id={sortId}
-            value={state.sort}
-            onChange={(e) => onChange({ ...state, sort: e.target.value as SortKey })}
-            className={`mt-1.5 w-full ${FIELD_CLASS_NAME}`}
-          >
-            {SORT_LABELS.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Button variant="outline" size="sm" onClick={onSurprise}>
-          Surprise me
-        </Button>
+        {!compact && sortAndSurprise}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Chip
-          label={favoriteCount > 0 ? `Favorites (${favoriteCount})` : "Favorites"}
-          active={state.favoritesOnly}
-          disabled={favoriteCount === 0 && !state.favoritesOnly}
-          title={favoriteCount === 0 ? "Star a song first" : undefined}
-          onClick={() => onChange({ ...state, favoritesOnly: !state.favoritesOnly })}
-        />
-        <Chip
-          label="Fits my range"
-          active={state.fitsRange}
-          disabled={!hasRange}
-          title={hasRange ? undefined : "Take the range test to use this filter"}
-          onClick={() => onChange({ ...state, fitsRange: !state.fitsRange })}
-        />
-        {!hasRange && (
-          <span className="text-xs text-dim">Range test needed for range filtering</span>
-        )}
-        <span className="ml-auto flex items-center gap-3">
-          <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-            {resultCount} of {totalCount} songs
-            {active > 0 && ` · ${active} filter${active === 1 ? "" : "s"}`}
-          </span>
-          {active > 0 && (
-            <Button variant="ghost" size="sm" onClick={() => onChange({ ...DEFAULT_BROWSE, sort: state.sort })}>
-              Clear all
-            </Button>
-          )}
-        </span>
-      </div>
+      {!compact && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {quickChips}
+          {tally}
+        </div>
+      )}
 
       <details open={showMore} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
         <summary className="min-h-11 cursor-pointer py-2 font-mono text-label uppercase tracking-[0.14em] text-violet-ink">
-          More filters{chipFilters > 0 ? ` (${chipFilters})` : ""}
+          {compact ? "Sort and filters" : "More filters"}
+          {foldedFilters > 0 ? ` (${foldedFilters})` : ""}
         </summary>
+        {compact && (
+          <div className="mb-3 space-y-3">
+            <div className="flex flex-wrap items-end gap-3">{sortAndSurprise}</div>
+            <div className="flex flex-wrap items-center gap-1.5">{quickChips}</div>
+          </div>
+        )}
         {/* Exactly this class string: browse-controls-layout.test.tsx holds the
             phone track to grid-cols-1. */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -473,6 +504,10 @@ export function BrowseControls({
           )}
         </div>
       </details>
+
+      {/* Under the fold on a phone, next to the results it counts: above it,
+          the first chip tapped pushed every chip row down. */}
+      {compact && active > 0 && <div className="flex flex-wrap items-center">{tally}</div>}
     </Card>
   );
 }

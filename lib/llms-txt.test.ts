@@ -25,7 +25,7 @@ vi.mock("server-only", () => ({}));
 import ExtensionPage from "@/app/extension/page";
 import { generateStaticParams as genreParams } from "@/app/singers/genre/[genre]/page";
 import { generateStaticParams as voiceTypeParams } from "@/app/singers/voice-type/[type]/page";
-import { APP_NAME } from "./app-store";
+import { APP_NAME, IOS_STORE_NAME, PLAY_STORE_NAME } from "./app-store";
 import { getSingerEvidence, hasDocumentedSourceReview } from "@/lib/singer-evidence";
 import { ATLAS, ATLAS_CONTENTS } from "./atlas-data";
 import { BOOK, BOOK_CONTENTS } from "./book-data";
@@ -372,7 +372,7 @@ describe("/llms.txt iPhone app name", () => {
    * written ("say 'Suede Voice' whenever the copy means the app"). llms.txt and
    * app/extension/page.tsx both bypassed it and hardcoded "Suede Sing: Vocal
    * Coach" — a name that does not exist on the App Store. `itunes lookup
-   * id6767763231` returns "Suede Voice: Vocal Range Test" (v1.5, 2026-08-15),
+   * id6767763231` returned "Suede Voice: Vocal Range Test" (v1.5, 2026-08-15),
    * and llms.txt went further and declared the live name a retired one.
    *
    * That is worse in llms.txt than anywhere else: it is the file answer engines
@@ -380,6 +380,17 @@ describe("/llms.txt iPhone app name", () => {
    */
   it("uses the name lib/app-store.ts publishes", () => {
     expect(llms).toContain(APP_NAME);
+  });
+
+  it("gives both stores the name they list today, and not the one they dropped", () => {
+    // Play kept the old title after the App Store changed; its public listing
+    // showed the new one on 2026-12-26.
+    expect(IOS_STORE_NAME).toBe("Suede Voice: Singing Coach");
+    expect(PLAY_STORE_NAME).toBe("Suede Voice: Singing Coach");
+    expect(llms).not.toContain("Suede Voice: Vocal Range Test");
+    const instructions = readFileSync(new URL("../public/ai-instructions.html", import.meta.url), "utf8");
+    expect(instructions).toContain(PLAY_STORE_NAME);
+    expect(instructions).not.toContain("Suede Voice: Vocal Range Test");
   });
 
   it("never revives the name that is not on the App Store", () => {

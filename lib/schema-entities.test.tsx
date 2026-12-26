@@ -161,7 +161,7 @@ describe("Android singing app discovery", () => {
       expect(android).toMatchObject({
         "@type": "MobileApplication",
         "@id": "https://sing.suedeai.ai/voice#android",
-        name: "Suede Voice: Vocal Range Test",
+        name: "Suede Voice: Singing Coach",
         identifier: "ai.suedeai.suedevoice",
         installUrl: PLAY_STORE_URL,
         downloadUrl: PLAY_STORE_URL,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { PRO_SONGS, SONGS, type Song } from "./data";
 import type { ProgressState } from "@/lib/progress";
 import { useIsPro } from "@/lib/pro";
@@ -75,6 +75,16 @@ import { MelodyContour } from "@/components/figures";
 function cn(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }
+
+/** Below Tailwind's `sm`. */
+const PHONE = "(max-width: 639px)";
+function subscribePhone(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const phoneNow = () => typeof window.matchMedia === "function" && window.matchMedia(PHONE).matches;
 
 function difficultyTone(label: "Easy" | "Medium" | "Hard"): "ok" | "violet" | "rec" {
   if (label === "Easy") return "ok";
@@ -410,6 +420,37 @@ export function Library({
   );
 
   const active = activeFilterCount(browse);
+  const filtering = active > 0;
+  const phone = useSyncExternalStore(subscribePhone, phoneNow, () => false);
+  // A phone singer with no history came to pick a first song, so the open band
+  // goes above the search field. While they filter it goes back under it with
+  // the other results.
+  const newOnPhone = phone && recents.length === 0;
+  const songsFirst = newOnPhone && !filtering;
+  // That move changes the height above the card being used. Typing brings the
+  // field to the top of the screen with its results under it; a chip tap keeps
+  // the card where it was, so the next chip is not somewhere else.
+  const browseRef = useRef<HTMLDivElement | null>(null);
+  const browseTop = useRef<number | null>(null);
+  const changeBrowse = (next: BrowseState) => {
+    browseTop.current = browseRef.current?.getBoundingClientRect().top ?? null;
+    setBrowse(next);
+  };
+  const wasFiltering = useRef(filtering);
+  useLayoutEffect(() => {
+    if (wasFiltering.current === filtering) return;
+    wasFiltering.current = filtering;
+    const card = browseRef.current;
+    const top = browseTop.current;
+    browseTop.current = null;
+    if (!newOnPhone || !card) return;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLInputElement && card.contains(focused)) {
+      card.scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (top !== null) {
+      window.scrollBy({ top: card.getBoundingClientRect().top - top, behavior: "instant" });
+    }
+  }, [filtering, newOnPhone]);
   const favoriteCount = useMemo(
     () => accessible.filter((s) => favorites.includes(s.id)).length,
     [accessible, favorites],
@@ -522,6 +563,42 @@ export function Library({
   // A first visit opens on a row of songs; the quiz waits under it. Changing saved answers keeps it at the top.
   const quizFirst = quiz !== null && (editingTaste || taste !== null);
 
+  const bandSection = ({ band, songs: bandSongs, open, unlock }: (typeof bandSections)[number]) => (
+    <section aria-label={`${BAND_LABEL[band]} band`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <SectionLabel>{BAND_LABEL[band]}</SectionLabel>
+        <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
+          {bandSongs.length} song{bandSongs.length === 1 ? "" : "s"}
+        </span>
+        {!open && <Pill>Locked</Pill>}
+      </div>
+      {!open && <p className="mt-1.5 text-sm text-mut">{unlock}</p>}
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {bandSongs.map((song) => (
+          <SongCard
+            key={song.id}
+            song={song}
+            best={bestScoreForSong(progress.sessions, song.title)}
+            fit={rangeFit(song, progress.range, songTranspose(song, progress.range, null))}
+            favorite={favorites.includes(song.id)}
+            queued={setlist.ids.includes(song.id)}
+            mastered={mastered.has(song.id)}
+            locked={!startableIds.has(song.id)}
+            visitUnlocked={!open && song.id === visitUnlockedSongId}
+            pro={isPro && !SONGS.some((s) => s.id === song.id)}
+            onStart={() => start(song, true)}
+            onFavorite={() => toggleFavorite(song.id)}
+            onQueue={() =>
+              setlist.ids.includes(song.id)
+                ? removeFromSetlist(song.id)
+                : addToSetlist(song.id)
+            }
+          />
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <div className="space-y-8">
       {quizFirst ? (
@@ -627,16 +704,21 @@ export function Library({
         </Card>
       )}
 
-      <BrowseControls
-        state={browse}
-        onChange={setBrowse}
-        options={options}
-        hasRange={hasRange}
-        onSurprise={surprise}
-        resultCount={visible.length}
-        totalCount={accessible.length}
-        favoriteCount={favoriteCount}
-      />
+      {songsFirst && bandSections[0] && bandSection(bandSections[0])}
+
+      <div ref={browseRef}>
+        <BrowseControls
+          state={browse}
+          onChange={changeBrowse}
+          options={options}
+          hasRange={hasRange}
+          onSurprise={surprise}
+          resultCount={visible.length}
+          totalCount={accessible.length}
+          favoriteCount={favoriteCount}
+          compact={phone}
+        />
+      </div>
 
       <section>
         <span className="flex items-center gap-2">
@@ -666,41 +748,9 @@ export function Library({
           </div>
         ) : (
           <div className="mt-4 space-y-8">
-            {bandSections.map(({ band, songs: bandSongs, open, unlock }, i) => (
-              <Fragment key={band}>
-              <section aria-label={`${BAND_LABEL[band]} band`}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <SectionLabel>{BAND_LABEL[band]}</SectionLabel>
-                  <span className="tabular font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                    {bandSongs.length} song{bandSongs.length === 1 ? "" : "s"}
-                  </span>
-                  {!open && <Pill>Locked</Pill>}
-                </div>
-                {!open && <p className="mt-1.5 text-sm text-mut">{unlock}</p>}
-                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {bandSongs.map((song) => (
-                    <SongCard
-                      key={song.id}
-                      song={song}
-                      best={bestScoreForSong(progress.sessions, song.title)}
-                      fit={rangeFit(song, progress.range, songTranspose(song, progress.range, null))}
-                      favorite={favorites.includes(song.id)}
-                      queued={setlist.ids.includes(song.id)}
-                      mastered={mastered.has(song.id)}
-                      locked={!startableIds.has(song.id)}
-                      visitUnlocked={!open && song.id === visitUnlockedSongId}
-                      pro={isPro && !SONGS.some((s) => s.id === song.id)}
-                      onStart={() => start(song, true)}
-                      onFavorite={() => toggleFavorite(song.id)}
-                      onQueue={() =>
-                        setlist.ids.includes(song.id)
-                          ? removeFromSetlist(song.id)
-                          : addToSetlist(song.id)
-                      }
-                    />
-                  ))}
-                </div>
-              </section>
+            {bandSections.map((section, i) => (
+              <Fragment key={section.band}>
+              {!(songsFirst && i === 0) && bandSection(section)}
               {i === 0 && rangeCard}
               {i === 0 && !quizFirst && quiz}
               </Fragment>

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { PitchFrame } from "@/lib/audio/use-pitch";
 import { freqToMidiFloat, midiToLabel } from "@/lib/audio/notes";
+import { FOLD_SILENCE_MS, stickyFold, traceBreaks } from "@/components/warmups/voice-fold";
 import type { SongNote } from "./data";
 import { TOLERANCE_CENTS, displayMidi, noteIndexAtBeat, sungOctaveTag } from "./lib";
 import {
@@ -155,8 +156,12 @@ export function PianoRoll({
     // moment each new pass takes to settle one, so the tag does not blink off at
     // every loop line. Cleared while idle, so a new session starts without one.
     let tagShift: number | null = null;
+    // The octave last drawn before one leads, held while the voice carries on
+    // (stickyFold). Folded frame by frame, a steady A3 jumped an octave at
+    // every note of the melody. Drawing only: the score folds for itself.
+    const fold = { shift: null as number | null, heardAt: 0 };
 
-    const draw = () => {
+    const draw = (now: number) => {
       raf = requestAnimationFrame(draw);
       const dpr = window.devicePixelRatio || 1;
       const w = canvas.clientWidth;
@@ -280,10 +285,18 @@ export function PianoRoll({
         if (target !== null) foldTarget = target;
         const passShift = octaveAgnostic ? passOctaveRef.current.shift : null;
         if (passShift !== null) tagShift = passShift;
-        const midiFloat =
-          f.freq !== null
-            ? displayMidi(freqToMidiFloat(f.freq), foldTarget, octaveAgnostic, passShift)
-            : null;
+        let midiFloat: number | null = null;
+        if (f.freq !== null) {
+          const sungMidi = freqToMidiFloat(f.freq);
+          let shift = passShift;
+          if (octaveAgnostic && shift === null && foldTarget !== null) {
+            const held = now - fold.heardAt <= FOLD_SILENCE_MS ? fold.shift : null;
+            shift = stickyFold(sungMidi, foldTarget, held);
+          }
+          fold.shift = shift;
+          fold.heardAt = now;
+          midiFloat = displayMidi(sungMidi, foldTarget, octaveAgnostic, shift);
+        }
         const samples = samplesRef.current;
         samples.push({ pos, midi: midiFloat });
         while (samples.length > 400) samples.shift();
@@ -293,24 +306,23 @@ export function PianoRoll({
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
         ctx.beginPath();
-        let open = false;
+        let prev: number | null = null;
         for (const s of samples) {
           if (s.midi === null) {
-            open = false;
+            prev = null;
             continue;
           }
           const x = xFor(s.pos);
           if (x < GUTTER - 10) {
-            open = false;
+            prev = null;
             continue;
           }
           const y = yFor(s.midi) + laneH / 2;
-          if (!open) {
-            ctx.moveTo(x, y);
-            open = true;
-          } else {
-            ctx.lineTo(x, y);
-          }
+          // An octave change starts a new line: joined, it drew a full-height
+          // spike across the notes and the words.
+          if (traceBreaks(prev, s.midi)) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          prev = s.midi;
         }
         ctx.stroke();
 

@@ -53,7 +53,7 @@ function Toggle({
       title={title}
       aria-pressed={pressed}
       onClick={onToggle}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors ${
         pressed
           ? "border-violet bg-panel2 text-violet-ink"
           : "border-line2 text-mut hover:text-ink"
@@ -84,7 +84,7 @@ function Chip({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-full px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-40 ${
+      className={`min-h-11 rounded-full px-2.5 py-1 font-mono text-xs transition-colors disabled:opacity-40 ${
         active ? "bg-panel2 text-violet-ink" : "text-mut hover:text-ink"
       }`}
     >
@@ -215,13 +215,13 @@ export function Mixer({
         </Field>
 
         <Field label="Key">
-          <div className="flex items-center gap-1 rounded-full border border-line2 px-1 py-1">
+          <div className="flex items-center gap-1 rounded-full border border-line2">
             <button
               type="button"
               aria-label="Transpose down a semitone"
               disabled={!controlsEnabled}
               onClick={() => onTranspose(transpose - 1)}
-              className="rounded-full p-1.5 text-mut hover:text-ink disabled:opacity-40"
+              className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:text-ink disabled:opacity-40"
             >
               <IconMinus />
             </button>
@@ -233,7 +233,7 @@ export function Mixer({
               aria-label="Transpose up a semitone"
               disabled={!controlsEnabled}
               onClick={() => onTranspose(transpose + 1)}
-              className="rounded-full p-1.5 text-mut hover:text-ink disabled:opacity-40"
+              className="inline-flex size-11 items-center justify-center rounded-full text-mut hover:text-ink disabled:opacity-40"
             >
               <IconPlus />
             </button>
@@ -302,7 +302,8 @@ export function Mixer({
         controlsEnabled={controlsEnabled}
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 text-[11px] text-dim">
+      {/* Keyboard shortcuts, only where there is a keyboard to press. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pointer-coarse:hidden border-t border-line pt-4 text-[11px] text-dim">
         <Key keys="Space" action="play / pause" />
         <Key keys="R" action="restart" />
         <Key keys="F" action="stage mode" />
