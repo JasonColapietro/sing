@@ -13,23 +13,21 @@ const MODES: { id: VoiceTestMode; label: string }[] = [
 ];
 
 /**
- * The voice test. It opens on a plain pitch measurement; the guided range test
- * is one tap away for anyone who chooses it, and `?mode=range` deep-links
- * straight to it. Singer comparison links predate the mode parameter, so a
- * comparison also opens the range test unless an explicit mode says otherwise.
+ * The voice test. It opens on the guided range test, which is what the page is
+ * named for and what a search for it asks for (owner's decision, 2026-12-26).
+ * The plain pitch meter is one tap away, and only `?mode=pitch` opens it, so
+ * a link that promises the meter has to say so (rangeTestHref does).
  */
 export function VoiceTest() {
   return (
-    <Suspense fallback={<VoiceTestContent mode="pitch" />}>
+    <Suspense fallback={<VoiceTestContent mode="range" />}>
       <VoiceTestFromLocation />
     </Suspense>
   );
 }
 
 export function voiceTestMode(params: Pick<URLSearchParams, "get"> | null): VoiceTestMode {
-  const explicit = params?.get("mode");
-  if (explicit === "pitch" || explicit === "range") return explicit;
-  return params?.get("compare")?.trim() ? "range" : "pitch";
+  return params?.get("mode") === "pitch" ? "pitch" : "range";
 }
 
 /** Keep the singer return path and any other query while changing modes. */
@@ -45,9 +43,8 @@ function scrollToStart() {
 
 /**
  * Change modes, and when that opens the range test, bring its start button
- * into view. The intro tells a visitor to choose Range test, and on a 375px
- * phone the button it reveals would otherwise sit below the fold; #start
- * scrolls to just below the sticky header.
+ * into view: on a 375px phone the button that tab reveals would otherwise sit
+ * below the fold; #start scrolls to just below the sticky header.
  * The pitch meter's "try the range test" link goes through here too.
  */
 export function switchVoiceTestMode(
@@ -165,8 +162,8 @@ function VoiceTestContent({
             Find your vocal range free in about two minutes: this vocal range
             test listens in your browser as you slide down and up, then shows
             your lowest and highest notes,
-            octave span and a voice-type estimate. Choose Range test to start,
-            or Pitch to check a single note live.
+            octave span and a voice-type estimate. Choose Pitch to check a
+            single note live instead.
           </p>
         </div>
         {/* #start is where "Start singing" links land: the tool is under
@@ -218,15 +215,15 @@ function VoiceTestContent({
           ))}
         </div>
       </div>
-      {/* The Suspense fallback (mode "pitch", no onModeChange) renders the
-          meter's cold mic card, not a one-line "Loading…". useSearchParams
+      {/* The Suspense fallback (mode "range", no onModeChange) renders the
+          range test's intro card, not a one-line "Loading…". useSearchParams
           makes this boundary client-render, so the static HTML is the
           fallback; a line ~400px shorter than the card put the "More practice
           rooms" rail in a 375px phone's first frame, then hydration pushed it
           off screen (CLS 0.17 in e2e/cls.mjs). Same trade as the songs hub
           (components/songs/mic-gate.tsx): the box is the right size from the
-          first paint and its button goes live a moment later. A ?mode=range
-          link then swaps in the range test, a little taller, below the fold. */}
+          first paint and its button goes live a moment later. A ?mode=pitch
+          link then swaps in the pitch meter. */}
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${mode}-tab`} tabIndex={0}>
       {mode === "pitch" ? (
         <PitchMeter

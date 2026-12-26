@@ -31,14 +31,15 @@ export interface RangeTestLink {
  * the mic prompt.
  * lib/range-links.test.ts fails on any link into /range without it.
  *
- * A comparison opens the range test without ?mode=range (voiceTestMode), so
- * singer links keep the short `?compare=` form they have always had.
+ * /range opens the range test unless the link says ?mode=pitch (voiceTestMode),
+ * so a pitch-meter link always names its mode, and singer links keep the short
+ * `?compare=` form they have always had.
  * Structured data and llms.txt name the page, not the scroll position: strip
  * the fragment there.
  */
 export function rangeTestHref({ mode = "range", compare, check }: RangeTestLink = {}): string {
   const query: string[] = [];
-  if (compare ? mode === "pitch" : mode === "range") query.push(`mode=${mode}`);
+  if (mode === "pitch" || !compare) query.push(`mode=${mode}`);
   if (check) query.push(`check=${encodeURIComponent(check)}`);
   if (compare) query.push(`compare=${encodeURIComponent(compare)}`);
   return `/range${query.length ? `?${query.join("&")}` : ""}#start`;

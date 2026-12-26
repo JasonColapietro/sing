@@ -43,7 +43,11 @@ async function runAudit({ rows = 2, broken = false, alerts = 1, missingAlert = f
         goto: async (next) => { if (settings.broken) throw new Error('fixture navigation failure'); url = next; shown = false; ready = false; console.log('VISIT ' + next); },
         locator: (selector) => locator(selector === rowSelector ? 'rows' : selector === 'main [role="alert"]' ? 'alert' : selector === 'nav[aria-label="Tabs"]' ? 'tabbar' : 'unknown'),
         getByRole: (_role, { name }) => {
-          if (['Start free range test', 'Retake test'].includes(name) && !url.includes('/range?mode=range')) throw new Error('range mode is not open');
+          // /range opens the range test unless the link says ?mode=pitch.
+          const room = new URL(url);
+          const pitch = room.searchParams.get('mode') === 'pitch';
+          if (['Start free range test', 'Retake test'].includes(name) && (room.pathname !== '/range' || pitch)) throw new Error('range mode is not open');
+          if (name === 'Enable microphone' && room.pathname === '/range' && !pitch) throw new Error('pitch mode is not open');
           return locator(name === 'Start recording' ? 'ready' : name === 'Enable mic and start' ? 'continue' : name === 'Continue without a mic' ? 'nomic' : 'control');
         },
         waitForTimeout: async () => {},
@@ -84,7 +88,8 @@ describe('microphone audit CLI', () => {
     expect(result.stdout).toContain('"executablePath":"/fixture/chromium"');
     expect(result.stdout).toContain('2 exercise rows');
     expect(result.stdout).toContain('http://127.0.0.1:3100/range?mode=range');
-    expect(result.stdout).toContain('  ok  default pitch meter (Enable microphone)');
+    expect(result.stdout).toContain('  ok  pitch meter (Enable microphone)');
+    expect(result.stdout).toContain('  ok  bare link opens the range test (Start free range test)');
     expect(result.stdout).toContain('recorder retry opens the record deck');
     expect(result.stdout).toContain('  ok  continue-card refusal stays in the card, not its matching path row');
     expect(result.stdout).toContain('BROWSER_CLOSED');
