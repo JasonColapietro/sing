@@ -8,6 +8,8 @@ import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { todayPracticeSec, type ProgressState } from "@/lib/progress";
 import { Button, Card, Pill, SectionLabel, pricingLinkPrefetch } from "@/components/ui";
 import { MicAlert, MicBlockedReload } from "@/components/mic-alert";
+import { useHydrated } from "@/components/prepaint";
+import { PREPAINT_KEYS } from "@/lib/prepaint";
 import { starsForScore, type Stars } from "./results-screen";
 import { RETIRED_TITLES, titlesFor } from "@/components/warmups/exercises";
 
@@ -233,7 +235,7 @@ export function StreakChip({ days, best = 0 }: { days: number; best?: number }) 
   // Pill's shape and tones, in the kicker's tape style: under "Start here"
   // a sans pill read as a second label in a different voice.
   const chip =
-    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em]";
+    "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.14em] max-sm:px-1.5 max-sm:tracking-normal";
   if (days < 1) {
     return (
       <span className={`${chip} border-line text-mut`}>
@@ -243,7 +245,13 @@ export function StreakChip({ days, best = 0 }: { days: number; best?: number }) 
   }
   return (
     <span className={`${chip} border-ok/40 text-ok-ink`}>
-      <span aria-hidden="true">🔥</span> {days}-day streak
+      <span aria-hidden="true">🔥</span>{" "}
+      {/* Short on a phone, where it shares the kicker's line (ContinueCard). */}
+      <span className="max-sm:hidden">{days}-day streak</span>
+      <span className="sm:hidden">
+        {days} {days === 1 ? "day" : "days"}
+        <span className="sr-only"> streak</span>
+      </span>
     </span>
   );
 }
@@ -260,10 +268,28 @@ export function starLabel(stars: Stars, started: boolean = stars > 0): string {
 }
 
 /**
+ * Marks the card before the first paint for a singer whose record it cannot
+ * know yet: `data-returning` when any session is on record, `data-today` when
+ * one is from today. The prerender is a newcomer's, so the parts of the card
+ * only a returning singer sees (what is inside, the day's ring) are in it but
+ * hidden, and these attributes show them; without that they arrived at
+ * hydration and pushed the page under the card down. The same pattern, and
+ * the same limits, as components/prepaint.tsx PrepaintText: rendered only
+ * until hydration, and a wrong or unreadable guess costs one shift. Reads
+ * lib/progress-shape.ts ProgressState by key, days as the store writes them.
+ */
+const RETURNING_SCRIPT = `try{var e=document.currentScript.parentElement,s=(JSON.parse(localStorage.getItem(${JSON.stringify(
+  PREPAINT_KEYS.progress,
+)}))||{}).sessions||[],d=new Date(),p=function(n){return String(n).padStart(2,"0")},t=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());if(s.length){e.setAttribute("data-returning","");if(s.some(function(x){return x.day===t}))e.setAttribute("data-today","")}}catch(x){}`;
+
+/**
  * The first thing in a room: one thing to do, and one button that does it.
  *
  * A singer who opens a practice room to practise should not have to choose
- * from a thirty-card catalogue before they have sung a note.
+ * from a thirty-card catalogue before they have sung a note. So a singer with
+ * nothing on record gets the name, the button, one line and the length; the
+ * stars and the streak show once there are some, the day's ring once there
+ * are minutes in it, and the list of what is inside with any of them.
  */
 export function ContinueCard({
   kicker,
@@ -332,6 +358,10 @@ export function ContinueCard({
   const unavailableId = useId();
   const shown = stepTitles.slice(0, 5);
   const more = stepTitles.length - shown.length;
+  const hydrated = useHydrated();
+  const earned = started ?? (stars !== undefined && stars > 0);
+  const practicedToday = goal !== undefined && goal.doneSec > 0;
+  const returning = earned || practicedToday || streakDays > 0 || (streakBest ?? 0) > 0;
   return (
     <Card className="border-violet/40 bg-[radial-gradient(700px_260px_at_0%_0%,rgba(139,92,246,0.07),transparent_65%)]">
       {/* On a phone the two columns dissolve (`contents`) into one flex column
@@ -340,38 +370,48 @@ export function ContinueCard({
           only action under the tab bar on /warmups, /ear-training and
           /breath. DOM order — and so focus and reading order — is unchanged,
           and from sm up the two-column layout is exactly as before. */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-6">
+      <div
+        suppressHydrationWarning
+        className="group/continue flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-6"
+      >
+        {!hydrated && <script dangerouslySetInnerHTML={{ __html: RETURNING_SCRIPT }} />}
         <div className="contents sm:block sm:max-w-xl">
-          {/* On a phone the streak chip always takes its own line under the
-              kicker. Side by side, whether the pair fit on one line depended
-              on both texts, and both change at hydration: the prerender is a
-              newcomer's ("Start a streak today", the newcomer's kicker), a
-              returning singer's is "🔥 4-day streak" or a lapsed singer's
-              best, beside "Continue your path" or "Top up today". At 375 the
-              row went from two lines to one for a singer with a streak on
-              /ear-training and moved the title, start button and everything
-              under them by 30px (CLS 0.085); other widths and rooms moved
-              the other way. Stacked, the row is the same height in every
-              state. From sm up there is room for both on one line, as before. */}
-          <div className="order-1 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          {/* The kicker and the streak share one line of fixed height, so a
+              streak that arrives at hydration (the prerender is a newcomer's,
+              with none) moves nothing under it. Below 375px a long kicker and
+              its chip do not fit side by side, so the second line is held
+              open there instead. A lapsed singer's "Best streak" line is a
+              sentence, which no phone has room for beside the kicker: it
+              shows from sm up, and the record stays on /progress. */}
+          <div className="order-1 flex min-h-[1.625rem] flex-wrap content-start items-center gap-x-2 gap-y-1.5 max-[374px]:min-h-[3.375rem]">
             <SectionLabel>{kicker}</SectionLabel>
-            {showStreak && <StreakChip days={streakDays} best={streakBest} />}
+            {showStreak && (streakDays > 0 || (streakBest ?? 0) >= 2) && (
+              <span className={streakDays > 0 ? undefined : "max-sm:hidden"}>
+                <StreakChip days={streakDays} best={streakBest} />
+              </span>
+            )}
           </div>
-          <h2 className="order-1 mt-3 text-3xl sm:text-4xl">{title}</h2>
+          {/* The stars sit beside the name, where they take no line of their own. */}
+          <div className="order-1 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="text-3xl sm:text-4xl">{title}</h2>
+            {stars !== undefined && earned && (
+              <span className="flex items-center gap-2">
+                <StarTrio stars={stars} size={16} />
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim max-sm:sr-only">
+                  {starLabel(stars, started)}
+                </span>
+              </span>
+            )}
+          </div>
           {/* mt-4 on a phone, where it follows the full-width button rather
               than the title; mt-2 under the title from sm up, as before. */}
           {tagline && <p className="order-3 mt-4 text-mut sm:mt-2">{tagline}</p>}
-          {stars !== undefined && (
-            <div className="order-3 mt-3 flex items-center gap-2">
-              <StarTrio stars={stars} size={16} />
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-                {starLabel(stars, started)}
-              </span>
-            </div>
-          )}
           {meta && <div className="order-3 mt-4">{meta}</div>}
-          {shown.length > 0 && (
-            <ol className="order-3 mt-4 flex flex-wrap gap-1.5" aria-label="What is inside">
+          {shown.length > 0 && (returning || !hydrated) && (
+            <ol
+              className={`order-3 mt-4 flex-wrap gap-1.5 ${hydrated ? "flex" : "hidden group-data-[returning]/continue:flex"}`}
+              aria-label="What is inside"
+            >
               {shown.map((t, i) => (
                 <li key={`${t}-${i}`}>
                   <Pill tone="mut">{t}</Pill>
@@ -386,8 +426,12 @@ export function ContinueCard({
           )}
         </div>
         <div className="contents sm:flex sm:w-auto sm:flex-col sm:items-end sm:gap-3">
-          {goal && (
-            <div className="order-3 mt-4 flex items-center gap-3 sm:order-none sm:mt-0 sm:flex-row-reverse">
+          {goal && (practicedToday || !hydrated) && (
+            <div
+              className={`order-3 mt-4 items-center gap-3 sm:order-none sm:mt-0 sm:flex-row-reverse ${
+                hydrated ? "flex" : "hidden group-data-[today]/continue:flex"
+              }`}
+            >
               <GoalRing doneSec={goal.doneSec} goalSec={goal.goalSec} />
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
                 Today&apos;s goal
@@ -485,7 +529,7 @@ export function PathList({
             {/* Counted, never a literal, so the number cannot drift from the
                 rows underneath it. */}
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-dim">
-              {levelCompletion(level).sung} of {level.items.length} {level.unit ?? "exercises"} sung
+              {levelCompletion(level).sung} of {level.items.length} {level.unit ?? "exercises"} done
             </span>
           </div>
           {levelCompletion(level).complete && <Pill tone="ok">Complete</Pill>}
@@ -533,11 +577,16 @@ function PathRow({
   unavailableId?: string;
 }) {
   const secondary = item.meta ?? item.desc;
+  // A described row is a sentence or three. Beside the figure and the stars a
+  // phone gave it a column about 170px wide, up to fourteen lines deep, so
+  // there it drops out of the column and runs the full width of the row under
+  // them instead.
+  const wide = item.desc !== undefined && item.meta === undefined;
   const body = (
     <>
       {item.figure && <span className="shrink-0 text-dim">{item.figure}</span>}
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-2">
+      <span className={`min-w-0 flex-1 ${wide ? "max-sm:contents" : ""}`}>
+        <span className={`flex flex-wrap items-center gap-2 ${wide ? "max-sm:min-w-0 max-sm:flex-1" : ""}`}>
           <span className="truncate font-medium">{item.title}</span>
           {isNext && <Pill tone="violet">Next</Pill>}
           {item.recent && <Pill tone="ok">Done recently</Pill>}
@@ -550,9 +599,11 @@ function PathRow({
             few words, so the description wraps in full like the meta. */}
         {secondary && (
           <span
-            className={`mt-0.5 block text-dim ${
+            className={`mt-0.5 block text-dim ${wide ? "max-sm:order-last max-sm:basis-full" : ""} ${
               item.meta
-                ? "font-mono text-[11px] uppercase tracking-[0.14em]"
+                ? // Set closer on a phone, where "10 rounds · not played yet"
+                  // dropped its last word onto a second line.
+                  "font-mono text-[11px] uppercase tracking-[0.14em] max-sm:tracking-normal"
                 : "text-sm"
             }`}
           >
@@ -560,7 +611,16 @@ function PathRow({
           </span>
         )}
       </span>
-      <StarTrio stars={item.stars} />
+      {/* Empty stars on every row said only that nothing has happened yet, and
+          hid the rows where something had. Their space is kept, so a row reads
+          and wraps the same once it earns some. */}
+      {item.stars > 0 ? (
+        <StarTrio stars={item.stars} />
+      ) : (
+        <span aria-hidden="true" className="invisible">
+          <StarTrio stars={0} />
+        </span>
+      )}
       <svg
         width="16"
         height="16"
@@ -579,7 +639,7 @@ function PathRow({
   );
 
   const rowClass =
-    "flex min-h-[3.5rem] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-panel2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-ink";
+    `${wide ? "max-sm:flex-wrap max-sm:gap-y-1 " : ""}flex min-h-[3.5rem] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-panel2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violet-ink`;
 
   if (item.locked && item.href) {
     return (
