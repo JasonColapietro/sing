@@ -24,6 +24,7 @@ import {
   songFacts,
   songLyricText,
 } from "@/components/songs/song-page";
+import { HearMelody } from "@/components/songs/hear-melody";
 import { formatMinSec, phraseName } from "@/components/songs/lib";
 import type { Song } from "@/components/songs/types";
 import { Card, LinkButton, PageShell, SectionLabel } from "@/components/ui";
@@ -229,6 +230,7 @@ export default async function SongPage({
   const pageUrl = `${SITE_URL}/songs/${song.slug}`;
   const answer = answerSentence(song);
   const lyrics = songLyricText(song);
+  const roll = <PhraseRoll notes={song.notes} title={song.title} />;
 
   // Free pages link free pages, Pro pages link Pro pages — see relatedSongs.
   const related = relatedSongs(song, pro ? PRO_SONGS : SONGS);
@@ -390,11 +392,17 @@ export default async function SongPage({
         ) : null}
 
         {/* The transcribed melody, drawn: the note strings below as blocks. */}
-        <FigureFrame caption="The melody as written">
-          <div className="p-4">
-            <PhraseRoll notes={song.notes} title={song.title} />
-          </div>
-        </FigureFrame>
+        {pro ? (
+          <FigureFrame caption="The melody as written">
+            <div className="p-4">{roll}</div>
+          </FigureFrame>
+        ) : (
+          <FigureFrame>
+            <HearMelody notes={song.notes} bpm={song.bpm} caption="The melody as written">
+              {roll}
+            </HearMelody>
+          </FigureFrame>
+        )}
         <SongStats song={song} />
         <LyricSheet song={song} />
         {!pro && <PhrasePractice song={song} />}
