@@ -38,9 +38,11 @@ const TH_CLASS = "py-3 pr-4 font-mono text-[11px] uppercase tracking-[0.12em] te
  * on: the comparison pages set these tables on a card, the homepage on the page.
  * The hairline shows where the scrolling columns pass under; it is drawn on
  * ::after because a collapsed border does not travel with a sticky cell.
+ * On a phone at 200% text the column would cover most of the box and the text
+ * passing under it, so there (a box under 16rem) it scrolls with the rest.
  */
 const APP_CELL =
-  "sticky left-0 z-10 w-28 min-w-28 max-sm:after:absolute max-sm:after:inset-y-0 max-sm:after:right-0 max-sm:after:w-px max-sm:after:bg-line max-sm:[&+*]:pl-3 sm:w-auto sm:min-w-0";
+  "relative @min-[16rem]:sticky left-0 z-10 w-28 min-w-28 max-sm:after:absolute max-sm:after:inset-y-0 max-sm:after:right-0 max-sm:after:w-px max-sm:after:bg-line max-sm:[&+*]:pl-3 sm:w-auto sm:min-w-0";
 const APP_CELL_ON_CARD = `${APP_CELL} bg-panel`;
 const APP_CELL_ON_PAGE = `${APP_CELL} bg-bg`;
 
@@ -86,7 +88,7 @@ function TableWrap({ cue, children }: { cue: string; children: ReactNode }) {
       >
         {cue} →
       </p>
-      <div className="mt-2 overflow-x-auto sm:mt-4">{children}</div>
+      <div className="@container mt-2 overflow-x-auto sm:mt-4">{children}</div>
     </>
   );
 }
