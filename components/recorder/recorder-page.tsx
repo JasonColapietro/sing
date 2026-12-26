@@ -128,7 +128,7 @@ function TakeLoggedNote({
         <span className="tabular font-mono text-lg text-violet-ink">+{toast.xp} XP</span>
         <button
           type="button"
-          className="rounded px-1 text-dim hover:text-ink"
+          className="-m-3 flex size-11 shrink-0 items-center justify-center rounded text-dim hover:text-ink"
           aria-label="Dismiss notification"
           onClick={onDismiss}
         >
@@ -413,6 +413,16 @@ export default function RecorderPageClient() {
   useEffect(() => {
     if (micState === "ready") focusIfDropped(deckRef.current?.querySelector("button"));
   }, [micState]);
+
+  // The take is what the singer recorded for, so on a phone its Play button
+  // comes into view as it lands. Only a finished take opens a review, so a new
+  // review id is a new take.
+  const playbackRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!reviewId || !window.matchMedia("(max-width: 639px)").matches) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    playbackRef.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [reviewId]);
 
   // --- persistence helpers ---
   const clearStorageIssue = useCallback((id: string) => {
@@ -806,13 +816,13 @@ export default function RecorderPageClient() {
                 held only "Record deck", and its 40px pushed the gate's one
                 button below a 375x667 phone's first screen (r4-seo-tools-01). */}
             {micState === "ready" && (
-              <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <SectionLabel>Record deck</SectionLabel>
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   className={cn(
-                    "flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors",
+                    "flex min-h-11 items-center gap-2 rounded-full border px-3 text-xs transition-colors",
                     countIn
                       ? "border-violet/50 text-violet-ink"
                       : "border-line text-mut hover:border-line2 hover:text-ink",
@@ -833,7 +843,7 @@ export default function RecorderPageClient() {
                 {recPhase === "idle" && (
                   <button
                     type="button"
-                    className="flex items-center rounded-full border border-line px-3 py-1 text-xs text-mut transition-colors hover:border-line2 hover:text-ink"
+                    className="flex min-h-11 items-center rounded-full border border-line px-3 text-xs text-mut transition-colors hover:border-line2 hover:text-ink"
                     onClick={releaseMic}
                   >
                     Stop mic
@@ -912,11 +922,16 @@ export default function RecorderPageClient() {
                       </p>
                     ) : (
                       <p className="text-sm text-mut">
-                        Ready. Hit the button or press{" "}
-                        <kbd className="rounded border border-line2 bg-panel2 px-1.5 py-0.5 font-mono text-[11px] text-ink">
-                          R
-                        </kbd>{" "}
-                        to roll tape. Takes stop automatically at 5:00.
+                        {/* R only where there is a keyboard to press it on. */}
+                        <span className="pointer-coarse:hidden">
+                          Press REC or{" "}
+                          <kbd className="rounded border border-line2 bg-panel2 px-1.5 py-0.5 font-mono text-[11px] text-ink">
+                            R
+                          </kbd>{" "}
+                          to start.
+                        </span>
+                        <span className="hidden pointer-coarse:inline">Tap REC to start.</span>{" "}
+                        Takes stop automatically at 5:00.
                       </p>
                     )}
                   </div>
@@ -937,6 +952,73 @@ export default function RecorderPageClient() {
             )}
           </Card>
 
+          {/* Playback of selected take */}
+          {selectedTake && (
+            <div ref={playbackRef} className="scroll-mt-20 scroll-mb-24">
+              <Card>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <SectionLabel>Playback</SectionLabel>
+                  <span className="tabular font-mono text-xs text-mut">
+                    {fmtClock(loadedId === selectedTake.id ? positionSec : 0)} /{" "}
+                    {fmtClock(selectedTake.durationSec)}
+                  </span>
+                </div>
+                <div className="mb-3 flex items-center gap-3">
+                  <button
+                    type="button"
+                    className={cn(
+                      "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors",
+                      loadedId === selectedTake.id && isPlaying
+                        ? "border-violet-ink bg-violet-ink text-panel"
+                        : "border-line2 text-ink hover:border-violet hover:text-violet-ink",
+                    )}
+                    aria-label={
+                      loadedId === selectedTake.id && isPlaying
+                        ? `Pause ${selectedTake.name}`
+                        : `Play ${selectedTake.name}`
+                    }
+                    onClick={() => togglePlay(selectedTake)}
+                  >
+                    {loadedId === selectedTake.id && isPlaying ? (
+                      <IconPause className="h-5 w-5" />
+                    ) : (
+                      <IconPlay className="ml-0.5 h-5 w-5" />
+                    )}
+                  </button>
+                  <div className="min-w-0">
+                    <div className="tabular truncate font-mono text-sm text-ink">
+                      {selectedTake.name}
+                    </div>
+                    <div className="text-xs text-dim">
+                      <span className="pointer-coarse:hidden">
+                        Space plays and pauses. Click the waveform to scrub.
+                      </span>
+                      <span className="hidden pointer-coarse:inline">Tap the waveform to scrub.</span>
+                    </div>
+                  </div>
+                </div>
+                {playbackErrorId === selectedTake.id && (
+                  <div role="alert" className="mb-3 rounded-xl border border-rec/30 bg-panel2 p-3 text-sm text-mut">
+                    <p>“{selectedTake.name}” couldn’t play. Try again, or download the original recording to keep it.</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" onClick={() => togglePlay(selectedTake)}>Retry playback</Button>
+                      <Button variant="outline" size="sm" onClick={() => downloadOriginal(selectedTake)}>Download original</Button>
+                    </div>
+                  </div>
+                )}
+                <PeaksWaveform
+                  peaks={peaksMap.get(selectedTake.id) ?? null}
+                  progress={progressFor(selectedTake)}
+                  height={84}
+                  onSeek={(f) => seekTake(selectedTake, f)}
+                />
+                {selectedTake.note && (
+                  <p className="mt-3 text-sm text-mut">&ldquo;{selectedTake.note}&rdquo;</p>
+                )}
+              </Card>
+            </div>
+          )}
+
           {/* Self-review prompt */}
           {reviewTake && (
             <Card className="animate-fadeup border-violet/40">
@@ -946,7 +1028,7 @@ export default function RecorderPageClient() {
               </div>
               <p className="mb-3 text-sm text-mut">How did that take feel? Optional, and honest is best.</p>
               <div
-                className="mb-3 flex items-center gap-1"
+                className="mb-3 -ml-2.5 flex items-center"
                 role="radiogroup"
                 aria-label="Self-rating, 1 to 5 stars"
               >
@@ -958,7 +1040,7 @@ export default function RecorderPageClient() {
                     aria-checked={reviewRating === n}
                     aria-label={`${n} star${n === 1 ? "" : "s"}`}
                     className={cn(
-                      "rounded p-1 transition-colors",
+                      "flex size-11 items-center justify-center rounded transition-colors",
                       n <= reviewRating ? "text-violet-ink" : "text-dim hover:text-violet-ink",
                     )}
                     onClick={() => setReviewRating((r) => (r === n ? 0 : n))}
@@ -973,7 +1055,7 @@ export default function RecorderPageClient() {
                 maxLength={120}
                 placeholder="One-line note: what worked, what to fix"
                 aria-label="Self-review note"
-                className="mb-4 w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-sm text-ink placeholder:text-dim"
+                className="mb-4 min-h-11 w-full rounded-xl border border-line bg-panel2 px-3 py-2 text-base sm:text-sm text-ink placeholder:text-dim"
               />
               <div className="flex gap-2">
                 <Button variant="violet" size="sm" onClick={saveReview}>
@@ -983,90 +1065,6 @@ export default function RecorderPageClient() {
                   Skip
                 </Button>
               </div>
-            </Card>
-          )}
-
-          {/* Where a take goes next: the only follow-ups used to be the review and A/B. */}
-          {takes.length > 0 && (
-            <Card>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <SectionLabel>Next</SectionLabel>
-                  <p className="mt-2 max-w-md text-sm text-mut">
-                    Sing the same phrase into the analyzer to see its harmonics and tone, or take it against a melody.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <LinkButton href="/analyze" variant="outline" size="sm">
-                    See your tone
-                  </LinkButton>
-                  <LinkButton href="/songs" variant="ghost" size="sm">
-                    Sing a song
-                  </LinkButton>
-                </div>
-              </div>
-            </Card>
-          )}
-
-          {/* Playback of selected take */}
-          {selectedTake && (
-            <Card>
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <SectionLabel>Playback</SectionLabel>
-                <span className="tabular font-mono text-xs text-mut">
-                  {fmtClock(loadedId === selectedTake.id ? positionSec : 0)} /{" "}
-                  {fmtClock(selectedTake.durationSec)}
-                </span>
-              </div>
-              <div className="mb-3 flex items-center gap-3">
-                <button
-                  type="button"
-                  className={cn(
-                    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors",
-                    loadedId === selectedTake.id && isPlaying
-                      ? "border-violet bg-violet text-[#241a05]"
-                      : "border-line2 text-ink hover:border-violet hover:text-violet-ink",
-                  )}
-                  aria-label={
-                    loadedId === selectedTake.id && isPlaying
-                      ? `Pause ${selectedTake.name}`
-                      : `Play ${selectedTake.name}`
-                  }
-                  onClick={() => togglePlay(selectedTake)}
-                >
-                  {loadedId === selectedTake.id && isPlaying ? (
-                    <IconPause className="h-5 w-5" />
-                  ) : (
-                    <IconPlay className="ml-0.5 h-5 w-5" />
-                  )}
-                </button>
-                <div className="min-w-0">
-                  <div className="tabular truncate font-mono text-sm text-ink">
-                    {selectedTake.name}
-                  </div>
-                  <div className="text-xs text-dim">
-                    Space plays and pauses. Click the waveform to scrub.
-                  </div>
-                </div>
-              </div>
-              {playbackErrorId === selectedTake.id && (
-                <div role="alert" className="mb-3 rounded-xl border border-rec/30 bg-panel2 p-3 text-sm text-mut">
-                  <p>“{selectedTake.name}” couldn’t play. Try again, or download the original recording to keep it.</p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <Button variant="outline" size="sm" onClick={() => togglePlay(selectedTake)}>Retry playback</Button>
-                    <Button variant="outline" size="sm" onClick={() => downloadOriginal(selectedTake)}>Download original</Button>
-                  </div>
-                </div>
-              )}
-              <PeaksWaveform
-                peaks={peaksMap.get(selectedTake.id) ?? null}
-                progress={progressFor(selectedTake)}
-                height={84}
-                onSeek={(f) => seekTake(selectedTake, f)}
-              />
-              {selectedTake.note && (
-                <p className="mt-3 text-sm text-mut">&ldquo;{selectedTake.note}&rdquo;</p>
-              )}
             </Card>
           )}
 
@@ -1080,7 +1078,7 @@ export default function RecorderPageClient() {
               {abPicks.length > 0 && (
                 <button
                   type="button"
-                  className="text-xs text-dim hover:text-ink"
+                  className="-my-3 min-h-11 px-3 text-xs text-dim hover:text-ink"
                   onClick={() => setAbPicks([])}
                 >
                   Clear
@@ -1154,6 +1152,28 @@ export default function RecorderPageClient() {
               </p>
             )}
           </Card>
+
+          {/* Where a take goes next: the only follow-ups used to be the review and A/B. */}
+          {takes.length > 0 && (
+            <Card>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <SectionLabel>Next</SectionLabel>
+                  <p className="mt-2 max-w-md text-sm text-mut">
+                    Sing the same phrase into the analyzer to see its harmonics and tone, or take it against a melody.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <LinkButton href="/analyze" variant="outline" size="sm">
+                    See your tone
+                  </LinkButton>
+                  <LinkButton href="/songs" variant="ghost" size="sm">
+                    Sing a song
+                  </LinkButton>
+                </div>
+              </div>
+            </Card>
+          )}
 
           {isPro && (
             <Card>
@@ -1310,8 +1330,8 @@ export default function RecorderPageClient() {
                   title="No takes yet"
                   hint={
                     micState === "ready"
-                      ? "Press REC (or R). Your takes show up here with playback, stars, and downloads."
-                      : "Enable the microphone, then press REC (or R). Your takes stay on this device."
+                      ? "Press REC. Your takes show up here with playback, stars, and downloads."
+                      : "Enable the microphone, then press REC. Your takes stay on this device."
                   }
                 />
               </>

@@ -15,6 +15,20 @@ describe("recorder shortcuts", () => {
   it("does not replace an event another control already handled", () => {
     expect(recorderShortcut(key(" ", null, { defaultPrevented: true }))).toBeNull();
   });
+  it("records on R with REC focused, where the room puts focus as the mic opens", () => {
+    // A button matches the control list but not the text-entry one.
+    const rec = { tagName: "BUTTON", closest: (list: string) => (/\bbutton\b/.test(list) ? {} : null) };
+    expect(recorderShortcut(key("r", rec))).toBe("record");
+    expect(recorderShortcut(key(" ", rec))).toBeNull();
+  });
+  it("leaves R to the review note and the take's name", () => {
+    const note = { tagName: "INPUT", closest: (list: string) => (/\binput\b/.test(list) ? {} : null) };
+    expect(recorderShortcut(key("r", note))).toBeNull();
+    expect(recorderShortcut(key(" ", note))).toBeNull();
+  });
+  it("takes one press of R, not its repeats while it is held", () => {
+    expect(recorderShortcut(key("r", null, { repeat: true }))).toBeNull();
+  });
   it("preserves page shortcuts outside interactive controls", () => {
     expect(recorderShortcut(key(" "))).toBe("play");
     expect(recorderShortcut(key("R"))).toBe("record");
