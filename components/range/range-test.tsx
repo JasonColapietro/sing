@@ -30,7 +30,12 @@ import { recoveryRangeLine, recoveryRangeNote } from "@/components/practice/prog
 import { ProgramRangeProbe, programStored } from "./pitch-meter";
 import { PianoStrip } from "./piano-strip";
 import { freshInputHint, nextInputHint } from "./pitch-meter-hint";
-import { ResultView, type SaveSummary } from "./result-view";
+import {
+  comparisonSingerFromSlug,
+  ResultView,
+  returnSongSlugFromSearch,
+  type SaveSummary,
+} from "./result-view";
 
 type Stage = "intro" | "warm" | "low" | "high" | "result";
 
@@ -146,7 +151,16 @@ function ListeningPill() {
 /** The range test asks only whether Recovery week runs, not for the program's next test. */
 const ignoreProgramRange = () => {};
 
-export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
+function comparisonStep(search: string) {
+  if (returnSongSlugFromSearch(search)) return "See if the song fits your range.";
+  const singer = comparisonSingerFromSlug(new URLSearchParams(search).get("compare"));
+  return singer ? `Compare your range with ${singer.name}.` : "Compare your range with singers.";
+}
+
+export function RangeTest({
+  embedded = false,
+  search = "",
+}: { embedded?: boolean; search?: string } = {}) {
   const { frame, listening, error, start, stop } = usePitch();
   const progress = useProgress();
   const isPro = useIsPro();
@@ -503,7 +517,7 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
               <li>Hold an easy note for 2 seconds.</li>
               <li>Slide down to your lowest note.</li>
               <li>Slide up to your highest note.</li>
-              <li>Compare your range with singers.</li>
+              <li>{comparisonStep(search)}</li>
             </ol>
             <p className="mt-3 text-sm text-dim">
               Allow 2 minutes in a quiet room.

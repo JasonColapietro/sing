@@ -149,7 +149,7 @@ export const MENU_GROUPS: { id: string; label: string; rooms: MenuRoom[] }[] = [
     rooms: [
       menuRoom("Learn", "Lessons, books and guides."),
       menuRoom("Singers", "Famous ranges beside yours."),
-      menuRoom("Tools", "Metronome, keyboard, drone."),
+      menuRoom("Tools", "Metronome, recorder, analyzer."),
     ],
   },
 ];

@@ -18,6 +18,18 @@ vi.mock("@/components/audio/audio-setup", () => ({ AudioSetup: () => null }));
 import { RangeTest } from "./range-test";
 
 describe("the range test's intro", () => {
+  it.each([
+    ["compare=adele", "Compare your range with Adele."],
+    ["check=someone-like-you", "See if the song fits your range."],
+    ["song=someone-like-you", "See if the song fits your range."],
+    ["compare=unknown-artist", "Compare your range with singers."],
+    ["check=../invalid", "Compare your range with singers."],
+  ])("keeps the visitor’s goal visible for %s", (search, step) => {
+    const html = renderToStaticMarkup(<RangeTest embedded search={search} />);
+    expect(html).toContain(step);
+    expect(html.indexOf(step)).toBeLessThan(html.indexOf(">Start free range test<"));
+  });
+
   it("puts Start free range test above the example figure, on a phone's first screen", () => {
     const html = renderToStaticMarkup(<RangeTest embedded />);
     const button = html.indexOf(">Start free range test<");

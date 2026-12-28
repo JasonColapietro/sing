@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { logSession } from "@/lib/progress";
 import { useFlushOnExit } from "@/lib/use-flush-on-exit";
-import { PageShell, Pill } from "@/components/ui";
+import { LinkButton, PageShell, Pill } from "@/components/ui";
 import { Metronome } from "./metronome";
 import { Piano } from "./piano";
 import { Drone } from "./drone";
@@ -89,9 +89,17 @@ export default function ToolsClient() {
     <PageShell
       kicker="Tools"
       title="Singing practice tools"
-      subtitle="Keep time with a metronome, play an online piano or hold a drone for pitch reference. Free with no time limit or microphone required."
+      subtitle="Keep time with a metronome, play an online piano or hold a drone for pitch reference. All three are free with no time limit and need no mic."
       actions={xpNote ? <Pill tone="ok">{xpNote}</Pill> : undefined}
     >
+      <nav aria-label="Microphone tools" className="-mt-3 mb-6 flex flex-wrap gap-2">
+        <LinkButton href="/recorder" variant="outline">
+          Recorder
+        </LinkButton>
+        <LinkButton href="/analyze" variant="outline">
+          Voice analyzer
+        </LinkButton>
+      </nav>
       <div className="grid gap-6 lg:grid-cols-2">
         <Metronome onActive={onMetronomeActive} />
         <Drone onActive={onDroneActive} />

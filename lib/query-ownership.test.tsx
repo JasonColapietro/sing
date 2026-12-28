@@ -90,6 +90,15 @@ function visibleText(href: string): string {
     .replace(/\s+/g, " ");
 }
 
+it("links to both microphone tools before the metronome controls", () => {
+  const html = PAGES["/tools"].render();
+  const controls = html.indexOf("Start metronome");
+  expect(controls).toBeGreaterThan(0);
+  for (const href of ["/recorder", "/analyze"]) {
+    expect(html.slice(0, controls)).toContain(`href="${href}"`);
+  }
+});
+
 describe("every page in the query-ownership register is covered and renders", () => {
   it("renders real content for each recorded page", () => {
     for (const cluster of QUERY_OWNERSHIP) {

@@ -248,6 +248,12 @@ describe("the phone menu's groups", () => {
     expect(rooms.map((r) => r.href).filter((h) => !LINKS.some((l) => l.href === h))).toEqual(["/programs"]);
   });
 
+  it("tells phone users where to find the recorder and analyzer", () => {
+    const tools = rooms.find((room) => room.href === "/tools");
+    expect(tools?.blurb).toMatch(/recorder/i);
+    expect(tools?.blurb).toMatch(/analyzer/i);
+  });
+
   it("ends on Tools, the link the drawer's focus wrap lands on (e2e/navigation.mjs)", () => {
     expect(rooms.at(-1)?.label).toBe("Tools");
   });

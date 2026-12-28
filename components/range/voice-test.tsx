@@ -139,14 +139,16 @@ function VoiceTestFromLocation() {
   const choose = (next: VoiceTestMode) => {
     window.history.replaceState(null, "", voiceTestModeUrl(window.location.href, next));
   };
-  return <VoiceTestContent mode={mode} onModeChange={choose} />;
+  return <VoiceTestContent mode={mode} search={params.toString()} onModeChange={choose} />;
 }
 
 function VoiceTestContent({
   mode,
+  search,
   onModeChange,
 }: {
   mode: VoiceTestMode;
+  search?: string;
   onModeChange?: (mode: VoiceTestMode) => void;
 }) {
   const id = useId();
@@ -232,7 +234,7 @@ function VoiceTestContent({
           }
         />
       ) : (
-        <RangeTest embedded />
+        <RangeTest embedded search={search} />
       )}
       </div>
     </main>
