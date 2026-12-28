@@ -202,16 +202,16 @@ Live mode is already provisioned in the LLC account:
 | Lifetime Early Access | $79 once, lookup key `suede_pro_lifetime_early_access` |
 | Billing portal | the account's existing live default config, cancel-at-period-end enabled for subscriptions |
 
-New checkout sells lifetime only; `/api/checkout` rejects monthly (409) like annual. The former $9.99 monthly price
-and old $30/yr `suede_pro_annual` price are left untouched and recognized for
-existing subscribers. `/api/checkout` hard-rejects annual before any Stripe
-lookup or Checkout Session call.
+Lifetime checkout uses one-time payment mode. Monthly checkout uses
+subscription mode during the [signup window](#payments-suede-pro).
+Outside that window, `/api/checkout` returns 409 for monthly starts. Annual
+starts always return 409 before any Stripe lookup. The former $9.99 monthly
+and $30/year prices remain valid for existing subscribers.
 
-**Production is live.** `STRIPE_SECRET_KEY` on the `sing` project holds the LLC's
-live secret key, and `/api/checkout` uses the prices above. Checkout sells only
-lifetime, in one-time payment mode; the monthly price stays active for existing
-subscribers and for comp-code passes (`/api/redeem`). No code differs between
-test and live mode because both prices resolve by lookup key.
+**Production is live.** The `sing` project's `STRIPE_SECRET_KEY` selects the
+LLC's live account. Keep the monthly price active for existing subscribers
+and comp-code passes (`/api/redeem`) even when new signups close.
+The same checkout code resolves prices by lookup key in test and live mode.
 
 `.env.local` still carries the sandbox key, so local development stays in test
 mode. That is deliberate — don't pull the live key onto a laptop.
