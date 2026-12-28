@@ -152,18 +152,15 @@ function VoiceTestContent({
   const id = useId();
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <main className="mx-auto w-full max-w-3xl px-4 py-6 max-[360px]:pt-4 sm:px-6 sm:py-10">
+      <div className="mb-4 flex flex-col items-start gap-4 max-[360px]:gap-3 sm:mb-6">
         <div>
-          <h1 className="text-4xl sm:text-5xl">
+          <h1 className="text-4xl max-[360px]:text-[1.8125rem] sm:text-5xl">
             Vocal range test &amp; pitch meter
           </h1>
           <p className="mt-2 max-w-prose text-mut">
-            Find your vocal range free in about two minutes: this vocal range
-            test listens in your browser as you slide down and up, then shows
-            your lowest and highest notes,
-            octave span and a voice-type estimate. Choose Pitch to check a
-            single note live instead.
+            Find your lowest and highest notes, octave span and estimated voice type for free.
+            <span className="max-[360px]:hidden"> Choose Pitch to check a single note live.</span>
           </p>
         </div>
         {/* #start is where "Start singing" links land: the tool is under
@@ -176,7 +173,7 @@ function VoiceTestContent({
           id="start"
           role="tablist"
           aria-label="Voice test mode"
-          className="inline-flex rounded-full border border-line bg-panel p-1"
+          className="inline-flex rounded-full border border-line bg-panel p-1 max-sm:w-full"
         >
           {/* The tabs touch, so an outset ring crossed the selected tab's
               ink fill (2.48:1) and the control's border. Inset, the ring sits
@@ -206,7 +203,7 @@ function VoiceTestContent({
                 onModeChange && switchVoiceTestMode(mode, m.id, onModeChange)
               }
               disabled={!onModeChange}
-              className={`min-h-11 rounded-full px-5 text-sm font-bold transition-colors focus-visible:-outline-offset-4 focus-visible:outline-violet ${
+              className={`min-h-11 rounded-full px-5 max-sm:flex-1 max-sm:px-2 text-sm font-bold transition-colors focus-visible:-outline-offset-4 focus-visible:outline-violet ${
                 mode === m.id ? "bg-ink text-bg" : "text-mut hover:text-ink"
               }`}
             >

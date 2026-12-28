@@ -859,7 +859,7 @@ export function PitchMeter({
         )}
         <MicGate
           title="See your pitch"
-          description="Sing any note out loud, an easy “ah” as if to someone across the room. You will see exactly which note you are on, how close to center you are, and a live line of your voice."
+          description="Sing any note out loud, an easy “ah” as if to someone across the room. Watch the pitch meter show your note and how close you are to singing in tune."
           enableLabel={low !== null ? "Sing again" : undefined}
           onEnable={begin}
           error={error}

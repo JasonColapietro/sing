@@ -15,6 +15,7 @@ const keys = {
   pending: "suede-sing:pro:pending-checkout",
   pro: "suede-sing:pro:v2",
 };
+const receipt = "https://checkout.stripe.com/c/pay/cs_test_browser_recovery";
 const sessionId = "cs_test_browser_recovery";
 const inactive = {
   active: false, plan: null, status: null, subscriptionId: null,
@@ -54,9 +55,12 @@ async function fixture(browser, expectedPlan = "lifetime") {
   await context.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    if (url.href === receipt) {
+      return route.fulfill({ contentType: "text/html", body: "<p>Synthetic checkout receipt</p>" });
+    }
     if (url.origin !== base.origin) return route.abort("blockedbyclient");
     if (url.pathname === "/fixture-checkout") {
-      return route.fulfill({ contentType: "text/html", body: "<p>Synthetic checkout receipt</p>" });
+      return route.fulfill({ contentType: "text/html", body: "<p>Local storage setup</p>" });
     }
     if (!url.pathname.startsWith("/api/")) return route.continue();
     try {
@@ -64,7 +68,7 @@ async function fixture(browser, expectedPlan = "lifetime") {
       if (url.pathname === "/api/checkout") {
         assert.deepEqual(request.postDataJSON(), { plan: expectedPlan });
         wire.purchases++;
-        return await route.fulfill({ json: { id: sessionId, url: new URL("/fixture-checkout", base).href } });
+        return await route.fulfill({ json: { id: sessionId, url: receipt } });
       }
       assert.equal(url.pathname, "/api/entitlement", "unexpected API request");
       assert.deepEqual(request.postDataJSON(), { sessionId });
@@ -94,6 +98,32 @@ async function unlocked(page, entitlement = paid) {
 
 const browser = await chromium.launch(browserTarget(cli.executable, {}));
 try {
+  {
+    const { context, page, wire } = await fixture(browser, "monthly");
+    try {
+      await page.setViewportSize({ width: 375, height: 667 });
+      await page.clock.setFixedTime(new Date("2026-12-25T17:00:00Z"));
+      await page.goto(new URL("/pro?checkout=cancelled", base).href, { waitUntil: "networkidle" });
+      const note = await page.getByText(/Checkout cancelled. Nothing was charged/).boundingBox();
+      assert.ok(note && note.y >= 56 && note.y + note.height <= 667);
+      const subscribe = page.locator("#buy").getByRole("button", { name: "Subscribe for $4.99/month" });
+      await page.route("**/api/checkout", route => route.fulfill({ json: { id: sessionId } }), { times: 1 });
+      await subscribe.click();
+      const alert = page.locator("#buy").getByRole("alert");
+      await alert.waitFor();
+      assert.match(await alert.innerText(), /Could not open Stripe Checkout/);
+      const box = await alert.boundingBox();
+      assert.ok(box && box.y >= 56 && box.y + box.height <= 667, "monthly error visible on phone");
+      assert.equal((await stored(page)).started, null);
+      assert.equal(await subscribe.evaluate(el => el === document.activeElement), true);
+      await page.keyboard.press("Enter");
+      await page.waitForURL(receipt);
+      assert.equal(wire.purchases, 1);
+      assert.deepEqual(wire.errors, []);
+      console.log("ok   a cancelled checkout and a failed start keep the chosen plan available for retry");
+    } finally { await context.close(); }
+  }
+
   {
     const { context, page, wire } = await fixture(browser);
     let release;
@@ -134,7 +164,7 @@ try {
       wire.status = "open";
       await page.reload({ waitUntil: "networkidle" });
       await page.locator("#buy").getByRole("button", { name: "Subscribe for $4.99/month" }).click();
-      await page.waitForURL(new URL("/fixture-checkout", base).href);
+      await page.waitForURL(receipt);
       assert.equal(wire.purchases, 1, "an earlier unpaid checkout allows an explicit retry");
       assert.deepEqual(wire.errors, []);
       console.log("ok   a failed check recovers on reload and an unpaid checkout can be retried");
@@ -151,7 +181,7 @@ try {
       assert.equal(await page.locator("#buy").evaluate((el) => document.activeElement === el), true);
       assert.equal(wire.purchases, 0, "choosing to see plans never starts a payment");
       await page.locator("#buy").getByRole("button", { name: "Subscribe for $4.99/month" }).click();
-      await page.waitForURL(new URL("/fixture-checkout", base).href);
+      await page.waitForURL(receipt);
       assert.equal(wire.purchases, 1, "monthly button starts only its subscription checkout");
       assert.deepEqual(wire.errors, []);
       console.log("ok   holiday pricing links to both options and sends the selected monthly plan");
@@ -170,7 +200,7 @@ try {
       await monthly.waitFor({ state: "detached" });
       assert.equal(wire.purchases, 0, "closing an offer never switches a buyer into another checkout");
       await card.getByRole("button", { name: "Get lifetime Pro: $79 once" }).click();
-      await page.waitForURL(new URL("/fixture-checkout", base).href);
+      await page.waitForURL(receipt);
       assert.equal(wire.purchases, 1, "lifetime checkout stays available after midnight Eastern");
       assert.deepEqual(wire.errors, []);
       console.log("ok   an open tab closes monthly signup at the deadline and keeps lifetime checkout");
@@ -210,8 +240,12 @@ try {
       await context.clock.setFixedTime(new Date("2026-12-25T17:00:00Z"));
       await page.goto(new URL("/pro", base).href, { waitUntil: "networkidle" });
       await page.locator("#buy").getByRole("button", { name: "Subscribe for $4.99/month" }).click();
-      await page.waitForURL(new URL("/fixture-checkout", base).href);
-      assert.equal((await stored(page)).started, sessionId, "checkout id saved before leaving");
+      await page.waitForURL(receipt);
+      // The receipt is cross-origin. The session belongs to the app's storage.
+      const { origins } = await context.storageState();
+      const app = origins.find(entry => entry.origin === base.origin);
+      assert.equal(app?.localStorage.find(item => item.name === keys.started)?.value, sessionId,
+        "checkout id saved before leaving");
       await page.close(); // The successful Stripe redirect never arrives.
       wire.status = "incomplete";
       const later = await context.newPage();

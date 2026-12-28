@@ -194,7 +194,7 @@ export default function AnalyzeClient() {
       live={listening}
       kicker="Voice analyzer"
       title="Live voice spectrogram and tone analyzer"
-      subtitle="A voice analyzer for singers: sing into your microphone to see your harmonics on a live spectrogram, read your tone, and track estimated vocal load. Free, with no time limit."
+      subtitle="Explore your harmonics on a live voice spectrogram and track estimated vocal load. Free with no time limit."
       actions={
         <div ref={actionsRef} className="flex items-center gap-2">
           {/* On a phone the live header is one row, title and Stop, with no

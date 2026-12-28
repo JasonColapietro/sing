@@ -89,7 +89,7 @@ export default function ToolsClient() {
     <PageShell
       kicker="Tools"
       title="Singing practice tools"
-      subtitle="A metronome, an online piano keyboard and a drone tone for pitch reference: the three tools a practice session leans on. Free, with no time limit, and no mic needed."
+      subtitle="Keep time with a metronome, play an online piano or hold a drone for pitch reference. Free with no time limit or microphone required."
       actions={xpNote ? <Pill tone="ok">{xpNote}</Pill> : undefined}
     >
       <div className="grid gap-6 lg:grid-cols-2">

@@ -25,9 +25,9 @@ interface Path {
 const PATHS: Path[] = [
   {
     kicker: "If you've never had a lesson",
-    heading: "Start with what your voice already does",
+    heading: "Get to know your voice",
     intro:
-      "You don't need to know your voice type, read music, or own anything but a microphone. Three rooms in this order answer the questions beginners arrive with.",
+      "Start with your microphone. You can take the vocal range test without reading music or knowing your voice type.",
     steps: [
       {
         href: rangeTestHref(),
@@ -36,12 +36,12 @@ const PATHS: Path[] = [
       },
       {
         href: "/warmups",
-        label: "Sing a guided warmup",
+        label: "Try a guided vocal warmup",
         note: "A short, easy pattern, scored as you go.",
       },
       {
         href: "/studio",
-        label: "Watch your pitch live",
+        label: "Try live pitch training",
         note: "Your note against the note you meant.",
       },
     ],
@@ -49,9 +49,9 @@ const PATHS: Path[] = [
   },
   {
     kicker: "If you already sing",
-    heading: "Go straight to what's limiting you",
+    heading: "Listen for pitch drift",
     intro:
-      "Look beyond the extremes: where your pitch drifts on a held note, which intervals need work, and how the same phrase sounds across takes.",
+      "Hold a note, practice the intervals you miss, then record the same phrase twice to hear what changed.",
     steps: [
       {
         href: "/studio",
@@ -65,7 +65,7 @@ const PATHS: Path[] = [
       },
       {
         href: "/recorder",
-        label: "Change one thing and A/B it",
+        label: "Compare two recordings",
         note: "Same phrase, two takes, back to back.",
       },
     ],
@@ -93,12 +93,12 @@ export function StartingPaths() {
           go one small skill at a time.
         </p>
 
-        <div className="mt-6 grid gap-x-8 gap-y-8 sm:mt-8 md:grid-cols-2 lg:gap-x-12">
+        <div className="mt-6 grid gap-5 sm:mt-8 md:grid-cols-2 lg:gap-8">
           {PATHS.map((path) => (
-            <div key={path.kicker} className="flex flex-col">
-              <p className="text-sm text-dim">{path.kicker}</p>
-              <h3 className="mt-1 text-xl">{path.heading}</h3>
-              <p className="mt-2 text-sm text-mut max-sm:hidden">{path.intro}</p>
+            <div key={path.kicker} className="flex flex-col rounded-2xl border border-line bg-panel p-5 sm:p-7">
+              <p className="text-sm font-semibold text-violet-ink">{path.kicker}</p>
+              <h3 className="mt-1 text-xl sm:text-2xl">{path.heading}</h3>
+              <p className="mt-2 flex-1 text-sm text-mut max-sm:hidden">{path.intro}</p>
 
               <ol className="mt-3 divide-y divide-line border-y border-line sm:mt-5">
                 {path.steps.map((step, i) => (
@@ -122,7 +122,7 @@ export function StartingPaths() {
                 ))}
               </ol>
 
-              <p className="mt-3 text-sm text-mut sm:mt-4">{path.payoff}</p>
+              <p className="mt-3 text-sm text-mut sm:mt-4 md:min-h-15">{path.payoff}</p>
             </div>
           ))}
         </div>

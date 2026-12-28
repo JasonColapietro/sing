@@ -497,8 +497,8 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line2 px-6 py-14 text-center">
-      <div className="font-display text-xl font-normal">{title}</div>
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line2 bg-panel/60 px-5 py-8 text-center sm:px-6 sm:py-12">
+      <div className="font-display text-2xl font-normal">{title}</div>
       {hint && <p className="mt-2 max-w-sm text-sm text-mut">{hint}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -588,10 +588,10 @@ export function MicGate({
       <div className={cn("mx-auto flex h-14 w-14 items-center justify-center rounded-full border", t.badge)}>
         <MicGlyph />
       </div>
-      <h2 className={cn("mt-5 text-2xl", t.title)}>{title}</h2>
-      <p className={cn("mx-auto mt-2 max-w-md", t.desc)}>{description}</p>
-      <p className={cn("mt-2 text-xs", t.privacy)}>{privacy}</p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <h2 className={cn("mt-4 text-2xl sm:text-3xl", t.title)}>{title}</h2>
+      <p className={cn("mx-auto mt-2 max-w-md text-pretty", t.desc)}>{description}</p>
+      <p className={cn("mt-2 text-pretty text-meta", t.privacy)}>{privacy}</p>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-3 max-sm:[&>button]:w-full">
         {session ? (
           <button
             type="button"
@@ -637,5 +637,5 @@ export function MicGate({
       </div>
     );
   if (bare) return <div className={cn("py-8 text-center", className)}>{body}</div>;
-  return <Card className={cn("mx-auto max-w-2xl py-10 text-center", className)}>{body}</Card>;
+  return <Card className={cn("mx-auto max-w-2xl py-6 text-center sm:py-10", className)}>{body}</Card>;
 }

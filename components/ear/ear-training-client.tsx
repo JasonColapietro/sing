@@ -204,7 +204,7 @@ export default function EarTrainingClient() {
     kicker: "Ear training",
     title: "Ear training for singers",
     subtitle:
-      "Five short games that train your ear for pitch and intervals: match a pitch, catch moving notes, name intervals and sing melodies back, ten rounds each.",
+      "Practice pitch matching, interval recognition and melody recall in five ear training games. Each game has ten rounds.",
   };
 
   // A session is a portal over the page; the page under it keeps the heading and the deep-link slot, so opening a link moves nothing.

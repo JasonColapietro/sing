@@ -776,10 +776,10 @@ export function FreshStart({ programRunning = false, recovering = false }: {
   return (
     <EmptyState
       title="Nothing logged yet"
-      hint={`Finish any exercise (a warmup, ${recovering ? "" : "a range test, "}an ear-training round) and it starts filling in your XP, streak, and charts below.`}
+      hint="Complete your first singing exercise to start a streak and see your practice history here."
       action={
         <div>
-          <div className="flex flex-wrap justify-center gap-2.5">
+          <div className="flex flex-wrap justify-center gap-2.5 max-sm:[&>a]:w-full">
             {!recovering && (
               <LinkButton href={rangeTestHref()} variant={programRunning ? "outline" : "violet"}>
                 Find your range
@@ -796,8 +796,8 @@ export function FreshStart({ programRunning = false, recovering = false }: {
               its singer to this page to restore. Under the start
               buttons, so they keep their place on a phone; the import
               itself is at the foot of the page. */}
-          <p className="mt-4 text-center text-sm text-mut">
-            Back on a cleared browser with a backup file?{" "}
+          <p className="mt-5 border-t border-line pt-4 text-center text-sm text-mut">
+            Have a backup file?{" "}
             <a href="#your-data" className="text-violet-ink underline underline-offset-4">
               Import it under Your data
             </a>
@@ -832,7 +832,7 @@ export function FreshStart({ programRunning = false, recovering = false }: {
 /** Shared by the pre-mount skeleton and the dashboard, so the first paint and
  *  the hydrated page carry the same intro. */
 const PROGRESS_SUBTITLE =
-  "Track your singing practice in one place: XP, streaks, achievements, your saved vocal range and today's coached session, kept on this device. Pro adds a per-note accuracy chart and your range over time.";
+  "See your practice streak, saved vocal range and today’s coaching plan on this device. Pro adds accuracy by note and a chart of your range over time.";
 
 export function ProgressClient() {
   const state = useProgress();

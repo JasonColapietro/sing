@@ -262,10 +262,15 @@ export async function startCheckout(plan: CheckoutPlan): Promise<void> {
   // one of ours (lib/pro-source.ts); the route records it on the session.
   const from =
     typeof window === "undefined" ? null : proSourceFromSearch(window.location.search);
-  const { url, id } = await post<{ url: string; id?: unknown }>(
+  const { url, id } = await post<{ url?: unknown; id?: unknown }>(
     "/api/checkout",
     from ? { plan, from } : { plan },
   );
+  // A malformed response must leave the buyer on the plan, able to retry,
+  // without saving a checkout that never opened.
+  if (typeof url !== "string" || !url.startsWith("https://checkout.stripe.com/")) {
+    throw new Error("Could not open Stripe Checkout. Please try again.");
+  }
   // Parked before leaving. Stripe's return used to be the only place the
   // session id existed, so a return that never arrived (a tab closed on the
   // receipt page, a phone asleep, a dropped redirect) left a paid singer with

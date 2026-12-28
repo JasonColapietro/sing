@@ -129,21 +129,21 @@ export const QUERY_OWNERSHIP: readonly QueryCluster[] = [
         href: "/tools",
         question: "Where are the metronome, the keyboard and the drone?",
         scopeLine:
-          "A metronome, an online piano keyboard and a drone tone for pitch reference: the three tools a practice session leans on.",
+          "Keep time with a metronome, play an online piano or hold a drone for pitch reference.",
         descriptionMark: "an on-screen keyboard",
       },
       {
         href: "/recorder",
         question: "Can I cut a take, compare two and keep the good one?",
         scopeLine:
-          "Record yourself singing in takes of up to five minutes, listen back, A/B two takes and star the ones worth keeping.",
+          "Record yourself singing in takes of up to five minutes. Compare two and star your favorites.",
         descriptionMark: "voice recorder for singers",
       },
       {
         href: "/analyze",
         question: "What does my own voice look like as harmonics?",
         scopeLine:
-          "A voice analyzer for singers: sing into your microphone to see your harmonics on a live spectrogram,",
+          "Explore your harmonics on a live voice spectrogram and track estimated vocal load.",
         descriptionMark: "live spectrogram",
       },
     ],

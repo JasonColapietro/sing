@@ -795,7 +795,7 @@ export default function RecorderPageClient() {
     <PageShell
       kicker="Recorder"
       title="Voice recorder for singing practice"
-      subtitle="Record yourself singing in takes of up to five minutes, listen back, A/B two takes and star the ones worth keeping. Free with no daily limit, and every take stays on this device."
+      subtitle="Record yourself singing in takes of up to five minutes. Compare two and star your favorites. Free with no daily limit, and every take stays on this device."
       actions={
         takes.length > 0 ? (
           <>

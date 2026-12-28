@@ -232,7 +232,10 @@ function revealBuy() {
   requestAnimationFrame(() => {
     const keep = document.getElementById("buy-keep");
     if (keep) keep.scrollIntoView({ block: "center" });
-    else document.getElementById("buy")?.scrollIntoView({ block: "start" });
+    else {
+      const target = document.getElementById("checkout-cancelled") ?? document.getElementById("buy");
+      target?.scrollIntoView({ block: "start" });
+    }
   });
 }
 
@@ -797,6 +800,7 @@ export function ProClient({
   // Which buy button was pressed, so a failed start is answered beside the
   // button that failed rather than beside every buy button on the page.
   const [buySpot, setBuySpot] = useState<BuySpot>("card");
+  const [attemptedPlan, setAttemptedPlan] = useState<CheckoutPlan | null>(null);
   // Names the #buy card, which takes focus when a buy link jumps to it.
   const buyHeadingId = useId();
 
@@ -1013,6 +1017,7 @@ export function ProClient({
   const goPro = useCallback(async (from: BuySpot, plan: CheckoutPlan) => {
     if (buyBusy || !landingReady.current) return;
     setBuySpot(from);
+    setAttemptedPlan(plan);
     if (plan === "monthly" && !isPlanOnSale("monthly")) {
       setCheckout({ kind: "error", message: "Monthly signups have closed. No checkout was started." });
       return;
@@ -1031,13 +1036,22 @@ export function ProClient({
     }
   }, [buyBusy]);
 
+  // A start failure belongs to the button that opened checkout. Keep the
+  // error visible if enrollment closed while Stripe was responding.
+  const monthlyCardError = showMonthly && attemptedPlan === "monthly";
+  const cardError = checkout.kind === "error" && !checkout.ref && buySpot === "card" ? (
+    <p role="alert" className="mt-3 rounded-lg border border-rec/40 bg-rec/10 px-3 py-2 text-center text-sm text-rec">
+      {checkout.message}
+    </p>
+  ) : null;
+
   function monthlyButton(spot: BuySpot) {
     if (!showMonthly) return null;
     return (
       <Button
         variant="violet"
         size={spot === "card" ? "md" : "lg"}
-        className={spot === "card" ? "w-full" : undefined}
+        className={spot === "card" ? "w-full" : "max-sm:w-full"}
         onClick={() => goPro(spot, "monthly")}
         aria-disabled={buyBusy || undefined}
         {...BUY_ANCHOR}
@@ -1078,18 +1092,7 @@ export function ProClient({
               : label}
         </Button>
       )}
-      {checkout.kind === "error" && !checkout.ref && buySpot === "card" && (
-        // A failed checkout start, repeated beside the button: the
-        // page-level notice sits above the plans, off-screen on a phone, so
-        // a failed tap otherwise looks like nothing happened. Confirmation
-        // errors carry a ref and are answered by the alert above instead.
-        <p
-          role="alert"
-          className="mt-3 rounded-lg border border-rec/40 bg-rec/10 px-3 py-2 text-center text-sm text-rec"
-        >
-          {checkout.message}
-        </p>
-      )}
+      {!monthlyCardError && cardError}
       {/* The questions a buyer still has at the button, answered once here:
           when Pro opens, where, and what if it is not right for them. Suede's
           published refund policy sits beside every lifetime button (a free
@@ -1106,7 +1109,13 @@ export function ProClient({
         Not right for you? Suede&apos;s{" "}
         <MoneyBackLink /> gives a full refund.
       </p>
-      <p className="mt-2 text-sm text-mut">Secure checkout by Stripe.</p>
+      <p className="mt-3 flex items-center gap-2 text-sm font-medium text-cool">
+        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <rect x="3" y="8" width="14" height="10" rx="2" />
+          <path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v3" />
+        </svg>
+        Secure checkout by Stripe.
+      </p>
       {pro.active ? (
         <p className="mt-2 text-sm text-mut">Your Pro key unlocks other browsers.</p>
       ) : (
@@ -1256,7 +1265,7 @@ export function ProClient({
                     </a>{" "}
                     you can download and keep.
                   </p>
-                  <div className="order-1 mt-6 flex flex-wrap items-center gap-4 sm:order-2 sm:mt-7">
+                  <div className="order-1 mt-5 flex flex-wrap items-center gap-3 max-sm:justify-center sm:order-2 sm:mt-7">
                     {/* The priced button buys: it opens Stripe, as the card's does.
                         While a charge awaits confirmation it only jumps to the
                         card, which explains what to do. */}
@@ -1265,6 +1274,7 @@ export function ProClient({
                       <Button
                         variant={showMonthly ? "outline" : "violet"}
                         size="lg"
+                        className="max-sm:w-full"
                         onClick={() => goPro("hero", "lifetime")}
                         aria-disabled={buyBusy || undefined}
                         {...BUY_ANCHOR}
@@ -1294,10 +1304,10 @@ export function ProClient({
                   </div>
                   {/* Before the deadline: what happens if Pro is wrong for
                       them comes ahead of when the offer ends. */}
-                  <p className="order-1 mt-3 text-sm text-ink sm:order-2">
+                  <p className="order-1 mt-3 text-pretty text-sm text-ink sm:order-2">
                     Not right for you? Suede&apos;s <MoneyBackLink /> gives a full refund.
                   </p>
-                  {showMonthly && <p className="order-1 mt-1.5 text-sm text-mut sm:order-2">{monthlyTerms}</p>}
+                  {showMonthly && <p className="order-1 mt-1.5 text-pretty text-sm text-mut sm:order-2">{monthlyTerms}</p>}
                   {checkout.kind === "error" && !checkout.ref && buySpot === "hero" && (
                     <p
                       role="alert"
@@ -1378,18 +1388,14 @@ export function ProClient({
               {checkout.kind === "checking-started" ? "Checking your earlier checkout…" : "Confirming your payment with Stripe…"}
             </p>
           )}
-          {checkout.kind === "error" && (
-            <div className="mx-auto mt-8 max-w-2xl rounded-xl border border-rec/40 bg-rec/10 px-4 py-3 text-center text-sm text-rec">
+          {checkout.kind === "error" && checkout.ref && (
+            <div role="alert" className="mx-auto mt-8 max-w-2xl rounded-xl border border-rec/40 bg-rec/10 px-4 py-3 text-center text-sm text-rec">
               <p>{checkout.message}</p>
-              {checkout.ref && (
-                <p className="mt-2 font-mono text-[11px] break-all text-rec/80">
-                  {checkout.ref}
-                </p>
-              )}
+              <p className="mt-2 break-all font-mono text-xs">{checkout.ref}</p>
             </div>
           )}
           {returnNote === "cancelled" && !(onPass || lapsing) && (
-            <p role="status" className="mx-auto mt-8 max-w-2xl rounded-xl border border-line2 bg-panel px-4 py-3 text-center text-sm text-mut">
+            <p id="checkout-cancelled" role="status" className="mx-auto mt-5 max-w-2xl rounded-xl border border-line2 bg-panel px-4 py-3 text-center text-sm text-mut">
               {pro.active
                 ? "Checkout cancelled. Nothing was charged, and your Pro access is unchanged."
                 : "Checkout cancelled. Nothing was charged, and the free studio is exactly where you left it."}
@@ -1434,14 +1440,14 @@ export function ProClient({
               tabIndex={-1}
               role="group"
               aria-labelledby={buyHeadingId}
-              className="relative flex scroll-mt-20 flex-col overflow-hidden rounded-2xl outline-none border border-violet bg-panel bg-[radial-gradient(460px_200px_at_50%_-10%,color-mix(in_oklab,var(--color-violet)_16%,transparent),transparent_62%)] px-7 py-6 ring-1 ring-violet/30 sm:px-8 sm:py-7"
+              className="relative flex flex-col overflow-hidden rounded-2xl outline-none border border-violet bg-panel bg-[radial-gradient(460px_200px_at_50%_-10%,color-mix(in_oklab,var(--color-violet)_16%,transparent),transparent_62%)] px-5 py-5 ring-1 ring-violet/30 sm:px-8 sm:py-7"
             >
               <span id={buyHeadingId} className="sr-only">
                 {pro.active
                   ? "Your Suede Pro access"
                   : monthlyOpen ? "Suede Pro plans" : "Suede Pro lifetime"}
               </span>
-              <span className="mb-3 inline-flex w-fit items-center rounded bg-violet-ink px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+              <span className="mb-4 inline-flex w-fit items-center rounded bg-violet-ink px-2 py-1 font-mono text-label font-semibold uppercase tracking-[0.14em] text-white">
                 {pro.active ? "Your Pro access" : "Suede Pro · Early Access"}
               </span>
               {pro.active ? (
@@ -1477,7 +1483,10 @@ export function ProClient({
                     <div className="mb-6 border-b border-line pb-6">
                       <PlanPrice name="Monthly" price={monthlyPrice} per="a month" />
                       <p className="mt-2 text-sm text-mut">{monthlyTerms}</p>
-                      <div className="mt-4">{monthlyButton("card")}</div>
+                      <div className="mt-4">
+                        {monthlyButton("card")}
+                        {monthlyCardError && cardError}
+                      </div>
                     </div>
                   )}
                   <PlanPrice name="Lifetime" price={lifetimePrice} per="one time" />
@@ -1542,6 +1551,7 @@ export function ProClient({
                               If you subscribe during your free pass, billing starts now. {monthlyTerms}
                             </p>
                             {monthlyButton("card")}
+                            {monthlyCardError && cardError}
                           </div>
                         )}
                         {buyControls(`Keep Pro for life: ${lifetimePrice} once`)}
@@ -1781,6 +1791,7 @@ export function ProClient({
               <Button
                 variant={showMonthly ? "outline" : "violet"}
                 size="lg"
+                className="max-sm:w-full"
                 onClick={() => goPro("end", "lifetime")}
                 aria-disabled={buyBusy || undefined}
                 {...BUY_ANCHOR}

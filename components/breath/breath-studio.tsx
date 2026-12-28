@@ -221,7 +221,7 @@ export function BreathStudio() {
     kicker: "Breath training",
     title: "Breathing exercises for singers",
     subtitle:
-      "Guided breath routines and a mic-based sustain test that build breath support for long phrases. Start the routine that fits the moment, or pick one drill and work it.",
+      "Build breath support for longer phrases. Try a guided breathing routine or time a steady note with the microphone sustain test.",
   };
   if (session) {
     return (

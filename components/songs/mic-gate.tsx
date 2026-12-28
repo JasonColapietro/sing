@@ -11,7 +11,7 @@ import { prepaintWords, useHydrated } from "@/components/prepaint";
 import { IconHeadphones, IconMic } from "./icons";
 
 const SUBTITLE_LEAD =
-  "Songs to practice singing: listen to a phrase from a well-known public domain melody, then sing it back on a scrolling piano roll with live pitch scoring.";
+  "Listen to a phrase, then sing it back. Follow the melody on a scrolling piano roll with live pitch scoring.";
 const SUBTITLE_FIT = "Once you have taken the range test, each song opens fitted to your range.";
 // The second sentence and the lg button size are left off below sm so a 320×568 phone keeps both buttons on its first screen.
 const SUBTITLE = (

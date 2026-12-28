@@ -498,18 +498,18 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
             )}
 
           <Card>
-            <h2 className="text-xl">How to find your vocal range</h2>
-            <ol className="mt-3 max-w-xl list-decimal space-y-2 pl-5 text-sm text-mut">
-              <li>Hold a comfortable note for two seconds.</li>
-              <li>Slide down to your lowest clear note.</li>
-              <li>Slide up to your highest. Falsetto counts.</li>
-              <li>See your range and compare it with singers.</li>
+            <h2 className="text-2xl">How to find your vocal range</h2>
+            <ol className="mt-3 max-w-xl list-decimal space-y-2 pl-5 max-[360px]:space-y-1 text-sm text-mut marker:font-bold marker:text-violet-ink sm:text-base">
+              <li>Hold an easy note for 2 seconds.</li>
+              <li>Slide down to your lowest note.</li>
+              <li>Slide up to your highest note.</li>
+              <li>Compare your range with singers.</li>
             </ol>
             <p className="mt-3 text-sm text-dim">
-              Takes about two minutes. Works best in a quiet room.
+              Allow 2 minutes in a quiet room.
             </p>
             <p className="mt-2 max-w-xl text-sm text-rec">
-              Use a comfortable volume. Stop if a note causes pain or strain.
+              Stop if you feel pain or strain.
             </p>
             {recoveryNote && (
               <p className="mt-3 max-w-xl text-sm text-mut" data-recovery-range-note>
@@ -517,7 +517,7 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
               </p>
             )}
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button variant="rec" size="lg" onClick={() => beginFrom("intro")}>
+              <Button variant="rec" size="lg" className="max-sm:w-full" onClick={() => beginFrom("intro")}>
                 Start free range test
               </Button>
               {/* Start can re-ask after a dismissed prompt; a remembered
@@ -530,7 +530,7 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
                 link, as on the pitch meter. The saved card above already
                 draws a real one. */}
             {(savedRange.lowMidi === undefined || savedRange.highMidi === undefined) && (
-              <FigureFrame className="mt-6 max-w-xl" caption="What the test draws for you">
+              <FigureFrame className="mt-6" caption="What the test draws for you">
                 <RangeFigure />
               </FigureFrame>
             )}
@@ -538,7 +538,7 @@ export function RangeTest({ embedded = false }: { embedded?: boolean } = {}) {
                 rolls off exactly the low end a bass is trying to prove, so the
                 test hands back a range short at the bottom and the singer has
                 no reason to doubt it. */}
-            <AudioSetup className="mt-6 max-w-md" />
+            <AudioSetup className="mt-6" />
             <ProWhisper className="mt-4" />
           </Card>
         </div>

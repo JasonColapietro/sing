@@ -477,7 +477,7 @@ export function StudioClient() {
       live={listening}
       kicker="Studio"
       title="Pitch training studio"
-      subtitle="This pitch training studio shows singers, in real time, the note they are singing, how many cents sharp or flat it is, and an eight-second trace. It is free with no time limit, and your audio is analyzed on this device."
+      subtitle="This pitch training studio shows singers each note and how sharp or flat it is. Watch eight seconds of live pitch feedback, free with no time limit."
       actions={
         listening ? (
           <div className="flex flex-col items-end gap-1.5">

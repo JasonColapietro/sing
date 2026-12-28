@@ -1,6 +1,7 @@
 import { rangeTestHref } from "@/lib/site";
 import Image from "next/image";
 import { LinkButton } from "@/components/ui";
+import { StudioGlyph } from "./glyphs";
 import { HeroTrace } from "./hero-trace";
 import { AUTHOR_NAME } from "@/lib/author";
 import { FREE_DAILY_MINUTES } from "@/lib/practice-limits";
@@ -13,7 +14,7 @@ function StoreDownload({
   benefit,
   className = "",
 }: {
-  id: string;
+  id: "hero-iphone" | "hero-android" | "hero-chrome";
   href: string;
   label: string;
   benefit: string;
@@ -24,15 +25,22 @@ function StoreDownload({
       href={href}
       aria-labelledby={`${id}-label`}
       aria-describedby={`${id}-benefit`}
-      className={`group inline-flex min-h-11 flex-col rounded-sm py-0.5 text-sm ${className}`}
+      className={`group relative flex min-h-11 flex-col justify-center rounded-lg py-2 text-sm sm:px-3 lg:pl-14 hover:bg-panel ${className}`}
     >
-      <span
-        id={`${id}-label`}
-        className="font-semibold text-violet-ink underline decoration-violet/50 underline-offset-4 group-hover:decoration-violet-ink"
-      >
-        {label}
+      <svg className="absolute left-3 hidden text-mut group-hover:text-violet-ink lg:block" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {id === "hero-chrome" ? (
+          <path d="M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1M11 6.5h.1M7 15h2l2-3 2 5 2-3h2" />
+        ) : (
+          <path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM10 5h4M11 19h2" />
+        )}
+      </svg>
+      <span className="inline-flex items-center gap-1 font-bold text-ink group-hover:text-violet-ink">
+        <span id={`${id}-label`} className="underline-offset-4 group-hover:underline">{label}</span>
+        <svg width="14" height="14" className="shrink-0 text-violet-ink" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d="M3 13 13 3M4 3h9v9" />
+        </svg>
       </span>
-      <span id={`${id}-benefit`} className="text-mut">{benefit}</span>
+      <span id={`${id}-benefit`} className="mt-1 text-pretty text-mut">{benefit}</span>
     </a>
   );
 }
@@ -46,27 +54,23 @@ function StoreDownload({
 export function HeroSplit() {
   return (
     <section aria-labelledby="hero-title">
-      <div className="mx-auto grid w-full max-w-6xl gap-y-4 px-4 pb-10 pt-6 sm:gap-y-6 sm:px-6 sm:pb-16 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-center lg:gap-x-12 lg:pb-20 lg:pt-20">
-        <div className="lg:self-end">
+      <div className="mx-auto grid w-full max-w-6xl gap-y-5 px-4 pt-6 sm:px-6 sm:pt-12 lg:grid-cols-2 lg:items-center lg:gap-x-12 lg:pt-16">
+        <div className="sm:max-lg:mx-auto sm:max-lg:w-full sm:max-lg:max-w-[34rem] lg:self-end">
           {/* One kicker line, inside the H1 so the search term stays there
               (lib/on-page-seo.test.tsx), as a small lead-in over the headline. */}
           <h1 id="hero-title">
-            <span className="block font-mono text-label uppercase leading-normal tracking-[0.16em] text-dim">
-              <span className="text-violet-ink">Suede Sing</span>
-              <span aria-hidden="true" className="mx-2 text-line2">·</span>
-              <span className="sr-only">: </span>
-              Online singing practice with live pitch feedback
+            <span className="flex items-center gap-2 font-mono text-label uppercase leading-normal tracking-[0.12em] text-violet-ink">
+              <StudioGlyph width={28} height={28} className="shrink-0" />
+              Online singing practice
             </span>
-            {/* Read without layout, the two lines would run together. */}
             <span className="sr-only">. </span>
-            {/* One sentence a line; each size fits the second in its column. */}
-            <span className="mt-3 block text-[min(2.375rem,10.6vw)] leading-[1.04] tracking-[-0.025em] sm:mt-4 sm:text-[clamp(2.375rem,5.6vw,4.25rem)] lg:text-[clamp(3rem,5vw,4.25rem)]">
+            <span className="mt-3 block text-[clamp(3rem,13.5vw,5rem)] leading-[1.02] tracking-[-0.025em] sm:text-[clamp(4rem,6.5vw,5.5rem)]">
               Sing one note.{" "}
-              <span className="inline-block">See exactly what came out.</span>
+              <em className="block text-violet-ink">See your pitch.</em>
             </span>
           </h1>
-          <p className="mt-3 max-w-xl text-mut sm:mt-5 sm:text-xl sm:leading-relaxed">
-            Hear a note, sing it back, and watch where your voice lands.
+          <p className="mt-3 max-w-md text-pretty text-mut sm:mt-5 sm:text-xl sm:leading-relaxed">
+            Get live pitch feedback as you sing. See if you’re sharp, flat or in tune.
           </p>
           <div className="mt-4 flex flex-col gap-1 sm:mt-7 sm:flex-row sm:items-center sm:gap-3">
             <LinkButton href={rangeTestHref({ mode: "pitch" })} variant="violet" size="lg">
@@ -84,9 +88,9 @@ export function HeroSplit() {
           </div>
         </div>
 
-        <div className="w-full max-w-[34rem] lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="w-full max-w-[34rem] sm:max-lg:justify-self-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
           <HeroTrace />
-          <p className="mt-4 max-sm:hidden">
+          <p className="mt-3 text-center max-lg:hidden">
             <a
               href="https://suedeai.ai/founder"
               rel="author"
@@ -97,7 +101,7 @@ export function HeroSplit() {
                 alt=""
                 width={48}
                 height={48}
-                className="h-12 w-12 rounded-full object-cover object-[center_20%]"
+                className="h-9 w-9 rounded-full object-cover object-[center_20%]"
               />
               <span className="underline decoration-line2 underline-offset-4 group-hover:decoration-violet">
                 Built by {AUTHOR_NAME}
@@ -106,39 +110,37 @@ export function HeroSplit() {
           </p>
         </div>
 
-        <div className="lg:self-start">
-          <p className="max-w-xl text-sm text-mut sm:text-base">
-            The pitch meter and range test are free with no time limit; guided
-            practice gives you {FREE_DAILY_MINUTES} free minutes a day.
+        <div className="sm:max-lg:mx-auto sm:max-lg:w-full sm:max-lg:max-w-[34rem] lg:self-start">
+          <p className="max-w-md text-pretty text-sm text-mut sm:text-base">
+            Free unlimited pitch meter and vocal range test.
+            Get {FREE_DAILY_MINUTES} free minutes of guided practice a day.
           </p>
-          <p className="mt-1 text-sm text-dim sm:mt-2">
-            No install
-            <span className="mx-1.5 text-line2">·</span>No ads
-            <span className="mx-1.5 text-line2">·</span>Audio stays on your device
+          <p className="mt-2 text-pretty text-sm font-medium text-cool">
+            No install · No ads · Audio stays on your device
           </p>
-          <nav aria-label="App downloads" className="mt-3 grid max-w-xl grid-cols-2 gap-x-6 gap-y-2 sm:mt-6 sm:grid-cols-3 sm:gap-x-4">
-            <StoreDownload
-              id="hero-iphone"
-              href={APP_STORE_URL}
-              label="Download for iPhone"
-              benefit="Test your range in Suede Voice"
-            />
-            <StoreDownload
-              id="hero-android"
-              href={PLAY_STORE_URL}
-              label="Get it on Google Play"
-              benefit="Free vocal range test on Android"
-            />
-            {/* Chrome on a phone cannot install an extension. */}
-            <StoreDownload
-              id="hero-chrome"
-              href={CHROME_WEB_STORE_URL}
-              label="Add to Chrome"
-              benefit="See your pitch as you sing along"
-              className="max-sm:hidden"
-            />
-          </nav>
         </div>
+        <nav aria-label="App downloads" className="grid grid-cols-2 gap-x-4 border-t border-line py-4 sm:grid-cols-3 lg:col-span-2 lg:mt-8 lg:py-5">
+          <StoreDownload
+            id="hero-iphone"
+            href={APP_STORE_URL}
+            label="Download for iPhone"
+            benefit="Test your range in Suede Voice"
+          />
+          <StoreDownload
+            id="hero-android"
+            href={PLAY_STORE_URL}
+            label="Get it on Google Play"
+            benefit="Free vocal range test on Android"
+          />
+          {/* Chrome on a phone cannot install an extension. */}
+          <StoreDownload
+            id="hero-chrome"
+            href={CHROME_WEB_STORE_URL}
+            label="Add to Chrome"
+            benefit="See your pitch as you sing along"
+            className="max-sm:hidden"
+          />
+        </nav>
       </div>
     </section>
   );

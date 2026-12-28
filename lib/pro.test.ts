@@ -309,6 +309,17 @@ describe("a checkout this browser began and may never return from", () => {
     expect(window.location.href).toBe("https://checkout.stripe.com/c/pay/cs_test_go");
   });
 
+  it.each([undefined, "", "/undefined", "https://example.org/pay"])(
+    "keeps the buyer on the plan when the checkout URL is invalid (%s)",
+    async (url) => {
+      const stored = stubStorage();
+      vi.stubGlobal("fetch", answer(200, { url, id: "cs_test_go" }));
+      await expect(startCheckout("lifetime")).rejects.toThrow("Could not open Stripe Checkout");
+      expect(stored.has(STARTED)).toBe(false);
+      expect(window.location.href).toBe("");
+    },
+  );
+
   it("parks nothing from a reply without a usable id, and still leaves", async () => {
     const stored = stubStorage();
     vi.stubGlobal("fetch", answer(200, { url: "https://checkout.stripe.com/c/pay/x", id: "bogus" }));

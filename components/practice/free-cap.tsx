@@ -70,15 +70,17 @@ export function FreeAllowance({
       {...prepaintMarker(hydrated, { plan: "free" })}
       className={`tabular text-sm text-mut ${className}`}
     >
-      Free guided practice today: <PrepaintText field="freeLeft" value={formatClock(cap.leftSec)} /> left
-      of {formatClock(cap.capSec)}
+      Free guided practice today:{" "}
+      <span className="inline-block font-semibold text-ink">
+        <PrepaintText field="freeLeft" value={formatClock(cap.leftSec)} /> left of {formatClock(cap.capSec)}
+      </span>
       {proLink && (
         <>
-          <span className="mx-2 text-line2">·</span>
+          {" "}
           <Link
             href={PRO_BUY_HREF}
             prefetch={false}
-            className="text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet"
+            className="inline-block text-violet-ink underline decoration-violet/50 underline-offset-4 hover:decoration-violet sm:ml-2"
           >
             Pro has no daily limit
           </Link>

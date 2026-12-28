@@ -41,19 +41,19 @@ const WARMUP_SPAN = `${Math.min(...WARMUP_MINUTES)} to ${Math.max(...WARMUP_MINU
 const LEAD_ROOMS = [
   {
     href: "/studio",
-    label: "Pitch studio",
+    label: "Pitch training studio",
     desc: "Sing into your mic and watch your pitch trace against target notes, live.",
     Glyph: StudioGlyph,
   },
   {
     href: rangeTestHref(),
-    label: "Range test",
+    label: "Vocal range test",
     desc: "Find your lowest and highest notes and get a voice-type estimate.",
     Glyph: RangeGlyph,
   },
   {
     href: "/warmups",
-    label: "Warmups",
+    label: "Vocal warm-up exercises",
     desc: `Warmup routines from ${WARMUP_SPAN} minutes, every exercise scored as you sing.`,
     Glyph: WarmupGlyph,
   },
@@ -75,7 +75,7 @@ const FEATURES = [
   },
   {
     href: "/singers",
-    label: "Famous ranges",
+    label: "Singer vocal ranges",
     desc: "Famous voices on one keyboard. See whose range matches yours.",
     // The directory's payload is its whole chart (lib/singer-link-prefetch.test.ts).
     prefetch: false,
@@ -92,17 +92,17 @@ const FEATURES = [
   },
   {
     href: "/recorder",
-    label: "Recorder",
+    label: "Voice recorder",
     desc: "Record takes, play them back, and hear yourself improve.",
   },
   {
     href: "/tools",
-    label: "Tools",
+    label: "Practice tools",
     desc: "Metronome, virtual piano, and a drone for pitch reference.",
   },
   {
     href: "/progress",
-    label: "Progress",
+    label: "Practice progress",
     desc: "XP, streaks, achievements, and a coach that plans your practice.",
   },
 ];
@@ -146,6 +146,14 @@ const HOME_FAQS: [string, string][] = [
     "Sing into your microphone and the pitch studio shows the note you are singing, its frequency and how many cents sharp or flat you are, on a scrolling pitch trace. Warmups and songs score every note against its target.",
   ],
   [
+    "How can I tell if I’m singing in tune?",
+    "Open the free pitch meter, enable your microphone and hold a steady note. The meter shows your note and how far it is from the nearest pitch in cents. A plus sign means sharp and a minus sign means flat. Aim for zero without straining.",
+  ],
+  [
+    "How do I find songs that fit my voice?",
+    "Take the vocal range test and save your result in this browser. Open Song practice and the songs will start in a key fitted to your range. Listen to a phrase, then sing it back to see your pitch against the melody.",
+  ],
+  [
     "What does the vocal range test measure?",
     "The range test reports the lowest and highest clear notes the microphone heard in that session, and names the conventional voice type that overlaps the span. Retake it on a warmed-up voice to see your full range.",
   ],
@@ -163,7 +171,7 @@ const HOME_FAQS: [string, string][] = [
 // are not overridden by layout.tsx.
 const HOME_TITLE = "Online Singing Practice with Live Pitch | Suede Sing";
 const HOME_DESCRIPTION =
-  "Online singing practice with live pitch feedback, warmups and songs. The pitch meter and range test are free; guided practice is 5 free minutes a day.";
+  "Online singing practice with a free pitch meter and vocal range test. Get live pitch feedback and 5 free minutes a day of guided warmups and songs.";
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -380,7 +388,7 @@ export default function Home() {
                   className="group flex h-full min-h-12 items-center gap-4 py-2.5 sm:py-3"
                 >
                   <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-4">
-                    <span className="block font-semibold text-ink group-hover:text-violet-ink sm:w-32 sm:shrink-0">
+                    <span className="block font-semibold text-ink group-hover:text-violet-ink sm:w-40 sm:shrink-0">
                       {label}
                     </span>
                     <span className="block text-sm text-mut max-sm:hidden">{desc}</span>
