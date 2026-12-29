@@ -88,7 +88,7 @@ You cannot hear your own voice accurately while singing, because much of what yo
 
 ### How to record
 
-Use the same spot, the same distance from the mic and the same device each time. Stop all playback before you record, so the take holds only your voice. The [recorder](/recorder) keeps every take on your device and lets you A/B two takes side by side.
+Use the same spot, the same distance from the mic and the same device each time. Stop all playback before you record, so the take holds only your voice. The [recorder](/recorder) keeps every take on your device and lets you A/B two takes side by side. When you want a finished vocal rather than a practice take, [Rack & Reel](https://musictech.info/tutorials/vocal-recording-chain/) covers the mic, the preamp and the levels to set.
 
 ### How to listen
 
@@ -186,7 +186,7 @@ export const howToPracticeSingingAtHome: BlogPost = {
     "straw phonation for apartments",
   ],
   published: "2026-11-15",
-  updated: "2026-11-15",
+  updated: "2026-12-28",
   readMinutes: 11,
   category: "Practice",
   answer:
