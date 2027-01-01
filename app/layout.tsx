@@ -12,6 +12,7 @@ import ClerkShell from "@/components/account/clerk-shell";
 import { AccountBackupSync } from "@/components/progress/account-backup-sync";
 import WeeklyReportCard from "@/components/weekly-report-card";
 import { InPageJumps } from "@/components/in-page-jumps";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { AgentViewFit } from "@/components/agent-view-fit";
 import { routeKeywords } from "@/lib/keywords";
 import { INDEXABLE_ROBOTS } from "@/lib/robots-meta";
@@ -174,6 +175,8 @@ export default function RootLayout({
           data-skip={EMAIL_CARD_SKIP}
         />
         <AgentViewFit />
+        {/* Vercel serves the analytics script only on its own deployments. */}
+        {process.env.VERCEL ? <SiteAnalytics /> : null}
       </body>
     </html>
   );
