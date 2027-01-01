@@ -175,7 +175,8 @@ export default function RootLayout({
           data-skip={EMAIL_CARD_SKIP}
         />
         <AgentViewFit />
-        <SiteAnalytics />
+        {/* Vercel serves the analytics script only on its own deployments. */}
+        {process.env.VERCEL ? <SiteAnalytics /> : null}
       </body>
     </html>
   );
