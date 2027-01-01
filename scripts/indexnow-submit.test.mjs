@@ -1,11 +1,11 @@
 // Collected by vitest under `npm test`; `node scripts/indexnow-submit.test.mjs` still works alone.
 const { test } = await import(process.env.VITEST ? "vitest" : "node:test");
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
-  ENDPOINT, chunk, collectUrls, main, parseArgs, readKey, submitSite,
+  ENDPOINT, chunk, collectUrls, contentHash, main, parseArgs, readKey, submitSite,
 } from "./indexnow-submit.mjs";
 
 const KEY = "0123456789abcdef0123456789abcdef";
@@ -148,4 +148,73 @@ test("main submits every site and reports failure if any host fails", async () =
   const code = await main(["--site", "https://a.example", "--site", "https://b.example", "--key-file", keyFile], { fetchImpl: impl, log: quiet });
   assert.equal(code, 1);
   assert.deepEqual(posts.map((p) => p.host), ["a.example"]);
+});
+
+const ORIGIN = "https://example.com";
+const page = (text, build = "1") => `<html><head><title>T</title><script src="/_next/${build}.js"></script></head><body><main class="c${build}"><h1>${text}</h1><script>${build}</script></main></body></html>`;
+const datedSitemap = (date) => `<urlset><url><loc>${ORIGIN}/dated</loc><lastmod>${date}</lastmod></url><url><loc>${ORIGIN}/plain</loc></url></urlset>`;
+const site = ({ date = "2026-12-01", text = "Hello", build = "1" } = {}) => ({
+  [`${ORIGIN}/sitemap.xml`]: datedSitemap(date),
+  [`${ORIGIN}/plain`]: page(text, build),
+  [`${ORIGIN}/${KEY}.txt`]: KEY,
+});
+const run = (net, snapshot, extra = {}) => submitSite({
+  fetchImpl: net.impl, origin: ORIGIN, sitemaps: ["/sitemap.xml"], key: KEY, keyName: `${KEY}.txt`, snapshot, log: quiet, ...extra,
+});
+
+test("the content hash ignores build output and notices text", () => {
+  assert.equal(contentHash(page("Hello", "1")), contentHash(page("Hello", "2")));
+  assert.notEqual(contentHash(page("Hello")), contentHash(page("Goodbye")));
+});
+
+test("with a snapshot: baseline, then silence, then only what changed", async () => {
+  const snapshot = {};
+  const first = fakeFetch(site());
+  assert.equal(await run(first, snapshot), "baseline");
+  const rebuilt = fakeFetch(site({ build: "2" }));
+  assert.equal(await run(rebuilt, snapshot), "unchanged");
+  assert.equal(first.posts.length + rebuilt.posts.length, 0);
+
+  const edited = fakeFetch(site({ text: "New words" }));
+  assert.equal(await run(edited, snapshot), "submitted");
+  assert.deepEqual(edited.posts[0].urlList, [`${ORIGIN}/plain`]);
+  const redated = fakeFetch(site({ text: "New words", date: "2026-12-27" }));
+  assert.equal(await run(redated, snapshot), "submitted");
+  assert.deepEqual(redated.posts[0].urlList, [`${ORIGIN}/dated`]);
+});
+
+test("a throttled change is sent again next run, and --all sends everything", async () => {
+  const snapshot = {};
+  await run(fakeFetch(site()), snapshot);
+  assert.equal(await run(fakeFetch(site({ text: "Edit" }), 429), snapshot), "throttled");
+  const retry = fakeFetch(site({ text: "Edit" }));
+  assert.equal(await run(retry, snapshot), "submitted");
+  assert.deepEqual(retry.posts[0].urlList, [`${ORIGIN}/plain`]);
+  const all = fakeFetch(site({ text: "Edit" }));
+  await run(all, snapshot, { all: true });
+  assert.equal(all.posts[0].urlList.length, 2);
+});
+
+test("a page that cannot be read is not submitted or forgotten", async () => {
+  const snapshot = {};
+  await run(fakeFetch(site()), snapshot);
+  const before = structuredClone(snapshot);
+  const pages = site();
+  delete pages[`${ORIGIN}/plain`];
+  const net = fakeFetch(pages);
+  assert.equal(await run(net, snapshot), "unchanged");
+  assert.equal(net.posts.length, 0);
+  assert.deepEqual(snapshot, before);
+});
+
+test("main writes the snapshot file, and a dry run does not", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "indexnow-"));
+  const keyFile = path.join(dir, `${KEY}.txt`);
+  const file = path.join(dir, "snapshot.json");
+  writeFileSync(keyFile, KEY);
+  const args = ["--site", ORIGIN, "--key-file", keyFile, "--snapshot", file];
+  assert.equal(await main([...args, "--dry-run"], { fetchImpl: fakeFetch(site()).impl, log: quiet }), 0);
+  assert.throws(() => readFileSync(file));
+  assert.equal(await main(args, { fetchImpl: fakeFetch(site()).impl, log: quiet }), 0);
+  assert.equal(JSON.parse(readFileSync(file, "utf8"))[ORIGIN][`${ORIGIN}/dated`], "2026-12-01");
 });

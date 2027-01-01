@@ -1,24 +1,37 @@
 name: IndexNow
 
-# Tells the IndexNow network which URLs are live once a production deploy has
-# finished. IndexNow reaches Bing (which ChatGPT search and Copilot draw on),
+# Tells the IndexNow network which pages are new or changed once a production
+# deploy has finished. IndexNow reaches Bing (which ChatGPT search and Copilot draw on),
 # plus Yandex, Seznam, Naver and Yep. Google does not take part; the sitemap in
 # Search Console covers Google.
 #
 # A production deployment generates a deployment_status and two Vercel
-# dispatches. Listen only to the successful production status so the same
-# sitemap is submitted once. Keep weekly and manual recovery.
+# dispatches. Listen only to the successful production status so each deploy is
+# checked once. Keep weekly and manual recovery.
+#
+# Only changes are sent. Each run compares the live site with the snapshot the
+# last successful run stored as an artifact, because resending the whole site on
+# every deploy (116,000 URLs in six weeks for about 1,000 pages) teaches engines
+# to ignore us. An artifact, not actions/cache: the cache action refuses
+# deployment_status events. With no snapshot, a run records one and sends
+# nothing. To resend everything, run it by hand with "all" ticked.
 # scripts/indexnow-submit.mjs reads the LIVE sitemaps and checks the LIVE key
 # file before it posts, so a run that fires early or twice cannot submit
-# anything wrong; at worst it resubmits unchanged URLs, which IndexNow ignores.
+# anything wrong.
 on:
   deployment_status:
   schedule:
     - cron: "17 10 * * 1"
   workflow_dispatch:
+    inputs:
+      all:
+        description: Send every sitemap URL, not only new and changed pages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: indexnow
@@ -40,10 +53,33 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
-      - name: Submit live sitemap URLs to IndexNow
+      - name: Get the snapshot from the last successful run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=indexnow-snapshot&per_page=50" \
+            --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at) | last | .id // empty')
+          if [ -z "$id" ]; then
+            echo "no snapshot yet; this run records one"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > snapshot.zip
+          unzip -o snapshot.zip indexnow-snapshot.json
+      - name: Submit new and changed pages to IndexNow
+        env:
+          SEND_ALL: ${{ inputs.all && '--all' || '' }}
         run: >-
           node scripts/indexnow-submit.mjs
           --site https://sing.suedeai.ai
           --sitemap /sitemap.xml
           --sitemap /ai-instructions-sitemap.xml
           --key-file public/79cdb9d5873525c71a296b9d7c494bf9.txt
+          --snapshot indexnow-snapshot.json
+          $SEND_ALL
+      - name: Keep the snapshot for the next run
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-snapshot
+          path: indexnow-snapshot.json
+          if-no-files-found: error
+          retention-days: 90
